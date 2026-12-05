@@ -1,0 +1,1539 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_StageReel" targetNamespace="https://fsei.univ-mosta.dz/pfe-stages/as-is" exporter="Camunda Modeler" exporterVersion="5.41.0">
+  <bpmn:collaboration id="Collaboration_Stage">
+    <bpmn:participant id="Participant_Entreprise" name="Entreprise d’accueil" processRef="Process_Entreprise" />
+    <bpmn:participant id="Participant_Etudiant" name="Étudiant / Stagiaire" processRef="Process_Etudiant" />
+    <bpmn:participant id="Participant_0lkqau2" name="Université — FSEI" processRef="Process_09j7gk1" />
+    <bpmn:messageFlow id="MF01" name="Demande de stage" sourceRef="S_Demander" targetRef="C_Start" />
+    <bpmn:messageFlow id="MF02" name="Accord de l’entreprise" sourceRef="C_Accepter" targetRef="S_Accord" />
+    <bpmn:messageFlow id="MF03" name="Refus de l’entreprise" sourceRef="C_Refuser" targetRef="S_Refus" />
+    <bpmn:messageFlow id="MF08" name="Convention universitaire à signer" sourceRef="S_EnvoyerConvention" targetRef="C_RecevoirConvention" />
+    <bpmn:messageFlow id="MF09" name="Convention signée par l’entreprise" sourceRef="C_RetournerConvention" targetRef="S_RecevoirConventionSignee" />
+    <bpmn:messageFlow id="MF_SON_01" name="Formulaire propre à SONATRACH" sourceRef="C_SON_EnvoyerForm" targetRef="S_SON_RecevoirForm" />
+    <bpmn:messageFlow id="MF_SON_02" name="Formulaire SONATRACH complété" sourceRef="S_SON_EnvoyerForm" targetRef="C_SON_RecevoirForm" />
+    <bpmn:messageFlow id="MF_SON_03" name="Convention propre à SONATRACH" sourceRef="C_SON_EnvoyerConv" targetRef="S_SON_RecevoirConv" />
+    <bpmn:messageFlow id="MF14" name="Attestation à faire signer par l’entreprise" sourceRef="S_RemAttEntreprise" targetRef="C_RecevoirAttestation" />
+    <bpmn:messageFlow id="MF15" name="Attestation signée par l’entreprise" sourceRef="C_RetournerAttestation" targetRef="S_RecAttEntreprise" />
+    <bpmn:messageFlow id="MF_U_01" name="Attestation de l’entreprise pour le doyen" sourceRef="S_RemAttDoyen" targetRef="Activity_1m9c9c6" />
+    <bpmn:messageFlow id="MF_SON_04" name="Demande d’attestation SONATRACH" sourceRef="S_SON_DemAtt" targetRef="C_SON_RecevoirDemAtt" />
+    <bpmn:messageFlow id="MF_SON_05" name="Attestation délivrée par SONATRACH" sourceRef="C_SON_RenvoyerAtt" targetRef="S_SON_RecevoirAtt" />
+    <bpmn:messageFlow id="MF_SON_06" name="Copie de l’attestation SONATRACH" sourceRef="S_SON_NotifierUniv" targetRef="SON_Recevoir_Attestation" />
+    <bpmn:messageFlow id="MF_PAY_01" name="Dossier L3/M2 : attestation de scolarité, convention, chèque barré et rapport" sourceRef="S_DeposerPaiement" targetRef="PAY_RECEPTION_DOSSIER" />
+    <bpmn:messageFlow id="MF_U_02" name="Formulaire de demande de stage transmis à l’université" sourceRef="S_RemplirFormulaire" targetRef="U_Start" />
+    <bpmn:messageFlow id="MF_U_03" name="Convention universitaire remise à l’étudiant" sourceRef="U_RemettreConvention" targetRef="S_RecevoirConvention" />
+    <bpmn:messageFlow id="MF_U_04" name="Rapport de stage soumis pour signature" sourceRef="S_EnvoyerRapport" targetRef="U_RecevoirRapport" />
+    <bpmn:messageFlow id="MF_U_05" name="Rapport de stage signé remis à l’étudiant" sourceRef="U_RetournerRapport" targetRef="S_RecevoirRapport" />
+    <bpmn:messageFlow id="MF_U_06" name="Convention et rapport signés déposés au responsable des stages" sourceRef="S_DeposerDossier" targetRef="U_RecevoirDossier" />
+    <bpmn:messageFlow id="MF_U_07" name="Attestation de stage universitaire remise pour signature de l’entreprise" sourceRef="Activity_15abpy1" targetRef="S_RecevoirAttestation" />
+    <bpmn:messageFlow id="MF_U_08" name="Attestation définitive signée par le doyen" sourceRef="U_RenvoyerAttestation" targetRef="S_RecAttFinale" />
+    <bpmn:messageFlow id="Flow_0fqzk3z" sourceRef="Activity_1abq961" targetRef="SON_Recevoir_Convention" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Entreprise" name="Entreprise d’accueil" isExecutable="false">
+    <bpmn:startEvent id="C_Start" name="Demande de stage reçue">
+      <bpmn:outgoing>SEQ_C_Start_C_Examiner</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_C_Start" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="C_Decider" name="Demande acceptée ?">
+      <bpmn:incoming>SEQ_C_Start_C_Examiner</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_Decider_C_Accepter</bpmn:outgoing>
+      <bpmn:outgoing>SEQ_C_Decider_C_Refuser</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="C_Accepter" name="Notifier l’accord à l’étudiant">
+      <bpmn:incoming>SEQ_C_Decider_C_Accepter</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_Accepter_C_TypeEntreprise</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="C_Refuser" name="Notifier le refus à l’étudiant">
+      <bpmn:incoming>SEQ_C_Decider_C_Refuser</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_Refuser_C_FinRefus</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="C_FinRefus" name="Demande refusée">
+      <bpmn:incoming>SEQ_C_Refuser_C_FinRefus</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="C_TypeEntreprise" name="Entreprise SONATRACH ?">
+      <bpmn:incoming>SEQ_C_Accepter_C_TypeEntreprise</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_TypeEntreprise_C_RecevoirConvention</bpmn:outgoing>
+      <bpmn:outgoing>SEQ_C_TypeEntreprise_C_SON_EnvoyerForm</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="C_RecevoirConvention" name="Recevoir la convention universitaire">
+      <bpmn:incoming>SEQ_C_TypeEntreprise_C_RecevoirConvention</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_RecevoirConvention_C_RetournerConvention</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="C_RetournerConvention" name="Signer et remettre la convention">
+      <bpmn:incoming>SEQ_C_RecevoirConvention_C_RetournerConvention</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_RetournerConvention_C_Stage</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="C_RecevoirAttestation" name="Recevoir l’attestation à signer">
+      <bpmn:incoming>SEQ_C_RetournerConvention_C_Stage</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_RecevoirAttestation_C_RetournerAttestation</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="C_RetournerAttestation" name="Remettre l’attestation signée">
+      <bpmn:incoming>SEQ_C_RecevoirAttestation_C_RetournerAttestation</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_RetournerAttestation_C_Fin</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="C_Fin" name="Formalités achevées">
+      <bpmn:incoming>SEQ_C_RetournerAttestation_C_Fin</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="C_SON_EnvoyerForm" name="Fournir le formulaire SONATRACH">
+      <bpmn:incoming>SEQ_C_TypeEntreprise_C_SON_EnvoyerForm</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_SON_EnvoyerForm_C_SON_RecevoirForm</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="C_SON_RecevoirForm" name="Recevoir le formulaire rempli">
+      <bpmn:incoming>SEQ_C_SON_EnvoyerForm_C_SON_RecevoirForm</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_SON_RecevoirForm_C_SON_EnvoyerConv</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="C_SON_EnvoyerConv" name="Délivrer la convention SONATRACH">
+      <bpmn:incoming>SEQ_C_SON_RecevoirForm_C_SON_EnvoyerConv</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_SON_EnvoyerConv_C_SON_Stage</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="C_SON_RecevoirDemAtt" name="Recevoir la demande d’attestation">
+      <bpmn:incoming>SEQ_C_SON_EnvoyerConv_C_SON_Stage</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_SON_RecevoirDemAtt_C_SON_PreparerAtt</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="C_SON_RenvoyerAtt" name="Remettre l’attestation SONATRACH">
+      <bpmn:incoming>SEQ_C_SON_RecevoirDemAtt_C_SON_PreparerAtt</bpmn:incoming>
+      <bpmn:outgoing>SEQ_C_SON_RenvoyerAtt_C_SON_Fin</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="C_SON_Fin" name="Attestation SONATRACH délivrée">
+      <bpmn:incoming>SEQ_C_SON_RenvoyerAtt_C_SON_Fin</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SEQ_C_Start_C_Examiner" sourceRef="C_Start" targetRef="C_Decider" />
+    <bpmn:sequenceFlow id="SEQ_C_Decider_C_Accepter" name="Oui" sourceRef="C_Decider" targetRef="C_Accepter" />
+    <bpmn:sequenceFlow id="SEQ_C_Decider_C_Refuser" name="Non" sourceRef="C_Decider" targetRef="C_Refuser" />
+    <bpmn:sequenceFlow id="SEQ_C_Accepter_C_TypeEntreprise" sourceRef="C_Accepter" targetRef="C_TypeEntreprise" />
+    <bpmn:sequenceFlow id="SEQ_C_Refuser_C_FinRefus" sourceRef="C_Refuser" targetRef="C_FinRefus" />
+    <bpmn:sequenceFlow id="SEQ_C_TypeEntreprise_C_RecevoirConvention" name="Non" sourceRef="C_TypeEntreprise" targetRef="C_RecevoirConvention" />
+    <bpmn:sequenceFlow id="SEQ_C_TypeEntreprise_C_SON_EnvoyerForm" name="Oui" sourceRef="C_TypeEntreprise" targetRef="C_SON_EnvoyerForm" />
+    <bpmn:sequenceFlow id="SEQ_C_RecevoirConvention_C_RetournerConvention" sourceRef="C_RecevoirConvention" targetRef="C_RetournerConvention" />
+    <bpmn:sequenceFlow id="SEQ_C_RetournerConvention_C_Stage" sourceRef="C_RetournerConvention" targetRef="C_RecevoirAttestation" />
+    <bpmn:sequenceFlow id="SEQ_C_RecevoirAttestation_C_RetournerAttestation" sourceRef="C_RecevoirAttestation" targetRef="C_RetournerAttestation" />
+    <bpmn:sequenceFlow id="SEQ_C_RetournerAttestation_C_Fin" sourceRef="C_RetournerAttestation" targetRef="C_Fin" />
+    <bpmn:sequenceFlow id="SEQ_C_SON_EnvoyerForm_C_SON_RecevoirForm" sourceRef="C_SON_EnvoyerForm" targetRef="C_SON_RecevoirForm" />
+    <bpmn:sequenceFlow id="SEQ_C_SON_RecevoirForm_C_SON_EnvoyerConv" sourceRef="C_SON_RecevoirForm" targetRef="C_SON_EnvoyerConv" />
+    <bpmn:sequenceFlow id="SEQ_C_SON_EnvoyerConv_C_SON_Stage" sourceRef="C_SON_EnvoyerConv" targetRef="C_SON_RecevoirDemAtt" />
+    <bpmn:sequenceFlow id="SEQ_C_SON_RecevoirDemAtt_C_SON_PreparerAtt" sourceRef="C_SON_RecevoirDemAtt" targetRef="C_SON_RenvoyerAtt" />
+    <bpmn:sequenceFlow id="SEQ_C_SON_RenvoyerAtt_C_SON_Fin" sourceRef="C_SON_RenvoyerAtt" targetRef="C_SON_Fin" />
+  </bpmn:process>
+  <bpmn:process id="Process_Etudiant" name="Étudiant / Stagiaire" isExecutable="false">
+    <bpmn:startEvent id="S_Debut" name="Début : recherche de stage">
+      <bpmn:outgoing>SEQ_S_Debut_S_Demander</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sendTask id="S_Demander" name="Envoyer une demande de stage">
+      <bpmn:incoming>SEQ_S_Debut_S_Demander</bpmn:incoming>
+      <bpmn:incoming>SEQ_S_RechercherAutre_S_Demander</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_Demander_S_AttenteReponse</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="S_AttenteReponse" name="Réponse de l’entreprise">
+      <bpmn:incoming>SEQ_S_Demander_S_AttenteReponse</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_AttenteReponse_S_Accord</bpmn:outgoing>
+      <bpmn:outgoing>SEQ_S_AttenteReponse_S_Refus</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="S_Accord" name="Accord reçu">
+      <bpmn:incoming>SEQ_S_AttenteReponse_S_Accord</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_Accord_S_TypeEntreprise</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_S_Accord" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="S_Refus" name="Refus reçu">
+      <bpmn:incoming>SEQ_S_AttenteReponse_S_Refus</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_Refus_S_RechercherAutre</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_S_Refus" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:manualTask id="S_RechercherAutre" name="Rechercher une autre entreprise">
+      <bpmn:incoming>SEQ_S_Refus_S_RechercherAutre</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RechercherAutre_S_Demander</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="S_TypeEntreprise" name="Stage chez SONATRACH ?">
+      <bpmn:incoming>SEQ_S_Accord_S_TypeEntreprise</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_TypeEntreprise_S_RemplirFormulaire</bpmn:outgoing>
+      <bpmn:outgoing>SEQ_S_TypeEntreprise_S_SON_RecevoirForm</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="S_RemplirFormulaire" name="Remplir et transmettre le formulaire de stage">
+      <bpmn:incoming>SEQ_S_TypeEntreprise_S_RemplirFormulaire</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RemplirFormulaire_S_RecevoirConvention</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_RecevoirConvention" name="Recevoir la convention universitaire">
+      <bpmn:incoming>SEQ_S_RemplirFormulaire_S_RecevoirConvention</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RecevoirConvention_S_EnvoyerConvention</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_EnvoyerConvention" name="Remettre la convention à l’entreprise">
+      <bpmn:incoming>SEQ_S_RecevoirConvention_S_EnvoyerConvention</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_EnvoyerConvention_S_RecevoirConventionSignee</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_RecevoirConventionSignee" name="Récupérer la convention signée">
+      <bpmn:incoming>SEQ_S_EnvoyerConvention_S_RecevoirConventionSignee</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RecevoirConventionSignee_S_JoinConvention</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:receiveTask id="S_SON_RecevoirForm" name="Recevoir le formulaire SONATRACH">
+      <bpmn:incoming>SEQ_S_TypeEntreprise_S_SON_RecevoirForm</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_SON_RecevoirForm_S_SON_RemplirForm</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_SON_EnvoyerForm" name="Remettre le formulaire à SONATRACH">
+      <bpmn:incoming>SEQ_S_SON_RecevoirForm_S_SON_RemplirForm</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_SON_EnvoyerForm_S_SON_RecevoirConv</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_SON_RecevoirConv" name="Recevoir la convention SONATRACH">
+      <bpmn:incoming>SEQ_S_SON_EnvoyerForm_S_SON_RecevoirConv</bpmn:incoming>
+      <bpmn:outgoing>Flow_0b4pavc</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_EnvoyerRapport" name="Soumettre le rapport à l’encadreur">
+      <bpmn:incoming>SEQ_S_JoinConvention_S_EffectuerStage</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_EnvoyerRapport_S_RecevoirRapport</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_RecevoirRapport" name="Récupérer le rapport signé">
+      <bpmn:incoming>SEQ_S_EnvoyerRapport_S_RecevoirRapport</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RecevoirRapport_S_DeposerDossier</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_DeposerDossier" name="Déposer la convention et le rapport signé">
+      <bpmn:incoming>SEQ_S_RecevoirRapport_S_DeposerDossier</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_DeposerDossier_S_TypeAttestation</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="S_TypeAttestation" name="Attestation SONATRACH ?">
+      <bpmn:incoming>SEQ_S_DeposerDossier_S_TypeAttestation</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_TypeAttestation_S_RecevoirAttestation</bpmn:outgoing>
+      <bpmn:outgoing>SEQ_S_TypeAttestation_S_SON_DemAtt</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="S_RecevoirAttestation" name="Recevoir l’attestation de l’université">
+      <bpmn:incoming>SEQ_S_TypeAttestation_S_RecevoirAttestation</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RecevoirAttestation_S_RemAttEntreprise</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_RemAttEntreprise" name="Remettre l’attestation à l’entreprise">
+      <bpmn:incoming>SEQ_S_RecevoirAttestation_S_RemAttEntreprise</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RemAttEntreprise_S_RecAttEntreprise</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_RecAttEntreprise" name="Récupérer l’attestation signée">
+      <bpmn:incoming>SEQ_S_RemAttEntreprise_S_RecAttEntreprise</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RecAttEntreprise_S_RemAttDoyen</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_RemAttDoyen" name="Remettre l’attestation signée à l’université">
+      <bpmn:incoming>SEQ_S_RecAttEntreprise_S_RemAttDoyen</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RemAttDoyen_S_RecAttFinale</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_RecAttFinale" name="Recevoir l’attestation définitive">
+      <bpmn:incoming>SEQ_S_RemAttDoyen_S_RecAttFinale</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_RecAttFinale_S_JoinAttestation</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_SON_DemAtt" name="Demander l’attestation à SONATRACH">
+      <bpmn:incoming>SEQ_S_TypeAttestation_S_SON_DemAtt</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_SON_DemAtt_S_SON_RecevoirAtt</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_SON_RecevoirAtt" name="Recevoir l’attestation SONATRACH">
+      <bpmn:incoming>SEQ_S_SON_DemAtt_S_SON_RecevoirAtt</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_SON_RecevoirAtt_S_SON_NotifierUniv</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="S_SON_NotifierUniv" name="Transmettre   attestation à l’université">
+      <bpmn:incoming>SEQ_S_SON_RecevoirAtt_S_SON_NotifierUniv</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_SON_NotifierUniv_S_JoinAttestation</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="S_JoinAttestation" name="Attestation obtenue">
+      <bpmn:incoming>SEQ_S_RecAttFinale_S_JoinAttestation</bpmn:incoming>
+      <bpmn:incoming>SEQ_S_SON_NotifierUniv_S_JoinAttestation</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_JoinAttestation_S_GNiveau</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="S_GNiveau" name="Étudiant en L3 ou M2 ?">
+      <bpmn:incoming>SEQ_S_JoinAttestation_S_GNiveau</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_GNiveau_S_Fin</bpmn:outgoing>
+      <bpmn:outgoing>SEQ_S_GNiveau_S_PreparerPaiement</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="S_Fin" name="Stage clôturé (autre niveau)">
+      <bpmn:incoming>SEQ_S_GNiveau_S_Fin</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="S_DeposerPaiement" name="Déposer le dossier de paiement L3/M2">
+      <bpmn:incoming>SEQ_S_GNiveau_S_PreparerPaiement</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_DeposerPaiement_S_FinPaiement</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="S_FinPaiement" name="Dossier de paiement déposé">
+      <bpmn:incoming>SEQ_S_DeposerPaiement_S_FinPaiement</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="S_JoinConvention" name="Convention obtenue">
+      <bpmn:incoming>SEQ_S_RecevoirConventionSignee_S_JoinConvention</bpmn:incoming>
+      <bpmn:incoming>Flow_0hdmcuf</bpmn:incoming>
+      <bpmn:outgoing>SEQ_S_JoinConvention_S_EffectuerStage</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Activity_1abq961" name="Délivrer la convention SONATRACH a responssable de stage">
+      <bpmn:incoming>Flow_0b4pavc</bpmn:incoming>
+      <bpmn:outgoing>Flow_0hdmcuf</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sequenceFlow id="SEQ_S_Debut_S_Demander" sourceRef="S_Debut" targetRef="S_Demander" />
+    <bpmn:sequenceFlow id="SEQ_S_RechercherAutre_S_Demander" sourceRef="S_RechercherAutre" targetRef="S_Demander" />
+    <bpmn:sequenceFlow id="SEQ_S_Demander_S_AttenteReponse" sourceRef="S_Demander" targetRef="S_AttenteReponse" />
+    <bpmn:sequenceFlow id="SEQ_S_AttenteReponse_S_Accord" sourceRef="S_AttenteReponse" targetRef="S_Accord" />
+    <bpmn:sequenceFlow id="SEQ_S_AttenteReponse_S_Refus" sourceRef="S_AttenteReponse" targetRef="S_Refus" />
+    <bpmn:sequenceFlow id="SEQ_S_Accord_S_TypeEntreprise" sourceRef="S_Accord" targetRef="S_TypeEntreprise" />
+    <bpmn:sequenceFlow id="SEQ_S_Refus_S_RechercherAutre" sourceRef="S_Refus" targetRef="S_RechercherAutre" />
+    <bpmn:sequenceFlow id="SEQ_S_TypeEntreprise_S_RemplirFormulaire" name="Non" sourceRef="S_TypeEntreprise" targetRef="S_RemplirFormulaire" />
+    <bpmn:sequenceFlow id="SEQ_S_TypeEntreprise_S_SON_RecevoirForm" name="Oui" sourceRef="S_TypeEntreprise" targetRef="S_SON_RecevoirForm" />
+    <bpmn:sequenceFlow id="SEQ_S_RemplirFormulaire_S_RecevoirConvention" sourceRef="S_RemplirFormulaire" targetRef="S_RecevoirConvention" />
+    <bpmn:sequenceFlow id="SEQ_S_RecevoirConvention_S_EnvoyerConvention" sourceRef="S_RecevoirConvention" targetRef="S_EnvoyerConvention" />
+    <bpmn:sequenceFlow id="SEQ_S_EnvoyerConvention_S_RecevoirConventionSignee" sourceRef="S_EnvoyerConvention" targetRef="S_RecevoirConventionSignee" />
+    <bpmn:sequenceFlow id="SEQ_S_RecevoirConventionSignee_S_JoinConvention" sourceRef="S_RecevoirConventionSignee" targetRef="S_JoinConvention" />
+    <bpmn:sequenceFlow id="SEQ_S_SON_RecevoirForm_S_SON_RemplirForm" sourceRef="S_SON_RecevoirForm" targetRef="S_SON_EnvoyerForm" />
+    <bpmn:sequenceFlow id="SEQ_S_SON_EnvoyerForm_S_SON_RecevoirConv" sourceRef="S_SON_EnvoyerForm" targetRef="S_SON_RecevoirConv" />
+    <bpmn:sequenceFlow id="Flow_0b4pavc" sourceRef="S_SON_RecevoirConv" targetRef="Activity_1abq961" />
+    <bpmn:sequenceFlow id="SEQ_S_JoinConvention_S_EffectuerStage" sourceRef="S_JoinConvention" targetRef="S_EnvoyerRapport" />
+    <bpmn:sequenceFlow id="SEQ_S_EnvoyerRapport_S_RecevoirRapport" sourceRef="S_EnvoyerRapport" targetRef="S_RecevoirRapport" />
+    <bpmn:sequenceFlow id="SEQ_S_RecevoirRapport_S_DeposerDossier" sourceRef="S_RecevoirRapport" targetRef="S_DeposerDossier" />
+    <bpmn:sequenceFlow id="SEQ_S_DeposerDossier_S_TypeAttestation" sourceRef="S_DeposerDossier" targetRef="S_TypeAttestation" />
+    <bpmn:sequenceFlow id="SEQ_S_TypeAttestation_S_RecevoirAttestation" name="Non" sourceRef="S_TypeAttestation" targetRef="S_RecevoirAttestation" />
+    <bpmn:sequenceFlow id="SEQ_S_TypeAttestation_S_SON_DemAtt" name="Oui" sourceRef="S_TypeAttestation" targetRef="S_SON_DemAtt" />
+    <bpmn:sequenceFlow id="SEQ_S_RecevoirAttestation_S_RemAttEntreprise" sourceRef="S_RecevoirAttestation" targetRef="S_RemAttEntreprise" />
+    <bpmn:sequenceFlow id="SEQ_S_RemAttEntreprise_S_RecAttEntreprise" sourceRef="S_RemAttEntreprise" targetRef="S_RecAttEntreprise" />
+    <bpmn:sequenceFlow id="SEQ_S_RecAttEntreprise_S_RemAttDoyen" sourceRef="S_RecAttEntreprise" targetRef="S_RemAttDoyen" />
+    <bpmn:sequenceFlow id="SEQ_S_RemAttDoyen_S_RecAttFinale" sourceRef="S_RemAttDoyen" targetRef="S_RecAttFinale" />
+    <bpmn:sequenceFlow id="SEQ_S_RecAttFinale_S_JoinAttestation" sourceRef="S_RecAttFinale" targetRef="S_JoinAttestation" />
+    <bpmn:sequenceFlow id="SEQ_S_SON_DemAtt_S_SON_RecevoirAtt" sourceRef="S_SON_DemAtt" targetRef="S_SON_RecevoirAtt" />
+    <bpmn:sequenceFlow id="SEQ_S_SON_RecevoirAtt_S_SON_NotifierUniv" sourceRef="S_SON_RecevoirAtt" targetRef="S_SON_NotifierUniv" />
+    <bpmn:sequenceFlow id="SEQ_S_SON_NotifierUniv_S_JoinAttestation" sourceRef="S_SON_NotifierUniv" targetRef="S_JoinAttestation" />
+    <bpmn:sequenceFlow id="SEQ_S_JoinAttestation_S_GNiveau" sourceRef="S_JoinAttestation" targetRef="S_GNiveau" />
+    <bpmn:sequenceFlow id="SEQ_S_GNiveau_S_Fin" name="Non" sourceRef="S_GNiveau" targetRef="S_Fin" />
+    <bpmn:sequenceFlow id="SEQ_S_GNiveau_S_PreparerPaiement" name="Oui" sourceRef="S_GNiveau" targetRef="S_DeposerPaiement" />
+    <bpmn:sequenceFlow id="SEQ_S_DeposerPaiement_S_FinPaiement" sourceRef="S_DeposerPaiement" targetRef="S_FinPaiement" />
+    <bpmn:sequenceFlow id="Flow_0hdmcuf" sourceRef="Activity_1abq961" targetRef="S_JoinConvention" />
+  </bpmn:process>
+  <bpmn:process id="Process_09j7gk1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_0qp3y3e">
+      <bpmn:lane id="Lane_02sh05s" name="doyen">
+        <bpmn:flowNodeRef>U_DoyenSigner</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_RenvoyerAttestation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1lr4zrl</bpmn:flowNodeRef>
+        <bpmn:childLaneSet id="LaneSet_1qq2iht">
+          <bpmn:lane id="Lane_1itsc6a">
+            <bpmn:flowNodeRef>U_DoyenSigner</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>U_RenvoyerAttestation</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Activity_1lr4zrl</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_07z854z" name="Responsable des stages">
+        <bpmn:flowNodeRef>U_PreparerConvention</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1inhfbg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1m9c9c6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PAY_RECEPTION_DOSSIER</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PAY_TRANSMETTRE_COMPTA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_RecevoirDossier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_RemettreAttestation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Type_Entreprise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SON_Recevoir_Convention</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Rejoindre_Convention</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Type_Attestation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SON_Demander_Attestation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SON_Recevoir_Attestation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Rejoindre_Attestation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1ssttfi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PAY_G_NIVEAU</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PAY_Fin_Autre_Niveau</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_15abpy1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_RemettreConvention</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_08ki9jt</bpmn:flowNodeRef>
+        <bpmn:childLaneSet id="LaneSet_17w01qj">
+          <bpmn:lane id="Lane_1jx83n6">
+            <bpmn:flowNodeRef>U_PreparerConvention</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Activity_1inhfbg</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Activity_1m9c9c6</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>PAY_RECEPTION_DOSSIER</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>PAY_TRANSMETTRE_COMPTA</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>U_Start</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>U_RecevoirDossier</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>U_RemettreAttestation</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>G_Type_Entreprise</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>SON_Recevoir_Convention</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>G_Rejoindre_Convention</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>G_Type_Attestation</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>SON_Demander_Attestation</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>SON_Recevoir_Attestation</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>G_Rejoindre_Attestation</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Event_1ssttfi</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>PAY_G_NIVEAU</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>PAY_Fin_Autre_Niveau</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Activity_15abpy1</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>U_RemettreConvention</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Activity_08ki9jt</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0y2152n" name="Enseignant">
+        <bpmn:flowNodeRef>U_RecevoirRapport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_RetournerRapport</bpmn:flowNodeRef>
+        <bpmn:childLaneSet id="LaneSet_1lu1sq9">
+          <bpmn:lane id="Lane_0wo8e1b">
+            <bpmn:flowNodeRef>U_RecevoirRapport</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>U_RetournerRapport</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1ekl9ex" name="Vice-doyen">
+        <bpmn:flowNodeRef>Activity_0rvr7dr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0r70kwh</bpmn:flowNodeRef>
+        <bpmn:childLaneSet id="LaneSet_1m8t9a2">
+          <bpmn:lane id="Lane_0tj0uo6">
+            <bpmn:flowNodeRef>Activity_0rvr7dr</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Activity_0r70kwh</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_184fvco" name="Service de comptabilité.">
+        <bpmn:flowNodeRef>PAY_COMPTA_RECEVOIR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PAY_COMPTA_TRAITER</bpmn:flowNodeRef>
+        <bpmn:childLaneSet id="LaneSet_0xppnbl">
+          <bpmn:lane id="Lane_1llaklr">
+            <bpmn:flowNodeRef>PAY_COMPTA_RECEVOIR</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>PAY_COMPTA_TRAITER</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:receiveTask id="PAY_COMPTA_RECEVOIR" name="Recevoir le dossier de paiement">
+      <bpmn:incoming>PAY_F09</bpmn:incoming>
+      <bpmn:outgoing>PAY_F10</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:manualTask id="PAY_COMPTA_TRAITER" name="Traiter le versement lié au stage">
+      <bpmn:documentation>À confirmer : service qui autorise, ordonne et exécute le versement, conditions, montant et calendrier. Ne pas présumer un paiement automatique.</bpmn:documentation>
+      <bpmn:incoming>PAY_F10</bpmn:incoming>
+      <bpmn:outgoing>PAY_F16</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="U_DoyenSigner" name="Signer l’attestation de stage">
+      <bpmn:incoming>Flow_043gkac</bpmn:incoming>
+      <bpmn:outgoing>UF14</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:sendTask id="U_RenvoyerAttestation" name="Remettre l’attestation signée par le doyen au etudiant">
+      <bpmn:incoming>UF14</bpmn:incoming>
+      <bpmn:outgoing>Flow_0jmd8zl</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Activity_1lr4zrl" name="recevoir attestation">
+      <bpmn:incoming>Flow_166qc26</bpmn:incoming>
+      <bpmn:outgoing>Flow_043gkac</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:manualTask id="U_PreparerConvention" name="Établir la convention de stage">
+      <bpmn:incoming>S_F01</bpmn:incoming>
+      <bpmn:outgoing>Flow_1mqft39</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:sendTask id="Activity_1inhfbg" name="envoyer la convontion au vice doyene">
+      <bpmn:incoming>Flow_1yls99o</bpmn:incoming>
+      <bpmn:outgoing>Flow_1r2jdl6</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Activity_0rvr7dr" name="recevoir la convontion de stage">
+      <bpmn:incoming>Flow_1r2jdl6</bpmn:incoming>
+      <bpmn:outgoing>Flow_0x08j1v</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:receiveTask id="Activity_1m9c9c6" name="reception l’attestation signée par entreprise">
+      <bpmn:incoming>Flow_0e39gid</bpmn:incoming>
+      <bpmn:outgoing>Flow_02swlkf</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="Activity_0r70kwh" name="Envoyer la convontion singer au responsable stage">
+      <bpmn:incoming>Flow_0x08j1v</bpmn:incoming>
+      <bpmn:outgoing>Flow_0t7fscv</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="PAY_RECEPTION_DOSSIER" name="Recevoir le dossier de demande de paiement">
+      <bpmn:documentation>Dossier remis par l’étudiant L3/M2 : attestation de scolarité, convention de stage, chèque barré et rapport de stage. La procédure de paiement est basée sur les informations communiquées par l’utilisateur.</bpmn:documentation>
+      <bpmn:incoming>PAY_F01</bpmn:incoming>
+      <bpmn:outgoing>Flow_0h4vdk4</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="PAY_TRANSMETTRE_COMPTA" name="Transmettre le dossier à la comptabilité">
+      <bpmn:incoming>Flow_0h4vdk4</bpmn:incoming>
+      <bpmn:outgoing>PAY_F09</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="U_RecevoirRapport" name="Recevoir le rapport de stage">
+      <bpmn:incoming>Flow_1psq4dx</bpmn:incoming>
+      <bpmn:outgoing>UF7</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:startEvent id="U_Start" name="Recevoir le  demande de stage">
+      <bpmn:outgoing>UF1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDefinition_U_Start" />
+    </bpmn:startEvent>
+    <bpmn:receiveTask id="U_RecevoirDossier" name="Recevoir convention et rapport signé">
+      <bpmn:incoming>UF9</bpmn:incoming>
+      <bpmn:outgoing>Flow_07espzl</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="U_RemettreAttestation" name="Remettre l’attestation signée à doyen">
+      <bpmn:incoming>Flow_0iwzswh</bpmn:incoming>
+      <bpmn:outgoing>Flow_166qc26</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="G_Type_Entreprise" name="Entreprise d’accueil : SONATRACH ?">
+      <bpmn:incoming>UF1</bpmn:incoming>
+      <bpmn:outgoing>S_F01</bpmn:outgoing>
+      <bpmn:outgoing>S_F02</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="SON_Recevoir_Convention" name="Recevoir la convention de SONATRACH">
+      <bpmn:documentation>La convention SONATRACH relève de cette entreprise. Les signatures et modalités exactes sont à confirmer.</bpmn:documentation>
+      <bpmn:incoming>S_F02</bpmn:incoming>
+      <bpmn:outgoing>S_F05</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="G_Rejoindre_Convention" name="Convention de stage disponible">
+      <bpmn:incoming>Flow_1mqft39</bpmn:incoming>
+      <bpmn:incoming>S_F05</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yls99o</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="G_Type_Attestation" name="Attestation délivrée par SONATRACH ?">
+      <bpmn:incoming>Flow_07espzl</bpmn:incoming>
+      <bpmn:outgoing>S_F08</bpmn:outgoing>
+      <bpmn:outgoing>S_F09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="SON_Demander_Attestation" name="Demander l’attestation de stage SONATRACH">
+      <bpmn:incoming>S_F09</bpmn:incoming>
+      <bpmn:outgoing>S_F10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="SON_Recevoir_Attestation" name="Recevoir l’attestation délivrée par SONATRACH">
+      <bpmn:incoming>S_F10</bpmn:incoming>
+      <bpmn:outgoing>S_F11</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="G_Rejoindre_Attestation" name="Attestation signée disponible">
+      <bpmn:incoming>Flow_02swlkf</bpmn:incoming>
+      <bpmn:incoming>S_F11</bpmn:incoming>
+      <bpmn:outgoing>Flow_0iwzswh</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_1ssttfi" name="Dossier de stage clôturé">
+      <bpmn:incoming>PAY_F16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="PAY_G_NIVEAU" name="Étudiant inscrit en L3 ou M2 ?">
+      <bpmn:incoming>Flow_0jmd8zl</bpmn:incoming>
+      <bpmn:outgoing>PAY_F01</bpmn:outgoing>
+      <bpmn:outgoing>PAY_F02</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="PAY_Fin_Autre_Niveau" name="Fin — étudiant hors L3/M2">
+      <bpmn:incoming>PAY_F02</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Activity_15abpy1" name="Remettre l’attestation  à etudiant">
+      <bpmn:incoming>S_F08</bpmn:incoming>
+      <bpmn:outgoing>Flow_0e39gid</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="U_RemettreConvention" name="Remettre la convention signée à l’étudiant">
+      <bpmn:incoming>Flow_0jb2dqh</bpmn:incoming>
+      <bpmn:outgoing>Flow_1psq4dx</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Activity_08ki9jt" name="recevoir convonstion signe par vice doyen">
+      <bpmn:incoming>Flow_0t7fscv</bpmn:incoming>
+      <bpmn:outgoing>Flow_0jb2dqh</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="U_RetournerRapport" name="Remettre le rapport signé à l’étudiant">
+      <bpmn:incoming>UF7</bpmn:incoming>
+      <bpmn:outgoing>UF9</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sequenceFlow id="PAY_F09" sourceRef="PAY_TRANSMETTRE_COMPTA" targetRef="PAY_COMPTA_RECEVOIR" />
+    <bpmn:sequenceFlow id="PAY_F10" sourceRef="PAY_COMPTA_RECEVOIR" targetRef="PAY_COMPTA_TRAITER" />
+    <bpmn:sequenceFlow id="PAY_F16" sourceRef="PAY_COMPTA_TRAITER" targetRef="Event_1ssttfi" />
+    <bpmn:sequenceFlow id="Flow_043gkac" sourceRef="Activity_1lr4zrl" targetRef="U_DoyenSigner" />
+    <bpmn:sequenceFlow id="UF14" sourceRef="U_DoyenSigner" targetRef="U_RenvoyerAttestation" />
+    <bpmn:sequenceFlow id="Flow_0jmd8zl" sourceRef="U_RenvoyerAttestation" targetRef="PAY_G_NIVEAU" />
+    <bpmn:sequenceFlow id="Flow_166qc26" sourceRef="U_RemettreAttestation" targetRef="Activity_1lr4zrl" />
+    <bpmn:sequenceFlow id="S_F01" name="Non — autre entreprise" sourceRef="G_Type_Entreprise" targetRef="U_PreparerConvention" />
+    <bpmn:sequenceFlow id="Flow_1mqft39" sourceRef="U_PreparerConvention" targetRef="G_Rejoindre_Convention" />
+    <bpmn:sequenceFlow id="Flow_1yls99o" sourceRef="G_Rejoindre_Convention" targetRef="Activity_1inhfbg" />
+    <bpmn:sequenceFlow id="Flow_1r2jdl6" sourceRef="Activity_1inhfbg" targetRef="Activity_0rvr7dr" />
+    <bpmn:sequenceFlow id="Flow_0x08j1v" sourceRef="Activity_0rvr7dr" targetRef="Activity_0r70kwh" />
+    <bpmn:sequenceFlow id="Flow_0e39gid" sourceRef="Activity_15abpy1" targetRef="Activity_1m9c9c6" />
+    <bpmn:sequenceFlow id="Flow_02swlkf" sourceRef="Activity_1m9c9c6" targetRef="G_Rejoindre_Attestation" />
+    <bpmn:sequenceFlow id="Flow_0t7fscv" sourceRef="Activity_0r70kwh" targetRef="Activity_08ki9jt" />
+    <bpmn:sequenceFlow id="PAY_F01" name="Oui — L3 ou M2" sourceRef="PAY_G_NIVEAU" targetRef="PAY_RECEPTION_DOSSIER" />
+    <bpmn:sequenceFlow id="Flow_0h4vdk4" sourceRef="PAY_RECEPTION_DOSSIER" targetRef="PAY_TRANSMETTRE_COMPTA" />
+    <bpmn:sequenceFlow id="Flow_1psq4dx" sourceRef="U_RemettreConvention" targetRef="U_RecevoirRapport" />
+    <bpmn:sequenceFlow id="UF7" sourceRef="U_RecevoirRapport" targetRef="U_RetournerRapport" />
+    <bpmn:sequenceFlow id="UF1" sourceRef="U_Start" targetRef="G_Type_Entreprise" />
+    <bpmn:sequenceFlow id="UF9" sourceRef="U_RetournerRapport" targetRef="U_RecevoirDossier" />
+    <bpmn:sequenceFlow id="Flow_07espzl" sourceRef="U_RecevoirDossier" targetRef="G_Type_Attestation" />
+    <bpmn:sequenceFlow id="Flow_0iwzswh" sourceRef="G_Rejoindre_Attestation" targetRef="U_RemettreAttestation" />
+    <bpmn:sequenceFlow id="S_F02" name="Oui — SONATRACH" sourceRef="G_Type_Entreprise" targetRef="SON_Recevoir_Convention" />
+    <bpmn:sequenceFlow id="S_F05" sourceRef="SON_Recevoir_Convention" targetRef="G_Rejoindre_Convention" />
+    <bpmn:sequenceFlow id="S_F08" name="Non — autre entreprise" sourceRef="G_Type_Attestation" targetRef="Activity_15abpy1" />
+    <bpmn:sequenceFlow id="S_F09" name="Oui — SONATRACH" sourceRef="G_Type_Attestation" targetRef="SON_Demander_Attestation" />
+    <bpmn:sequenceFlow id="S_F10" sourceRef="SON_Demander_Attestation" targetRef="SON_Recevoir_Attestation" />
+    <bpmn:sequenceFlow id="S_F11" sourceRef="SON_Recevoir_Attestation" targetRef="G_Rejoindre_Attestation" />
+    <bpmn:sequenceFlow id="PAY_F02" name="Non" sourceRef="PAY_G_NIVEAU" targetRef="PAY_Fin_Autre_Niveau" />
+    <bpmn:sequenceFlow id="Flow_0jb2dqh" sourceRef="Activity_08ki9jt" targetRef="U_RemettreConvention" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Stage">
+    <bpmndi:BPMNPlane id="BPMNPlane_Stage" bpmnElement="Collaboration_Stage">
+      <bpmndi:BPMNShape id="BPMNShape_Participant_Entreprise" bpmnElement="Participant_Entreprise" isHorizontal="true">
+        <dc:Bounds x="780" y="95" width="5650" height="290" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_Start" bpmnElement="C_Start">
+        <dc:Bounds x="940" y="201" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="926" y="164" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_Decider" bpmnElement="C_Decider" isMarkerVisible="true">
+        <dc:Bounds x="1272" y="194" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1270" y="157" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_Accepter" bpmnElement="C_Accepter">
+        <dc:Bounds x="1400" y="181" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_Refuser" bpmnElement="C_Refuser">
+        <dc:Bounds x="1400" y="296" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_FinRefus" bpmnElement="C_FinRefus">
+        <dc:Bounds x="1630" y="315" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1604" y="351" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_TypeEntreprise" bpmnElement="C_TypeEntreprise" isMarkerVisible="true">
+        <dc:Bounds x="1685" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1671" y="245" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_RecevoirConvention" bpmnElement="C_RecevoirConvention">
+        <dc:Bounds x="1855" y="161" width="195" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_RetournerConvention" bpmnElement="C_RetournerConvention">
+        <dc:Bounds x="2100" y="161" width="195" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_RecevoirAttestation" bpmnElement="C_RecevoirAttestation">
+        <dc:Bounds x="3680" y="161" width="200" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_RetournerAttestation" bpmnElement="C_RetournerAttestation">
+        <dc:Bounds x="3965" y="161" width="200" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_Fin" bpmnElement="C_Fin">
+        <dc:Bounds x="4280" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4272" y="218" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_SON_EnvoyerForm" bpmnElement="C_SON_EnvoyerForm">
+        <dc:Bounds x="1855" y="298" width="195" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_SON_RecevoirForm" bpmnElement="C_SON_RecevoirForm">
+        <dc:Bounds x="2100" y="298" width="190" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_SON_EnvoyerConv" bpmnElement="C_SON_EnvoyerConv">
+        <dc:Bounds x="2350" y="298" width="200" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_SON_RecevoirDemAtt" bpmnElement="C_SON_RecevoirDemAtt">
+        <dc:Bounds x="3670" y="298" width="205" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_SON_RenvoyerAtt" bpmnElement="C_SON_RenvoyerAtt">
+        <dc:Bounds x="4220" y="298" width="210" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_C_SON_Fin" bpmnElement="C_SON_Fin">
+        <dc:Bounds x="4500" y="316" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4484" y="352" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_Start_C_Examiner" bpmnElement="SEQ_C_Start_C_Examiner">
+        <di:waypoint x="976" y="219" />
+        <di:waypoint x="1272" y="219" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_Decider_C_Accepter" bpmnElement="SEQ_C_Decider_C_Accepter">
+        <di:waypoint x="1322" y="219" />
+        <di:waypoint x="1400" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1352" y="195" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_Decider_C_Refuser" bpmnElement="SEQ_C_Decider_C_Refuser">
+        <di:waypoint x="1297" y="244" />
+        <di:waypoint x="1297" y="334" />
+        <di:waypoint x="1400" y="335" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1302" y="279" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_Accepter_C_TypeEntreprise" bpmnElement="SEQ_C_Accepter_C_TypeEntreprise">
+        <di:waypoint x="1575" y="220" />
+        <di:waypoint x="1685" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_Refuser_C_FinRefus" bpmnElement="SEQ_C_Refuser_C_FinRefus">
+        <di:waypoint x="1575" y="335" />
+        <di:waypoint x="1630" y="333" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_TypeEntreprise_C_RecevoirConvention" bpmnElement="SEQ_C_TypeEntreprise_C_RecevoirConvention">
+        <di:waypoint x="1735" y="220" />
+        <di:waypoint x="1760" y="220" />
+        <di:waypoint x="1760" y="200" />
+        <di:waypoint x="1855" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1765" y="200" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_TypeEntreprise_C_SON_EnvoyerForm" bpmnElement="SEQ_C_TypeEntreprise_C_SON_EnvoyerForm">
+        <di:waypoint x="1710" y="245" />
+        <di:waypoint x="1710" y="335.5" />
+        <di:waypoint x="1855" y="335.5" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1716" y="280" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_RecevoirConvention_C_RetournerConvention" bpmnElement="SEQ_C_RecevoirConvention_C_RetournerConvention">
+        <di:waypoint x="2050" y="200" />
+        <di:waypoint x="2100" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_RetournerConvention_C_Stage" bpmnElement="SEQ_C_RetournerConvention_C_Stage">
+        <di:waypoint x="2295" y="200" />
+        <di:waypoint x="3680" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_RecevoirAttestation_C_RetournerAttestation" bpmnElement="SEQ_C_RecevoirAttestation_C_RetournerAttestation">
+        <di:waypoint x="3880" y="200" />
+        <di:waypoint x="3965" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_RetournerAttestation_C_Fin" bpmnElement="SEQ_C_RetournerAttestation_C_Fin">
+        <di:waypoint x="4165" y="200" />
+        <di:waypoint x="4280" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_SON_EnvoyerForm_C_SON_RecevoirForm" bpmnElement="SEQ_C_SON_EnvoyerForm_C_SON_RecevoirForm">
+        <di:waypoint x="2050" y="335.5" />
+        <di:waypoint x="2100" y="335.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_SON_RecevoirForm_C_SON_EnvoyerConv" bpmnElement="SEQ_C_SON_RecevoirForm_C_SON_EnvoyerConv">
+        <di:waypoint x="2290" y="335.5" />
+        <di:waypoint x="2350" y="335.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_SON_EnvoyerConv_C_SON_Stage" bpmnElement="SEQ_C_SON_EnvoyerConv_C_SON_Stage">
+        <di:waypoint x="2550" y="336" />
+        <di:waypoint x="3670" y="336" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_SON_RecevoirDemAtt_C_SON_PreparerAtt" bpmnElement="SEQ_C_SON_RecevoirDemAtt_C_SON_PreparerAtt">
+        <di:waypoint x="3875" y="336" />
+        <di:waypoint x="4220" y="336" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_C_SON_RenvoyerAtt_C_SON_Fin" bpmnElement="SEQ_C_SON_RenvoyerAtt_C_SON_Fin">
+        <di:waypoint x="4430" y="335.5" />
+        <di:waypoint x="4500" y="334" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_Participant_Etudiant" bpmnElement="Participant_Etudiant" isHorizontal="true">
+        <dc:Bounds x="780" y="470" width="5650" height="310" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_Debut" bpmnElement="S_Debut">
+        <dc:Bounds x="915" y="540" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="889" y="576" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_Demander" bpmnElement="S_Demander">
+        <dc:Bounds x="1020" y="520" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_AttenteReponse" bpmnElement="S_AttenteReponse">
+        <dc:Bounds x="1255" y="534" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1250" y="496.5" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_Accord" bpmnElement="S_Accord">
+        <dc:Bounds x="1390" y="541" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1379" y="577" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_Refus" bpmnElement="S_Refus">
+        <dc:Bounds x="1400" y="687" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1446" y="698" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RechercherAutre" bpmnElement="S_RechercherAutre">
+        <dc:Bounds x="1045" y="679" width="180" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_TypeEntreprise" bpmnElement="S_TypeEntreprise" isMarkerVisible="true">
+        <dc:Bounds x="1615" y="534" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1641" y="584" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RemplirFormulaire" bpmnElement="S_RemplirFormulaire">
+        <dc:Bounds x="1735" y="520" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RecevoirConvention" bpmnElement="S_RecevoirConvention">
+        <dc:Bounds x="1950" y="520" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_EnvoyerConvention" bpmnElement="S_EnvoyerConvention">
+        <dc:Bounds x="2175" y="520" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RecevoirConventionSignee" bpmnElement="S_RecevoirConventionSignee">
+        <dc:Bounds x="2395" y="520" width="190" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_SON_RecevoirForm" bpmnElement="S_SON_RecevoirForm">
+        <dc:Bounds x="1735" y="672" width="185" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_SON_EnvoyerForm" bpmnElement="S_SON_EnvoyerForm">
+        <dc:Bounds x="2205" y="672" width="185" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_SON_RecevoirConv" bpmnElement="S_SON_RecevoirConv">
+        <dc:Bounds x="2440" y="672" width="185" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_EnvoyerRapport" bpmnElement="S_EnvoyerRapport">
+        <dc:Bounds x="3155" y="520" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RecevoirRapport" bpmnElement="S_RecevoirRapport">
+        <dc:Bounds x="3370" y="520" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_DeposerDossier" bpmnElement="S_DeposerDossier">
+        <dc:Bounds x="3580" y="520" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_TypeAttestation" bpmnElement="S_TypeAttestation" isMarkerVisible="true">
+        <dc:Bounds x="3790" y="534" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3776" y="584" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RecevoirAttestation" bpmnElement="S_RecevoirAttestation">
+        <dc:Bounds x="3910" y="520" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RemAttEntreprise" bpmnElement="S_RemAttEntreprise">
+        <dc:Bounds x="4115" y="520" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RecAttEntreprise" bpmnElement="S_RecAttEntreprise">
+        <dc:Bounds x="4345" y="520" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RemAttDoyen" bpmnElement="S_RemAttDoyen">
+        <dc:Bounds x="4555" y="520" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_RecAttFinale" bpmnElement="S_RecAttFinale">
+        <dc:Bounds x="4770" y="520" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_SON_DemAtt" bpmnElement="S_SON_DemAtt">
+        <dc:Bounds x="3900" y="672" width="180" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_SON_RecevoirAtt" bpmnElement="S_SON_RecevoirAtt">
+        <dc:Bounds x="4125" y="672" width="180" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_SON_NotifierUniv" bpmnElement="S_SON_NotifierUniv">
+        <dc:Bounds x="4350" y="672" width="180" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_JoinAttestation" bpmnElement="S_JoinAttestation" isMarkerVisible="true">
+        <dc:Bounds x="5045" y="534" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5044" y="584" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_GNiveau" bpmnElement="S_GNiveau" isMarkerVisible="true">
+        <dc:Bounds x="5135" y="534" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5116" y="497" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_Fin" bpmnElement="S_Fin">
+        <dc:Bounds x="5310" y="541" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5294" y="577" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_DeposerPaiement" bpmnElement="S_DeposerPaiement">
+        <dc:Bounds x="5540" y="672" width="225" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_FinPaiement" bpmnElement="S_FinPaiement">
+        <dc:Bounds x="5860" y="690" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5836" y="726" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_S_JoinConvention" bpmnElement="S_JoinConvention" isMarkerVisible="true">
+        <dc:Bounds x="2905" y="533" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2902" y="496" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ve1gtt_di" bpmnElement="Activity_1abq961">
+        <dc:Bounds x="2740" y="665" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_Debut_S_Demander" bpmnElement="SEQ_S_Debut_S_Demander">
+        <di:waypoint x="951" y="558" />
+        <di:waypoint x="1020" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RechercherAutre_S_Demander" bpmnElement="SEQ_S_RechercherAutre_S_Demander">
+        <di:waypoint x="1108" y="679" />
+        <di:waypoint x="1108" y="598" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_Demander_S_AttenteReponse" bpmnElement="SEQ_S_Demander_S_AttenteReponse">
+        <di:waypoint x="1195" y="559" />
+        <di:waypoint x="1255" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_AttenteReponse_S_Accord" bpmnElement="SEQ_S_AttenteReponse_S_Accord">
+        <di:waypoint x="1305" y="559" />
+        <di:waypoint x="1390" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_AttenteReponse_S_Refus" bpmnElement="SEQ_S_AttenteReponse_S_Refus">
+        <di:waypoint x="1280" y="584" />
+        <di:waypoint x="1280" y="706" />
+        <di:waypoint x="1400" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_Accord_S_TypeEntreprise" bpmnElement="SEQ_S_Accord_S_TypeEntreprise">
+        <di:waypoint x="1426" y="559" />
+        <di:waypoint x="1615" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_Refus_S_RechercherAutre" bpmnElement="SEQ_S_Refus_S_RechercherAutre">
+        <di:waypoint x="1418" y="723" />
+        <di:waypoint x="1418" y="790" />
+        <di:waypoint x="1135" y="790" />
+        <di:waypoint x="1135" y="754" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_TypeEntreprise_S_RemplirFormulaire" bpmnElement="SEQ_S_TypeEntreprise_S_RemplirFormulaire">
+        <di:waypoint x="1665" y="559" />
+        <di:waypoint x="1735" y="559" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1690" y="534" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_TypeEntreprise_S_SON_RecevoirForm" bpmnElement="SEQ_S_TypeEntreprise_S_SON_RecevoirForm">
+        <di:waypoint x="1640" y="584" />
+        <di:waypoint x="1640" y="709.5" />
+        <di:waypoint x="1735" y="709.5" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1646" y="637" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RemplirFormulaire_S_RecevoirConvention" bpmnElement="SEQ_S_RemplirFormulaire_S_RecevoirConvention">
+        <di:waypoint x="1910" y="559" />
+        <di:waypoint x="1950" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RecevoirConvention_S_EnvoyerConvention" bpmnElement="SEQ_S_RecevoirConvention_S_EnvoyerConvention">
+        <di:waypoint x="2125" y="559" />
+        <di:waypoint x="2175" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_EnvoyerConvention_S_RecevoirConventionSignee" bpmnElement="SEQ_S_EnvoyerConvention_S_RecevoirConventionSignee">
+        <di:waypoint x="2355" y="559" />
+        <di:waypoint x="2395" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RecevoirConventionSignee_S_JoinConvention" bpmnElement="SEQ_S_RecevoirConventionSignee_S_JoinConvention">
+        <di:waypoint x="2585" y="559" />
+        <di:waypoint x="2745" y="559" />
+        <di:waypoint x="2745" y="558" />
+        <di:waypoint x="2905" y="558" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_SON_RecevoirForm_S_SON_RemplirForm" bpmnElement="SEQ_S_SON_RecevoirForm_S_SON_RemplirForm">
+        <di:waypoint x="1920" y="710" />
+        <di:waypoint x="2205" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_SON_EnvoyerForm_S_SON_RecevoirConv" bpmnElement="SEQ_S_SON_EnvoyerForm_S_SON_RecevoirConv">
+        <di:waypoint x="2390" y="709.5" />
+        <di:waypoint x="2440" y="709.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0b4pavc_di" bpmnElement="Flow_0b4pavc">
+        <di:waypoint x="2625" y="710" />
+        <di:waypoint x="2740" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_JoinConvention_S_EffectuerStage" bpmnElement="SEQ_S_JoinConvention_S_EffectuerStage">
+        <di:waypoint x="2955" y="558" />
+        <di:waypoint x="3055" y="558" />
+        <di:waypoint x="3055" y="559" />
+        <di:waypoint x="3155" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_EnvoyerRapport_S_RecevoirRapport" bpmnElement="SEQ_S_EnvoyerRapport_S_RecevoirRapport">
+        <di:waypoint x="3330" y="559" />
+        <di:waypoint x="3370" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RecevoirRapport_S_DeposerDossier" bpmnElement="SEQ_S_RecevoirRapport_S_DeposerDossier">
+        <di:waypoint x="3545" y="559" />
+        <di:waypoint x="3580" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_DeposerDossier_S_TypeAttestation" bpmnElement="SEQ_S_DeposerDossier_S_TypeAttestation">
+        <di:waypoint x="3760" y="559" />
+        <di:waypoint x="3790" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_TypeAttestation_S_RecevoirAttestation" bpmnElement="SEQ_S_TypeAttestation_S_RecevoirAttestation">
+        <di:waypoint x="3840" y="559" />
+        <di:waypoint x="3910" y="559" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3865" y="534" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_TypeAttestation_S_SON_DemAtt" bpmnElement="SEQ_S_TypeAttestation_S_SON_DemAtt">
+        <di:waypoint x="3815" y="584" />
+        <di:waypoint x="3815" y="709.5" />
+        <di:waypoint x="3900" y="709.5" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3821" y="637" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RecevoirAttestation_S_RemAttEntreprise" bpmnElement="SEQ_S_RecevoirAttestation_S_RemAttEntreprise">
+        <di:waypoint x="4085" y="559" />
+        <di:waypoint x="4115" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RemAttEntreprise_S_RecAttEntreprise" bpmnElement="SEQ_S_RemAttEntreprise_S_RecAttEntreprise">
+        <di:waypoint x="4295" y="559" />
+        <di:waypoint x="4345" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RecAttEntreprise_S_RemAttDoyen" bpmnElement="SEQ_S_RecAttEntreprise_S_RemAttDoyen">
+        <di:waypoint x="4525" y="559" />
+        <di:waypoint x="4555" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RemAttDoyen_S_RecAttFinale" bpmnElement="SEQ_S_RemAttDoyen_S_RecAttFinale">
+        <di:waypoint x="4735" y="559" />
+        <di:waypoint x="4770" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_RecAttFinale_S_JoinAttestation" bpmnElement="SEQ_S_RecAttFinale_S_JoinAttestation">
+        <di:waypoint x="4950" y="559" />
+        <di:waypoint x="5045" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_SON_DemAtt_S_SON_RecevoirAtt" bpmnElement="SEQ_S_SON_DemAtt_S_SON_RecevoirAtt">
+        <di:waypoint x="4080" y="709.5" />
+        <di:waypoint x="4125" y="709.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_SON_RecevoirAtt_S_SON_NotifierUniv" bpmnElement="SEQ_S_SON_RecevoirAtt_S_SON_NotifierUniv">
+        <di:waypoint x="4305" y="709.5" />
+        <di:waypoint x="4350" y="709.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_SON_NotifierUniv_S_JoinAttestation" bpmnElement="SEQ_S_SON_NotifierUniv_S_JoinAttestation">
+        <di:waypoint x="4530" y="709.5" />
+        <di:waypoint x="5023" y="709.5" />
+        <di:waypoint x="5023" y="559" />
+        <di:waypoint x="5045" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_JoinAttestation_S_GNiveau" bpmnElement="SEQ_S_JoinAttestation_S_GNiveau">
+        <di:waypoint x="5095" y="559" />
+        <di:waypoint x="5135" y="559" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_GNiveau_S_Fin" bpmnElement="SEQ_S_GNiveau_S_Fin">
+        <di:waypoint x="5185" y="559" />
+        <di:waypoint x="5310" y="559" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5237" y="534" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_GNiveau_S_PreparerPaiement" bpmnElement="SEQ_S_GNiveau_S_PreparerPaiement">
+        <di:waypoint x="5160" y="584" />
+        <di:waypoint x="5160" y="709.5" />
+        <di:waypoint x="5370" y="710" />
+        <di:waypoint x="5540" y="710" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5166" y="637" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_SEQ_S_DeposerPaiement_S_FinPaiement" bpmnElement="SEQ_S_DeposerPaiement_S_FinPaiement">
+        <di:waypoint x="5765" y="709.5" />
+        <di:waypoint x="5860" y="708" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0hdmcuf_di" bpmnElement="Flow_0hdmcuf">
+        <di:waypoint x="2840" y="705" />
+        <di:waypoint x="2930" y="705" />
+        <di:waypoint x="2930" y="583" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_0lkqau2_di" bpmnElement="Participant_0lkqau2" isHorizontal="true">
+        <dc:Bounds x="160" y="860" width="8120" height="1114" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_02sh05s_di" bpmnElement="Lane_02sh05s" isHorizontal="true">
+        <dc:Bounds x="190" y="1505" width="8090" height="235" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1itsc6a_di" bpmnElement="Lane_1itsc6a" isHorizontal="true">
+        <dc:Bounds x="220" y="1505" width="8060" height="235" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_07z854z_di" bpmnElement="Lane_07z854z" isHorizontal="true">
+        <dc:Bounds x="190" y="1185" width="8090" height="320" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1jx83n6_di" bpmnElement="Lane_1jx83n6" isHorizontal="true">
+        <dc:Bounds x="220" y="1185" width="8060" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0y2152n_di" bpmnElement="Lane_0y2152n" isHorizontal="true">
+        <dc:Bounds x="190" y="1045" width="8090" height="140" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0wo8e1b_di" bpmnElement="Lane_0wo8e1b" isHorizontal="true">
+        <dc:Bounds x="220" y="1045" width="8060" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1ekl9ex_di" bpmnElement="Lane_1ekl9ex" isHorizontal="true">
+        <dc:Bounds x="190" y="860" width="8090" height="185" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0tj0uo6_di" bpmnElement="Lane_0tj0uo6" isHorizontal="true">
+        <dc:Bounds x="220" y="860" width="8060" height="185" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_184fvco_di" bpmnElement="Lane_184fvco" isHorizontal="true">
+        <dc:Bounds x="190" y="1740" width="8090" height="234" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1llaklr_di" bpmnElement="Lane_1llaklr" isHorizontal="true">
+        <dc:Bounds x="220" y="1740" width="8060" height="234" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_PAY_COMPTA_RECEVOIR" bpmnElement="PAY_COMPTA_RECEVOIR">
+        <dc:Bounds x="6224" y="1826" width="215" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_PAY_COMPTA_TRAITER" bpmnElement="PAY_COMPTA_TRAITER">
+        <dc:Bounds x="7279" y="1826" width="235" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_DoyenSigner" bpmnElement="U_DoyenSigner">
+        <dc:Bounds x="4599" y="1656" width="195" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_RenvoyerAttestation" bpmnElement="U_RenvoyerAttestation">
+        <dc:Bounds x="4892" y="1656" width="220" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Activity_1lr4zrl" bpmnElement="Activity_1lr4zrl">
+        <dc:Bounds x="4319" y="1646" width="175" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_PreparerConvention" bpmnElement="U_PreparerConvention">
+        <dc:Bounds x="512" y="1196" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Activity_1inhfbg" bpmnElement="Activity_1inhfbg">
+        <dc:Bounds x="1197" y="1196" width="170" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Activity_0rvr7dr" bpmnElement="Activity_0rvr7dr">
+        <dc:Bounds x="917" y="890" width="160" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Activity_1m9c9c6" bpmnElement="Activity_1m9c9c6">
+        <dc:Bounds x="3757" y="1197" width="220" height="78" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1yca8zw_di" bpmnElement="Activity_0r70kwh">
+        <dc:Bounds x="1452" y="889" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_PAY_RECEPTION_DOSSIER" bpmnElement="PAY_RECEPTION_DOSSIER">
+        <dc:Bounds x="5209" y="1196" width="215" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_PAY_TRANSMETTRE_COMPTA" bpmnElement="PAY_TRANSMETTRE_COMPTA">
+        <dc:Bounds x="5914" y="1196" width="220" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_RecevoirRapport" bpmnElement="U_RecevoirRapport">
+        <dc:Bounds x="2024" y="1066" width="185" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_Start" bpmnElement="U_Start">
+        <dc:Bounds x="232" y="1261" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="219" y="1297" width="62" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_RecevoirDossier" bpmnElement="U_RecevoirDossier">
+        <dc:Bounds x="2684" y="1284" width="185" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_RemettreAttestation" bpmnElement="U_RemettreAttestation">
+        <dc:Bounds x="4749" y="1254" width="215" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_G_Type_Entreprise" bpmnElement="G_Type_Entreprise" isMarkerVisible="true">
+        <dc:Bounds x="377" y="1254" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="363" y="1204" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SON_Recevoir_Convention" bpmnElement="SON_Recevoir_Convention">
+        <dc:Bounds x="489" y="1363" width="235" height="78" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_G_Rejoindre_Convention" bpmnElement="G_Rejoindre_Convention" isMarkerVisible="true">
+        <dc:Bounds x="1082" y="1254" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1068" y="1217" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_G_Type_Attestation" bpmnElement="G_Type_Attestation" isMarkerVisible="true">
+        <dc:Bounds x="3072" y="1254" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3058" y="1204" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SON_Demander_Attestation" bpmnElement="SON_Demander_Attestation">
+        <dc:Bounds x="3247" y="1363" width="220" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SON_Recevoir_Attestation" bpmnElement="SON_Recevoir_Attestation">
+        <dc:Bounds x="3532" y="1363" width="230" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_G_Rejoindre_Attestation" bpmnElement="G_Rejoindre_Attestation" isMarkerVisible="true">
+        <dc:Bounds x="4342" y="1284" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4245" y="1295" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1m65i0r" bpmnElement="Event_1ssttfi">
+        <dc:Bounds x="8199" y="1245" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="8177" y="1281" width="83" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_PAY_G_NIVEAU" bpmnElement="PAY_G_NIVEAU" isMarkerVisible="true">
+        <dc:Bounds x="5052" y="1254" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5041" y="1217" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_PAY_Fin_Autre_Niveau" bpmnElement="PAY_Fin_Autre_Niveau">
+        <dc:Bounds x="5179" y="1369" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5162" y="1405" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Activity_15abpy1" bpmnElement="Activity_15abpy1">
+        <dc:Bounds x="3482" y="1206" width="210" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_RemettreConvention" bpmnElement="U_RemettreConvention">
+        <dc:Bounds x="1687" y="1254" width="180" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15ias7x_di" bpmnElement="Activity_08ki9jt">
+        <dc:Bounds x="1457" y="1253" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_U_RetournerRapport" bpmnElement="U_RetournerRapport">
+        <dc:Bounds x="2564" y="1072" width="185" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_EDGE_PAY_F09" bpmnElement="PAY_F09">
+        <di:waypoint x="6134" y="1235" />
+        <di:waypoint x="6174" y="1235" />
+        <di:waypoint x="6174" y="1864" />
+        <di:waypoint x="6224" y="1864" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_EDGE_PAY_F10" bpmnElement="PAY_F10">
+        <di:waypoint x="6439" y="1865" />
+        <di:waypoint x="7279" y="1865" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_EDGE_PAY_F16" bpmnElement="PAY_F16">
+        <di:waypoint x="7514" y="1865" />
+        <di:waypoint x="7857" y="1865" />
+        <di:waypoint x="7857" y="1263" />
+        <di:waypoint x="8199" y="1263" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_043gkac" bpmnElement="Flow_043gkac">
+        <di:waypoint x="4494" y="1685" />
+        <di:waypoint x="4599" y="1685" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_UF14" bpmnElement="UF14">
+        <di:waypoint x="4794" y="1695" />
+        <di:waypoint x="4892" y="1695" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jmd8zl_di" bpmnElement="Flow_0jmd8zl">
+        <di:waypoint x="5032" y="1656" />
+        <di:waypoint x="5032" y="1279" />
+        <di:waypoint x="5052" y="1279" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_166qc26" bpmnElement="Flow_166qc26">
+        <di:waypoint x="4747" y="1325" />
+        <di:waypoint x="4407" y="1325" />
+        <di:waypoint x="4407" y="1646" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F01" bpmnElement="S_F01">
+        <di:waypoint x="427" y="1279" />
+        <di:waypoint x="470" y="1279" />
+        <di:waypoint x="470" y="1236" />
+        <di:waypoint x="512" y="1236" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="451" y="1247" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1mqft39_di" bpmnElement="Flow_1mqft39">
+        <di:waypoint x="692" y="1235" />
+        <di:waypoint x="887" y="1235" />
+        <di:waypoint x="887" y="1279" />
+        <di:waypoint x="1082" y="1279" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yls99o_di" bpmnElement="Flow_1yls99o">
+        <di:waypoint x="1132" y="1279" />
+        <di:waypoint x="1165" y="1279" />
+        <di:waypoint x="1165" y="1235" />
+        <di:waypoint x="1197" y="1235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1r2jdl6_di" bpmnElement="Flow_1r2jdl6">
+        <di:waypoint x="1282" y="1196" />
+        <di:waypoint x="1282" y="989" />
+        <di:waypoint x="997" y="989" />
+        <di:waypoint x="997" y="968" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_0x08j1v" bpmnElement="Flow_0x08j1v">
+        <di:waypoint x="1077" y="929" />
+        <di:waypoint x="1452" y="929" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_0e39gid" bpmnElement="Flow_0e39gid">
+        <di:waypoint x="3692" y="1245" />
+        <di:waypoint x="3725" y="1245" />
+        <di:waypoint x="3725" y="1236" />
+        <di:waypoint x="3757" y="1236" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02swlkf_di" bpmnElement="Flow_02swlkf">
+        <di:waypoint x="3977" y="1219" />
+        <di:waypoint x="4367" y="1219" />
+        <di:waypoint x="4367" y="1284" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0t7fscv_di" bpmnElement="Flow_0t7fscv">
+        <di:waypoint x="1502" y="969" />
+        <di:waypoint x="1502" y="1111" />
+        <di:waypoint x="1507" y="1111" />
+        <di:waypoint x="1507" y="1253" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_EDGE_PAY_F01" bpmnElement="PAY_F01">
+        <di:waypoint x="5102" y="1279" />
+        <di:waypoint x="5156" y="1279" />
+        <di:waypoint x="5156" y="1234" />
+        <di:waypoint x="5209" y="1234" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5113" y="1306" width="81" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0h4vdk4_di" bpmnElement="Flow_0h4vdk4">
+        <di:waypoint x="5424" y="1235" />
+        <di:waypoint x="5914" y="1235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1psq4dx_di" bpmnElement="Flow_1psq4dx">
+        <di:waypoint x="1867" y="1293" />
+        <di:waypoint x="1940" y="1293" />
+        <di:waypoint x="1940" y="1105" />
+        <di:waypoint x="2024" y="1105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_UF7" bpmnElement="UF7">
+        <di:waypoint x="2209" y="1111" />
+        <di:waypoint x="2564" y="1111" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_UF1" bpmnElement="UF1">
+        <di:waypoint x="268" y="1279" />
+        <di:waypoint x="377" y="1279" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_UF9" bpmnElement="UF9">
+        <di:waypoint x="2749" y="1111" />
+        <di:waypoint x="2777" y="1111" />
+        <di:waypoint x="2777" y="1284" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07espzl_di" bpmnElement="Flow_07espzl">
+        <di:waypoint x="2869" y="1323" />
+        <di:waypoint x="2971" y="1323" />
+        <di:waypoint x="2971" y="1279" />
+        <di:waypoint x="3072" y="1279" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0iwzswh_di" bpmnElement="Flow_0iwzswh">
+        <di:waypoint x="4392" y="1309" />
+        <di:waypoint x="4571" y="1309" />
+        <di:waypoint x="4571" y="1279" />
+        <di:waypoint x="4749" y="1279" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F02" bpmnElement="S_F02">
+        <di:waypoint x="402" y="1304" />
+        <di:waypoint x="402" y="1402" />
+        <di:waypoint x="489" y="1402" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="402" y="1303" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F05" bpmnElement="S_F05">
+        <di:waypoint x="724" y="1402" />
+        <di:waypoint x="1107" y="1402" />
+        <di:waypoint x="1107" y="1304" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F08" bpmnElement="S_F08">
+        <di:waypoint x="3122" y="1279" />
+        <di:waypoint x="3302" y="1279" />
+        <di:waypoint x="3302" y="1245" />
+        <di:waypoint x="3482" y="1245" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3295" y="1266" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F09" bpmnElement="S_F09">
+        <di:waypoint x="3097" y="1304" />
+        <di:waypoint x="3097" y="1402" />
+        <di:waypoint x="3247" y="1402" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3078" y="1343" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F10" bpmnElement="S_F10">
+        <di:waypoint x="3467" y="1402" />
+        <di:waypoint x="3532" y="1402" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_S_F11" bpmnElement="S_F11">
+        <di:waypoint x="3762" y="1402" />
+        <di:waypoint x="4367" y="1402" />
+        <di:waypoint x="4367" y="1334" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_EDGE_PAY_F02" bpmnElement="PAY_F02">
+        <di:waypoint x="5077" y="1304" />
+        <di:waypoint x="5077" y="1387" />
+        <di:waypoint x="5179" y="1387" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5082" y="1336" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jb2dqh_di" bpmnElement="Flow_0jb2dqh">
+        <di:waypoint x="1557" y="1293" />
+        <di:waypoint x="1687" y="1293" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF01" bpmnElement="MF01">
+        <di:waypoint x="1107.5" y="520" />
+        <di:waypoint x="1107.5" y="412" />
+        <di:waypoint x="958" y="412" />
+        <di:waypoint x="958" y="237" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1001" y="387" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF02" bpmnElement="MF02">
+        <di:waypoint x="1487.5" y="259" />
+        <di:waypoint x="1487.5" y="404" />
+        <di:waypoint x="1408" y="404" />
+        <di:waypoint x="1408" y="541" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1352" y="436" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF03" bpmnElement="MF03">
+        <di:waypoint x="1520" y="374" />
+        <di:waypoint x="1520" y="610" />
+        <di:waypoint x="1418" y="610" />
+        <di:waypoint x="1418" y="687" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1522" y="436" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF08" bpmnElement="MF08">
+        <di:waypoint x="2265" y="520" />
+        <di:waypoint x="2265" y="412" />
+        <di:waypoint x="1990" y="412" />
+        <di:waypoint x="1990" y="239" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2185" y="430" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF09" bpmnElement="MF09">
+        <di:waypoint x="2295" y="200" />
+        <di:waypoint x="2490" y="200" />
+        <di:waypoint x="2490" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2502" y="430" width="56" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_SON_01" bpmnElement="MF_SON_01">
+        <di:waypoint x="1952.5" y="373" />
+        <di:waypoint x="1952.5" y="409" />
+        <di:waypoint x="1827.5" y="409" />
+        <di:waypoint x="1827.5" y="672" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1825" y="430" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_SON_02" bpmnElement="MF_SON_02">
+        <di:waypoint x="2297.5" y="672" />
+        <di:waypoint x="2297.5" y="401" />
+        <di:waypoint x="2195" y="401" />
+        <di:waypoint x="2195" y="373" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2315" y="430" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_SON_03" bpmnElement="MF_SON_03">
+        <di:waypoint x="2450" y="373" />
+        <di:waypoint x="2450" y="672" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2385" y="392" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF14" bpmnElement="MF14">
+        <di:waypoint x="4205" y="520" />
+        <di:waypoint x="4205" y="412" />
+        <di:waypoint x="3850" y="412" />
+        <di:waypoint x="3850" y="239" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4117" y="430" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF15" bpmnElement="MF15">
+        <di:waypoint x="4065" y="239" />
+        <di:waypoint x="4065" y="404" />
+        <di:waypoint x="4435" y="404" />
+        <di:waypoint x="4435" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4446" y="436" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_U_01" bpmnElement="MF_U_01">
+        <di:waypoint x="4645" y="598" />
+        <di:waypoint x="4645" y="958" />
+        <di:waypoint x="3962" y="958" />
+        <di:waypoint x="3962" y="1197" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4649" y="794" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_SON_04" bpmnElement="MF_SON_04">
+        <di:waypoint x="3960" y="672" />
+        <di:waypoint x="3960" y="450" />
+        <di:waypoint x="3773" y="450" />
+        <di:waypoint x="3773" y="373" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3775" y="392" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_SON_05" bpmnElement="MF_SON_05">
+        <di:waypoint x="4325" y="373" />
+        <di:waypoint x="4325" y="409" />
+        <di:waypoint x="4215" y="409" />
+        <di:waypoint x="4215" y="672" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4235" y="430" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_SON_06" bpmnElement="MF_SON_06">
+        <di:waypoint x="4440" y="747" />
+        <di:waypoint x="4440" y="1115" />
+        <di:waypoint x="3757" y="1115" />
+        <di:waypoint x="3757" y="1364" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4375" y="794" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_MF_PAY_01" bpmnElement="MF_PAY_01">
+        <di:waypoint x="5653" y="747" />
+        <di:waypoint x="5653" y="834" />
+        <di:waypoint x="5317" y="834" />
+        <di:waypoint x="5317" y="1196" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5557" y="774" width="78" height="80" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_02_di" bpmnElement="MF_U_02">
+        <di:waypoint x="1860" y="598" />
+        <di:waypoint x="1860" y="822" />
+        <di:waypoint x="250" y="822" />
+        <di:waypoint x="250" y="1261" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="279" y="763" width="81" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_03_di" bpmnElement="MF_U_03">
+        <di:waypoint x="1777" y="1254" />
+        <di:waypoint x="1777" y="830" />
+        <di:waypoint x="2038" y="830" />
+        <di:waypoint x="2038" y="598" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2050" y="795" width="60" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_04_di" bpmnElement="MF_U_04">
+        <di:waypoint x="3243" y="598" />
+        <di:waypoint x="3242.5" y="817" />
+        <di:waypoint x="2117" y="817" />
+        <di:waypoint x="2117" y="1066" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3157" y="770" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_05_di" bpmnElement="MF_U_05">
+        <di:waypoint x="2657" y="1072" />
+        <di:waypoint x="2657" y="839" />
+        <di:waypoint x="3457.5" y="839" />
+        <di:waypoint x="3458" y="598" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3367" y="770" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_06_di" bpmnElement="MF_U_06">
+        <di:waypoint x="3670" y="598" />
+        <di:waypoint x="3670" y="824" />
+        <di:waypoint x="2827" y="824" />
+        <di:waypoint x="2827" y="1284" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3579" y="757" width="81" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_07_di" bpmnElement="MF_U_07">
+        <di:waypoint x="3587" y="1206" />
+        <di:waypoint x="3587" y="835" />
+        <di:waypoint x="4020" y="835" />
+        <di:waypoint x="4020" y="598" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3846" y="750" width="67" height="80" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_U_08_di" bpmnElement="MF_U_08">
+        <di:waypoint x="5002" y="1656" />
+        <di:waypoint x="5002" y="832" />
+        <di:waypoint x="4860" y="832" />
+        <di:waypoint x="4860" y="598" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4891" y="807" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fqzk3z_di" bpmnElement="Flow_0fqzk3z">
+        <di:waypoint x="2790" y="745" />
+        <di:waypoint x="2790" y="790" />
+        <di:waypoint x="692" y="790" />
+        <di:waypoint x="692" y="1363" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
