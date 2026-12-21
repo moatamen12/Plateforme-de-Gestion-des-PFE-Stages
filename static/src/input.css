@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Fichiers analysés pour générer les classes utilisées */
+@source "../../templates";
+@source "../../apps";
+@source "../js";

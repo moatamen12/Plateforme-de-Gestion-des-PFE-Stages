@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ PLATEFORME_NOM }}{% endblock %} · {{ PLATEFORME_NOM }}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full text-slate-800">
+  <div class="flex min-h-full">
+    {% if user.is_authenticated %}{% include "partials/sidebar.html" %}{% endif %}
+    <div class="flex flex-1 flex-col">
+      {% include "partials/topbar.html" %}
+      <main class="flex-1 p-6">
+        {% include "partials/messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="border-t border-slate-200 px-6 py-3 text-xs text-slate-500">
+        {{ PLATEFORME_ETABLISSEMENT }}
+      </footer>
+    </div>
+  </div>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

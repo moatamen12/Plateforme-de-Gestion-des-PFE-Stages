@@ -21,3 +21,13 @@ __pycache__/
 
 #DO NOt Upload 
 DNU/
+
+# Python env & Django
+.venv/
+venv/
+media/
+staticfiles/
+.pytest_cache/
+
+# Tailwind build output (generate with: npm run build:css)
+static/css/app.css
