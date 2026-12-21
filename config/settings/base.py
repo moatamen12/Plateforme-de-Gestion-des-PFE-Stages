@@ -48,9 +48,8 @@ LOCAL_APPS = [
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
-# Phase 1 : décommenter AVANT la toute première migration, une fois le modèle
-# accounts.Utilisateur créé. Ne jamais lancer `migrate` avant cette étape.
-# AUTH_USER_MODEL = "accounts.Utilisateur"
+# Modèle utilisateur personnalisé (doit exister avant la première migration).
+AUTH_USER_MODEL = "accounts.Utilisateur"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -121,6 +120,8 @@ LOGOUT_REDIRECT_URL = "login"
 # --- Internationalisation ---------------------------------------------------
 
 LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", "Français"), ("ar", "العربية")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Africa/Algiers"
 USE_I18N = True
 USE_TZ = True

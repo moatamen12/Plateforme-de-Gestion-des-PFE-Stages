@@ -4,3 +4,9 @@
 @source "../../templates";
 @source "../../apps";
 @source "../js";
+
+/* Arabe : police système lisible, interlignage un peu plus aéré */
+html[lang="ar"] body {
+  font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  line-height: 1.7;
+}

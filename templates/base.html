@@ -1,5 +1,5 @@
-{% load static %}<!DOCTYPE html>
-<html lang="fr" class="h-full bg-slate-50">
+{% load static i18n %}{% get_current_language as LANGUE %}{% get_current_language_bidi as RTL %}<!DOCTYPE html>
+<html lang="{{ LANGUE }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}" class="h-full bg-slate-50">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

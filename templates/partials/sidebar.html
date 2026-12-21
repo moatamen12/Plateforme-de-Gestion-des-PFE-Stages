@@ -1,12 +1,18 @@
-<aside class="hidden w-64 shrink-0 border-r border-slate-200 bg-white md:block">
-  <div class="px-5 py-4 text-lg font-semibold text-indigo-700">{{ PLATEFORME_NOM }}</div>
-  <nav class="space-y-1 px-3">
-    {% for libelle, url_name in menu %}
-      {% if url_name %}
-        <a href="{% url url_name %}" class="block rounded-md px-3 py-2 text-sm hover:bg-indigo-50 hover:text-indigo-700">{{ libelle }}</a>
-      {% else %}
-        <span class="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-slate-400" title="Bientôt disponible">{{ libelle }}</span>
-      {% endif %}
+{% load i18n %}<aside class="hidden w-64 shrink-0 border-e border-slate-200 bg-white md:block">
+  <a href="{% url 'dashboard:accueil' %}" class="block px-5 py-4 text-lg font-semibold text-indigo-700">{{ PLATEFORME_NOM }}</a>
+  <nav class="space-y-4 px-3 pb-6">
+    {% for titre, entrees in menu %}
+      <div>
+        {% if titre %}<p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{{ titre }}</p>{% endif %}
+        {% for entree in entrees %}
+          {% if entree.url %}
+            {% url entree.url as lien %}
+            <a href="{{ lien }}" class="block rounded-md px-3 py-1.5 text-sm {% if request.path == lien %}bg-indigo-50 font-medium text-indigo-700{% else %}hover:bg-slate-100{% endif %}">{{ entree.libelle_traduit }}</a>
+          {% else %}
+            <span class="block cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-slate-400" title="{% trans 'Bientôt disponible' %}">{{ entree.libelle_traduit }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
     {% endfor %}
   </nav>
 </aside>

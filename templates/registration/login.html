@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Connexion{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Connexion" %}{% endblock %}
 {% block content %}
 <div class="mx-auto mt-10 max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-  <h1 class="mb-4 text-xl font-semibold">Connexion</h1>
-  {% if form.errors %}<p class="mb-3 text-sm text-red-700">Identifiants incorrects.</p>{% endif %}
+  <h1 class="mb-4 text-xl font-semibold">{% trans "Connexion" %}</h1>
+  {% if form.errors %}<p class="mb-3 text-sm text-red-700">{% trans "Identifiants incorrects." %}</p>{% endif %}
   <form method="post" class="space-y-4">{% csrf_token %}
-    <div><label for="id_username" class="block text-sm font-medium">Email</label>
+    <div><label for="id_username" class="block text-sm font-medium">{% trans "Email" %}</label>
       <input type="text" name="username" id="id_username" required autofocus class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></div>
-    <div><label for="id_password" class="block text-sm font-medium">Mot de passe</label>
+    <div><label for="id_password" class="block text-sm font-medium">{% trans "Mot de passe" %}</label>
       <input type="password" name="password" id="id_password" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></div>
     <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit" class="w-full rounded-md bg-indigo-600 py-2 text-white hover:bg-indigo-700">Se connecter</button>
+    <button type="submit" class="w-full rounded-md bg-indigo-600 py-2 text-white hover:bg-indigo-700">{% trans "Se connecter" %}</button>
   </form>
-  <p class="mt-4 text-center text-sm"><a href="{% url 'password_reset' %}" class="text-indigo-700 hover:underline">Mot de passe oublié ?</a></p>
+  <p class="mt-4 text-center text-sm"><a href="{% url 'password_reset' %}" class="text-indigo-700 hover:underline">{% trans "Mot de passe oublié ?" %}</a></p>
 </div>
 {% endblock %}

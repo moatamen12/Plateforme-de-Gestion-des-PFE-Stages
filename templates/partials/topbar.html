@@ -1,13 +1,25 @@
+{% load i18n %}{% get_current_language as LANGUE %}
 <header class="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
   <a href="{% url 'dashboard:accueil' %}" class="font-semibold text-indigo-700 md:invisible">{{ PLATEFORME_NOM }}</a>
   <div class="flex items-center gap-4 text-sm">
+    {# Sélecteur de langue : POST vers set_language, retour sur la même page #}
+    <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if LANGUE == "fr" %}
+        <input type="hidden" name="language" value="ar">
+        <button type="submit" lang="ar" title="العربية" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">العربية</button>
+      {% else %}
+        <input type="hidden" name="language" value="fr">
+        <button type="submit" lang="fr" title="Français" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">Français</button>
+      {% endif %}
+    </form>
     {% if user.is_authenticated %}
       <span class="text-slate-600">{{ user.get_full_name|default:user.get_username }}</span>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">Déconnexion</button>
+        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">{% trans "Déconnexion" %}</button>
       </form>
     {% else %}
-      <a href="{% url 'login' %}" class="rounded-md bg-indigo-600 px-3 py-1 text-white hover:bg-indigo-700">Connexion</a>
+      <a href="{% url 'login' %}" class="rounded-md bg-indigo-600 px-3 py-1 text-white hover:bg-indigo-700">{% trans "Connexion" %}</a>
     {% endif %}
   </div>
 </header>

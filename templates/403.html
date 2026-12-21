@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Accès refusé{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Accès refusé" %}{% endblock %}
 {% block content %}
 <div class="mx-auto mt-16 max-w-md text-center">
   <p class="text-5xl font-bold text-indigo-600">403</p>
-  <h1 class="mt-2 text-xl font-semibold">Accès refusé</h1>
-  <a href="/" class="mt-6 inline-block text-indigo-700 hover:underline">Retour à l'accueil</a>
+  <h1 class="mt-2 text-xl font-semibold">{% trans "Accès refusé" %}</h1>
+  <a href="/" class="mt-6 inline-block text-indigo-700 hover:underline">{% trans "Retour à l'accueil" %}</a>
 </div>
 {% endblock %}

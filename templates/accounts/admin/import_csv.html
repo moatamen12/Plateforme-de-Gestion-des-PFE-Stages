@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Import CSV{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <h1 class="text-2xl font-bold">Import CSV des profils</h1>
+  <section class="rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <h2 class="mb-2 font-semibold">Format attendu</h2>
+    <p class="mb-2 text-slate-600">Une ligne d'en-tête avec ces colonnes. Un matricule déjà connu met le compte à jour ; sinon un compte est créé. Si une seule ligne est invalide, rien n'est importé.</p>
+    {% for type, cols in colonnes.items %}
+      <p class="mt-1"><span class="font-medium">{{ type|capfirst }} :</span> <code class="rounded bg-slate-100 px-1">{{ cols|join:";" }}</code>
+        — <a href="{% url 'accounts:modele_csv' type %}" class="text-indigo-700 hover:underline">télécharger le modèle</a></p>
+    {% endfor %}
+  </section>
+  <form method="post" enctype="multipart/form-data" class="rounded-lg border border-slate-200 bg-white p-5">{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">Importer</button>
+  </form>
+  {% if resultat %}
+    {% if resultat.ok %}
+      <section class="rounded-lg border border-green-200 bg-green-50 p-5 text-sm text-green-900">
+        <p class="font-semibold">{{ resultat.crees|length }} compte(s) créé(s), {{ resultat.mis_a_jour|length }} mis à jour.</p>
+        <ul class="mt-2 list-disc ps-5">{% for c in resultat.crees %}<li>{{ c.nom_complet }} — {{ c.email }}</li>{% endfor %}</ul>
+      </section>
+    {% else %}
+      <section class="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-900">
+        <p class="mb-2 font-semibold">Import refusé : corrigez le fichier puis réessayez.</p>
+        <ul class="list-disc ps-5">{% for ligne, msg in resultat.erreurs %}<li>{% if ligne %}Ligne {{ ligne }} : {% endif %}{{ msg }}</li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

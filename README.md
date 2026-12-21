@@ -26,12 +26,66 @@ mysql -u root -p -e "CREATE DATABASE pfe_stages CHARACTER SET utf8mb4 COLLATE ut
 npm install
 npm run build:css                 # ou : npm run watch:css pendant le développement
 
-# 5. Lancer
-python manage.py runserver
+# 5. Tables + rôles/permissions + données de démo
+python manage.py migrate
+python manage.py seed_demo        # facultatif : un compte par rôle
+
+# 6. Lancer
+python manage.py runserver        # http://127.0.0.1:8000
 ```
 
-> ⚠️ **Ne pas lancer `migrate` avant la phase 1.** Le modèle utilisateur personnalisé
-> (`AUTH_USER_MODEL = "accounts.Utilisateur"`) doit exister avant la toute première migration.
+### Comptes de démonstration (`seed_demo`, mot de passe `demo1234`)
+
+| Email | Rôle |
+|---|---|
+| admin@pfe.local | Administrateur (+ accès /admin/) |
+| doyen@pfe.local · vicedoyen@pfe.local | Doyen · Vice-doyen |
+| chef.mi@pfe.local | Chef du département MI |
+| resp.isi@pfe.local | Responsable de la filière M2-ISI |
+| enseignant1@pfe.local · enseignant2@pfe.local | Enseignants |
+| etudiant1@pfe.local … etudiant4@pfe.local | Étudiants M2-ISI (moyennes et rangs remplis) |
+| stages@ · biblio@ · compta@ · scolarite@ · incubateur@ · entreprise@pfe.local | Services, incubateur, SONATRACH |
+
+Sans données de démo : `python manage.py createsuperuser` crée un compte technique avec tous les droits.
+
+## Comptes et habilitations (RBAC)
+
+- Connexion par **email**. Un compte créé dans la console reçoit un **lien d'activation** par email
+  pour choisir son mot de passe (en dev, l'email s'affiche dans le terminal du `runserver`).
+- Un utilisateur détient des **rôles** (`AttributionRole`), chacun sur une **portée** :
+  Faculté, un Département (et ses filières) ou une Filière, pendant une période.
+- Chaque rôle accorde des **permissions** (`profils.gerer`, `audit.consulter`…), modifiables dans
+  *Administration → Rôles & permissions*. Le catalogue est dans
+  [apps/accounts/catalogue.py](apps/accounts/catalogue.py) : chaque phase y ajoute les siennes.
+- Dans le code d'une vue :
+
+```python
+from apps.accounts.permissions import permission_requise
+
+@permission_requise("sujet.publier")              # sinon 403 (ou connexion si anonyme)
+def publier(request, pk):
+    sujet = ...
+    if not request.user.a_droit("sujet.publier", sujet.filiere):   # contrôle de portée
+        raise PermissionDenied
+```
+
+- Les actions sensibles sont tracées dans le **journal d'audit** (ajout seul) :
+  `from apps.core.audit import journaliser`.
+
+## Langues (français / arabe)
+
+Le bouton **العربية / Français** de la barre supérieure change la langue (cookie `django_language`)
+et passe l'interface en **RTL** pour l'arabe. Les textes sont en français dans le code
+(`{% trans "…" %}`) ; les traductions arabes sont dans [locale/ar/LC_MESSAGES/django.po](locale/ar/LC_MESSAGES/django.po).
+
+Pour traduire un nouvel écran :
+1. Dans le template : `{% load i18n %}` puis `{% trans "Texte" %}` (en Python : `gettext_lazy`).
+2. `python manage.py makemessages -l ar --no-obsolete -i .venv -i node_modules`
+3. Renseigner les `msgstr` dans `django.po`.
+4. `python manage.py compilemessages -l ar` (le fichier `django.mo` est versionné).
+
+Utiliser les classes Tailwind logiques pour que le RTL fonctionne : `ms-/me-`, `ps-/pe-`,
+`text-start/text-end`, `border-s/border-e` (et non `ml-/mr-/pl-/pr-/text-left/text-right`).
 
 ## Tests
 
@@ -62,8 +116,8 @@ templates/  static/  database/ (schéma SQL de référence)
 | Phase | Contenu | État |
 |---|---|---|
 | 0 | Socle : settings, apps, Tailwind, layout, tests | ✅ |
-| 1 | Comptes et RBAC | ⏳ |
-| 2 | Circuit PFE classique (sujets, binômes, vœux, affectation par mérite) | |
+| 1 | Comptes et RBAC | ✅ |
+| 2 | Circuit PFE classique (sujets, binômes, vœux, affectation par mérite) | ⏳ |
 | 3 | Circuit Startup (idée, encadrant, incubateur) | |
 | 4 | Stages (demande, convention, indemnisation, attestation) | |
 | 5 | Suivi, messagerie, archivage, notifications | |

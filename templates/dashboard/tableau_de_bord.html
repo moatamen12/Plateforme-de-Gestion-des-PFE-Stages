@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Tableau de bord" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">{% blocktrans with nom=user.get_short_name %}Bonjour {{ nom }}{% endblocktrans %}</h1>
+<p class="mt-1 text-slate-600">
+  {% for a in attributions %}<span class="me-1 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{{ a.role }} · {{ a.libelle_portee }}</span>{% empty %}{% trans "Aucun rôle actif : contactez l'administrateur." %}{% endfor %}
+</p>
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for titre, entrees in menu %}{% if titre %}
+    <section class="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 class="mb-2 font-semibold text-slate-800">{{ titre }}</h2>
+      <ul class="space-y-1 text-sm">
+        {% for entree in entrees %}
+          <li>{% if entree.url %}<a href="{% url entree.url %}" class="text-indigo-700 hover:underline">{{ entree.libelle_traduit }}</a>{% else %}<span class="text-slate-400">{{ entree.libelle_traduit }} <em class="text-xs">({% trans "bientôt" %})</em></span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}{% endfor %}
+</div>
+{% endblock %}

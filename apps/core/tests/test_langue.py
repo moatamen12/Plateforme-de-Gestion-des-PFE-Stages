@@ -1,0 +1,40 @@
+import pytest
+from django.urls import reverse
+
+pytestmark = pytest.mark.django_db
+
+
+def test_francais_par_defaut(client):
+    page = client.get(reverse("login")).content.decode()
+    assert 'lang="fr"' in page and 'dir="ltr"' in page
+    assert "Se connecter" in page and "العربية" in page  # bouton vers l'arabe
+
+
+def test_bouton_bascule_en_arabe_rtl_puis_retour(client):
+    r = client.post(reverse("set_language"), {"language": "ar", "next": reverse("login")})
+    assert r.status_code == 302 and r.url == reverse("login")
+    page = client.get(reverse("login")).content.decode()
+    assert 'lang="ar"' in page and 'dir="rtl"' in page
+    assert "دخول" in page and "Se connecter" not in page
+    assert "Français" in page  # le bouton propose maintenant le français
+
+    client.post(reverse("set_language"), {"language": "fr", "next": reverse("login")})
+    assert 'dir="ltr"' in client.get(reverse("login")).content.decode()
+
+
+def test_menu_et_roles_traduits(client, admin_plateforme):
+    from apps.accounts.tests.factories import MOT_DE_PASSE
+    client.login(username=admin_plateforme.email, password=MOT_DE_PASSE)
+    client.post(reverse("set_language"), {"language": "ar", "next": "/"})
+    page = client.get(reverse("dashboard:accueil")).content.decode()
+    assert "لوحة القيادة" in page and "سجل التدقيق" in page and "الإدارة" in page
+
+
+def test_langue_externe_ignoree(client):
+    client.post(reverse("set_language"), {"language": "de", "next": "/"})
+    assert 'lang="fr"' in client.get(reverse("login")).content.decode()
+
+
+def test_redirection_externe_refusee(client):
+    r = client.post(reverse("set_language"), {"language": "ar", "next": "https://evil.example/"})
+    assert r.url == "/"

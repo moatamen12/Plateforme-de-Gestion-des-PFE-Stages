@@ -1,0 +1,13 @@
+Bonjour {{ user.nom_complet }},
+
+Un compte a été créé pour vous sur {{ plateforme }}.
+
+Identifiant : {{ user.email }}
+
+Pour choisir votre mot de passe et activer votre compte, ouvrez ce lien :
+{{ lien }}
+
+Ce lien ne peut servir qu'une fois et expire au bout de quelques jours.
+Si vous n'attendiez pas ce message, ignorez-le.
+
+— {{ plateforme }}
