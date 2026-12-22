@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Grilles d'évaluation{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Grilles d'évaluation</h1>
+  <p class="page-subtitle">Le jury note avec la grille validée la plus récente du type et de l'année du projet.</p></div></div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card overflow-hidden lg:col-span-2">
+    {% if grilles %}
+      <ul class="divide-y divide-slate-100">
+        {% for g in grilles %}
+          <li><a href="{% url 'soutenances:grille' g.pk %}" class="group flex flex-wrap items-center gap-4 px-5 py-4 hover:bg-slate-50">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {% if g.type == 'STARTUP' %}bg-violet-50 text-violet-700{% else %}bg-brand-50 text-brand-700{% endif %}">{% icone "scale" %}</span>
+            <div class="min-w-0 flex-1"><p class="font-medium text-slate-900 group-hover:text-brand-700">{{ g.libelle }}</p><p class="text-sm text-slate-500">{{ g.get_type_display }} · {{ g.annee }} · {{ g.nb_criteres }} critère{{ g.nb_criteres|pluralize }}</p></div>
+            {% if g.validee %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}Validée</span>{% else %}<span class="badge badge-warning">{% icone "pencil-square" "h-3.5 w-3.5" %}Brouillon</span>{% endif %}
+          </a></li>
+        {% endfor %}
+      </ul>
+    {% else %}{% include "partials/etat_vide.html" with icone="scale" titre="Aucune grille" texte="Créez la grille des PFE classiques et celle des PFE Startup." %}{% endif %}
+  </section>
+  <form method="post" class="card self-start" novalidate>{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">Nouvelle grille</h2></div>
+    <div class="card-body">{% include "partials/form_fields.html" %}</div>
+    <div class="card-footer"><button class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Créer</button></div>
+  </form>
+</div>
+{% endblock %}

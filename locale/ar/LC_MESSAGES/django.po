@@ -2298,3 +2298,387 @@ msgstr ""
 #: .\templates\registration\password_reset_form.html:10
 msgid "Envoyer le lien"
 msgstr "إرسال الرابط"
+
+#: apps\core\audit.py:112
+msgid "Salle enregistrée"
+msgstr "تم تسجيل القاعة"
+
+#: apps\core\audit.py:113
+msgid "Session de soutenance créée"
+msgstr "تم إنشاء دورة المناقشات"
+
+#: apps\core\audit.py:114
+msgid "Session de soutenance modifiée"
+msgstr "تم تعديل دورة المناقشات"
+
+#: apps\core\audit.py:115
+msgid "Session de soutenance clôturée"
+msgstr "تم إغلاق دورة المناقشات"
+
+#: apps\core\audit.py:116
+msgid "Jury constitué"
+msgstr "تم تشكيل لجنة المناقشة"
+
+#: apps\core\audit.py:117
+msgid "Jury modifié"
+msgstr "تم تعديل لجنة المناقشة"
+
+#: apps\core\audit.py:118
+msgid "Jury approuvé"
+msgstr "تمت المصادقة على لجنة المناقشة"
+
+#: apps\core\audit.py:119
+msgid "Soutenance planifiée"
+msgstr "تمت برمجة المناقشة"
+
+#: apps\core\audit.py:120
+msgid "Soutenance reportée"
+msgstr "تم تأجيل المناقشة"
+
+#: apps\core\audit.py:121
+msgid "Soutenance annulée"
+msgstr "تم إلغاء المناقشة"
+
+#: apps\core\audit.py:122
+msgid "Soutenance tenue"
+msgstr "جرت المناقشة"
+
+#: apps\core\audit.py:123
+msgid "Soutenance non tenue (binôme absent)"
+msgstr "لم تجر المناقشة (غياب الثنائي)"
+
+#: apps\core\audit.py:124
+msgid "Évaluateur BP/BMC désigné"
+msgstr "تم تعيين مقيّم مخطط الأعمال (BP/BMC)"
+
+#: apps\core\audit.py:125
+msgid "Note BP/BMC transmise au jury"
+msgstr "أُرسلت علامة BP/BMC إلى اللجنة"
+
+#: apps\core\audit.py:126
+msgid "Planning des soutenances publié"
+msgstr "تم نشر برنامج المناقشات"
+
+#: apps\core\audit.py:127
+msgid "Grille d'évaluation modifiée"
+msgstr "تم تعديل شبكة التقييم"
+
+#: apps\core\audit.py:128
+msgid "Grille d'évaluation validée"
+msgstr "تم اعتماد شبكة التقييم"
+
+#: apps\core\audit.py:129
+msgid "Évaluation enregistrée"
+msgstr "تم حفظ التقييم"
+
+#: apps\core\audit.py:130
+msgid "Évaluation validée"
+msgstr "تم اعتماد التقييم"
+
+#: apps\core\audit.py:131
+msgid "Délibération et procès-verbal"
+msgstr "المداولات والمحضر"
+
+#: apps\core\audit.py:132
+msgid "Résultats publiés"
+msgstr "تم نشر النتائج"
+
+#: apps\core\context_processors.py:23
+msgid "Étudiant (soutenance)"
+msgstr "طالب (المناقشة)"
+
+#: apps\core\navigation.py:33 templates\suivi\archives.html:3
+#: templates\suivi\archives.html:6
+msgid "Bibliothèque des PFE"
+msgstr "مكتبة مشاريع التخرج"
+
+#: apps\core\navigation.py:42 templates\stages\etudiant\offres.html:3
+#: templates\stages\etudiant\offres.html:7
+msgid "Offres de stage"
+msgstr "عروض التربص"
+
+#: apps\core\navigation.py:45 templates\soutenances\ma_soutenance.html:3
+#: templates\soutenances\ma_soutenance.html:6
+msgid "Ma soutenance"
+msgstr "مناقشتي"
+
+#: apps\core\navigation.py:50 templates\suivi\dossier.html:7
+msgid "Projets encadrés"
+msgstr "المشاريع المؤطَّرة"
+
+#: apps\core\navigation.py:52
+msgid "Stagiaires encadrés"
+msgstr "المتربصون المؤطَّرون"
+
+#: apps\core\navigation.py:59 apps\core\navigation.py:66
+#: templates\suivi\dossier.html:7
+msgid "Suivi des projets"
+msgstr "متابعة المشاريع"
+
+#: apps\core\navigation.py:68 apps\core\navigation.py:76
+msgid "Jurys à approuver"
+msgstr "لجان في انتظار المصادقة"
+
+#: apps\core\navigation.py:70 apps\core\navigation.py:77
+msgid "Grilles d'évaluation"
+msgstr "شبكات التقييم"
+
+#: apps\core\navigation.py:86
+msgid "Conventions & attestations"
+msgstr "الاتفاقيات والشهادات"
+
+#: apps\core\navigation.py:88
+msgid "Entreprises"
+msgstr "المؤسسات"
+
+#: apps\core\navigation.py:92
+msgid "Soutenances Startup"
+msgstr "مناقشات المشاريع الناشئة"
+
+#: apps\soutenances\models.py:26
+msgid "Président"
+msgstr "رئيس"
+
+#: apps\soutenances\models.py:27
+msgid "Rapporteur"
+msgstr "مقرر"
+
+#: apps\soutenances\models.py:28
+msgid "Examinateur"
+msgstr "ممتحن"
+
+#: apps\soutenances\models.py:29
+msgid "Invité"
+msgstr "مدعو"
+
+#: apps\soutenances\models.py:33 apps\suivi\models.py:53
+msgid "Planifiée"
+msgstr "مبرمجة"
+
+#: apps\soutenances\models.py:34
+msgid "Reportée"
+msgstr "مؤجلة"
+
+#: apps\soutenances\models.py:35 apps\suivi\models.py:54
+msgid "Tenue"
+msgstr "جرت"
+
+#: apps\soutenances\models.py:43
+msgid "Critère"
+msgstr "معيار"
+
+#: apps\soutenances\models.py:44
+msgid "Groupe de critères"
+msgstr "مجموعة معايير"
+
+#: apps\soutenances\taches.py:34
+#, python-format
+msgid "Soutenance le %(date)s à %(heure)s, salle %(salle)s"
+msgstr "المناقشة يوم %(date)s على الساعة %(heure)s، القاعة %(salle)s"
+
+#: apps\soutenances\taches.py:41
+msgid "Rapport corrigé à déposer après la soutenance"
+msgstr "يجب إيداع التقرير المصحح بعد المناقشة"
+
+#: apps\suivi\models.py:40
+msgid "À déposer"
+msgstr "في انتظار الإيداع"
+
+#: apps\suivi\models.py:41
+msgid "Déposé — en relecture"
+msgstr "تم الإيداع — قيد المراجعة"
+
+#: apps\suivi\forms.py:44 templates\soutenances\ma_soutenance.html:48
+msgid "Date"
+msgstr "التاريخ"
+
+#: templates\soutenances\ma_soutenance.html:11
+msgid "Aucun projet"
+msgstr "لا يوجد مشروع"
+
+#: templates\soutenances\ma_soutenance.html:11
+msgid ""
+"La soutenance concerne votre PFE : elle apparaît ici une fois votre sujet "
+"affecté et votre projet terminé."
+msgstr ""
+"تخص المناقشة مشروع تخرجك، وستظهر هنا بعد إسناد الموضوع وإنهاء المشروع."
+
+#: templates\soutenances\ma_soutenance.html:17
+msgid "Votre résultat"
+msgstr "نتيجتك"
+
+#: templates\soutenances\ma_soutenance.html:19
+#: templates\stages\etudiant\mon_stage.html:106
+msgid "Mention"
+msgstr "التقدير"
+
+#: templates\soutenances\ma_soutenance.html:20
+msgid "Publié le"
+msgstr "تاريخ النشر"
+
+#: templates\soutenances\ma_soutenance.html:29
+#, python-format
+msgid "Le jury demande des corrections du rapport avant le %(date)s"
+msgstr "تطلب اللجنة تصحيح التقرير قبل %(date)s"
+
+#: templates\soutenances\ma_soutenance.html:31
+msgid "Déposer le rapport corrigé"
+msgstr "إيداع التقرير المصحح"
+
+#: templates\soutenances\ma_soutenance.html:31
+msgid "Voir le rapport"
+msgstr "عرض التقرير"
+
+#: templates\soutenances\ma_soutenance.html:39
+msgid "Votre soutenance n'a pas eu lieu"
+msgstr "لم تجر مناقشتك"
+
+#: templates\soutenances\ma_soutenance.html:41
+msgid ""
+"Vous serez notifiés dès qu'un nouveau créneau sera fixé. Contactez votre "
+"responsable de filière pour toute question."
+msgstr "سيصلك إشعار فور تحديد موعد جديد. تواصل مع مسؤول التخصص لأي استفسار."
+
+#: templates\soutenances\ma_soutenance.html:46
+msgid "Votre créneau"
+msgstr "موعد مناقشتك"
+
+#: templates\soutenances\ma_soutenance.html:49
+msgid "Horaire"
+msgstr "التوقيت"
+
+#: templates\soutenances\ma_soutenance.html:50
+#: templates\soutenances\partials\carte_dossier.html:7
+msgid "Salle"
+msgstr "القاعة"
+
+#: templates\soutenances\ma_soutenance.html:54
+msgid ""
+"Présentez-vous en binôme quinze minutes avant l'heure, avec votre "
+"présentation."
+msgstr "احضر مع زميلك قبل الموعد بخمس عشرة دقيقة، مع عرضك التقديمي."
+
+#: templates\soutenances\ma_soutenance.html:55
+#: templates\soutenances\ma_soutenance.html:74
+msgid "Votre rapport final :"
+msgstr "تقريرك النهائي:"
+
+#: templates\soutenances\ma_soutenance.html:55
+#: templates\soutenances\ma_soutenance.html:74
+msgid "Ouvrir"
+msgstr "فتح"
+
+#: templates\soutenances\ma_soutenance.html:56
+msgid "Votre soutenance est terminée et votre note est publiée."
+msgstr "انتهت مناقشتك ونُشرت علامتك."
+
+#: templates\soutenances\ma_soutenance.html:57
+msgid ""
+"Votre soutenance est terminée. Votre note apparaîtra ici dès sa publication "
+"par le chef de département."
+msgstr "انتهت مناقشتك. ستظهر علامتك هنا فور نشرها من طرف رئيس القسم."
+
+#: templates\soutenances\ma_soutenance.html:61
+msgid "Votre jury"
+msgstr "لجنة المناقشة"
+
+#: templates\soutenances\ma_soutenance.html:72
+msgid "Soutenance pas encore planifiée"
+msgstr "لم تُبرمج المناقشة بعد"
+
+#: templates\soutenances\ma_soutenance.html:72
+msgid ""
+"La date, la salle et le jury s'affichent ici dès la publication du planning."
+" Vous recevrez une notification."
+msgstr ""
+"سيظهر هنا التاريخ والقاعة واللجنة فور نشر البرنامج، وسيصلك إشعار بذلك."
+
+#: templates\soutenances\partials\carte_dossier.html:9
+msgid "Voir la soutenance"
+msgstr "عرض المناقشة"
+
+#: .\apps\soutenances\models.py
+msgid "Très bien"
+msgstr "جيد جدًا"
+
+#: .\apps\soutenances\models.py
+msgid "Bien"
+msgstr "جيد"
+
+#: .\apps\soutenances\models.py
+msgid "Assez bien"
+msgstr "قريب من الجيد"
+
+#: .\apps\soutenances\models.py
+msgid "Passable"
+msgstr "مقبول"
+
+#: .\apps\soutenances\models.py
+msgid "Insuffisant"
+msgstr "غير كاف"
+
+#: .\apps\soutenances\taches.py
+#, python-format
+msgid "%(n)d soutenance à évaluer"
+msgid_plural "%(n)d soutenances à évaluer"
+msgstr[0] "%(n)d مناقشة للتقييم"
+msgstr[1] "مناقشة واحدة للتقييم"
+msgstr[2] "مناقشتان للتقييم"
+msgstr[3] "%(n)d مناقشات للتقييم"
+msgstr[4] "%(n)d مناقشة للتقييم"
+msgstr[5] "%(n)d مناقشة للتقييم"
+
+#: .\apps\soutenances\taches.py
+#, python-format
+msgid "%(n)d délibération possible"
+msgid_plural "%(n)d délibérations possibles"
+msgstr[0] "%(n)d مداولة ممكنة"
+msgstr[1] "مداولة واحدة ممكنة"
+msgstr[2] "مداولتان ممكنتان"
+msgstr[3] "%(n)d مداولات ممكنة"
+msgstr[4] "%(n)d مداولة ممكنة"
+msgstr[5] "%(n)d مداولة ممكنة"
+
+#: .\apps\soutenances\taches.py
+#, python-format
+msgid "%(n)d jury à approuver"
+msgid_plural "%(n)d jurys à approuver"
+msgstr[0] "%(n)d لجنة للمصادقة"
+msgstr[1] "لجنة واحدة للمصادقة"
+msgstr[2] "لجنتان للمصادقة"
+msgstr[3] "%(n)d لجان للمصادقة"
+msgstr[4] "%(n)d لجنة للمصادقة"
+msgstr[5] "%(n)d لجنة للمصادقة"
+
+#: .\apps\soutenances\taches.py
+#, python-format
+msgid "%(n)d résultat à publier"
+msgid_plural "%(n)d résultats à publier"
+msgstr[0] "%(n)d نتيجة للنشر"
+msgstr[1] "نتيجة واحدة للنشر"
+msgstr[2] "نتيجتان للنشر"
+msgstr[3] "%(n)d نتائج للنشر"
+msgstr[4] "%(n)d نتيجة للنشر"
+msgstr[5] "%(n)d نتيجة للنشر"
+
+#: .\apps\soutenances\taches.py
+#, python-format
+msgid "%(n)d évaluateur BP/BMC à désigner"
+msgid_plural "%(n)d évaluateurs BP/BMC à désigner"
+msgstr[0] "%(n)d مقيّم BP/BMC للتعيين"
+msgstr[1] "مقيّم BP/BMC واحد للتعيين"
+msgstr[2] "مقيّمان BP/BMC للتعيين"
+msgstr[3] "%(n)d مقيّمين BP/BMC للتعيين"
+msgstr[4] "%(n)d مقيّم BP/BMC للتعيين"
+msgstr[5] "%(n)d مقيّم BP/BMC للتعيين"
+
+#: .\apps\soutenances\taches.py
+#, python-format
+msgid "%(n)d note BP/BMC à transmettre"
+msgid_plural "%(n)d notes BP/BMC à transmettre"
+msgstr[0] "%(n)d علامة BP/BMC للإرسال"
+msgstr[1] "علامة BP/BMC واحدة للإرسال"
+msgstr[2] "علامتان BP/BMC للإرسال"
+msgstr[3] "%(n)d علامات BP/BMC للإرسال"
+msgstr[4] "%(n)d علامة BP/BMC للإرسال"
+msgstr[5] "%(n)d علامة BP/BMC للإرسال"

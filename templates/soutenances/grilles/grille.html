@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ grille.libelle }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'soutenances:grilles' %}">Grilles d'évaluation</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="truncate text-slate-700">{{ grille.libelle }}</span></nav>
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap gap-2">{% if grille.validee %}<span class="badge badge-success">{% icone "lock-closed" "h-3.5 w-3.5" %}Validée</span>{% else %}<span class="badge badge-warning">{% icone "pencil-square" "h-3.5 w-3.5" %}Brouillon</span>{% endif %}<span class="badge badge-neutral">{{ grille.get_type_display }}</span></div>
+    <h1 class="page-title mt-2">{{ grille.libelle }}</h1><p class="page-subtitle">Année universitaire {{ grille.annee }}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="{% url 'soutenances:action_grille' grille.pk 'dupliquer' %}">{% csrf_token %}<button class="btn btn-secondary">{% icone "document-duplicate" "h-4 w-4" %}Dupliquer</button></form>
+    {% if not grille.validee %}
+      <form method="post" action="{% url 'soutenances:action_grille' grille.pk 'supprimer' %}" data-confirmer="Supprimer cette grille et tous ses critères ?" data-confirmer-bouton="Supprimer">{% csrf_token %}<button class="btn btn-danger-soft">{% icone "trash" "h-4 w-4" %}Supprimer</button></form>
+      <form method="post" action="{% url 'soutenances:action_grille' grille.pk 'valider' %}" data-confirmer="Valider la grille ? Elle ne pourra plus être modifiée et servira aux prochains jurys." data-confirmer-bouton="Valider">{% csrf_token %}<button class="btn btn-primary" {% if anomalies %}disabled{% endif %}>{% icone "check" "h-4 w-4" %}Valider la grille</button></form>
+    {% endif %}
+  </div>
+</div>
+{% if anomalies %}
+  <div class="mb-6 flex gap-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">{% icone "exclamation-triangle" "h-5 w-5 shrink-0 text-amber-500" %}<div><p class="font-medium">À corriger avant validation</p><ul class="mt-1 space-y-0.5">{% for a in anomalies %}<li>{{ a }}</li>{% endfor %}</ul></div></div>
+{% endif %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card {% if grille.validee %}lg:col-span-3{% else %}lg:col-span-2{% endif %}">
+    <div class="card-header"><div><h2 class="card-title">Critères</h2><p class="card-subtitle">Les éléments d'un même niveau totalisent 100 %.</p></div>{% if racines %}<span class="badge {% if grille.total_ponderations == 100 %}badge-success{% else %}badge-warning{% endif %}">Total {{ grille.total_ponderations|floatformat }} %</span>{% endif %}</div>
+    <ul class="space-y-2 p-4">{% for e in racines %}{% include "soutenances/partials/noeud_grille.html" %}{% empty %}<li class="py-6 text-center text-sm text-slate-500">La grille est vide : ajoutez un premier groupe ou critère.</li>{% endfor %}</ul>
+  </section>
+  {% if not grille.validee %}
+    <form method="post" action="{% url 'soutenances:grille' grille.pk %}#ajouter" class="card self-start" id="ajouter" novalidate>{% csrf_token %}
+      <div class="card-header"><div><h2 class="card-title">Ajouter un élément</h2><p class="card-subtitle">Un groupe rassemble des critères ou d'autres groupes.</p></div></div>
+      <div class="card-body space-y-5">
+        <div><label for="id_parent" class="label">Emplacement</label>
+          <select name="parent" id="id_parent" class="input mt-1.5"><option value="">Premier niveau</option>{% for g in groupes %}<option value="{{ g.pk }}" {% if g.pk|stringformat:"s" == parent_choisi %}selected{% endif %}>Dans « {{ g.libelle }} »</option>{% endfor %}</select></div>
+        {% include "partials/form_fields.html" %}
+      </div>
+      <div class="card-footer"><button class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Ajouter</button></div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

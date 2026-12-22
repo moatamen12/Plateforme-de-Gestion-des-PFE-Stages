@@ -12,6 +12,7 @@ urlpatterns = [
     path("pfe/", include("apps.pfe.urls")),
     path("stages/", include("apps.stages.urls")),
     path("suivi/", include("apps.suivi.urls")),
+    path("soutenances/", include("apps.soutenances.urls")),
     path("notifications/", include("apps.notifications.urls")),
     path("", include("apps.dashboard.urls")),
 ]

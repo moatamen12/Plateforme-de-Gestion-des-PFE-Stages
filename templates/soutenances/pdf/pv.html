@@ -1,0 +1,39 @@
+{% extends "pdf/base.html" %}
+{% block titre %}Procès-verbal {{ pv.reference }}{% endblock %}
+{% block service %}Département {{ s.session.filiere.departement.nom }}{% endblock %}
+{% block reference %}Procès-verbal n° <b>{{ pv.reference }}</b>{% endblock %}
+{% block pied %}Procès-verbal {{ pv.reference }}{% endblock %}
+{% block contenu %}
+<h1>Procès-verbal de soutenance</h1>
+<p class="sous-titre">Projet de fin d'études{% if s.est_startup %} Startup{% endif %} — {{ s.session.intitule }} — année universitaire {{ s.session.annee_universitaire }}</p>
+
+<h2>Projet</h2>
+<table class="infos">
+  <tr><td class="cle">Intitulé</td><td><b>{{ d.titre }}</b></td></tr>
+  <tr><td class="cle">Filière</td><td>{{ s.session.filiere.nom }} ({{ s.session.filiere.code }})</td></tr>
+  <tr><td class="cle">Encadrement</td><td>{{ d.encadrant.nom_complet }}{% if d.co_encadrant %}, {{ d.co_encadrant.nom_complet }}{% endif %}</td></tr>
+  <tr><td class="cle">Soutenance</td><td>Le {{ s.date|date:"d/m/Y" }} à {{ s.heure_debut|date:"H:i" }}, salle {{ s.salle }}</td></tr>
+</table>
+
+<h2>Évaluation du jury</h2>
+<table class="infos">
+  {% for p in jury %}<tr><td class="cle">{{ p.get_role_jury_display }}</td><td>{{ p.utilisateur.nom_complet }}</td><td style="text-align:right">{% for e, note in evaluations %}{% if e.evaluateur_id == p.pk %}<b>{{ note }}/20</b>{% endif %}{% endfor %}{% if not p.vote %}ne note pas{% endif %}</td></tr>{% endfor %}
+  {% if bp and bp.note is not None %}<tr><td class="cle">BP/BMC (incubateur)</td><td>{{ bp.evaluateur }}</td><td style="text-align:right"><b>{{ bp.note }}/20</b></td></tr>{% endif %}
+</table>
+
+<h2>Résultat</h2>
+<table class="infos">
+  {% for r in resultats %}<tr><td class="cle">{{ r.etudiant.matricule|default:"—" }}</td><td><b>{{ r.etudiant.nom_complet }}</b></td><td style="text-align:right"><b>{{ r.note_finale }}/20</b> — {{ r.mention }}</td></tr>{% endfor %}
+</table>
+
+<h2>Décisions du jury</h2>
+<p>{{ pv.decisions|linebreaksbr }}</p>
+{% if pv.corrections %}
+<h2>Corrections demandées avant le {{ pv.date_limite_corrections|date:"d/m/Y" }}</h2>
+<p>{{ pv.corrections|linebreaksbr }}</p>
+{% endif %}
+
+<table class="signatures"><tr>
+  <td><b>Le président du jury</b><br>{% include "stages/pdf/_signature.html" with s=signatures.0 %}</td>
+</tr></table>
+{% endblock %}

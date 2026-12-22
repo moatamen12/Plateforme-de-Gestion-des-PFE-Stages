@@ -1,12 +1,13 @@
 """Formulaires des soutenances (écrans du personnel, en français)."""
 
 from django import forms
+from django.utils import timezone
 
 from apps.accounts.forms import libeller_listes
 from apps.accounts.models import Enseignant
-from apps.core.forms import DateInput
+from apps.core.forms import ChampDocument, DateInput
 
-from .models import GrilleEvaluation, RoleJury, Salle, SessionSoutenance, TypeElement
+from .models import GrilleEvaluation, Jury, RoleJury, Salle, SessionSoutenance, TypeElement
 
 
 class HeureInput(forms.TimeInput):
@@ -50,6 +51,7 @@ class JuryForm(forms.Form):
         for i in range(self.NB_MEMBRES):
             self.fields[f"membre_{i}"] = forms.ModelChoiceField(label=f"Membre {i + 1}", queryset=enseignants,
                                                                 required=False, empty_label="—")
+            self.fields[f"membre_{i}"].label_from_instance = _libelle_enseignant
             self.fields[f"role_{i}"] = forms.ChoiceField(label="Rôle", choices=RoleJury.choices, required=False,
                                                          initial=RoleJury.PRESIDENT if i == 0 else RoleJury.EXAMINATEUR)
             if i < len(existants):
@@ -77,10 +79,22 @@ class PlanificationForm(forms.Form):
         self.fields["dossier"].queryset = dossiers
         self.fields["dossier"].label_from_instance = lambda d: f"{d.binome.nom} — {d.titre[:60]}"
         self.fields["jury"].queryset = session.jurys.all()
+        self.fields["jury"].label_from_instance = _libelle_jury
+        self.fields["date"].widget.attrs.update(min=session.date_debut.isoformat(), max=session.date_fin.isoformat())
         libeller_listes(self)
 
 
+def _libelle_enseignant(enseignant):
+    return f"{enseignant.nom_complet}{f' ({enseignant.grade})' if enseignant.grade else ''}"
+
+
+def _libelle_jury(jury):
+    return f"{jury.designation}{'' if jury.approuve else ' (à approuver)'}"
+
+
 class ReprogrammationForm(forms.Form):
+    """Le jury choisi détermine la session : une soutenance non tenue peut passer à la session suivante."""
+
     salle = forms.ModelChoiceField(label="Salle", queryset=Salle.objects.all())
     jury = forms.ModelChoiceField(label="Jury", queryset=None)
     date = forms.DateField(label="Date", widget=DateInput())
@@ -91,7 +105,9 @@ class ReprogrammationForm(forms.Form):
         kwargs.setdefault("initial", {"salle": soutenance.salle_id, "jury": soutenance.jury_id, "date": soutenance.date,
                                       "heure": soutenance.heure_debut, "duree": soutenance.duree})
         super().__init__(*args, **kwargs)
-        self.fields["jury"].queryset = soutenance.session.jurys.all()
+        self.fields["jury"].queryset = (Jury.objects.filter(session__filiere=soutenance.session.filiere,
+                                                            session__cloturee=False).select_related("session"))
+        self.fields["jury"].label_from_instance = lambda j: f"{_libelle_jury(j)} — {j.session.intitule}"
 
 
 class GrilleForm(forms.ModelForm):
@@ -105,10 +121,78 @@ class ElementForm(forms.Form):
     libelle = forms.CharField(label="Libellé", max_length=200)
     ponderation = forms.DecimalField(label="Pondération (%)", min_value=0.01, max_value=100, decimal_places=2)
     note_max = forms.DecimalField(label="Note max.", min_value=0.5, max_value=100, decimal_places=2, required=False)
-    parent = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    parent = forms.IntegerField(required=False)  # liste des groupes, rendue par le template
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["note_max"].initial = 20
+
+    def visible_fields(self):
+        return [champ for champ in super().visible_fields() if champ.name != "parent"]
+
+
+class EvaluationForm(forms.Form):
+    """Un champ par critère de la grille ; `arbre()` restitue le Composite pour l'affichage."""
+
+    appreciation = forms.CharField(label="Appréciation générale", required=False,
+                                   widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, *args, grille, evaluation=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.grille = grille
+        notes = evaluation.notes_par_critere() if evaluation else {}
+        self.fields["appreciation"].initial = evaluation.appreciation if evaluation else ""
+        for c in grille.criteres():
+            self.fields[f"critere_{c.pk}"] = forms.DecimalField(
+                label=c.libelle, min_value=0, max_value=c.note_max, decimal_places=2, required=False,
+                initial=notes.get(c.pk), widget=forms.NumberInput(attrs={"step": "0.25", "inputmode": "decimal"}))
+
+    def arbre(self):
+        def noeud(element):
+            if element.type_element == TypeElement.CRITERE:
+                return {"element": element, "champ": self[f"critere_{element.pk}"]}
+            return {"element": element, "enfants": [noeud(e) for e in element.enfants.all()]}
+
+        return [noeud(e) for e in self.grille.racines()]
+
+    def notes(self):
+        return {int(nom.removeprefix("critere_")): valeur for nom, valeur in self.cleaned_data.items()
+                if nom.startswith("critere_") and valeur is not None}
+
+
+class BpBmcForm(forms.Form):
+    evaluateur = forms.CharField(label="Évaluateur du BP/BMC", max_length=150,
+                                 help_text="Enseignant désigné par l'incubateur ; son nom est communiqué au jury.")
+    note = forms.DecimalField(label="Note sur 20", min_value=0, max_value=20, decimal_places=2, required=False)
+    appreciation = forms.CharField(label="Appréciation", required=False, widget=forms.Textarea(attrs={"rows": 2}))
+    fiche = ChampDocument(label="Fiche d'évaluation", required=False)
+
+    def __init__(self, *args, soutenance, **kwargs):
+        bp = soutenance.evaluation_bp_bmc_ou_none()
+        if bp:
+            kwargs.setdefault("initial", {"evaluateur": bp.evaluateur, "note": bp.note, "appreciation": bp.appreciation})
+        super().__init__(*args, **kwargs)
+        if soutenance.date > timezone.localdate():  # avant la soutenance, seul l'évaluateur est communiqué
+            for nom in ("note", "appreciation", "fiche"):
+                del self.fields[nom]
+
+
+class MotifAnnulationForm(forms.Form):
+    motif = forms.CharField(label="Motif de l'annulation", max_length=500, widget=forms.Textarea(attrs={"rows": 2}))
 
 
 class DeliberationForm(forms.Form):
     decisions = forms.CharField(label="Décisions et observations du jury", required=False,
                                 widget=forms.Textarea(attrs={"rows": 3}),
                                 help_text="Facultatif : un texte est proposé d'après la note.")
+    corrections = forms.CharField(label="Corrections du rapport demandées", required=False,
+                                  widget=forms.Textarea(attrs={"rows": 3}),
+                                  help_text="Laissez vide si aucune correction n'est demandée.")
+    date_limite = forms.DateField(label="Rapport corrigé attendu avant le", required=False, widget=DateInput(),
+                                  help_text="Obligatoire si des corrections sont demandées.")
+
+    def clean(self):
+        donnees = super().clean()
+        if donnees.get("corrections", "").strip() and not donnees.get("date_limite"):
+            self.add_error("date_limite", "Indiquez la date limite de dépôt du rapport corrigé.")
+        return donnees

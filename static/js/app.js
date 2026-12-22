@@ -216,6 +216,40 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // --- Grille d'évaluation : note provisoire ----------------------------------
+  // <form data-grille> contenant des [data-element="poids"] imbriqués ; une feuille
+  // porte aussi data-note-max et son <input>. Même calcul que CalculPondere (serveur).
+  document.querySelectorAll("form[data-grille]").forEach((form) => {
+    const sortie = document.querySelector("[data-note-provisoire]");
+    const enfants = (noeud) => [...noeud.querySelectorAll("[data-element]")]
+      .filter((e) => (e.parentElement.closest("[data-element]") || form) === noeud);
+    const moyenne = (noeuds) => {
+      let total = 0, poids = 0;
+      for (const n of noeuds) {
+        const v = valeur(n);
+        if (v === null) return null;
+        total += v * Number(n.dataset.element);
+        poids += Number(n.dataset.element);
+      }
+      return poids ? total / poids : null;
+    };
+    const valeur = (n) => {
+      if (!n.dataset.noteMax) return moyenne(enfants(n));
+      const saisie = n.querySelector("input").value.replace(",", ".");
+      return saisie === "" || Number.isNaN(Number(saisie)) ? null : Number(saisie) / Number(n.dataset.noteMax);
+    };
+    const calculer = () => {
+      const note = moyenne(enfants(form));
+      sortie.textContent = note === null ? "—" : (20 * note).toFixed(2).replace(".", ",");
+      enfants(form).forEach((n) => {
+        const cible = n.querySelector("[data-note-groupe]"), v = valeur(n);
+        if (cible) cible.textContent = v === null ? "—" : `${(20 * v).toFixed(2).replace(".", ",")}/20`;
+      });
+    };
+    form.addEventListener("input", calculer);
+    calculer();
+  });
+
   // --- Bouton « Retour » : page précédente du site, sinon l'accueil -------
   const retour = document.getElementById("btn-retour");
   if (retour) {

@@ -45,6 +45,9 @@ python manage.py runserver        # http://127.0.0.1:8000
 | enseignant1@pfe.local · enseignant2@pfe.local | Enseignants |
 | etudiant1@pfe.local … etudiant4@pfe.local | Étudiants M2-ISI — parcours Startup (etudiant4 : sans binôme) |
 | etudiant5@pfe.local … etudiant10@pfe.local | Étudiants M2-ISI — parcours PFE classique (vœux déjà classés) |
+| etudiant14@ · etudiant15@pfe.local | Startup, soutenance planifiée le jour du `seed_demo` |
+| etudiant16@ · etudiant17@pfe.local | Startup, soutenance à planifier |
+| etudiant18@ · etudiant19@pfe.local | M2-RSD, soutenance délibérée, note à publier |
 | stages@ · biblio@ · compta@ · scolarite@ · incubateur@ · entreprise@pfe.local | Services, incubateur, SONATRACH |
 
 Sans données de démo : `python manage.py createsuperuser` crée un compte technique avec tous les droits.
@@ -153,6 +156,32 @@ binôme et notifie tout le monde ; une idée refusée passe automatiquement à l
 capacité du sujet et charge maximale de l'encadrant vérifiées (patron Spécification). Les documents
 (BP, BMC) ne sont téléchargeables que par les personnes concernées.
 
+## Soutenances et évaluation (phase 6)
+
+| Acteur | Ce qu'il fait |
+|---|---|
+| Responsable de filière | Crée la **session** (juin, septembre), les **salles** et les **jurys**, place les projets, **publie le planning** |
+| Chef de département | **Approuve les jurys**, gère les **grilles** (avec le vice-doyen), **publie les notes** |
+| Président du jury | Ouvre la séance ou **constate l'absence** du binôme, note, **délibère** et signe le procès-verbal |
+| Membres du jury | Notent sur la grille (brouillon puis validation) ; les invités assistent sans noter |
+| Incubateur | PFE Startup : désigne l'évaluateur du **BP/BMC**, puis transmet sa note et sa fiche au jury |
+| Étudiant | *Ma soutenance* : date, salle et jury, puis note, mention et corrections à déposer |
+
+Règles principales, dans [apps/soutenances/services.py](apps/soutenances/services.py) :
+- conflits de salle, de membre du jury et d'étudiant contrôlés à chaque planification (patron Spécification) ;
+- rien n'est visible des étudiants ni du jury avant la publication du planning, qui exige des jurys approuvés ;
+- grille en arbre (patron Composite) : chaque niveau pèse 100 % ; note sur 20 calculée par `CalculPondere` (patron Stratégie) ;
+- note finale = moyenne des membres votants ; en Startup, la note BP/BMC compte pour `poids_note_bp_bmc` (25 % par défaut,
+  *Administration → Paramètres* ; 0 la retire) ;
+- si le jury demande des corrections, le rapport final repasse « à corriger » avec une échéance ; une fois revalidé par
+  l'encadrant, il part à la bibliothèque ;
+- une soutenance annulée ou non tenue se replanifie depuis sa fiche, au besoin dans une autre session.
+
+**Scénario de démonstration** (Startup, Nour et Rayan) : `enseignant1@pfe.local` (président) ouvre la séance et note ;
+`enseignant2@pfe.local` note ; `incubateur@pfe.local` transmet la note BP/BMC ; `enseignant1` délibère et télécharge le PV ;
+`chef.mi@pfe.local` publie ; `etudiant14@pfe.local` voit sa note. Planification : `chef.mi` approuve le jury 2, puis
+`resp.isi@pfe.local` place le projet d'Imene et Sofia.
+
 ## Tests
 
 ```bash
@@ -185,9 +214,9 @@ templates/  static/  database/ (schéma SQL de référence)
 | 1 | Comptes et RBAC | ✅ |
 | 2 | Circuit classique (plan d'action, vœux, affectation par mérite, publication, recours) | ✅ |
 | 3 | Circuit Startup (binômes, sujets, idées, décisions, incubateur, formations, notifications) | ✅ |
-| 4 | Stages (demande, convention, indemnisation, attestation) | |
-| 5 | Suivi, messagerie, archivage, notifications | |
-| 6 | Soutenances et évaluation | |
+| 4 | Stages (demande, convention, indemnisation, attestation) | ✅ |
+| 5 | Suivi, messagerie, archivage, notifications | ✅ |
+| 6 | Soutenances et évaluation | ✅ |
 | 7 | Intelligence artificielle | |
 | 8 | Tableaux de bord, tests, déploiement | |
 

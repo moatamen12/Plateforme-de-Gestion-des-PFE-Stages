@@ -1,0 +1,15 @@
+{% load l10n ui %}
+{# Nœud du Composite : un critère (champ de saisie) ou un groupe (récursif). include avec n=<nœud> [racine=True] #}
+{% if n.champ %}
+  <div data-element="{{ n.element.ponderation|unlocalize }}" data-note-max="{{ n.element.note_max|unlocalize }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+    <label for="{{ n.champ.id_for_label }}" class="min-w-0 flex-1 basis-48 text-sm"><span class="font-medium text-slate-800">{{ n.element.libelle }}</span> <span class="text-slate-500">· {{ n.element.ponderation|floatformat }} %</span></label>
+    <div class="flex items-center gap-2"><div class="w-24">{{ n.champ|tw }}</div><span class="w-10 text-sm text-slate-500">/ {{ n.element.note_max|floatformat }}</span></div>
+    {% if n.champ.errors %}<p id="{{ n.champ.auto_id }}_erreur" class="error-text basis-full">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ n.champ.errors|join:" " }}</p>{% endif %}
+  </div>
+{% else %}
+  <fieldset data-element="{{ n.element.ponderation|unlocalize }}" class="{% if racine %}rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200 sm:p-5{% else %}my-2 border-s-2 border-slate-200 ps-4{% endif %}">
+    <legend class="sr-only">{{ n.element.libelle }}</legend>
+    <div class="flex items-baseline justify-between gap-4" aria-hidden="true"><p class="font-semibold text-slate-900">{{ n.element.libelle }} <span class="text-sm font-normal text-slate-500">· {{ n.element.ponderation|floatformat }} %</span></p><p data-note-groupe class="text-sm tabular-nums text-slate-500">—</p></div>
+    <div class="mt-1 divide-y divide-slate-200">{% for e in n.enfants %}{% include "soutenances/partials/noeud_evaluation.html" with n=e racine=False %}{% endfor %}</div>
+  </fieldset>
+{% endif %}

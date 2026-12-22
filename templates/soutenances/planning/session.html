@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ session }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  <a href="{% url 'soutenances:sessions' %}">Planning des soutenances</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
+  <span class="truncate text-slate-700">{{ session.intitule }}</span>
+</nav>
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">{% include "soutenances/partials/badge_session.html" %}<span class="badge badge-neutral">{{ session.filiere.code }}</span></div>
+    <h1 class="page-title mt-2">{{ session.intitule }}</h1>
+    <p class="page-subtitle">Du {{ session.date_debut|date:"j F" }} au {{ session.date_fin|date:"j F Y" }}{% if session.planning_publie %} · planning publié le {{ session.date_publication|date:"d/m/Y à H:i" }}{% endif %}</p>
+  </div>
+  {% if not session.cloturee %}
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'soutenances:modifier_session' session.pk %}" class="btn btn-secondary">{% icone "pencil" "h-4 w-4" %}Modifier</a>
+      {% if session.planning_publie and terminee %}
+        <form method="post" action="{% url 'soutenances:cloturer_session' session.pk %}" data-confirmer="Clôturer « {{ session.intitule }} » ? Plus aucune soutenance ne pourra y être placée." data-confirmer-bouton="Clôturer">{% csrf_token %}
+          <button class="btn btn-secondary">{% icone "lock-closed" "h-4 w-4" %}Clôturer</button></form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+{% if not session.planning_publie and not session.cloturee %}
+  {# --- Étapes avant publication --------------------------------------------- #}
+  <section class="card mb-6">
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
+      <ol class="flex flex-1 basis-full flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:gap-x-8 lg:basis-0">
+        <li class="flex items-center gap-2.5">{% if jurys %}<span class="text-emerald-600">{% icone "check-circle" %}</span>{% else %}<span class="text-slate-300">{% icone "minus" %}</span>{% endif %}<span><span class="font-medium text-slate-900">Jurys constitués</span> <span class="text-slate-500">{{ jurys|length }}</span></span></li>
+        <li class="flex items-center gap-2.5">{% if nb and not a_planifier %}<span class="text-emerald-600">{% icone "check-circle" %}</span>{% elif nb %}<span class="text-amber-500">{% icone "clock" %}</span>{% else %}<span class="text-slate-300">{% icone "minus" %}</span>{% endif %}<span><span class="font-medium text-slate-900">Projets placés</span> <span class="text-slate-500">{{ nb }}{% if a_planifier %} · {{ a_planifier|length }} restant{{ a_planifier|length|pluralize }}{% endif %}</span></span></li>
+        <li class="flex items-center gap-2.5">{% if nb and not nb_jurys_a_approuver %}<span class="text-emerald-600">{% icone "check-circle" %}</span>{% elif nb %}<span class="text-amber-500">{% icone "clock" %}</span>{% else %}<span class="text-slate-300">{% icone "minus" %}</span>{% endif %}<span><span class="font-medium text-slate-900">Jurys approuvés</span> <span class="text-slate-500">{% if nb_jurys_a_approuver %}{{ nb_jurys_a_approuver }} soutenance{{ nb_jurys_a_approuver|pluralize }} en attente du chef de département{% elif nb %}tous{% else %}—{% endif %}</span></span></li>
+      </ol>
+      <form method="post" action="{% url 'soutenances:publier_planning' session.pk %}" data-confirmer="Publier le planning ? Les étudiants, les jurys et, pour les PFE Startup, l'incubateur seront notifiés de leurs créneaux." data-confirmer-bouton="Publier">{% csrf_token %}
+        <button class="btn btn-primary" {% if not nb or nb_jurys_a_approuver %}disabled{% endif %}>{% icone "megaphone" "h-4 w-4" %}Publier le planning</button></form>
+    </div>
+  </section>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="min-w-0 space-y-6 lg:col-span-2">
+    {% for jour, soutenances in jours %}
+      <section class="card overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-3">
+          <h2 class="text-sm font-semibold text-slate-900">{{ jour|date:"l j F Y"|capfirst }}</h2>
+          <span class="text-xs text-slate-500">{{ soutenances|length }} soutenance{{ soutenances|length|pluralize }}</span>
+        </div>
+        <ul class="divide-y divide-slate-100">{% for s in soutenances %}<li>{% include "soutenances/partials/ligne_soutenance.html" with montrer_jury=True %}</li>{% endfor %}</ul>
+      </section>
+    {% empty %}
+      <div class="card">{% include "partials/etat_vide.html" with icone="calendar-days" titre="Aucune soutenance placée" texte="Constituez au moins un jury, puis placez les projets dans les créneaux." %}</div>
+    {% endfor %}
+
+    {% if a_reprogrammer %}
+      <section class="card">
+        <div class="card-header"><div><h2 class="card-title">À replanifier</h2><p class="card-subtitle">Soutenances annulées ou non tenues : ouvrez la fiche pour choisir un nouveau créneau.</p></div></div>
+        <ul class="divide-y divide-slate-100">
+          {% for s in a_reprogrammer %}
+            <li><a href="{% url 'soutenances:soutenance' s.pk %}" class="group flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50">
+              <div class="min-w-0 flex-1"><p class="font-medium text-slate-900 group-hover:text-brand-700">{{ s.dossier.binome.nom }}</p><p class="truncate text-sm text-slate-500">{{ s.motif|default:"Annulée" }} · {{ s.session.intitule }}</p></div>
+              <span class="text-slate-300 group-hover:text-brand-500">{% icone "chevron-right" "h-4 w-4" %}</span></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if not session.cloturee and a_planifier %}
+      <section class="card" id="planifier">
+        <div class="card-header"><div><h2 class="card-title">Projets à planifier</h2><p class="card-subtitle">{{ a_planifier|length }} projet{{ a_planifier|length|pluralize }} de {{ session.filiere.code }} sans soutenance.</p></div></div>
+        <ul class="divide-y divide-slate-100">
+          {% for p in a_planifier %}
+            <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
+              <div class="min-w-0 flex-1 basis-56"><p class="font-medium text-slate-900">{{ p.d.binome.nom }}</p><p class="truncate text-sm text-slate-500">{{ p.d.titre }} · {{ p.d.encadrant.nom_complet }}</p></div>
+              {% if p.rapport and p.rapport.statut == "VALIDE" %}<span class="badge badge-success">Rapport validé</span>{% else %}<span class="badge badge-neutral">Rapport non validé</span>{% endif %}
+              {% if jurys and salles %}<a href="?projet={{ p.d.pk }}#creneau" class="btn btn-secondary btn-sm">{% icone "calendar" "h-4 w-4" %}Placer</a>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    {% if not session.cloturee and a_planifier %}
+      <section class="card" id="creneau">
+        <div class="card-header"><div><h2 class="card-title">Placer une soutenance</h2><p class="card-subtitle">Les conflits de salle, de jury et d'étudiant sont contrôlés.</p></div></div>
+        {% if jurys and salles %}
+          <form method="post" action="{% url 'soutenances:session' session.pk %}#creneau" novalidate>{% csrf_token %}
+            <div class="card-body">{% include "partials/form_fields.html" %}</div>
+            <div class="card-footer"><button class="btn btn-primary">{% icone "calendar-days" "h-4 w-4" %}Planifier</button></div>
+          </form>
+        {% else %}
+          <div class="card-body space-y-3 text-sm text-slate-600">
+            {% if not salles %}<p>Déclarez d'abord une salle.</p><a href="{% url 'soutenances:salles' %}" class="btn btn-secondary btn-sm">{% icone "plus" "h-4 w-4" %}Ajouter une salle</a>{% endif %}
+            {% if not jurys %}<p>Constituez d'abord un jury.</p><a href="{% url 'soutenances:creer_jury' session.pk %}" class="btn btn-secondary btn-sm">{% icone "user-plus" "h-4 w-4" %}Constituer un jury</a>{% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Jurys</h2>{% if not session.cloturee %}<a href="{% url 'soutenances:creer_jury' session.pk %}" class="btn btn-secondary btn-sm">{% icone "plus" "h-4 w-4" %}Ajouter</a>{% endif %}</div>
+      <ul class="divide-y divide-slate-100">
+        {% for j in jurys %}
+          <li class="px-5 py-4">
+            <div class="flex items-start justify-between gap-3">
+              <p class="font-medium text-slate-900">{{ j.designation }}</p>{% include "soutenances/partials/badge_jury.html" with jury=j %}
+            </div>
+            <p class="mt-1 text-sm text-slate-500">{% for p in j.membres %}{{ p.utilisateur.nom_complet }} <span class="text-slate-400">({{ p.get_role_jury_display|lower }})</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            {% if not session.cloturee %}<a href="{% url 'soutenances:modifier_jury' j.pk %}" class="link mt-2 inline-flex items-center gap-1 text-sm">{% icone "pencil" "h-3.5 w-3.5" %}Modifier</a>{% endif %}
+          </li>
+        {% empty %}
+          <li class="px-5 py-6 text-center text-sm text-slate-500">Aucun jury.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

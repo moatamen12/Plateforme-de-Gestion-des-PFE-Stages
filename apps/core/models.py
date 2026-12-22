@@ -60,6 +60,7 @@ PARAMETRES_PAR_DEFAUT = {
     "jours_inactivite_retard": ("21", "Jours sans activité au-delà desquels un projet est signalé en retard"),
     # Phase 6 — soutenances
     "taille_min_jury": ("2", "Nombre minimal de membres d'un jury de soutenance"),
+    "poids_note_bp_bmc": ("25", "Part (%) de la note BP/BMC de l'incubateur dans la note finale d'un PFE Startup (0 = aucune)"),
     # Phase 7 — IA
     "ia_seuil_similarite": ("0.35", "Seuil de similarité (0 à 1) au-delà duquel deux sujets sont signalés"),
     "ia_seuil_retard": ("0.6", "Score de risque (0 à 1) au-delà duquel l'encadrant est alerté"),

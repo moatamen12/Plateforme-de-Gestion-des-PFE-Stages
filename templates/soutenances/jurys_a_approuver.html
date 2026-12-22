@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Jurys à approuver{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Jurys à approuver</h1>
+  <p class="page-subtitle">Le planning d'une session ne peut être publié qu'avec des jurys approuvés.</p></div></div>
+{% if jurys %}
+  <div class="grid gap-5 lg:grid-cols-2">
+    {% for j in jurys %}
+      <article class="card flex flex-col">
+        <div class="card-header"><div><h2 class="card-title">{{ j.designation }}</h2><p class="card-subtitle">{{ j.session.intitule }} · {{ j.session.filiere.code }}</p></div>{% include "soutenances/partials/badge_jury.html" with jury=j %}</div>
+        <div class="grid flex-1 gap-5 p-5 sm:grid-cols-2">
+          {% include "soutenances/partials/membres_jury.html" with jury=j %}
+          <div class="text-sm">
+            <p class="text-xs font-medium text-slate-500">Soutenances confiées</p>
+            <ul class="mt-2 space-y-2">
+              {% for s in j.soutenances.all %}<li><p class="font-medium text-slate-900">{{ s.dossier.binome.nom }}</p><p class="text-xs text-slate-500">{{ s.date|date:"d/m/Y" }} à {{ s.heure_debut|date:"H:i" }} · encadrant {{ s.dossier.encadrant.nom_complet }}</p></li>
+              {% empty %}<li class="text-slate-500">Aucune pour l'instant.</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="card-footer"><form method="post" action="{% url 'soutenances:approuver_jury' j.pk %}">{% csrf_token %}<button class="btn btn-success">{% icone "check" "h-4 w-4" %}Approuver</button></form></div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">{% include "partials/etat_vide.html" with icone="check-badge" titre="Aucun jury en attente" texte="Vous serez notifié dès qu'un jury sera constitué ou modifié." %}</div>
+{% endif %}
+{% if approuves %}
+  <section class="card mt-8 overflow-hidden">
+    <div class="card-header"><h2 class="card-title">Derniers jurys approuvés</h2></div>
+    <div class="relative overflow-x-auto"><table class="table">
+      <thead><tr><th>Jury</th><th>Session</th><th>Membres</th><th>Approuvé</th></tr></thead>
+      <tbody>{% for j in approuves %}<tr><td class="font-medium text-slate-900">{{ j.designation }}</td><td>{{ j.session }}</td><td>{% for p in j.membres %}{{ p.utilisateur.nom_complet }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="whitespace-nowrap">{{ j.date_approbation|date:"d/m/Y" }}{% if j.approuve_par %} · {{ j.approuve_par.nom_complet }}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+{% endif %}
+{% endblock %}

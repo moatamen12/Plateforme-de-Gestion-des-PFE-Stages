@@ -135,9 +135,17 @@ class Command(BaseCommand):
             compte(Etudiant, f"etudiant{i}", nom, filiere=filieres[code], moyenne=Decimal(moyenne),
                    matricule=f"E2026{i:03d}")
 
+        # Phase 6 — binômes dont le projet touche à sa fin (soutenances)
+        for i, nom, code, moyenne in [(14, "Nour Benamar", "M2-ISI", "14.10"), (15, "Rayan Meziane", "M2-ISI", "13.75"),
+                                      (16, "Imene Slimani", "M2-ISI", "13.20"), (17, "Sofia Taleb", "M2-ISI", "12.95"),
+                                      (18, "Adel Bouras", "M2-RSD", "14.60"), (19, "Lydia Cherif", "M2-RSD", "13.90")]:
+            compte(Etudiant, f"etudiant{i}", nom, filiere=filieres[code], moyenne=Decimal(moyenne),
+                   matricule=f"E2026{i:03d}")
+
         self._circuit_startup()
         self._circuit_classique()
         self._stages()
+        self._soutenances()
         self.stdout.write(self.style.SUCCESS(f"Données de démo prêtes — mot de passe : {MOT_DE_PASSE}"))
         largeur = max(len(e) for e, _ in comptes)
         for email, roles in comptes:
@@ -401,3 +409,129 @@ class Command(BaseCommand):
             services.controler_piece(piece, u["stages"], True)
         services.transmettre_indemnisation(services.deposer_indemnisation(d, u["etudiant12"]), u["stages"])
         assert DemandeStage.objects.get(pk=d.pk).statut == StatutDemande.CONVENTION_GENEREE
+
+    # ------------------------------------------------------------------------
+    # Phase 6 — soutenances
+    # ------------------------------------------------------------------------
+
+    def _projet(self, campagne, filiere, titre, description, technologies, enseignant, membres, statut_rapport):
+        """Projet affecté dont le rapport final est déposé (DEPOSE) ou validé (VALIDE) par l'encadrant."""
+        from apps.pfe.evenements import publier_confirmation
+        from apps.pfe.models import Affectation, Binome, MembreBinome, StatutSujet, SujetPFE
+        from apps.suivi import services as suivi
+        from apps.suivi.models import DossierProjet
+
+        # Écrit directement : la campagne peut être clôturée quand la commande est relancée plus tard.
+        sujet = SujetPFE.objects.create(
+            titre=titre, description=description, technologies=technologies, type=campagne.type, capacite_max=1,
+            statut=StatutSujet.AFFECTE, annee_universitaire=campagne.annee_universitaire, enseignant=enseignant,
+            filiere=filiere, campagne=campagne)
+        binome = Binome.objects.create(campagne=campagne)
+        for etudiant in membres:
+            MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=campagne)
+        affectation = Affectation.objects.create(campagne=campagne, binome=binome, sujet=sujet, manuelle=True)
+        publier_confirmation([affectation])  # ouvre le dossier de projet et ses livrables
+        dossier = DossierProjet.objects.get(affectation=affectation)
+        rapport = dossier.rapport_final()
+        nom = f"memoire-{membres[0].nom_complet.split()[-1].lower()}.pdf"
+        suivi.deposer_version(rapport, self._document(nom, titre, [description, f"Technologies : {technologies}."],
+                                                      membres[0]), membres[0], "Version soumise au jury.")
+        if statut_rapport == "VALIDE":
+            suivi.valider_livrable(rapport, enseignant)
+        return dossier
+
+    def _soutenances(self):
+        """
+        Grilles validées, salles et deux sessions, pour que chaque rôle ait une action à mener :
+        Nour + Rayan (Startup) soutiennent aujourd'hui devant enseignant1 (président) et enseignant2 ;
+        Imene + Sofia (Startup) restent à planifier par resp.isi, avec un jury que chef.mi doit approuver ;
+        Adel + Lydia (classique, M2-RSD) ont soutenu : corrections demandées, note à publier par chef.mi.
+        """
+        import datetime
+
+        from django.utils import timezone
+
+        from apps.pfe.models import CampagneAffectation, TypeSujet
+        from apps.soutenances import services
+        from apps.soutenances.models import GrilleEvaluation, RoleJury, Salle, SessionSoutenance, TypeElement
+
+        if SessionSoutenance.objects.exists():
+            return  # scénario déjà en place
+        u = {n: Utilisateur.objects.get(email=f"{n}@{DOMAINE}").profil for n in (
+            "chef.mi", "resp.isi", "vicedoyen", "enseignant1", "enseignant2",
+            "etudiant14", "etudiant15", "etudiant16", "etudiant17", "etudiant18", "etudiant19")}
+        chef, resp = u["chef.mi"], u["resp.isi"]
+        isi, rsd = Filiere.objects.get(code="M2-ISI"), Filiere.objects.get(code="M2-RSD")
+        startup, classique = (CampagneAffectation.objects.get(annee_universitaire="2026-2027", type=t)
+                              for t in (TypeSujet.STARTUP, TypeSujet.CLASSIQUE))
+
+        for type_, libelle in [(TypeSujet.CLASSIQUE, "Grille PFE classique"), (TypeSujet.STARTUP, "Grille PFE Startup")]:
+            if GrilleEvaluation.objects.filter(annee="2026-2027", type=type_).exists():
+                continue
+            grille = GrilleEvaluation.objects.create(libelle=libelle, annee="2026-2027", type=type_)
+            for groupe, poids, criteres in [
+                ("Rapport écrit", 40, [("Structure et rédaction", 50), ("Contenu scientifique et technique", 50)]),
+                ("Présentation orale", 30, [("Exposé et supports", 60), ("Respect du temps", 40)]),
+                ("Réponses aux questions", 30, [("Maîtrise du sujet", 100)]),
+            ]:
+                parent = services.ajouter_element(grille, chef, TypeElement.GROUPE, groupe, poids)
+                for critere, part in criteres:
+                    services.ajouter_element(grille, chef, TypeElement.CRITERE, critere, part, 20, parent)
+            services.valider_grille(grille, chef)
+        a1, amphi = (Salle.objects.get_or_create(code=code, defaults={"batiment": bat, "capacite": places})[0]
+                     for code, bat, places in [("A1", "Bloc A", 40), ("Amphi B", "Bloc B", 120)])
+        Salle.objects.get_or_create(code="A2", defaults={"batiment": "Bloc A", "capacite": 30})
+
+        aujourd_hui = timezone.localdate()
+        jours = datetime.timedelta
+
+        def session(filiere, intitule, fin, acteur):
+            return services.enregistrer_session(SessionSoutenance(
+                filiere=filiere, intitule=intitule, annee_universitaire="2026-2027", date_debut=aujourd_hui,
+                date_fin=aujourd_hui + jours(fin)), acteur)
+
+        # Adel + Lydia : soutenance tenue ce matin, procès-verbal signé, note à publier
+        dossier = self._projet(
+            classique, rsd, "Supervision d'un réseau de campus par télémétrie",
+            "Collecte des compteurs des équipements par télémétrie, détection d'anomalies et tableaux de bord "
+            "pour l'équipe réseau de l'université.", "gNMI, Prometheus, Grafana",
+            u["enseignant1"], [u["etudiant18"], u["etudiant19"]], "VALIDE")
+        s_rsd = session(rsd, "Session principale RSD", 5, chef)
+        jury = services.constituer_jury(s_rsd, "Jury Réseaux", [
+            (u["enseignant2"], RoleJury.PRESIDENT), (u["enseignant1"], RoleJury.EXAMINATEUR)], chef)
+        services.approuver_jury(jury, chef)
+        s, _ = services.planifier(s_rsd, dossier, a1, jury, aujourd_hui, datetime.time(9, 0), 45, chef)
+        services.publier_planning(s_rsd, chef)
+        s.refresh_from_db()
+        services.marquer_tenue(s, u["enseignant2"])
+        criteres = services.grille_pour(s).criteres()
+        for membre, notes, avis in [
+            (u["enseignant2"], (15, 14, 16, 18, 15), "Bonne démarche expérimentale ; la bibliographie reste à compléter."),
+            (u["enseignant1"], (16, 15, 15, 17, 16), "Travail sérieux et régulier tout au long de l'année."),
+        ]:
+            services.evaluer(s, membre, {c.pk: Decimal(n) for c, n in zip(criteres, notes)}, avis, valider=True)
+        services.deliberer(s, u["enseignant2"], corrections="Compléter la bibliographie et numéroter les figures du "
+                                                            "chapitre 3.", date_limite=aujourd_hui + jours(10))
+
+        # Nour + Rayan : soutenance aujourd'hui, planning publié
+        dossier = self._projet(
+            startup, isi, "MediRappel — suivi des traitements chroniques",
+            "Application mobile qui rappelle les prises de médicaments et alerte l'aidant en cas d'oubli, avec un "
+            "modèle par abonnement destiné aux pharmacies.", "Flutter, Django REST, Firebase",
+            u["enseignant2"], [u["etudiant14"], u["etudiant15"]], "VALIDE")
+        s_isi = session(isi, "Session principale ISI", 14, resp)
+        jury = services.constituer_jury(s_isi, "Jury 1 — Applications mobiles", [
+            (u["enseignant1"], RoleJury.PRESIDENT), (u["enseignant2"], RoleJury.EXAMINATEUR),
+            (resp, RoleJury.INVITE)], resp)
+        services.approuver_jury(jury, chef)
+        services.planifier(s_isi, dossier, amphi, jury, aujourd_hui, datetime.time(14, 0), 45, resp)
+        services.publier_planning(s_isi, resp)
+
+        # Imene + Sofia : à planifier, avec un second jury à approuver
+        self._projet(
+            startup, isi, "RecyclO — collecte des déchets électroniques",
+            "Mise en relation des particuliers et des centres de recyclage, tournées optimisées et points de fidélité.",
+            "Vue.js, Django, OR-Tools", u["enseignant1"], [u["etudiant16"], u["etudiant17"]], "DEPOSE")
+        services.constituer_jury(s_isi, "Jury 2 — Systèmes d'information", [
+            (u["vicedoyen"], RoleJury.PRESIDENT), (u["enseignant2"], RoleJury.RAPPORTEUR),
+            (u["enseignant1"], RoleJury.EXAMINATEUR)], resp)

@@ -116,7 +116,9 @@ class Jury(models.Model):
         return f"Jury#{self.pk}"
 
     def membres(self):
-        return self.participations.select_related("utilisateur").order_by("role_jury", "utilisateur__nom_complet")
+        """Président d'abord, puis rapporteurs, examinateurs et invités (exploite prefetch_related)."""
+        rang = RoleJury.values.index
+        return sorted(self.participations.all(), key=lambda p: (rang(p.role_jury), p.utilisateur.nom_complet))
 
     def president(self):
         p = self.participations.filter(role_jury=RoleJury.PRESIDENT).select_related("utilisateur").first()
@@ -170,6 +172,7 @@ class Soutenance(models.Model):
     heure_debut = models.TimeField("heure")
     duree = models.PositiveSmallIntegerField("durée (minutes)", default=45, validators=[MinValueValidator(15)])
     statut = models.CharField(max_length=10, choices=StatutSoutenance.choices, default=StatutSoutenance.PLANIFIEE)
+    motif = models.CharField(max_length=500, blank=True, help_text="Raison de l'annulation ou de l'absence du binôme.")
 
     objects = SoutenanceQuerySet.as_manager()
 
@@ -212,6 +215,16 @@ class Soutenance(models.Model):
         """Marquée « tenue » le jour même ou après."""
         return self.est_a_venir and self.date <= timezone.localdate()
 
+    @property
+    def est_startup(self):
+        return self.dossier.affectation.campagne.type == "STARTUP"
+
+    def evaluation_bp_bmc_ou_none(self):
+        try:
+            return self.evaluation_bp_bmc
+        except models.ObjectDoesNotExist:
+            return None
+
     def proces_verbal_ou_none(self):
         try:
             return self.proces_verbal
@@ -220,6 +233,11 @@ class Soutenance(models.Model):
 
 
 # --- Grille d'évaluation (patron Composite) ------------------------------------------
+
+
+def _pourcentage(elements):
+    """Total des pondérations, sans zéros inutiles : 110 ou 97,5."""
+    return f"{sum(e.ponderation for e in elements).normalize():f}".replace(".", ",")
 
 
 class GrilleEvaluation(models.Model):
@@ -267,16 +285,16 @@ class GrilleEvaluation(models.Model):
         if not racines:
             return ["La grille est vide."]
         if sum(e.ponderation for e in racines) != 100:
-            erreurs.append(f"Les éléments de premier niveau pèsent {sum(e.ponderation for e in racines)} % au lieu de 100 %.")
+            erreurs.append(f"Les éléments de premier niveau pèsent {_pourcentage(racines)} % au lieu de 100 %.")
 
         def controler(groupe):
             enfants = list(groupe.enfants.all())
             if not enfants:
                 erreurs.append(f"Le groupe « {groupe.libelle} » ne contient aucun critère.")
                 return
-            total = sum(e.ponderation for e in enfants)
-            if total != 100:
-                erreurs.append(f"Les éléments du groupe « {groupe.libelle} » pèsent {total} % au lieu de 100 %.")
+            if sum(e.ponderation for e in enfants) != 100:
+                erreurs.append(f"Les éléments du groupe « {groupe.libelle} » pèsent {_pourcentage(enfants)} % "
+                               "au lieu de 100 %.")
             for e in enfants:
                 if e.type_element == TypeElement.GROUPE:
                     controler(e)
@@ -408,11 +426,38 @@ class NoteCritere(models.Model):
         ]
 
 
+class EvaluationBpBmc(models.Model):
+    """
+    PFE Startup : l'incubateur désigne l'évaluateur du BP/BMC (souvent sans compte
+    sur la plateforme), puis transmet au jury sa note et sa fiche d'évaluation.
+    """
+
+    soutenance = models.OneToOneField(Soutenance, on_delete=models.CASCADE, related_name="evaluation_bp_bmc")
+    evaluateur = models.CharField("évaluateur", max_length=150)
+    note = models.DecimalField("note sur 20", max_digits=4, decimal_places=2, null=True, blank=True)
+    appreciation = models.TextField("appréciation", blank=True)
+    fiche = models.ForeignKey("core.Document", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    saisie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    date_note = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "évaluation BP/BMC"
+        verbose_name_plural = "évaluations BP/BMC"
+        constraints = [
+            models.CheckConstraint(name="ck_bpbmc_note", condition=Q(note__isnull=True) | Q(note__gte=0, note__lte=20)),
+        ]
+
+    def __str__(self):
+        return f"BP/BMC — {self.evaluateur}"
+
+
 class ProcesVerbal(models.Model):
     soutenance = models.OneToOneField(Soutenance, on_delete=models.PROTECT, related_name="proces_verbal")
     reference = models.CharField("référence", max_length=50, unique=True)
     date = models.DateTimeField(default=timezone.now)
     decisions = models.TextField("décisions du jury", blank=True)
+    corrections = models.TextField("corrections demandées", blank=True)
+    date_limite_corrections = models.DateField("rapport corrigé attendu avant le", null=True, blank=True)
     note_jury = models.DecimalField(max_digits=4, decimal_places=2)
     document = models.ForeignKey("core.Document", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     redige_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
@@ -421,9 +466,17 @@ class ProcesVerbal(models.Model):
         ordering = ["-date"]
         verbose_name = "procès-verbal"
         verbose_name_plural = "procès-verbaux"
+        constraints = [
+            models.CheckConstraint(name="ck_pv_corrections",
+                                   condition=Q(corrections="") | Q(date_limite_corrections__isnull=False)),
+        ]
 
     def __str__(self):
         return self.reference
+
+
+# Mentions de `mention_pour` (apps/stages/models.py), déclarées ici pour makemessages : la page de l'étudiant les traduit.
+MENTIONS = [_("Très bien"), _("Bien"), _("Assez bien"), _("Passable"), _("Insuffisant")]
 
 
 class ResultatFinal(models.Model):

@@ -14,19 +14,20 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.rbac import utilisateurs_avec_droit
+from apps.accounts.rbac import utilisateurs_avec_droit, utilisateurs_avec_role
 from apps.core.audit import journaliser
-from apps.core.models import Signature
+from apps.core.models import ParametrePlateforme, Signature
 from apps.notifications.services import notifier
 from apps.stages.constructeur import prochaine_reference
 from apps.stages.models import mention_pour
-from apps.suivi.models import DossierProjet, StatutDossier
+from apps.suivi.models import Commentaire, DossierProjet, StatutDossier, StatutLivrable
 
-from .calcul import note_du_jury
+from .calcul import arrondir, note_du_jury
 from .generateurs import GenerateurPV
 from .models import (
     ElementGrille,
     Evaluation,
+    EvaluationBpBmc,
     GrilleEvaluation,
     Jury,
     NoteCritere,
@@ -51,6 +52,11 @@ def _verifier_planificateur(user, session):
         raise PermissionDenied
 
 
+def _fr(note):
+    """Note en écriture française : 14,35 (« … » tant qu'elle n'est pas calculable)."""
+    return "…" if note is None else f"{note:.2f}".replace(".", ",")
+
+
 def _lien_soutenance(soutenance):
     return reverse("soutenances:soutenance", args=[soutenance.pk])
 
@@ -65,8 +71,28 @@ def enregistrer_session(session, acteur):
     _verifier_planificateur(acteur, session)
     creation = session.pk is None
     session.full_clean()
+    if not creation and session.soutenances.exclude(statut=StatutSoutenance.ANNULEE).exclude(
+            date__range=(session.date_debut, session.date_fin)).exists():
+        raise ValidationError("Des soutenances sont planifiées en dehors de ces dates : reprogrammez-les d'abord.")
     session.save()
     journaliser(acteur, "SESSION_CREEE" if creation else "SESSION_MODIFIEE", session.cible_audit, str(session))
+    return session
+
+
+@transaction.atomic
+def cloturer_session(session, acteur):
+    _verifier_planificateur(acteur, session)
+    session = SessionSoutenance.objects.select_for_update().get(pk=session.pk)
+    if session.cloturee:
+        raise ValidationError("La session est déjà clôturée.")
+    if session.soutenances.a_venir().exists():
+        raise ValidationError("Des soutenances sont encore à venir dans cette session.")
+    if (session.soutenances.filter(statut=StatutSoutenance.TENUE, proces_verbal__isnull=True).exists()
+            or ResultatFinal.objects.filter(soutenance__session=session, publie=False).exists()):
+        raise ValidationError("Des résultats restent à délibérer ou à publier dans cette session.")
+    session.cloturee = True
+    session.save(update_fields=["cloturee"])
+    journaliser(acteur, "SESSION_CLOTUREE", session.cible_audit, str(session))
     return session
 
 
@@ -80,8 +106,6 @@ def constituer_jury(session, designation, membres, acteur, jury=None):
         raise ValidationError("Un même enseignant figure deux fois dans le jury.")
     if sum(1 for _, r in membres if r == RoleJury.PRESIDENT) != 1:
         raise ValidationError("Le jury compte un et un seul président.")
-    from apps.core.models import ParametrePlateforme
-
     minimum = ParametrePlateforme.lire_entier("taille_min_jury", 2)
     if sum(1 for _, r in membres if r != RoleJury.INVITE) < minimum:
         raise ValidationError(f"Un jury compte au moins {minimum} membres votants.")
@@ -157,7 +181,13 @@ def planifier(session, dossier, salle, jury, date, heure, duree, acteur, soutena
                               f"{session.date_fin:%d/%m/%Y}.")
     if session.cloturee:
         raise ValidationError("La session est clôturée.")
+    if dossier.statut == StatutDossier.SOUTENU:
+        raise ValidationError("Ce projet est déjà soutenu.")
+    if session.planning_publie and not jury.approuve:
+        raise ValidationError(f"Le planning est publié : « {jury.designation} » doit d'abord être approuvé.")
     reprogrammation = soutenance is not None
+    if date < timezone.localdate() and not (reprogrammation and soutenance.date == date):
+        raise ValidationError("Choisissez une date à venir.")
     if not reprogrammation:
         if Soutenance.objects.filter(dossier=dossier).exists():
             raise ValidationError("Ce projet a déjà une soutenance planifiée.")
@@ -165,6 +195,7 @@ def planifier(session, dossier, salle, jury, date, heure, duree, acteur, soutena
     elif soutenance.statut == StatutSoutenance.TENUE:
         raise ValidationError("Cette soutenance a déjà eu lieu.")
     ancienne = (soutenance.date, soutenance.heure_debut) if reprogrammation else None
+    soutenance.session = session  # une soutenance non tenue peut passer à une autre session
     soutenance.salle, soutenance.jury, soutenance.date, soutenance.heure_debut, soutenance.duree = (
         salle, jury, date, heure, duree)
     spec = SpecConflitSalle() & SpecConflitJury() & SpecConflitEtudiant()
@@ -174,6 +205,7 @@ def planifier(session, dossier, salle, jury, date, heure, duree, acteur, soutena
         soutenance.statut = StatutSoutenance.REPORTEE
     elif soutenance.statut == StatutSoutenance.ANNULEE:
         soutenance.statut = StatutSoutenance.PLANIFIEE
+    soutenance.motif = ""
     soutenance.save()
     quand = f"{date:%d/%m/%Y} à {heure:%H:%M}"
     journaliser(acteur, "SOUTENANCE_REPORTEE" if reprogrammation else "SOUTENANCE_PLANIFIEE",
@@ -184,22 +216,31 @@ def planifier(session, dossier, salle, jury, date, heure, duree, acteur, soutena
 
 
 @transaction.atomic
-def annuler(soutenance, acteur):
+def annuler(soutenance, acteur, motif):
     _verifier_planificateur(acteur, soutenance.session)
-    if soutenance.statut == StatutSoutenance.TENUE:
-        raise ValidationError("Cette soutenance a déjà eu lieu.")
-    soutenance.statut = StatutSoutenance.ANNULEE
-    soutenance.save(update_fields=["statut"])
-    journaliser(acteur, "SOUTENANCE_ANNULEE", soutenance.cible_audit, soutenance.dossier.binome.nom)
+    motif = (motif or "").strip()
+    if not motif:
+        raise ValidationError("Indiquez le motif de l'annulation.")
+    if not soutenance.est_a_venir:
+        raise ValidationError("Cette soutenance n'est plus à venir.")
+    soutenance.statut, soutenance.motif = StatutSoutenance.ANNULEE, motif[:500]
+    soutenance.save(update_fields=["statut", "motif"])
+    journaliser(acteur, "SOUTENANCE_ANNULEE", soutenance.cible_audit, f"{soutenance.dossier.binome.nom} — {motif}")
     if soutenance.session.planning_publie:
-        notifier([*soutenance.dossier.etudiants, *_membres(soutenance)], "Soutenance annulée",
-                 f"{soutenance.dossier.titre} — {soutenance.date:%d/%m/%Y}.", _lien_soutenance(soutenance),
+        titre, message = "Soutenance annulée", f"{soutenance.dossier.titre} — {soutenance.date:%d/%m/%Y}. {motif}"
+        notifier(soutenance.dossier.etudiants, titre, message, reverse("soutenances:ma_soutenance"), icone="x-circle")
+        notifier([*_membres(soutenance), *_incubateur(soutenance)], titre, message, _lien_soutenance(soutenance),
                  icone="x-circle")
     return soutenance
 
 
 def _membres(soutenance):
     return [p.utilisateur for p in soutenance.jury.participations.select_related("utilisateur")]
+
+
+def _incubateur(soutenance):
+    """Un PFE Startup se planifie avec l'incubateur, qui désigne l'évaluateur du BP/BMC."""
+    return list(utilisateurs_avec_role("RESPONSABLE_INCUBATEUR")) if soutenance.est_startup else []
 
 
 def _notifier_planning(soutenances, titre):
@@ -210,12 +251,16 @@ def _notifier_planning(soutenances, titre):
                  reverse("soutenances:ma_soutenance"), icone="presentation-chart-line")
         notifier(_membres(s), f"{titre} : {s.dossier.binome.nom}, {quand}", s.dossier.titre,
                  _lien_soutenance(s), icone="presentation-chart-line")
+        notifier(_incubateur(s), f"{titre} (Startup) : {s.dossier.binome.nom}, {quand}",
+                 "Désignez l'évaluateur du BP/BMC.", _lien_soutenance(s), icone="rocket-launch")
 
 
 @transaction.atomic
 def publier_planning(session, acteur):
     _verifier_planificateur(acteur, session)
     session = SessionSoutenance.objects.select_for_update().get(pk=session.pk)
+    if session.planning_publie:
+        raise ValidationError("Le planning est déjà publié : chaque modification est notifiée au fur et à mesure.")
     soutenances = list(session.soutenances.exclude(statut=StatutSoutenance.ANNULEE)
                        .select_related("jury", "salle", "dossier__affectation__binome"))
     if not soutenances:
@@ -231,14 +276,39 @@ def publier_planning(session, acteur):
 
 
 @transaction.atomic
-def marquer_tenue(soutenance, acteur):
+def constater_absence(soutenance, acteur, observation=""):
+    """Le binôme ne s'est pas présenté : la soutenance n'est pas tenue, le cas est signalé au planificateur."""
+    _verifier_ouverture_seance(soutenance, acteur)
+    observation = (observation or "").strip()
+    soutenance.statut = StatutSoutenance.ANNULEE
+    soutenance.motif = f"Binôme absent{f' : {observation}' if observation else ''}"[:500]
+    soutenance.save(update_fields=["statut", "motif"])
+    journaliser(acteur, "SOUTENANCE_NON_TENUE", soutenance.cible_audit,
+                f"{soutenance.dossier.binome.nom} — {soutenance.motif}")
+    notifier(utilisateurs_avec_droit("soutenance.planifier", soutenance.session.filiere),
+             f"Soutenance non tenue : {soutenance.dossier.binome.nom}", soutenance.motif, _lien_soutenance(soutenance),
+             icone="exclamation-triangle")
+    notifier(soutenance.dossier.etudiants, "Soutenance non tenue",
+             f"{soutenance.motif}. Contactez votre responsable de filière.", reverse("soutenances:ma_soutenance"),
+             icone="exclamation-triangle")
+    return soutenance
+
+
+def _verifier_ouverture_seance(soutenance, acteur):
     est_president = soutenance.jury.participations.filter(utilisateur=acteur, role_jury=RoleJury.PRESIDENT).exists()
     if not (est_president or acteur.a_droit("soutenance.planifier", soutenance.session.filiere)):
         raise PermissionDenied
     if not soutenance.peut_etre_tenue:
-        raise ValidationError("La soutenance ne peut être déclarée tenue qu'à partir de sa date.")
+        raise ValidationError("La séance ne peut être ouverte qu'à partir de la date de la soutenance.")
     if not soutenance.session.planning_publie:
         raise ValidationError("Publiez d'abord le planning de la session.")
+    if not soutenance.jury.approuve:
+        raise ValidationError("La composition du jury a changé : il doit être approuvé avant la séance.")
+
+
+@transaction.atomic
+def marquer_tenue(soutenance, acteur):
+    _verifier_ouverture_seance(soutenance, acteur)
     soutenance.statut = StatutSoutenance.TENUE
     soutenance.save(update_fields=["statut"])
     journaliser(acteur, "SOUTENANCE_TENUE", soutenance.cible_audit, soutenance.dossier.binome.nom)
@@ -254,7 +324,10 @@ def marquer_tenue(soutenance, acteur):
 
 
 def grille_pour(soutenance):
-    """Grille validée de l'année et du type du projet (la plus récente)."""
+    """Grille déjà utilisée par ce jury ; sinon la plus récente grille validée du type et de l'année du projet."""
+    entamee = soutenance.evaluations.select_related("grille").first()
+    if entamee is not None:
+        return entamee.grille
     campagne = soutenance.dossier.affectation.campagne
     return (GrilleEvaluation.objects.filter(validee=True, type=campagne.type, annee=campagne.annee_universitaire)
             .order_by("-pk").first())
@@ -288,7 +361,26 @@ def supprimer_element(element, acteur):
     grille = element.grille_racine
     _verifier_grille_modifiable(grille, acteur)
     journaliser(acteur, "GRILLE_MODIFIEE", grille.cible_audit, f"− {element.libelle}")
+    _supprimer_sous_arbre(element)
+
+
+def _supprimer_sous_arbre(element):
+    """
+    Enfants d'abord : sur MySQL, la cascade de Django commence par mettre `parent` à NULL,
+    ce que refuse la contrainte {xor} grille/parent.
+    """
+    for enfant in element.enfants.all():
+        _supprimer_sous_arbre(enfant)
     element.delete()
+
+
+@transaction.atomic
+def supprimer_grille(grille, acteur):
+    _verifier_grille_modifiable(grille, acteur)
+    for racine in grille.racines():
+        _supprimer_sous_arbre(racine)
+    journaliser(acteur, "GRILLE_MODIFIEE", grille.cible_audit, f"Suppression de {grille}")
+    grille.delete()
 
 
 @transaction.atomic
@@ -327,6 +419,53 @@ def dupliquer_grille(grille, acteur, annee=None):
 # ============================================================================
 # Évaluation, délibération, publication
 # ============================================================================
+
+
+def poids_bp_bmc():
+    """Part (0 à 1) de la note BP/BMC dans la note finale d'un PFE Startup."""
+    return min(ParametrePlateforme.lire_decimal("poids_note_bp_bmc", 25), Decimal(100)) / 100
+
+
+@transaction.atomic
+def enregistrer_bp_bmc(soutenance, acteur, evaluateur, note=None, appreciation="", fiche=None):
+    """L'incubateur communique l'évaluateur du BP/BMC, puis sa note et sa fiche au jury."""
+    if not acteur.a_droit("incubateur.evaluer"):
+        raise PermissionDenied
+    soutenance = Soutenance.objects.select_for_update().get(pk=soutenance.pk)
+    if not soutenance.est_startup:
+        raise ValidationError("L'évaluation BP/BMC concerne les PFE Startup.")
+    if not soutenance.session.planning_publie or soutenance.statut == StatutSoutenance.ANNULEE:
+        raise ValidationError("Cette soutenance n'est pas au planning publié.")
+    if soutenance.proces_verbal_ou_none() is not None:
+        raise ValidationError("Le jury a délibéré : l'évaluation BP/BMC est close.")
+    evaluateur = (evaluateur or "").strip()
+    if not evaluateur:
+        raise ValidationError("Indiquez l'évaluateur du BP/BMC.")
+    if note is not None:
+        if not (0 <= Decimal(note) <= 20):
+            raise ValidationError("La note BP/BMC doit être comprise entre 0 et 20.")
+        if soutenance.date > timezone.localdate():
+            raise ValidationError("Le BP et le BMC sont notés à partir du jour de la soutenance.")
+    bp = soutenance.evaluation_bp_bmc_ou_none() or EvaluationBpBmc(soutenance=soutenance)
+    if note is None and bp.note is not None:
+        raise ValidationError("La note est déjà transmise : corrigez-la, mais ne la laissez pas vide.")
+    nouvel_evaluateur, nouvelle_note = bp.evaluateur != evaluateur, note is not None and bp.note != note
+    bp.evaluateur, bp.appreciation, bp.saisie_par = evaluateur, (appreciation or "").strip(), acteur
+    bp.fiche = fiche or bp.fiche
+    if nouvelle_note:
+        bp.note, bp.date_note = note, timezone.now()
+    bp.save()
+    binome = soutenance.dossier.binome.nom
+    if nouvel_evaluateur:
+        journaliser(acteur, "BP_BMC_EVALUATEUR", soutenance.cible_audit, f"{binome} — {evaluateur}")
+    if nouvelle_note:
+        journaliser(acteur, "BP_BMC_NOTE", soutenance.cible_audit, f"{binome} — {_fr(note)}/20")
+        notifier(_membres(soutenance), f"Note BP/BMC transmise : {binome}", f"Évaluateur : {evaluateur}.",
+                 _lien_soutenance(soutenance), icone="rocket-launch")
+    elif nouvel_evaluateur:
+        notifier(_membres(soutenance), f"Évaluateur BP/BMC désigné : {binome}", evaluateur,
+                 _lien_soutenance(soutenance), icone="rocket-launch")
+    return bp
 
 
 def participation_de(soutenance, user):
@@ -368,7 +507,7 @@ def evaluer(soutenance, acteur, notes, appreciation="", valider=False):
         evaluation.validee = True
     evaluation.save()
     journaliser(acteur, "EVALUATION_VALIDEE" if valider else "EVALUATION_ENREGISTREE", soutenance.cible_audit,
-                f"{participation.get_role_jury_display()} — {evaluation.calculer_note_finale() or '…'}/20")
+                f"{participation.get_role_jury_display()} — {_fr(evaluation.calculer_note_finale())}/20")
     if valider:
         president = soutenance.jury.president()
         if president and president.pk != acteur.pk and etat_deliberation(soutenance)["prete"]:
@@ -380,44 +519,83 @@ def evaluer(soutenance, acteur, notes, appreciation="", valider=False):
 def etat_deliberation(soutenance):
     votants = list(soutenance.jury.participations.exclude(role_jury=RoleJury.INVITE).select_related("utilisateur"))
     validees = {e.evaluateur_id: e for e in soutenance.evaluations.filter(validee=True)}
+    bp = soutenance.evaluation_bp_bmc_ou_none() if soutenance.est_startup else None
+    attend_bp_bmc = soutenance.est_startup and poids_bp_bmc() > 0 and (bp is None or bp.note is None)
     return {
         "votants": votants, "validees": validees,
         "manquants": [p.utilisateur for p in votants if p.pk not in validees],
-        "prete": bool(votants) and all(p.pk in validees for p in votants),
+        "bp_bmc": bp, "attend_bp_bmc": attend_bp_bmc,
+        "prete": bool(votants) and all(p.pk in validees for p in votants) and not attend_bp_bmc,
     }
 
 
+def note_finale(soutenance, etat):
+    """Moyenne du jury, combinée à la note BP/BMC de l'incubateur pour un PFE Startup."""
+    note = note_du_jury(etat["validees"].values())
+    if note is not None and etat["bp_bmc"] is not None and etat["bp_bmc"].note is not None:
+        poids = poids_bp_bmc()
+        note = arrondir(note * (1 - poids) + etat["bp_bmc"].note * poids)
+    return note
+
+
 @transaction.atomic
-def deliberer(soutenance, acteur, decisions=""):
+def deliberer(soutenance, acteur, decisions="", corrections="", date_limite=None):
+    """Le président arrête la note, consigne les corrections éventuelles et signe le procès-verbal."""
     soutenance = Soutenance.objects.select_for_update().select_related("session", "dossier").get(pk=soutenance.pk)
     if not soutenance.jury.participations.filter(utilisateur=acteur, role_jury=RoleJury.PRESIDENT).exists():
         raise PermissionDenied
     if soutenance.proces_verbal_ou_none() is not None:
         raise ValidationError("Le procès-verbal est déjà établi.")
     etat = etat_deliberation(soutenance)
-    if not etat["prete"]:
+    if etat["manquants"]:
         raise ValidationError(f"Évaluations manquantes : {', '.join(u.nom_complet for u in etat['manquants'])}.")
-    note = note_du_jury(etat["validees"].values())
+    if not etat["prete"]:
+        raise ValidationError("La note BP/BMC de l'incubateur est attendue avant la délibération.")
+    corrections = (corrections or "").strip()
+    if corrections:
+        if date_limite is None:
+            raise ValidationError("Indiquez la date limite de dépôt du rapport corrigé.")
+        if date_limite < timezone.localdate():
+            raise ValidationError("La date limite des corrections est déjà passée.")
+    note = note_finale(soutenance, etat)
     mention = mention_pour(note)
     for etudiant in soutenance.dossier.etudiants:
         ResultatFinal.objects.update_or_create(soutenance=soutenance, etudiant=etudiant,
                                                defaults={"note_finale": note, "mention": mention})
     pv = ProcesVerbal(soutenance=soutenance, reference=prochaine_reference("FSEI/PV", ProcesVerbal),
                       decisions=(decisions or "").strip() or f"Le jury déclare le projet soutenu avec la note de "
-                                                              f"{note}/20 (mention {mention}).",
+                                                              f"{_fr(note)}/20 (mention {mention}).",
+                      corrections=corrections, date_limite_corrections=date_limite if corrections else None,
                       note_jury=note, redige_par=acteur)
     pv.save()
+    if corrections:
+        _demander_rapport_corrige(soutenance, pv, acteur)
     pv.document = GenerateurPV().generer(pv, acteur)
     pv.save(update_fields=["document"])
     Signature.objects.create(document=pv.document, signataire=acteur, qualite="Président du jury")
     DossierProjet.objects.filter(pk=soutenance.dossier_id).update(statut=StatutDossier.SOUTENU)
-    journaliser(acteur, "DELIBERATION", soutenance.cible_audit, f"{pv.reference} — {note}/20 ({mention})")
+    journaliser(acteur, "DELIBERATION", soutenance.cible_audit, f"{pv.reference} — {_fr(note)}/20 ({mention})")
     notifier(utilisateurs_avec_droit("notes.publier", soutenance.session.filiere),
              f"Résultat à publier : {soutenance.dossier.binome.nom}", f"{pv.reference} — {soutenance.session}",
              reverse("soutenances:publication_notes"), icone="clipboard-document-check")
     notifier([u for u in _membres(soutenance) if u.pk != acteur.pk], f"Procès-verbal établi : {soutenance.dossier.binome.nom}",
              pv.reference, _lien_soutenance(soutenance), icone="document-check")
     return pv
+
+
+def _demander_rapport_corrige(soutenance, pv, acteur):
+    """Le rapport final repasse « à corriger » : dépôt par le binôme, validation par l'encadrant, puis bibliothèque."""
+    dossier = soutenance.dossier
+    rapport = dossier.rapport_final()
+    if rapport is None:
+        raise ValidationError("Ce projet n'a pas de livrable « rapport final » : l'encadrant doit d'abord le créer.")
+    rapport.statut, rapport.date_limite = StatutLivrable.A_CORRIGER, pv.date_limite_corrections
+    rapport.save(update_fields=["statut", "date_limite"])
+    Commentaire.objects.create(livrable=rapport, version=rapport.derniere_version(), auteur=acteur,
+                               texte=f"Jury — corrections demandées : {pv.corrections}")
+    notifier([*dossier.etudiants, *dossier.encadrants()],
+             f"Corrections du rapport à déposer avant le {pv.date_limite_corrections:%d/%m/%Y}", pv.corrections,
+             reverse("suivi:livrable", args=[rapport.pk]), icone="pencil-square")
 
 
 @transaction.atomic
@@ -433,7 +611,7 @@ def publier_resultats(session, acteur):
         r.publie, r.date_publication = True, maintenant
         r.save(update_fields=["publie", "date_publication"])
         notifier([r.etudiant], "Résultat de votre soutenance publié",
-                 f"Note : {r.note_finale}/20 — mention {r.mention}.", reverse("soutenances:ma_soutenance"),
+                 f"Note : {_fr(r.note_finale)}/20 — mention {r.mention}.", reverse("soutenances:ma_soutenance"),
                  icone="trophy")
     journaliser(acteur, "RESULTATS_PUBLIES", session.cible_audit, f"{len(resultats)} résultat(s)")
     return resultats

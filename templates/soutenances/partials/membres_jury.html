@@ -1,0 +1,10 @@
+{% load ui %}
+{# Composition d'un jury : include avec jury=<Jury> #}
+<ul class="space-y-2.5">
+  {% for p in jury.membres %}
+    <li class="flex items-center gap-3 text-sm">
+      <span class="avatar h-8 w-8 text-xs {% if p.role_jury == 'PRESIDENT' %}bg-violet-100 text-violet-700{% endif %}">{{ p.utilisateur|initiales }}</span>
+      <div class="min-w-0"><p class="truncate font-medium text-slate-900">{{ p.utilisateur.nom_complet }}</p><p class="text-xs text-slate-500">{{ p.get_role_jury_display }}</p></div>
+    </li>
+  {% endfor %}
+</ul>

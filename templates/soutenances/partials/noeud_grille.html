@@ -1,0 +1,19 @@
+{% load ui %}
+{# Élément de grille et ses descendants : include avec e=<ElementGrille> #}
+<li>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2.5 {% if e.type_element == 'GROUPE' %}bg-slate-50 ring-1 ring-slate-200{% endif %}">
+    <span class="{% if e.type_element == 'GROUPE' %}text-brand-600{% else %}text-slate-400{% endif %}">{% if e.type_element == "GROUPE" %}{% icone "folder" "h-4 w-4" %}{% else %}{% icone "check" "h-4 w-4" %}{% endif %}</span>
+    <p class="min-w-0 flex-1 basis-40 text-sm {% if e.type_element == 'GROUPE' %}font-semibold text-slate-900{% else %}text-slate-700{% endif %}">{{ e.libelle }}</p>
+    <div class="ms-auto flex items-center gap-2">
+      {% if e.note_max %}<span class="text-xs text-slate-500">sur {{ e.note_max|floatformat }}</span>{% endif %}
+      <span class="badge badge-neutral tabular-nums">{{ e.ponderation|floatformat }} %</span>
+      {% if not grille.validee %}
+        {% if e.type_element == "GROUPE" %}<a href="?parent={{ e.pk }}#ajouter" class="btn btn-ghost btn-sm" title="Ajouter dans ce groupe">{% icone "plus" "h-4 w-4" %}<span class="sr-only">Ajouter dans {{ e.libelle }}</span></a>{% endif %}
+        <form method="post" action="{% url 'soutenances:supprimer_element' e.pk %}" data-confirmer="Supprimer « {{ e.libelle }} »{% if e.type_element == 'GROUPE' %} et tout son contenu{% endif %} ?" data-confirmer-bouton="Supprimer">{% csrf_token %}<button class="btn btn-ghost btn-sm text-red-600" title="Supprimer">{% icone "trash" "h-4 w-4" %}<span class="sr-only">Supprimer {{ e.libelle }}</span></button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% if e.type_element == "GROUPE" %}
+    <ul class="ms-4 mt-1 space-y-1 border-s-2 border-slate-200 ps-3">{% for enfant in e.enfants.all %}{% include "soutenances/partials/noeud_grille.html" with e=enfant %}{% empty %}<li class="px-3 py-2 text-sm text-slate-400">Groupe vide</li>{% endfor %}</ul>
+  {% endif %}
+</li>

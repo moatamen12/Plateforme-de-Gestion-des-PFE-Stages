@@ -1,0 +1,20 @@
+{% load ui %}
+{# Une soutenance dans une liste : include avec s=<Soutenance> [avec_date=True] #}
+<a href="{% url 'soutenances:soutenance' s.pk %}" class="group flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-slate-50">
+  <div class="w-24 shrink-0 text-sm">
+    {% if avec_date %}<p class="text-xs text-slate-500">{{ s.date|date:"d/m/Y" }}</p>{% endif %}
+    <p class="font-semibold tabular-nums text-slate-900">{{ s.heure_debut|date:"H:i" }}</p>
+    {% if not avec_date %}<p class="text-xs tabular-nums text-slate-500">→ {{ s.heure_fin|date:"H:i" }}</p>{% endif %}
+  </div>
+  <div class="min-w-0 flex-1 basis-56">
+    <p class="font-medium text-slate-900 group-hover:text-brand-700">{{ s.dossier.binome.nom }}{% if s.est_startup %} <span class="badge badge-violet ms-1">{% icone "rocket-launch" "h-3 w-3" %}Startup</span>{% endif %}</p>
+    <p class="truncate text-sm text-slate-500">{{ s.dossier.titre }}</p>
+    <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+      <span class="inline-flex items-center gap-1">{% icone "map" "h-3.5 w-3.5" %}Salle {{ s.salle.code }}</span>
+      <span class="inline-flex items-center gap-1">{% icone "user-group" "h-3.5 w-3.5" %}{{ s.jury.designation }}</span>
+      {% if montrer_jury and not s.jury.approuve %}<span class="font-semibold text-amber-700">jury à approuver</span>{% endif %}
+    </p>
+  </div>
+  {% include "soutenances/partials/badge_soutenance.html" with statut=s.statut libelle=s.get_statut_display %}
+  <span class="hidden text-slate-300 group-hover:text-brand-500 sm:block">{% icone "chevron-right" "h-4 w-4" %}</span>
+</a>

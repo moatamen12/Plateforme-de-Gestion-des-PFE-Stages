@@ -1,0 +1,1 @@
+{% load ui %}{% if session.cloturee %}<span class="badge badge-neutral">{% icone "lock-closed" "h-3.5 w-3.5" %}Clôturée</span>{% elif session.planning_publie %}<span class="badge badge-success">{% icone "megaphone" "h-3.5 w-3.5" %}Planning publié</span>{% else %}<span class="badge badge-warning">{% icone "pencil-square" "h-3.5 w-3.5" %}En préparation</span>{% endif %}

@@ -77,6 +77,20 @@ def _dossier(request, pk):
     return dossier, role
 
 
+def _soutenance_du_dossier(user, dossier, membre):
+    """Créneau de soutenance (une fois le planning publié) et lien vers la fiche si l'utilisateur y a accès."""
+    from apps.soutenances.views import roles_sur
+
+    soutenance = getattr(dossier, "soutenance", None)
+    if soutenance is None or not soutenance.session.planning_publie:
+        return {}
+    if membre:
+        lien = reverse("soutenances:ma_soutenance")
+    else:
+        lien = reverse("soutenances:soutenance", args=[soutenance.pk]) if roles_sur(user, soutenance) else ""
+    return {"soutenance": soutenance, "lien_soutenance": lien}
+
+
 def _erreurs(request, form):
     for erreurs in form.errors.values():
         for e in erreurs:
@@ -150,6 +164,7 @@ def dossier(request, pk):
         "avancement": d.calculer_avancement(),
         "nb_retard": d.livrables_en_retard().count(),
         "membres": d.etudiants,
+        **_soutenance_du_dossier(request.user, d, membre),
     }
     if onglet == "journal":
         contexte["entrees"] = d.journal.entrees.select_related("auteur") if hasattr(d, "journal") else []

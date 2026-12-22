@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Soutenance {{ d.binome.nom }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  {% if "planificateur" in roles %}<a href="{% url 'soutenances:session' s.session_id %}">{{ s.session.intitule }}</a>
+  {% elif "jury" in roles or "encadrant" in roles %}<a href="{% url 'soutenances:mes_soutenances' %}">Soutenances</a>
+  {% elif "incubateur" in roles %}<a href="{% url 'soutenances:startup' %}">Soutenances Startup</a>
+  {% else %}<span>Soutenances</span>{% endif %}
+  {% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="truncate text-slate-700">{{ d.binome.nom }}</span>
+</nav>
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "soutenances/partials/badge_soutenance.html" with statut=s.statut libelle=s.get_statut_display %}
+      {% if s.est_startup %}<span class="badge badge-violet">{% icone "rocket-launch" "h-3.5 w-3.5" %}PFE Startup</span>{% endif %}
+      {% if not s.session.planning_publie %}<span class="badge badge-neutral">{% icone "eye-slash" "h-3.5 w-3.5" %}Planning non publié</span>{% endif %}
+    </div>
+    <h1 class="page-title mt-2">{{ d.binome.nom }}</h1>
+    <p class="page-subtitle">{{ d.titre }} · Encadrant : {{ d.encadrant.nom_complet }}{% if d.co_encadrant %} · Co-encadrant : {{ d.co_encadrant.nom_complet }}{% endif %}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% if voit_dossier %}<a href="{% url 'suivi:dossier' d.pk %}" class="btn btn-secondary">{% icone "folder-open" "h-4 w-4" %}Dossier du projet</a>{% endif %}
+    {% if a_evaluer %}<a href="{% url 'soutenances:evaluer' s.pk %}" class="btn btn-primary">{% icone "clipboard-document-check" "h-4 w-4" %}{% if mon_evaluation %}Reprendre mon évaluation{% else %}Noter la soutenance{% endif %}</a>{% endif %}
+  </div>
+</div>
+
+{% if s.statut == "ANNULEE" %}
+  <div class="mb-6 flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">{% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}<div><p class="font-medium">Cette soutenance n'a pas eu lieu.</p><p class="mt-0.5">{{ s.motif|default:"Annulée." }}</p></div></div>
+{% endif %}
+{% if avertissements %}
+  <div class="mb-6 flex gap-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">{% icone "exclamation-triangle" "h-5 w-5 shrink-0 text-amber-500" %}<ul class="space-y-1">{% for a in avertissements %}<li>{{ a }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">Date</p><p class="mt-1 text-lg font-semibold text-slate-900">{{ s.date|date:"d/m/Y" }}</p></div>
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">Horaire</p><p class="mt-1 text-lg font-semibold tabular-nums text-slate-900">{{ s.heure_debut|date:"H:i" }} – {{ s.heure_fin|date:"H:i" }}</p></div>
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">Salle</p><p class="mt-1 text-lg font-semibold text-slate-900">{{ s.salle }}</p></div>
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">Rapport final</p><p class="mt-1.5">{% if rapport %}{% include "suivi/partials/badge_livrable.html" with statut=rapport.statut libelle=rapport.get_statut_display %}{% else %}<span class="text-sm text-slate-500">Aucun</span>{% endif %}</p></div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="min-w-0 space-y-6 lg:col-span-2">
+
+    {% if peut_ouvrir %}
+      <section class="card ring-brand-200">
+        <div class="card-header"><div><h2 class="card-title">Le binôme est-il présent ?</h2><p class="card-subtitle">Votre réponse ouvre la notation du jury, ou consigne l'absence.</p></div></div>
+        <div class="card-body space-y-5">
+          <form method="post" action="{% url 'soutenances:action_soutenance' s.pk 'tenue' %}">{% csrf_token %}<button class="btn btn-success">{% icone "play" "h-4 w-4" %}Oui, ouvrir la séance</button></form>
+          <form method="post" action="{% url 'soutenances:action_soutenance' s.pk 'absence' %}" class="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-5" data-confirmer="Consigner l'absence de {{ d.binome.nom }} ? La soutenance sera déclarée non tenue." data-confirmer-bouton="Consigner l'absence">{% csrf_token %}
+            <div class="min-w-0 flex-1 basis-60"><label for="observation" class="label">Non : observation (facultatif)</label><input type="text" id="observation" name="observation" maxlength="400" class="input mt-1.5"></div>
+            <button class="btn btn-danger-soft">{% icone "user-circle" "h-4 w-4" %}Constater l'absence</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if pv %}
+      <section class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">Procès-verbal {{ pv.reference }}</h2><p class="card-subtitle">Établi le {{ pv.date|date:"d/m/Y à H:i" }} par {{ pv.redige_par.nom_complet }}</p></div>
+          {% if voit_pv %}<a href="{% url 'soutenances:telecharger_pv' s.pk %}" class="btn btn-secondary btn-sm">{% icone "arrow-down-tray" "h-4 w-4" %}Télécharger le PV</a>{% endif %}
+        </div>
+        <div class="card-body space-y-5 text-sm">
+          {% if voit_pv %}
+            <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
+              <p class="text-3xl font-semibold tabular-nums text-slate-900">{{ pv.note_jury }}<span class="text-base font-normal text-slate-500">/20</span></p>
+              <ul class="space-y-1">{% for r in resultats %}<li class="flex flex-wrap items-center gap-2"><span class="font-medium text-slate-900">{{ r.etudiant.nom_complet }}</span><span class="text-slate-500">{{ r.mention }}</span>{% if r.publie %}<span class="badge badge-success">Publié</span>{% else %}<span class="badge badge-warning">À publier</span>{% endif %}</li>{% endfor %}</ul>
+            </div>
+            <div><p class="text-xs font-medium text-slate-500">Décisions du jury</p><p class="mt-1 whitespace-pre-line text-slate-700">{{ pv.decisions }}</p></div>
+          {% else %}<p class="text-slate-500">La note sera visible après publication par le chef de département.</p>{% endif %}
+          {% if pv.corrections %}
+            <div class="rounded-lg bg-amber-50 p-4 text-amber-900 ring-1 ring-amber-200"><p class="font-medium">Corrections demandées avant le {{ pv.date_limite_corrections|date:"d/m/Y" }}</p><p class="mt-1 whitespace-pre-line">{{ pv.corrections }}</p></div>
+          {% endif %}
+        </div>
+      </section>
+    {% elif form_deliberer %}
+      <form method="post" action="{% url 'soutenances:deliberer' s.pk %}" class="card ring-brand-200" novalidate data-confirmer="Établir et signer le procès-verbal ? La note du jury devient définitive." data-confirmer-bouton="Signer le PV">{% csrf_token %}
+        <div class="card-header"><div class="min-w-0 flex-1 basis-60"><h2 class="card-title">Délibération</h2><p class="card-subtitle">Toutes les évaluations sont validées. En tant que président, vous arrêtez la note et signez le procès-verbal.</p></div>
+          <p class="text-2xl font-semibold tabular-nums text-slate-900">{{ note_provisoire }}<span class="text-sm font-normal text-slate-500">/20</span></p></div>
+        <div class="card-body">{% include "partials/form_fields.html" with form=form_deliberer %}</div>
+        <div class="card-footer"><button class="btn btn-primary">{% icone "document-check" "h-4 w-4" %}Établir et signer le PV</button></div>
+      </form>
+    {% endif %}
+
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Projet</h2></div>
+      <div class="card-body space-y-4 text-sm">
+        <p class="whitespace-pre-line text-slate-700">{{ d.sujet.description|truncatewords:80 }}</p>
+        {% if d.sujet.technologies %}<p class="text-slate-500">{{ d.sujet.technologies }}</p>{% endif %}
+        <ul class="flex flex-wrap gap-x-8 gap-y-3">
+          {% for e in d.etudiants %}<li class="flex items-center gap-3"><span class="avatar h-8 w-8 text-xs">{{ e|initiales }}</span><div><p class="font-medium text-slate-900">{{ e.nom_complet }}</p><p class="text-xs text-slate-500">{{ e.matricule }}</p></div></li>{% endfor %}
+        </ul>
+        {% if voit_dossier and rapport %}<a href="{% url 'suivi:livrable' rapport.pk %}" class="btn btn-secondary btn-sm">{% icone "document-text" "h-4 w-4" %}Lire le rapport final</a>{% endif %}
+      </div>
+    </section>
+
+    {% if s.est_startup %}
+      <section class="card" id="bp-bmc">
+        <div class="card-header"><div class="min-w-0 flex-1 basis-60"><h2 class="card-title">Évaluation BP/BMC</h2><p class="card-subtitle">Transmise par l'incubateur au jury{% if poids_bp_bmc %} ; elle compte pour {{ poids_bp_bmc }} % de la note finale{% endif %}.</p></div>
+          {% if etat.bp_bmc.note is not None %}<span class="badge badge-success">{% icone "check" "h-3.5 w-3.5" %}Note transmise</span>{% else %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}Note attendue</span>{% endif %}</div>
+        {% if form_bp_bmc %}
+          <form method="post" action="{% url 'soutenances:enregistrer_bp_bmc' s.pk %}" enctype="multipart/form-data" novalidate>{% csrf_token %}
+            <div class="card-body space-y-5">
+              <div class="grid gap-5 sm:grid-cols-3">
+                <div class="sm:col-span-2"><label for="{{ form_bp_bmc.evaluateur.id_for_label }}" class="label">{{ form_bp_bmc.evaluateur.label }} <span class="text-red-500" aria-hidden="true">*</span></label><div class="mt-1.5">{{ form_bp_bmc.evaluateur|tw }}</div><p id="id_evaluateur_aide" class="help">{{ form_bp_bmc.evaluateur.help_text }}</p></div>
+                {% if form_bp_bmc.note %}<div><label for="{{ form_bp_bmc.note.id_for_label }}" class="label">{{ form_bp_bmc.note.label }}</label><div class="mt-1.5">{{ form_bp_bmc.note|tw }}</div></div>{% endif %}
+              </div>
+              {% if form_bp_bmc.fiche %}
+                <div><label for="{{ form_bp_bmc.appreciation.id_for_label }}" class="label">{{ form_bp_bmc.appreciation.label }}</label><div class="mt-1.5">{{ form_bp_bmc.appreciation|tw }}</div></div>
+                <div><p class="label mb-1.5">{{ form_bp_bmc.fiche.label }}{% if etat.bp_bmc.fiche %} <a href="{% url 'soutenances:fiche_bp_bmc' s.pk %}" class="link font-normal">(fiche actuelle)</a>{% endif %}</p>{% include "partials/zone_depot.html" with field=form_bp_bmc.fiche compact=True %}</div>
+              {% else %}<p class="text-sm text-slate-500">La note et la fiche pourront être saisies à partir du {{ s.date|date:"j F Y" }}.</p>{% endif %}
+            </div>
+            <div class="card-footer"><button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4" %}Transmettre au jury</button></div>
+          </form>
+        {% elif etat.bp_bmc %}
+          <dl class="grid gap-4 p-5 text-sm sm:grid-cols-2">
+            <div><dt class="text-xs text-slate-500">Évaluateur</dt><dd class="mt-0.5 font-medium text-slate-900">{{ etat.bp_bmc.evaluateur }}</dd></div>
+            {% if etat.bp_bmc.note is not None and voit_bp_bmc %}<div><dt class="text-xs text-slate-500">Note</dt><dd class="mt-0.5 font-medium tabular-nums text-slate-900">{{ etat.bp_bmc.note }}/20</dd></div>
+              {% if etat.bp_bmc.appreciation %}<div class="sm:col-span-2"><dt class="text-xs text-slate-500">Appréciation</dt><dd class="mt-0.5 whitespace-pre-line text-slate-700">{{ etat.bp_bmc.appreciation }}</dd></div>{% endif %}
+              {% if etat.bp_bmc.fiche %}<div class="sm:col-span-2"><a href="{% url 'soutenances:fiche_bp_bmc' s.pk %}" class="btn btn-secondary btn-sm">{% icone "arrow-down-tray" "h-4 w-4" %}Fiche d'évaluation</a></div>{% endif %}
+            {% endif %}
+          </dl>
+        {% else %}<p class="p-5 text-sm text-slate-500">L'incubateur n'a pas encore désigné l'évaluateur.</p>{% endif %}
+      </section>
+    {% endif %}
+
+    {% if form_reprogrammer %}
+      <form method="post" action="{% url 'soutenances:reprogrammer' s.pk %}" class="card" novalidate>{% csrf_token %}
+        <div class="card-header"><div><h2 class="card-title">{% if s.statut == "ANNULEE" %}Replanifier{% else %}Modifier le créneau{% endif %}</h2><p class="card-subtitle">{% if s.session.planning_publie %}Les étudiants et le jury sont notifiés.{% else %}Rien n'est notifié avant la publication.{% endif %}</p></div></div>
+        <div class="card-body">{% include "partials/form_fields.html" with form=form_reprogrammer colonnes=2 %}</div>
+        <div class="card-footer"><button class="btn btn-secondary btn-sm">{% icone "calendar-days" "h-4 w-4" %}Enregistrer le créneau</button></div>
+      </form>
+    {% endif %}
+    {% if historique %}
+      <section class="card"><div class="card-header"><h2 class="card-title">Historique</h2></div>
+        <ol class="space-y-4 p-5">
+          {% for e in historique %}<li class="text-sm"><p class="font-medium text-slate-900">{{ e.action|libelle_action }}</p>{% if e.details %}<p class="text-slate-600">{{ e.details }}</p>{% endif %}<p class="text-xs text-slate-400">{{ e.date|date:"d/m/Y H:i" }}{% if e.utilisateur %} · {{ e.utilisateur.nom_complet }}{% endif %}</p></li>{% endfor %}
+        </ol></section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card overflow-hidden">
+      <div class="card-header"><div><h2 class="card-title">Jury</h2><p class="card-subtitle">{{ s.jury.designation }}</p></div>{% if s.statut != "TENUE" %}{% include "soutenances/partials/badge_jury.html" with jury=s.jury %}{% endif %}</div>
+      <ul class="divide-y divide-slate-100">
+        {% for l in lignes %}
+          <li class="flex flex-wrap items-center gap-3 px-5 py-3.5">
+            <span class="avatar h-9 w-9 text-xs {% if l.p.role_jury == 'PRESIDENT' %}bg-violet-100 text-violet-700{% endif %}">{{ l.p.utilisateur|initiales }}</span>
+            <div class="min-w-0 flex-1 text-sm"><p class="font-medium text-slate-900">{{ l.p.utilisateur.nom_complet }}</p><p class="text-slate-500">{{ l.p.get_role_jury_display }}</p></div>
+            {% if l.note is not None %}<span class="text-sm font-semibold tabular-nums text-slate-900">{{ l.note }}/20</span>{% endif %}
+            {% if not l.p.vote %}<span class="badge badge-neutral">Ne note pas</span>
+            {% elif l.evaluation %}<span class="badge badge-success">{% icone "check" "h-3.5 w-3.5" %}Validée</span>
+            {% elif s.statut == "TENUE" %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}En attente</span>{% endif %}
+          </li>
+          {% if l.note is not None and l.evaluation.appreciation %}<li class="bg-slate-50 px-5 py-3 text-sm whitespace-pre-line text-slate-600">{{ l.evaluation.appreciation }}</li>{% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+    {% if form_annuler %}
+      <form method="post" action="{% url 'soutenances:action_soutenance' s.pk 'annuler' %}" class="card" data-confirmer="Annuler cette soutenance ? Elle restera à replanifier." data-confirmer-bouton="Annuler la soutenance">{% csrf_token %}
+        <div class="card-header"><h2 class="card-title">Annuler la soutenance</h2></div>
+        <div class="card-body">{% include "partials/form_fields.html" with form=form_annuler %}</div>
+        <div class="card-footer"><button class="btn btn-danger-soft btn-sm">{% icone "x-mark" "h-4 w-4" %}Annuler la soutenance</button></div>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

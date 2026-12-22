@@ -1,0 +1,10 @@
+{% load i18n ui %}
+{# Carte « Soutenance » du dossier de projet : include avec s=<Soutenance> lien=<url ou vide> #}
+<section class="card">
+  <div class="card-header"><h2 class="card-title">{% trans "Soutenance" %}</h2>{% include "soutenances/partials/badge_soutenance.html" with statut=s.statut libelle=s.get_statut_display %}</div>
+  <div class="card-body space-y-2 text-sm text-slate-700">
+    <p class="flex items-center gap-2">{% icone "calendar-days" "h-4 w-4 text-slate-400" %}{{ s.date|date:"d/m/Y" }} · <span dir="ltr">{{ s.heure_debut|date:"H:i" }}</span></p>
+    <p class="flex items-center gap-2">{% icone "map" "h-4 w-4 text-slate-400" %}{% trans "Salle" %} <span dir="auto">{{ s.salle }}</span></p>
+  </div>
+  {% if lien %}<div class="card-footer"><a href="{{ lien }}" class="btn btn-secondary btn-sm">{% trans "Voir la soutenance" %}</a></div>{% endif %}
+</section>

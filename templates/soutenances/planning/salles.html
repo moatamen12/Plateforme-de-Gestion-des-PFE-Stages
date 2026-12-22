@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Salles{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  <a href="{% url 'soutenances:sessions' %}">Planning des soutenances</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="text-slate-700">Salles</span>
+</nav>
+<div class="page-header"><div><h1 class="page-title">Salles</h1><p class="page-subtitle">Deux soutenances ne peuvent pas occuper la même salle au même moment, toutes filières confondues.</p></div></div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card overflow-hidden lg:col-span-2">
+    {% if salles %}
+      <div class="relative overflow-x-auto"><table class="table">
+        <thead><tr><th>Salle</th><th>Bâtiment</th><th>Places</th><th>Soutenances</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {% for s in salles %}
+            <tr><td class="font-medium text-slate-900">{{ s.code }}</td><td>{{ s.batiment|default:"—" }}</td><td>{{ s.capacite }}</td><td>{{ s.nb }}</td>
+              <td class="text-end"><a href="{% url 'soutenances:modifier_salle' s.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}Modifier</a></td></tr>
+          {% endfor %}
+        </tbody></table></div>
+    {% else %}{% include "partials/etat_vide.html" with icone="building-library" titre="Aucune salle" texte="Ajoutez les salles et amphis réservés aux soutenances." %}{% endif %}
+  </section>
+  <form method="post" class="card self-start" novalidate>{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% if salle %}Modifier {{ salle.code }}{% else %}Nouvelle salle{% endif %}</h2></div>
+    <div class="card-body">{% include "partials/form_fields.html" %}</div>
+    <div class="card-footer">{% if salle %}<a href="{% url 'soutenances:salles' %}" class="btn btn-ghost">Annuler</a>{% endif %}<button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer</button></div>
+  </form>
+</div>
+{% endblock %}
