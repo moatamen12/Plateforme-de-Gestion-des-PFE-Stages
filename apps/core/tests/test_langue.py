@@ -38,3 +38,9 @@ def test_langue_externe_ignoree(client):
 def test_redirection_externe_refusee(client):
     r = client.post(reverse("set_language"), {"language": "ar", "next": "https://evil.example/"})
     assert r.url == "/"
+
+
+def test_bouton_retour_present_et_traduit(client):
+    assert 'id="btn-retour"' in client.get(reverse("login")).content.decode()
+    client.post(reverse("set_language"), {"language": "ar", "next": "/"})
+    assert "رجوع" in client.get(reverse("login")).content.decode()

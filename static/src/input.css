@@ -1,12 +1,272 @@
+/* =========================================================================
+   PFE-Connect — système de design
+   Tokens (couleurs, typo) + composants partagés. Les templates utilisent
+   ces classes (btn, card, input, badge, table…) plutôt que de répéter des
+   dizaines d'utilitaires : une seule source de vérité pour l'apparence.
+   Construction : npm run build:css   (développement : npm run watch:css)
+   ========================================================================= */
+
 @import "tailwindcss";
 
-/* Fichiers analysés pour générer les classes utilisées */
 @source "../../templates";
 @source "../../apps";
 @source "../js";
 
-/* Arabe : police système lisible, interlignage un peu plus aéré */
+/* --- Polices auto-hébergées (aucun appel à un CDN externe) ---------------- */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Noto Sans Arabic Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* --- Tokens --------------------------------------------------------------- */
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui,
+    "Segoe UI", Tahoma, sans-serif;
+
+  /* Bleu académique : couleur de marque (actions, liens, sélection) */
+  --color-brand-50: oklch(0.97 0.014 262);
+  --color-brand-100: oklch(0.932 0.032 262);
+  --color-brand-200: oklch(0.882 0.058 262);
+  --color-brand-300: oklch(0.809 0.096 262);
+  --color-brand-400: oklch(0.707 0.143 262);
+  --color-brand-500: oklch(0.6 0.185 262);
+  --color-brand-600: oklch(0.52 0.2 263);
+  --color-brand-700: oklch(0.45 0.18 264);
+  --color-brand-800: oklch(0.38 0.145 265);
+  --color-brand-900: oklch(0.32 0.11 266);
+  --color-brand-950: oklch(0.22 0.075 267);
+}
+
+/* Arabe : police arabe en tête, interlignage plus aéré pour les diacritiques */
+html[lang="ar"] {
+  font-family: "Noto Sans Arabic Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
 html[lang="ar"] body {
-  font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
   line-height: 1.7;
+}
+
+/* --- Composants ----------------------------------------------------------- */
+
+@layer components {
+  /* Boutons : 1 primaire par zone ; secondaire pour le reste ; danger = destructif */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply gap-1.5 px-2.5 py-1.5 text-xs;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-xs hover:bg-brand-700 focus-visible:outline-brand-600;
+  }
+  .btn-secondary {
+    @apply bg-white text-slate-700 shadow-xs ring-1 ring-slate-300 ring-inset hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-brand-600;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-brand-600;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white shadow-xs hover:bg-red-700 focus-visible:outline-red-600;
+  }
+  .btn-danger-soft {
+    @apply bg-white text-red-700 shadow-xs ring-1 ring-red-200 ring-inset hover:bg-red-50 focus-visible:outline-red-600;
+  }
+  .btn-success {
+    @apply bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 focus-visible:outline-emerald-600;
+  }
+  .btn-icon {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+  }
+
+  /* Cartes */
+  .card {
+    @apply rounded-xl bg-white shadow-xs ring-1 ring-slate-900/5;
+  }
+  .card-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4;
+  }
+  .card-title {
+    @apply text-base font-semibold text-slate-900;
+  }
+  .card-subtitle {
+    @apply mt-0.5 text-sm text-slate-500;
+  }
+  .card-body {
+    @apply p-5;
+  }
+  .card-footer {
+    @apply flex flex-wrap items-center justify-end gap-3 rounded-b-xl border-t border-slate-100 bg-slate-50/60 px-5 py-3;
+  }
+
+  /* En-tête de page */
+  .page-header {
+    @apply mb-6 flex flex-wrap items-end justify-between gap-4;
+  }
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-slate-900;
+  }
+  .page-subtitle {
+    @apply mt-1 text-sm text-slate-500;
+  }
+  .breadcrumb {
+    @apply mb-2 flex flex-wrap items-center gap-1.5 text-sm text-slate-500;
+  }
+  .breadcrumb a {
+    @apply hover:text-slate-800 hover:underline;
+  }
+
+  /* Formulaires */
+  .label {
+    @apply block text-sm font-medium text-slate-700;
+  }
+  .input {
+    @apply block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500;
+  }
+  .input-erreur {
+    @apply ring-red-400 focus:ring-red-500;
+  }
+  .checkbox {
+    @apply h-4 w-4 rounded border-slate-300 accent-brand-600;
+  }
+  .help {
+    @apply mt-1.5 text-xs text-slate-500;
+  }
+  .error-text {
+    @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600;
+  }
+
+  /* Badges (identité ou état : toujours un texte, jamais la couleur seule) */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+  }
+  .badge-neutral {
+    @apply bg-slate-50 text-slate-600 ring-slate-500/20;
+  }
+  .badge-brand {
+    @apply bg-brand-50 text-brand-700 ring-brand-600/20;
+  }
+  .badge-success {
+    @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20;
+  }
+  .badge-warning {
+    @apply bg-amber-50 text-amber-800 ring-amber-600/25;
+  }
+  .badge-danger {
+    @apply bg-red-50 text-red-700 ring-red-600/20;
+  }
+  .badge-violet {
+    @apply bg-violet-50 text-violet-700 ring-violet-600/20;
+  }
+
+  /* Tableaux */
+  .table {
+    @apply min-w-full divide-y divide-slate-200 text-sm;
+  }
+  .table thead th {
+    @apply bg-slate-50 px-4 py-3 text-start text-xs font-semibold tracking-wide text-slate-500 uppercase;
+  }
+  .table tbody {
+    @apply divide-y divide-slate-100 bg-white;
+  }
+  .table tbody td {
+    @apply px-4 py-3 align-middle text-slate-700;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-slate-50/80;
+  }
+
+  /* Liens et avatars */
+  .link {
+    @apply font-medium text-brand-700 underline-offset-2 hover:text-brand-800 hover:underline;
+  }
+  .avatar {
+    @apply inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 select-none;
+  }
+
+  /* Barre latérale */
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white;
+  }
+  .nav-link[aria-current="page"] {
+    @apply bg-white/10 text-white shadow-[inset_3px_0_0_0_var(--color-brand-400)];
+  }
+  [dir="rtl"] .nav-link[aria-current="page"] {
+    @apply shadow-[inset_-3px_0_0_0_var(--color-brand-400)];
+  }
+  .nav-link-disabled {
+    @apply flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500;
+  }
+}
+
+/* --- Comportements -------------------------------------------------------- */
+
+/* Tiroir de navigation mobile (ouvert par le bouton menu) */
+@media (max-width: 1023px) {
+  #sidebar {
+    display: none;
+  }
+  body[data-menu-ouvert] #sidebar {
+    display: flex;
+  }
+  body[data-menu-ouvert] #sidebar-fond {
+    display: block;
+  }
+  body[data-menu-ouvert] {
+    overflow: hidden;
+  }
+}
+
+/* Menus <details> : pas de marqueur natif */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Boîte de dialogue de confirmation */
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.5);
+  backdrop-filter: blur(2px);
+}
+
+/* Toasts : disparition douce */
+.toast-sortie {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -13,46 +13,48 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 # --- Énumérations -----------------------------------------------------------
 
 
 class TypeUtilisateur(models.TextChoices):
-    ETUDIANT = "ETUDIANT", "Étudiant"
-    ENSEIGNANT = "ENSEIGNANT", "Enseignant"
-    AGENT = "AGENT", "Agent administratif"
-    CONTACT_ENTREPRISE = "CONTACT_ENTREPRISE", "Contact entreprise"
-    REPRESENTANT_INCUBATEUR = "REPRESENTANT_INCUBATEUR", "Représentant incubateur"
+    ETUDIANT = "ETUDIANT", _("Étudiant")
+    ENSEIGNANT = "ENSEIGNANT", _("Enseignant")
+    AGENT = "AGENT", _("Agent administratif")
+    CONTACT_ENTREPRISE = "CONTACT_ENTREPRISE", _("Contact entreprise")
+    REPRESENTANT_INCUBATEUR = "REPRESENTANT_INCUBATEUR", _("Représentant incubateur")
 
 
 class TypeRole(models.TextChoices):
-    ENSEIGNANT = "ENSEIGNANT", "Enseignant"
-    ETUDIANT = "ETUDIANT", "Étudiant"
-    CHEF_DEPARTEMENT = "CHEF_DEPARTEMENT", "Chef de département"
-    RESPONSABLE_FILIERE = "RESPONSABLE_FILIERE", "Responsable de filière"
-    VICE_DOYEN = "VICE_DOYEN", "Vice-doyen chargé de la pédagogie"
-    DOYEN = "DOYEN", "Doyen"
-    RESPONSABLE_STAGES = "RESPONSABLE_STAGES", "Responsable des stages"
-    RESPONSABLE_BIBLIOTHEQUE = "RESPONSABLE_BIBLIOTHEQUE", "Responsable de la bibliothèque"
-    RESPONSABLE_INCUBATEUR = "RESPONSABLE_INCUBATEUR", "Responsable de l'incubateur"
-    AGENT_SCOLARITE = "AGENT_SCOLARITE", "Agent de scolarité"
-    AGENT_COMPTABILITE = "AGENT_COMPTABILITE", "Agent de comptabilité"
-    ADMINISTRATEUR = "ADMINISTRATEUR", "Administrateur"
-    ENTREPRISE = "ENTREPRISE", "Entreprise d'accueil"
+    ENSEIGNANT = "ENSEIGNANT", _("Enseignant")
+    ETUDIANT = "ETUDIANT", _("Étudiant")
+    CHEF_DEPARTEMENT = "CHEF_DEPARTEMENT", _("Chef de département")
+    RESPONSABLE_FILIERE = "RESPONSABLE_FILIERE", _("Responsable de filière")
+    VICE_DOYEN = "VICE_DOYEN", _("Vice-doyen chargé de la pédagogie")
+    DOYEN = "DOYEN", _("Doyen")
+    RESPONSABLE_STAGES = "RESPONSABLE_STAGES", _("Responsable des stages")
+    RESPONSABLE_BIBLIOTHEQUE = "RESPONSABLE_BIBLIOTHEQUE", _("Responsable de la bibliothèque")
+    RESPONSABLE_INCUBATEUR = "RESPONSABLE_INCUBATEUR", _("Responsable de l'incubateur")
+    AGENT_SCOLARITE = "AGENT_SCOLARITE", _("Agent de scolarité")
+    AGENT_COMPTABILITE = "AGENT_COMPTABILITE", _("Agent de comptabilité")
+    ADMINISTRATEUR = "ADMINISTRATEUR", _("Administrateur")
+    ENTREPRISE = "ENTREPRISE", _("Entreprise d'accueil")
 
 
 class PorteeRole(models.TextChoices):
-    FACULTE = "FACULTE", "Faculté"
-    DEPARTEMENT = "DEPARTEMENT", "Département"
-    FILIERE = "FILIERE", "Filière"
+    FACULTE = "FACULTE", _("Faculté")
+    DEPARTEMENT = "DEPARTEMENT", _("Département")
+    FILIERE = "FILIERE", _("Filière")
 
 
 class Service(models.TextChoices):
-    SCOLARITE = "SCOLARITE", "Scolarité"
-    COMPTABILITE = "COMPTABILITE", "Comptabilité"
-    BIBLIOTHEQUE = "BIBLIOTHEQUE", "Bibliothèque"
-    STAGES = "STAGES", "Stages"
-    SYSTEME = "SYSTEME", "Système"
+    SCOLARITE = "SCOLARITE", _("Scolarité")
+    COMPTABILITE = "COMPTABILITE", _("Comptabilité")
+    BIBLIOTHEQUE = "BIBLIOTHEQUE", _("Bibliothèque")
+    STAGES = "STAGES", _("Stages")
+    SYSTEME = "SYSTEME", _("Système")
 
 
 # --- Organisation -----------------------------------------------------------
@@ -74,7 +76,9 @@ class Filiere(models.Model):
     code = models.CharField(max_length=20, unique=True)
     nom = models.CharField(max_length=150)
     niveau = models.CharField(max_length=20, help_text="L3, M1, M2…")
-    departement = models.ForeignKey(Departement, on_delete=models.PROTECT, related_name="filieres")
+    departement = models.ForeignKey(
+        Departement, on_delete=models.PROTECT, related_name="filieres", verbose_name="département"
+    )
 
     class Meta:
         ordering = ["departement__code", "code"]
@@ -196,7 +200,9 @@ class Etudiant(Utilisateur):
         validators=[MinValueValidator(0), MaxValueValidator(20)],
     )
     rang = models.PositiveIntegerField(null=True, blank=True)
-    filiere = models.ForeignKey(Filiere, on_delete=models.PROTECT, related_name="etudiants")
+    filiere = models.ForeignKey(
+        Filiere, on_delete=models.PROTECT, related_name="etudiants", verbose_name="filière"
+    )
 
     class Meta:
         verbose_name = "étudiant"
@@ -209,7 +215,9 @@ class Enseignant(Utilisateur):
     charge_max = models.PositiveIntegerField(
         "charge maximale", default=4, help_text="Nombre maximal de projets encadrés en parallèle."
     )
-    departement = models.ForeignKey(Departement, on_delete=models.PROTECT, related_name="enseignants")
+    departement = models.ForeignKey(
+        Departement, on_delete=models.PROTECT, related_name="enseignants", verbose_name="département"
+    )
 
     class Meta:
         verbose_name = "enseignant"
@@ -291,10 +299,14 @@ class AttributionRole(models.Model):
     """
 
     utilisateur = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name="attributions")
-    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="attributions")
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="attributions", verbose_name="rôle")
     portee = models.CharField("portée", max_length=20, choices=PorteeRole.choices)
-    departement = models.ForeignKey(Departement, on_delete=models.CASCADE, null=True, blank=True)
-    filiere = models.ForeignKey(Filiere, on_delete=models.CASCADE, null=True, blank=True)
+    departement = models.ForeignKey(
+        Departement, on_delete=models.CASCADE, null=True, blank=True, verbose_name="département"
+    )
+    filiere = models.ForeignKey(
+        Filiere, on_delete=models.CASCADE, null=True, blank=True, verbose_name="filière"
+    )
     date_debut = models.DateField("début", default=timezone.localdate)
     date_fin = models.DateField("fin", null=True, blank=True)
 
@@ -325,10 +337,10 @@ class AttributionRole(models.Model):
     @property
     def libelle_portee(self):
         if self.portee == PorteeRole.DEPARTEMENT:
-            return f"Département {self.departement.code}"
+            return gettext("Département %(code)s") % {"code": self.departement.code}
         if self.portee == PorteeRole.FILIERE:
-            return f"Filière {self.filiere.code}"
-        return "Faculté"
+            return gettext("Filière %(code)s") % {"code": self.filiere.code}
+        return gettext("Faculté")
 
     def clean(self):
         erreurs = {}

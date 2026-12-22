@@ -31,6 +31,7 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",  # « il y a 5 minutes »
 ]
 
 # Ordre = dépendances : core et accounts d'abord.

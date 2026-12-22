@@ -1,0 +1,15 @@
+{% load i18n ui %}
+{# Confirmation des actions sensibles : <form data-confirmer="Message" data-confirmer-bouton="Désactiver"> #}
+<dialog id="dialogue-confirmation" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-0 shadow-2xl" aria-labelledby="dialogue-titre">
+  <div class="flex gap-4 p-6">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">{% icone "exclamation-triangle" "h-5 w-5" %}</span>
+    <div>
+      <h2 id="dialogue-titre" class="text-base font-semibold text-slate-900">{% trans "Confirmer l'action" %}</h2>
+      <p class="mt-1.5 text-sm text-slate-600" data-dialogue-message></p>
+    </div>
+  </div>
+  <div class="flex flex-row-reverse gap-3 rounded-b-2xl bg-slate-50 px-6 py-4">
+    <button type="button" class="btn btn-danger" data-dialogue-confirmer>{% trans "Confirmer" %}</button>
+    <button type="button" class="btn btn-secondary" data-dialogue-annuler autofocus>{% trans "Annuler" %}</button>
+  </div>
+</dialog>

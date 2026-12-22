@@ -1,29 +1,87 @@
 {% extends "base.html" %}
-{% block title %}Mon compte{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Mon compte" %}{% endblock %}
 {% block content %}
-<div class="mx-auto max-w-3xl space-y-6">
-  <h1 class="text-2xl font-bold">Mon compte</h1>
-  <section class="rounded-lg border border-slate-200 bg-white p-5">
-    <dl class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-      <div><dt class="text-slate-500">Nom complet</dt><dd class="font-medium">{{ user.nom_complet }}</dd></div>
-      <div><dt class="text-slate-500">Email</dt><dd class="font-medium">{{ user.email }}</dd></div>
-      <div><dt class="text-slate-500">Matricule</dt><dd class="font-medium">{{ user.matricule|default:"—" }}</dd></div>
-      <div><dt class="text-slate-500">Type de compte</dt><dd class="font-medium">{{ user.get_type_utilisateur_display|default:"Compte technique" }}</dd></div>
-      {% if profil.filiere %}<div><dt class="text-slate-500">Filière</dt><dd class="font-medium">{{ profil.filiere }}</dd></div>
-      <div><dt class="text-slate-500">Moyenne / rang</dt><dd class="font-medium">{{ profil.moyenne|default:"—" }} / {{ profil.rang|default:"—" }}</dd></div>{% endif %}
-      {% if profil.departement %}<div><dt class="text-slate-500">Département</dt><dd class="font-medium">{{ profil.departement }}</dd></div>
-      <div><dt class="text-slate-500">Grade</dt><dd class="font-medium">{{ profil.grade|default:"—" }}</dd></div>{% endif %}
-      {% if profil.service %}<div><dt class="text-slate-500">Service</dt><dd class="font-medium">{{ profil.get_service_display }}</dd></div>{% endif %}
-      {% if profil.entreprise %}<div><dt class="text-slate-500">Entreprise</dt><dd class="font-medium">{{ profil.entreprise }}</dd></div>{% endif %}
-    </dl>
-  </section>
-  <section class="rounded-lg border border-slate-200 bg-white p-5">
-    <h2 class="mb-3 font-semibold">Mes rôles</h2>
-    <ul class="space-y-1 text-sm">
-      {% for a in attributions %}<li>{{ a.role }} — <span class="text-slate-500">{{ a.libelle_portee }}{% if a.date_fin %}, jusqu'au {{ a.date_fin|date:"d/m/Y" }}{% endif %}</span></li>
-      {% empty %}<li class="text-slate-500">Aucun rôle actif.</li>{% endfor %}
-    </ul>
-  </section>
-  <a href="{% url 'password_change' %}" class="inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">Changer mon mot de passe</a>
+<div class="page-header">
+  <div class="flex items-center gap-4">
+    <span class="avatar h-16 w-16 text-xl">{{ user|initiales }}</span>
+    <div>
+      <h1 class="page-title">{{ user.nom_complet }}</h1>
+      <p class="page-subtitle flex flex-wrap items-center gap-2">
+        <span dir="ltr">{{ user.email }}</span>
+        <span class="badge badge-neutral">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</span>
+      </p>
+    </div>
+  </div>
+  <a href="{% url 'password_change' %}" class="btn btn-secondary">{% icone "key" "h-4 w-4" %}{% trans "Changer le mot de passe" %}</a>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card">
+      <div class="card-header">
+        <div><h2 class="card-title">{% trans "Informations personnelles" %}</h2>
+          <p class="card-subtitle">{% trans "Gérées par l'administration de la faculté." %}</p></div>
+      </div>
+      <dl class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
+        <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Nom complet" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ user.nom_complet }}</dd></div>
+        <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Adresse email" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900" dir="ltr">{{ user.email }}</dd></div>
+        <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Matricule" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ user.matricule|default:"—" }}</dd></div>
+        <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Type de compte" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</dd></div>
+        {% if profil.filiere %}
+          <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Filière" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.filiere.nom }} <span class="text-slate-500">({{ profil.filiere.code }})</span></dd></div>
+          <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Moyenne / rang" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.moyenne|default:"—" }} / {{ profil.rang|default:"—" }}</dd></div>
+        {% endif %}
+        {% if profil.departement %}
+          <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Département" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.departement.nom }}</dd></div>
+          <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Grade" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.grade|default:"—" }}</dd></div>
+        {% endif %}
+        {% if profil.service %}<div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Service" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.get_service_display }}</dd></div>{% endif %}
+        {% if profil.entreprise %}<div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Entreprise" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.entreprise }}</dd></div>{% endif %}
+      </dl>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Mes rôles" %}</h2></div>
+      <ul class="divide-y divide-slate-100">
+        {% for a in attributions %}
+          <li class="flex items-center gap-4 px-5 py-4">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{% icone "shield-check" "h-5 w-5" %}</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-slate-900">{% trans a.role.libelle %}</p>
+              <p class="text-xs text-slate-500">{{ a.libelle_portee }}{% if a.date_fin %} · {% blocktrans with fin=a.date_fin|date:"d/m/Y" %}jusqu'au {{ fin }}{% endblocktrans %}{% endif %}</p>
+            </div>
+          </li>
+        {% empty %}
+          <li>{% trans "Aucun rôle actif." as titre_vide %}{% include "partials/etat_vide.html" with icone="shield-check" titre=titre_vide %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Sécurité" %}</h2></div>
+      <div class="card-body space-y-4 text-sm">
+        <div class="flex items-start gap-3">
+          <span class="text-slate-400">{% icone "clock" "h-5 w-5" %}</span>
+          <div><p class="font-medium text-slate-800">{% trans "Dernière connexion" %}</p>
+            <p class="text-slate-500">{{ user.last_login|date:"d/m/Y H:i"|default:"—" }}</p></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-slate-400">{% icone "lock-closed" "h-5 w-5" %}</span>
+          <div><p class="font-medium text-slate-800">{% trans "Mot de passe" %}</p>
+            <p class="text-slate-500">{% trans "Changez-le régulièrement et ne le partagez jamais." %}</p>
+            <a href="{% url 'password_change' %}" class="link mt-1 inline-block">{% trans "Changer le mot de passe" %}</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="rounded-xl bg-brand-50 p-5 ring-1 ring-brand-100">
+      <div class="flex gap-3">
+        <span class="text-brand-600">{% icone "information-circle" "h-5 w-5" %}</span>
+        <p class="text-sm text-brand-900">{% trans "Une information est incorrecte ? Contactez le service de scolarité ou l'administrateur de la plateforme." %}</p>
+      </div>
+    </section>
+  </aside>
 </div>
 {% endblock %}

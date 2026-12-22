@@ -1,21 +1,31 @@
-{% load ui %}
+{% load ui i18n %}
+{# Rendu standard d'un formulaire. Paramètre optionnel : colonnes=2 (grille sur écran large) #}
 {% if form.non_field_errors %}
-  <div class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
-    {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+  <div class="mb-5 flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">
+    {% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}
+    <div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
   </div>
 {% endif %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
-{% for field in form.visible_fields %}
-  <div class="mb-4">
-    {% if field|est_case %}
-      <label class="flex items-center gap-2 text-sm">{{ field|tw }} {{ field.label }}</label>
-    {% else %}
-      <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-700">
-        {{ field.label }}{% if field.field.required %} <span class="text-red-500">*</span>{% endif %}
-      </label>
-      {{ field|tw }}
-    {% endif %}
-    {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text|safe }}</p>{% endif %}
-    {% for e in field.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
-  </div>
-{% endfor %}
+<div class="grid gap-x-5 gap-y-5 {% if colonnes == 2 %}sm:grid-cols-2{% endif %}">
+  {% for field in form.visible_fields %}
+    <div data-champ="{{ field.name }}" class="{% if field|est_large or field|est_case %}sm:col-span-2{% endif %}">
+      {% if field|est_case %}
+        <label class="flex items-start gap-3 text-sm text-slate-700">
+          <span class="mt-0.5">{{ field|tw }}</span>
+          <span><span class="font-medium">{{ field.label }}</span>
+            {% if field.help_text %}<span id="{{ field.auto_id }}_aide" class="block text-xs text-slate-500">{{ field.help_text|safe }}</span>{% endif %}</span>
+        </label>
+      {% else %}
+        <label for="{{ field.id_for_label }}" class="label">
+          {{ field.label }}{% if field.field.required %}<span class="text-red-500" aria-hidden="true"> *</span>{% endif %}
+        </label>
+        <div class="mt-1.5">{{ field|tw }}</div>
+        {% if field.help_text %}<p id="{{ field.auto_id }}_aide" class="help">{{ field.help_text|safe }}</p>{% endif %}
+      {% endif %}
+      {% if field.errors %}
+        <p id="{{ field.auto_id }}_erreur" class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ field.errors|join:" " }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

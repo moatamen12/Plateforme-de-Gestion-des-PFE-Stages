@@ -1,12 +1,16 @@
 {% load static %}<!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Erreur interne</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
-<body class="bg-slate-50 text-slate-800">
-  <div class="mx-auto mt-24 max-w-md text-center">
-    <p class="text-5xl font-bold text-indigo-600">500</p>
-    <h1 class="mt-2 text-xl font-semibold">Erreur interne</h1>
-    <p class="mt-2 text-sm text-slate-500">Un problème est survenu. Réessayez dans quelques instants.</p>
-    <a href="/" class="mt-6 inline-block text-indigo-700 hover:underline">Retour à l'accueil</a>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erreur interne · PFE-Connect</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-slate-800 antialiased">
+  <div class="max-w-lg text-center">
+    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600 ring-8 ring-red-50/50">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-8 w-8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+    </span>
+    <p class="mt-6 text-sm font-semibold tracking-wide text-red-600">Erreur 500</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Erreur interne</h1>
+    <p class="mt-3 text-slate-600">Un problème est survenu de notre côté. Réessayez dans quelques instants ; si le problème persiste, contactez l'administrateur.</p>
+    <a href="/" class="btn btn-primary mt-8">Retour à l'accueil</a>
   </div>
 </body>
 </html>

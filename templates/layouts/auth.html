@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load ui %}
+{# Gabarit des pages d'authentification : carte centrée avec icône d'en-tête #}
+{% block main_classes %}flex items-center px-4 py-10 sm:px-6{% endblock %}
+{% block conteneur %}mx-auto w-full max-w-md{% endblock %}
+{% block content %}
+<div class="card overflow-hidden">
+  <div class="px-6 pt-8 pb-6 text-center sm:px-8">
+    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full {% block icone_classes %}bg-brand-50 text-brand-600{% endblock %}">{% block icone %}{% icone "key" "h-6 w-6" %}{% endblock %}</span>
+    <h1 class="mt-4 text-xl font-bold tracking-tight text-slate-900">{% block titre_carte %}{% endblock %}</h1>
+    <div class="mt-2 text-sm text-slate-500">{% block intro %}{% endblock %}</div>
+  </div>
+  <div class="px-6 pb-8 sm:px-8">{% block corps %}{% endblock %}</div>
+</div>
+{% block apres_carte %}{% endblock %}
+{% endblock %}

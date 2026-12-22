@@ -1,10 +1,14 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n ui %}
 {% block title %}{% trans "Accès refusé" %}{% endblock %}
+{% block main_classes %}flex items-center px-4 py-16 sm:px-6{% endblock %}
+{% block conteneur %}mx-auto w-full max-w-lg text-center{% endblock %}
 {% block content %}
-<div class="mx-auto mt-16 max-w-md text-center">
-  <p class="text-5xl font-bold text-indigo-600">403</p>
-  <h1 class="mt-2 text-xl font-semibold">{% trans "Accès refusé" %}</h1>
-  <a href="/" class="mt-6 inline-block text-indigo-700 hover:underline">{% trans "Retour à l'accueil" %}</a>
+<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-8 ring-brand-50/50">{% icone "lock-closed" "h-8 w-8" %}</span>
+<p class="mt-6 text-sm font-semibold tracking-wide text-brand-600">{% trans "Erreur" %} 403</p>
+<h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{% trans "Accès refusé" %}</h1>
+<p class="mt-3 text-slate-600">{% trans "Votre compte n'a pas les droits nécessaires pour ouvrir cette page. Si vous pensez que c'est une erreur, contactez l'administrateur." %}</p>
+<div class="mt-8 flex flex-wrap justify-center gap-3">
+  <a href="{% url 'dashboard:accueil' %}" class="btn btn-primary">{% icone "home" "h-4 w-4" %}{% trans "Retour à l'accueil" %}</a>
 </div>
 {% endblock %}

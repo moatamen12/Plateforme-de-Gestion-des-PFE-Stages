@@ -1,18 +1,52 @@
-{% load i18n %}<aside class="hidden w-64 shrink-0 border-e border-slate-200 bg-white md:block">
-  <a href="{% url 'dashboard:accueil' %}" class="block px-5 py-4 text-lg font-semibold text-indigo-700">{{ PLATEFORME_NOM }}</a>
-  <nav class="space-y-4 px-3 pb-6">
+{% load i18n ui %}
+{# Fond du tiroir mobile : un clic ferme le menu #}
+<div id="sidebar-fond" data-fermer-menu class="fixed inset-0 z-40 hidden bg-slate-900/50" aria-hidden="true"></div>
+
+<aside id="sidebar" class="fixed inset-y-0 start-0 z-50 w-72 flex-col bg-brand-950 lg:flex" aria-label="{% trans 'Navigation principale' %}">
+  <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
+    <a href="{% url 'dashboard:accueil' %}" class="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">{% icone "academic-cap" "h-5 w-5" %}</span>
+      <span class="leading-tight">
+        <span class="block text-sm font-bold text-white">{{ PLATEFORME_NOM }}</span>
+        <span class="block text-xs text-slate-400">{% trans "PFE & Stages · FSEI" %}</span>
+      </span>
+    </a>
+    <button type="button" class="btn-icon text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" data-fermer-menu aria-label="{% trans 'Fermer le menu' %}">
+      {% icone "x-mark" %}
+    </button>
+  </div>
+
+  <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
     {% for titre, entrees in menu %}
       <div>
-        {% if titre %}<p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{{ titre }}</p>{% endif %}
-        {% for entree in entrees %}
-          {% if entree.url %}
-            {% url entree.url as lien %}
-            <a href="{{ lien }}" class="block rounded-md px-3 py-1.5 text-sm {% if request.path == lien %}bg-indigo-50 font-medium text-indigo-700{% else %}hover:bg-slate-100{% endif %}">{{ entree.libelle_traduit }}</a>
-          {% else %}
-            <span class="block cursor-not-allowed rounded-md px-3 py-1.5 text-sm text-slate-400" title="{% trans 'Bientôt disponible' %}">{{ entree.libelle_traduit }}</span>
-          {% endif %}
-        {% endfor %}
+        {% if titre %}<p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{{ titre }}</p>{% endif %}
+        <ul class="space-y-0.5">
+          {% for entree in entrees %}
+            <li>
+              {% if entree.url %}
+                {% url entree.url as lien %}
+                <a href="{{ lien }}" class="nav-link" {% if request.path == lien %}aria-current="page"{% endif %}>
+                  {% icone entree.icone "h-5 w-5 shrink-0 opacity-80" %}
+                  <span class="truncate">{{ entree.libelle_traduit }}</span>
+                </a>
+              {% else %}
+                <span class="nav-link-disabled" title="{% trans 'Bientôt disponible' %}" aria-disabled="true">
+                  {% icone entree.icone "h-5 w-5 shrink-0 opacity-60" %}
+                  <span class="truncate">{{ entree.libelle_traduit }}</span>
+                  <span class="ms-auto rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">{% trans "bientôt" %}</span>
+                </span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
       </div>
     {% endfor %}
   </nav>
+
+  <div class="border-t border-white/10 px-5 py-4">
+    <p class="flex items-center gap-2 text-xs text-slate-400">
+      {% icone "calendar" "h-4 w-4" %}
+      {% trans "Année universitaire" %} <span class="font-semibold text-slate-300">{{ ANNEE_UNIVERSITAIRE }}</span>
+    </p>
+  </div>
 </aside>

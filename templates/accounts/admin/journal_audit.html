@@ -1,32 +1,62 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Journal d'audit{% endblock %}
 {% block content %}
-<h1 class="mb-4 text-2xl font-bold">Journal d'audit</h1>
-<form method="get" class="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
-  <label>Action<select name="action" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5">
-    <option value="">Toutes</option>
-    {% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}
-  </select></label>
-  <label>Recherche<input name="q" value="{{ q }}" placeholder="email, cible, détail" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5"></label>
-  <label>Du<input type="date" name="du" value="{{ du }}" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5"></label>
-  <label>Au<input type="date" name="au" value="{{ au }}" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5"></label>
-  <button class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Filtrer</button>
-</form>
-<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-  <table class="min-w-full text-sm">
-    <thead class="bg-slate-50 text-start text-slate-500"><tr>
-      <th class="px-4 py-2">Date</th><th class="px-4 py-2">Acteur</th><th class="px-4 py-2">Action</th><th class="px-4 py-2">Cible</th><th class="px-4 py-2">Détails</th>
-    </tr></thead>
-    <tbody class="divide-y divide-slate-100">
-      {% for e in page %}
-        <tr><td class="whitespace-nowrap px-4 py-2">{{ e.date|date:"d/m/Y H:i:s" }}</td>
-          <td class="px-4 py-2">{{ e.utilisateur.email|default:"—" }}</td>
-          <td class="px-4 py-2 font-mono text-xs">{{ e.action }}</td>
-          <td class="px-4 py-2">{{ e.cible }}</td>
-          <td class="px-4 py-2 text-slate-500">{{ e.details }}</td></tr>
-      {% empty %}<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Aucune entrée.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Journal d'audit</h1>
+    <p class="page-subtitle">Trace des connexions et des actions sensibles. Les entrées ne peuvent être ni modifiées ni supprimées.</p>
+  </div>
 </div>
-{% include "partials/pagination.html" %}
+
+<div class="card">
+  <form method="get" class="flex flex-wrap items-end gap-3 border-b border-slate-100 p-4" role="search">
+    <div>
+      <label for="f-action" class="label text-xs">Action</label>
+      <select id="f-action" name="action" class="input mt-1">
+        <option value="">Toutes les actions</option>
+        {% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a|libelle_action }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="min-w-56 flex-1">
+      <label for="f-q" class="label text-xs">Recherche</label>
+      <div class="relative mt-1">
+        <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">{% icone "magnifying-glass" "h-4 w-4" %}</span>
+        <input id="f-q" name="q" value="{{ q }}" placeholder="Email, cible ou détail" class="input ps-9">
+      </div>
+    </div>
+    <div><label for="f-du" class="label text-xs">Du</label><input id="f-du" type="date" name="du" value="{{ du }}" class="input mt-1"></div>
+    <div><label for="f-au" class="label text-xs">Au</label><input id="f-au" type="date" name="au" value="{{ au }}" class="input mt-1"></div>
+    <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}Filtrer</button>
+    {% if action or q or du or au %}<a href="{% url 'accounts:journal_audit' %}" class="btn btn-ghost">{% icone "x-mark" "h-4 w-4" %}Réinitialiser</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Acteur</th><th scope="col">Action</th><th scope="col">Cible</th><th scope="col">Détails</th></tr></thead>
+        <tbody>
+          {% for e in page %}
+            <tr>
+              <td class="whitespace-nowrap text-slate-500"><span class="block text-slate-800">{{ e.date|date:"d/m/Y" }}</span><span class="text-xs">{{ e.date|date:"H:i:s" }}</span></td>
+              <td>{% if e.utilisateur %}<span class="flex items-center gap-2"><span class="avatar h-7 w-7 text-[10px]">{{ e.utilisateur|initiales }}</span><span class="text-slate-800">{{ e.utilisateur.email }}</span></span>{% else %}<span class="text-slate-400">Système / anonyme</span>{% endif %}</td>
+              <td>
+                {% if e.action == "ECHEC_CONNEXION" %}<span class="badge badge-warning" title="{{ e.action }}">{% icone "exclamation-triangle" "h-3 w-3" %}{{ e.action|libelle_action }}</span>
+                {% elif e.action == "CONNEXION" or e.action == "DECONNEXION" %}<span class="badge badge-neutral" title="{{ e.action }}">{{ e.action|libelle_action }}</span>
+                {% elif e.action == "COMPTE_DESACTIVE" or e.action == "ROLE_RETIRE" %}<span class="badge badge-danger" title="{{ e.action }}">{{ e.action|libelle_action }}</span>
+                {% elif "ROLE" in e.action or "PERMISSION" in e.action %}<span class="badge badge-violet" title="{{ e.action }}">{{ e.action|libelle_action }}</span>
+                {% else %}<span class="badge badge-brand" title="{{ e.action }}">{{ e.action|libelle_action }}</span>{% endif %}
+              </td>
+              <td class="max-w-56 truncate">{{ e.cible|default:"—" }}</td>
+              <td class="max-w-80 truncate text-slate-500" title="{{ e.details }}">{{ e.details|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="document-magnifying-glass" titre="Aucune entrée" texte="Aucune action ne correspond à ces critères." %}
+  {% endif %}
+</div>
 {% endblock %}

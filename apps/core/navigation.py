@@ -15,7 +15,8 @@ from django.utils.translation import gettext_noop as _
 
 @dataclass(frozen=True)
 class Entree:
-    libelle: str  # msgid français ; traduit à l'affichage (voir menu_pour)
+    libelle: str  # msgid français ; traduit à l'affichage
+    icone: str  # nom Heroicons (voir apps/core/icones.py)
     url: str | None = None
     permissions: tuple = ()
 
@@ -25,39 +26,63 @@ class Entree:
 
 
 GENERAL = [
-    Entree(_("Tableau de bord"), "dashboard:accueil"),
-    Entree(_("Mon compte"), "accounts:mon_compte"),
-    Entree(_("Notifications")),
-    Entree(_("Messagerie")),
+    Entree(_("Tableau de bord"), "home", "dashboard:accueil"),
+    Entree(_("Mon compte"), "user-circle", "accounts:mon_compte"),
+    Entree(_("Notifications"), "bell"),
+    Entree(_("Messagerie"), "chat-bubble-left-right"),
 ]
 
 PAR_ROLE = {
-    "ETUDIANT": [Entree(_("Sujets PFE")), Entree(_("Mon binôme")), Entree(_("Mes vœux")),
-                 Entree(_("Idée Startup")), Entree(_("Mes stages")), Entree(_("Mon projet"))],
-    "ENSEIGNANT": [Entree(_("Mes sujets")), Entree(_("Candidatures Startup")),
-                   Entree(_("Binômes encadrés")), Entree(_("Soutenances"))],
-    "RESPONSABLE_FILIERE": [Entree(_("Validation des sujets")), Entree(_("Affectation")),
-                            Entree(_("Planning des soutenances")), Entree(_("Statistiques de filière"))],
-    "CHEF_DEPARTEMENT": [Entree(_("Campagnes PFE")), Entree(_("Publication des notes"))],
-    "VICE_DOYEN": [Entree(_("Plan d'action & quotas")), Entree(_("Documents à signer")), Entree(_("Statistiques"))],
-    "DOYEN": [Entree(_("Attestations à signer")), Entree(_("Statistiques de la faculté"))],
-    "RESPONSABLE_STAGES": [Entree(_("Demandes de stage")), Entree(_("Conventions")), Entree(_("Attestations"))],
-    "RESPONSABLE_INCUBATEUR": [Entree(_("Idées Startup")), Entree(_("Formations"))],
-    "RESPONSABLE_BIBLIOTHEQUE": [Entree(_("Rapports à archiver"))],
-    "AGENT_COMPTABILITE": [Entree(_("Indemnisations"))],
-    "AGENT_SCOLARITE": [Entree(_("Dossiers étudiants"))],
-    "ENTREPRISE": [Entree(_("Mes offres")), Entree(_("Demandes reçues")), Entree(_("Stagiaires"))],
+    "ETUDIANT": [
+        Entree(_("Sujets PFE"), "academic-cap"), Entree(_("Mon binôme"), "user-group"),
+        Entree(_("Mes vœux"), "queue-list"), Entree(_("Idée Startup"), "light-bulb"),
+        Entree(_("Mes stages"), "briefcase"), Entree(_("Mon projet"), "folder-open"),
+    ],
+    "ENSEIGNANT": [
+        Entree(_("Mes sujets"), "document-text"), Entree(_("Candidatures Startup"), "rocket-launch"),
+        Entree(_("Binômes encadrés"), "user-group"), Entree(_("Soutenances"), "presentation-chart-line"),
+    ],
+    "RESPONSABLE_FILIERE": [
+        Entree(_("Validation des sujets"), "check-badge"), Entree(_("Affectation"), "arrows-right-left"),
+        Entree(_("Planning des soutenances"), "calendar-days"),
+        Entree(_("Statistiques de filière"), "chart-bar"),
+    ],
+    "CHEF_DEPARTEMENT": [
+        Entree(_("Campagnes PFE"), "megaphone"),
+        Entree(_("Publication des notes"), "clipboard-document-check"),
+    ],
+    "VICE_DOYEN": [
+        Entree(_("Plan d'action & quotas"), "adjustments-horizontal"),
+        Entree(_("Documents à signer"), "pencil-square"), Entree(_("Statistiques"), "chart-bar"),
+    ],
+    "DOYEN": [
+        Entree(_("Attestations à signer"), "pencil-square"),
+        Entree(_("Statistiques de la faculté"), "chart-bar"),
+    ],
+    "RESPONSABLE_STAGES": [
+        Entree(_("Demandes de stage"), "inbox-arrow-down"), Entree(_("Conventions"), "document-duplicate"),
+        Entree(_("Attestations"), "document-check"),
+    ],
+    "RESPONSABLE_INCUBATEUR": [
+        Entree(_("Idées Startup"), "rocket-launch"), Entree(_("Formations"), "presentation-chart-line"),
+    ],
+    "RESPONSABLE_BIBLIOTHEQUE": [Entree(_("Rapports à archiver"), "archive-box")],
+    "AGENT_COMPTABILITE": [Entree(_("Indemnisations"), "banknotes")],
+    "AGENT_SCOLARITE": [Entree(_("Dossiers étudiants"), "folder")],
+    "ENTREPRISE": [
+        Entree(_("Mes offres"), "clipboard-document-list"), Entree(_("Demandes reçues"), "inbox-arrow-down"),
+        Entree(_("Stagiaires"), "identification"),
+    ],
 }
 
 ADMINISTRATION = [
-    Entree(_("Utilisateurs"), "accounts:utilisateurs", ("comptes.gerer", "profils.gerer")),
-    Entree(_("Import CSV"), "accounts:import_csv", ("comptes.gerer", "profils.gerer")),
-    Entree(_("Départements & filières"), "accounts:referentiels", ("referentiels.gerer",)),
-    Entree(_("Rôles & permissions"), "accounts:matrice_roles", ("roles.configurer",)),
-    Entree(_("Paramètres"), "accounts:parametres", ("parametres.gerer",)),
-    Entree(_("Journal d'audit"), "accounts:journal_audit", ("audit.consulter",)),
+    Entree(_("Utilisateurs"), "users", "accounts:utilisateurs", ("comptes.gerer", "profils.gerer")),
+    Entree(_("Import CSV"), "arrow-up-tray", "accounts:import_csv", ("comptes.gerer", "profils.gerer")),
+    Entree(_("Départements & filières"), "building-library", "accounts:referentiels", ("referentiels.gerer",)),
+    Entree(_("Rôles & permissions"), "shield-check", "accounts:matrice_roles", ("roles.configurer",)),
+    Entree(_("Paramètres"), "cog-6-tooth", "accounts:parametres", ("parametres.gerer",)),
+    Entree(_("Journal d'audit"), "document-magnifying-glass", "accounts:journal_audit", ("audit.consulter",)),
 ]
-
 
 # Libellés de TypeRole (apps/accounts/models.py) affichés comme titres de section :
 # déclarés ici pour être extraits par makemessages.

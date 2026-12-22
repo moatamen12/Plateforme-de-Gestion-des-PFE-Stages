@@ -72,6 +72,28 @@ def publier(request, pk):
 - Les actions sensibles sont tracées dans le **journal d'audit** (ajout seul) :
   `from apps.core.audit import journaliser`.
 
+## Interface (système de design)
+
+L'apparence est centralisée dans [static/src/input.css](static/src/input.css) : couleurs de marque
+(`brand-50` … `brand-950`), polices auto-hébergées (Inter, Noto Sans Arabic) et **composants** à
+réutiliser plutôt que d'empiler des utilitaires Tailwind :
+
+| Besoin | Classes |
+|---|---|
+| Boutons | `btn btn-primary` (1 par zone), `btn btn-secondary`, `btn btn-ghost`, `btn btn-danger`, `btn-sm` |
+| Cartes | `card` + `card-header` / `card-title` / `card-body` / `card-footer` |
+| En-tête de page | `page-header`, `page-title`, `page-subtitle`, `breadcrumb` |
+| Formulaires | `{% include "partials/form_fields.html" with colonnes=2 %}` (styles + ARIA automatiques) |
+| États | `badge badge-success / -warning / -danger / -neutral / -brand` (toujours avec un texte) |
+| Tableaux | `table` ; liste vide : `partials/etat_vide.html` ; pagination : `partials/pagination.html` |
+
+- **Icônes** : `{% load ui %}{% icone "users" "h-4 w-4" %}` (Heroicons). Pour en ajouter une :
+  l'inscrire dans [scripts/generer_icones.py](scripts/generer_icones.py) puis `python scripts/generer_icones.py`.
+- **Action sensible** : `<form data-confirmer="Message" data-confirmer-bouton="Supprimer">` ouvre une
+  boîte de confirmation.
+- **Messages** : `messages.success(request, "…")` s'affiche en notification (toast).
+- Les comptes de démonstration apparaissent sur la page de connexion **uniquement si `DEBUG=True`**.
+
 ## Langues (français / arabe)
 
 Le bouton **العربية / Français** de la barre supérieure change la langue (cookie `django_language`)

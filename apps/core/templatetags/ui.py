@@ -1,33 +1,80 @@
-"""Filtres d'interface : {% load ui %} puis {{ form.champ|tw }}."""
+"""
+Outils d'interface pour les templates : {% load ui %}
+
+    {% icone "users" %}                       icône Heroicons (h-5 w-5 par défaut)
+    {% icone "users" "h-4 w-4 text-slate-400" %}
+    {{ form.champ|tw }}                       widget stylé + attributs ARIA
+    {{ user|initiales }}                      « Lina Haddad » → « LH »
+"""
 
 from django import forms, template
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
+
+from apps.core.audit import LIBELLES_ACTIONS
+from apps.core.icones import ICONES
 
 register = template.Library()
 
-CHAMP = (
-    "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm "
-    "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-)
-CASE = "h-4 w-4 rounded border-slate-300 text-indigo-600"
+
+@register.simple_tag
+def icone(nom, classes="h-5 w-5"):
+    interieur = ICONES.get(nom)
+    if interieur is None:
+        return ""
+    return format_html(
+        '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" '
+        'stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false" '
+        'class="{}">{}</svg>',
+        classes,
+        mark_safe(interieur),  # contenu généré depuis Heroicons, pas une saisie utilisateur
+    )
 
 
 @register.filter
 def tw(champ):
-    """Rend le widget d'un champ de formulaire avec les classes Tailwind."""
+    """Rend le widget avec les classes du système de design et les attributs ARIA."""
     widget = champ.field.widget
     if isinstance(widget, forms.CheckboxInput):
-        classes = CASE
+        classes = "checkbox"
     elif isinstance(widget, (forms.CheckboxSelectMultiple, forms.RadioSelect)):
         classes = ""
     elif isinstance(widget, forms.FileInput):
-        classes = "mt-1 block w-full text-sm"
+        classes = "sr-only"  # le champ fichier est habillé par une zone de dépôt
     else:
-        classes = CHAMP
+        classes = "input"
+    attrs = {"class": classes}
+    decrit_par = []
+    if champ.help_text:
+        decrit_par.append(f"{champ.auto_id}_aide")
     if champ.errors:
-        classes += " border-red-400"
-    return champ.as_widget(attrs={"class": classes})
+        attrs["class"] += " input-erreur"
+        attrs["aria-invalid"] = "true"
+        decrit_par.append(f"{champ.auto_id}_erreur")
+    if decrit_par:
+        attrs["aria-describedby"] = " ".join(decrit_par)
+    return champ.as_widget(attrs=attrs)
 
 
 @register.filter
 def est_case(champ):
     return isinstance(champ.field.widget, forms.CheckboxInput)
+
+
+@register.filter
+def est_large(champ):
+    """Champs qui occupent toute la largeur d'une grille à 2 colonnes."""
+    return isinstance(champ.field.widget, (forms.Textarea, forms.CheckboxSelectMultiple, forms.FileInput))
+
+
+@register.filter
+def initiales(utilisateur):
+    nom = getattr(utilisateur, "nom_complet", "") or getattr(utilisateur, "email", "") or "?"
+    mots = [m for m in nom.replace("-", " ").split() if m]
+    return "".join(m[0] for m in mots[:2]).upper() or "?"
+
+
+@register.filter
+def libelle_action(code):
+    """Code d'audit (ECHEC_CONNEXION) → libellé lisible (« Échec de connexion »)."""
+    return LIBELLES_ACTIONS.get(code, code)

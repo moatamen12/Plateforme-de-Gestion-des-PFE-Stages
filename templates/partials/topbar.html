@@ -1,25 +1,62 @@
-{% load i18n %}{% get_current_language as LANGUE %}
-<header class="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-  <a href="{% url 'dashboard:accueil' %}" class="font-semibold text-indigo-700 md:invisible">{{ PLATEFORME_NOM }}</a>
-  <div class="flex items-center gap-4 text-sm">
-    {# Sélecteur de langue : POST vers set_language, retour sur la même page #}
-    <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
+{% load i18n ui %}{% get_current_language as LANGUE %}
+<header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:gap-3 sm:px-6 lg:px-8">
+  {% if user.is_authenticated %}
+    <button type="button" class="btn-icon lg:hidden" data-ouvrir-menu aria-controls="sidebar" aria-label="{% trans 'Ouvrir le menu' %}">
+      {% icone "bars-3" %}
+    </button>
+  {% endif %}
+
+  {# Retour à la page précédente (à défaut : accueil) #}
+  <button type="button" id="btn-retour" data-accueil="{% url 'dashboard:accueil' %}" class="btn btn-ghost btn-sm" title="{% trans 'Page précédente' %}">
+    <span class="inline-flex rtl:rotate-180">{% icone "arrow-left" "h-4 w-4" %}</span>
+    <span class="hidden sm:inline">{% trans "Retour" %}</span>
+  </button>
+
+  {% if not user.is_authenticated %}
+    <a href="{% url 'dashboard:accueil' %}" class="ms-1 flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">{% icone "academic-cap" "h-5 w-5" %}</span>
+      <span class="text-sm font-bold text-slate-900">{{ PLATEFORME_NOM }}</span>
+    </a>
+  {% endif %}
+
+  <div class="ms-auto flex items-center gap-2 sm:gap-3">
+    {# Langue : contrôle segmenté, la langue active est visible d'un coup d'œil #}
+    <form method="post" action="{% url 'set_language' %}" class="flex items-center rounded-lg bg-slate-100 p-0.5 text-xs font-semibold" aria-label="{% trans 'Langue' %}">
+      {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      {% if LANGUE == "fr" %}
-        <input type="hidden" name="language" value="ar">
-        <button type="submit" lang="ar" title="العربية" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">العربية</button>
-      {% else %}
-        <input type="hidden" name="language" value="fr">
-        <button type="submit" lang="fr" title="Français" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">Français</button>
-      {% endif %}
+      <span class="hidden px-1.5 text-slate-400 sm:inline-flex">{% icone "language" "h-4 w-4" %}</span>
+      <button type="submit" name="language" value="fr" lang="fr" aria-pressed="{% if LANGUE == 'fr' %}true{% else %}false{% endif %}"
+              class="rounded-md px-2.5 py-1.5 transition-colors {% if LANGUE == 'fr' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-500 hover:text-slate-800{% endif %}">Français</button>
+      <button type="submit" name="language" value="ar" lang="ar" aria-pressed="{% if LANGUE == 'ar' %}true{% else %}false{% endif %}"
+              class="rounded-md px-2.5 py-1 transition-colors {% if LANGUE == 'ar' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-500 hover:text-slate-800{% endif %}">العربية</button>
     </form>
+
     {% if user.is_authenticated %}
-      <span class="text-slate-600">{{ user.get_full_name|default:user.get_username }}</span>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-        <button type="submit" class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100">{% trans "Déconnexion" %}</button>
-      </form>
-    {% else %}
-      <a href="{% url 'login' %}" class="rounded-md bg-indigo-600 px-3 py-1 text-white hover:bg-indigo-700">{% trans "Connexion" %}</a>
+      <details class="relative" data-menu-deroulant>
+        <summary class="flex cursor-pointer items-center gap-2.5 rounded-lg p-1 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600" aria-label="{% trans 'Menu du compte' %}">
+          <span class="avatar h-8 w-8 text-xs">{{ user|initiales }}</span>
+          <span class="hidden text-start leading-tight md:block">
+            <span class="block max-w-40 truncate text-sm font-semibold text-slate-800" dir="auto">{{ user.get_full_name|default:user.get_username }}</span>
+            <span class="block max-w-40 truncate text-xs text-slate-500">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</span>
+          </span>
+          <span class="hidden text-slate-400 md:inline-flex">{% icone "chevron-down" "h-4 w-4" %}</span>
+        </summary>
+        <div class="absolute end-0 z-40 mt-2 w-64 origin-top rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10">
+          <div class="border-b border-slate-100 px-3 py-2.5">
+            <p class="truncate text-sm font-semibold text-slate-900" dir="auto">{{ user.get_full_name }}</p>
+            <p class="truncate text-xs text-slate-500" dir="ltr">{{ user.email }}</p>
+          </div>
+          <a href="{% url 'accounts:mon_compte' %}" class="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{% icone "user-circle" "h-4 w-4 text-slate-400" %}{% trans "Mon compte" %}</a>
+          <a href="{% url 'password_change' %}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{% icone "key" "h-4 w-4 text-slate-400" %}{% trans "Changer le mot de passe" %}</a>
+          <form method="post" action="{% url 'logout' %}" class="mt-1 border-t border-slate-100 pt-1">{% csrf_token %}
+            <button type="submit" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-700 hover:bg-red-50">
+              <span class="inline-flex rtl:rotate-180">{% icone "arrow-right-start-on-rectangle" "h-4 w-4" %}</span>{% trans "Déconnexion" %}
+            </button>
+          </form>
+        </div>
+      </details>
+    {% elif request.resolver_match.url_name != "login" %}
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">{% trans "Connexion" %}</a>
     {% endif %}
   </div>
 </header>

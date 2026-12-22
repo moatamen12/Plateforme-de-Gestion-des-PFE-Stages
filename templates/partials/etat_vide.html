@@ -1,0 +1,8 @@
+{% load ui %}
+{# État vide : icone, titre, texte, [lien_url, lien_texte] #}
+<div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+  <span class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">{% icone icone|default:"inbox" "h-6 w-6" %}</span>
+  <h3 class="mt-4 text-sm font-semibold text-slate-900">{{ titre }}</h3>
+  {% if texte %}<p class="mt-1 max-w-sm text-sm text-slate-500">{{ texte }}</p>{% endif %}
+  {% if lien_url %}<a href="{{ lien_url }}" class="btn btn-secondary btn-sm mt-4">{{ lien_texte }}</a>{% endif %}
+</div>

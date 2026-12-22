@@ -1,10 +1,17 @@
-{% if messages %}
-  <div class="mb-4 space-y-2">
-    {% for message in messages %}
-      <div class="rounded-md border px-4 py-2 text-sm
-        {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800
-        {% elif message.tags == 'success' %}border-green-200 bg-green-50 text-green-800
-        {% else %}border-indigo-200 bg-indigo-50 text-indigo-800{% endif %}">{{ message }}</div>
-    {% endfor %}
-  </div>
-{% endif %}
+{% load i18n ui %}
+{# Toasts : succès/info disparaissent seuls ; les erreurs restent jusqu'à fermeture #}
+<div class="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col items-end gap-2 sm:start-auto sm:end-6 sm:w-96" role="status" aria-live="polite">
+  {% for message in messages %}
+    <div class="pointer-events-auto flex w-full items-start gap-3 rounded-xl bg-white p-4 shadow-lg ring-1 ring-slate-900/10 transition"
+         data-toast {% if message.level_tag != "error" and message.level_tag != "warning" %}data-auto-fermer{% endif %}>
+      {% if message.level_tag == "error" %}<span class="text-red-600">{% icone "x-circle" "h-5 w-5" %}</span>
+      {% elif message.level_tag == "warning" %}<span class="text-amber-600">{% icone "exclamation-triangle" "h-5 w-5" %}</span>
+      {% elif message.level_tag == "success" %}<span class="text-emerald-600">{% icone "check-circle" "h-5 w-5" %}</span>
+      {% else %}<span class="text-brand-600">{% icone "information-circle" "h-5 w-5" %}</span>{% endif %}
+      <p class="flex-1 text-sm text-slate-700">{{ message }}</p>
+      <button type="button" class="-m-1 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" data-fermer-toast aria-label="{% trans 'Fermer' %}">
+        {% icone "x-mark" "h-4 w-4" %}
+      </button>
+    </div>
+  {% endfor %}
+</div>

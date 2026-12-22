@@ -1,18 +1,89 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n ui %}
 {% block title %}{% trans "Connexion" %}{% endblock %}
+{% block main_classes %}flex items-center px-4 py-10 sm:px-6 lg:px-8{% endblock %}
+{% block conteneur %}mx-auto w-full max-w-5xl{% endblock %}
 {% block content %}
-<div class="mx-auto mt-10 max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-  <h1 class="mb-4 text-xl font-semibold">{% trans "Connexion" %}</h1>
-  {% if form.errors %}<p class="mb-3 text-sm text-red-700">{% trans "Identifiants incorrects." %}</p>{% endif %}
-  <form method="post" class="space-y-4">{% csrf_token %}
-    <div><label for="id_username" class="block text-sm font-medium">{% trans "Email" %}</label>
-      <input type="text" name="username" id="id_username" required autofocus class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></div>
-    <div><label for="id_password" class="block text-sm font-medium">{% trans "Mot de passe" %}</label>
-      <input type="password" name="password" id="id_password" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit" class="w-full rounded-md bg-indigo-600 py-2 text-white hover:bg-indigo-700">{% trans "Se connecter" %}</button>
-  </form>
-  <p class="mt-4 text-center text-sm"><a href="{% url 'password_reset' %}" class="text-indigo-700 hover:underline">{% trans "Mot de passe oublié ?" %}</a></p>
+<div class="grid overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-900/5 lg:grid-cols-2">
+
+  {# --- Panneau de marque --------------------------------------------- #}
+  <div class="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-10 text-white lg:flex">
+    <div class="absolute -end-24 -top-24 h-72 w-72 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-32 -start-16 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative flex items-center gap-3">
+      <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600">{% icone "academic-cap" "h-6 w-6" %}</span>
+      <span class="text-lg font-bold">{{ PLATEFORME_NOM }}</span>
+    </div>
+    <div class="relative">
+      <h2 class="text-2xl leading-snug font-bold">{% trans "Les PFE et les stages de la faculté, réunis dans un seul espace." %}</h2>
+      <ul class="mt-8 space-y-4 text-sm text-slate-300">
+        <li class="flex gap-3">{% icone "check-circle" "h-5 w-5 shrink-0 text-brand-300" %}{% trans "Sujets, vœux et affectation par mérite" %}</li>
+        <li class="flex gap-3">{% icone "check-circle" "h-5 w-5 shrink-0 text-brand-300" %}{% trans "Conventions et attestations de stage" %}</li>
+        <li class="flex gap-3">{% icone "check-circle" "h-5 w-5 shrink-0 text-brand-300" %}{% trans "Suivi des projets et soutenances" %}</li>
+      </ul>
+    </div>
+    <p class="relative text-xs text-slate-400">{{ PLATEFORME_ETABLISSEMENT }}</p>
+  </div>
+
+  {# --- Formulaire ---------------------------------------------------- #}
+  <div class="px-6 py-10 sm:px-12 sm:py-14">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">{% trans "Connexion" %}</h1>
+    <p class="mt-2 text-sm text-slate-500">{% trans "Utilisez l'email de votre compte universitaire." %}</p>
+
+    {% if form.errors %}
+      <div class="mt-6 flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">
+        {% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}
+        <p>{% trans "Identifiants incorrects." %} {% trans "Vérifiez votre email et votre mot de passe." %}</p>
+      </div>
+    {% endif %}
+
+    <form method="post" class="mt-8 space-y-5" novalidate>{% csrf_token %}
+      <div>
+        <label for="id_username" class="label">{% trans "Adresse email" %}</label>
+        <div class="relative mt-1.5" dir="ltr">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">{% icone "envelope" "h-5 w-5" %}</span>
+          <input type="email" name="username" id="id_username" value="{{ form.username.value|default:'' }}" required autofocus
+                 autocomplete="username" placeholder="prenom.nom@exemple.dz"
+                 class="input pl-10 {% if form.errors %}input-erreur{% endif %}" {% if form.errors %}aria-invalid="true"{% endif %}>
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="id_password" class="label">{% trans "Mot de passe" %}</label>
+          <a href="{% url 'password_reset' %}" class="link text-sm">{% trans "Mot de passe oublié ?" %}</a>
+        </div>
+        <div class="relative mt-1.5">
+          <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">{% icone "lock-closed" "h-5 w-5" %}</span>
+          <input type="password" name="password" id="id_password" required autocomplete="current-password"
+                 class="input ps-10 pe-10 {% if form.errors %}input-erreur{% endif %}" {% if form.errors %}aria-invalid="true"{% endif %}>
+          <button type="button" data-basculer-mdp="id_password" aria-pressed="false" aria-label="{% trans 'Afficher le mot de passe' %}"
+                  class="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400 hover:text-slate-600">
+            <span data-icone-oeil>{% icone "eye" "h-5 w-5" %}</span>
+            <span data-icone-oeil-barre class="hidden">{% icone "eye-slash" "h-5 w-5" %}</span>
+          </button>
+        </div>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary w-full py-2.5">{% trans "Se connecter" %}</button>
+    </form>
+
+    {% if MODE_DEMO %}
+      {# Mode développement uniquement (DEBUG=True) : comptes créés par seed_demo #}
+      <details class="mt-8 rounded-lg bg-amber-50 ring-1 ring-amber-200">
+        <summary class="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-sm font-medium text-amber-900">
+          {% icone "sparkles" "h-4 w-4" %}{% trans "Comptes de démonstration" %}
+          <span class="ms-auto text-xs font-normal whitespace-nowrap text-amber-700">{% trans "mode développement" %}</span>
+        </summary>
+        <div class="grid grid-cols-2 gap-2 px-4 pb-4 text-xs">
+          {% for email, libelle in comptes_demo %}
+            <button type="button" data-compte-demo="{{ email }}" class="rounded-md bg-white px-2.5 py-2 text-start ring-1 ring-amber-200 hover:ring-amber-400">
+              <span class="block font-semibold text-slate-800">{{ libelle }}</span>
+              <span class="block truncate text-slate-500" dir="ltr">{{ email }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

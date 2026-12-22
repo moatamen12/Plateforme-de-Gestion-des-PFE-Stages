@@ -1,21 +1,131 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n ui humanize %}
 {% block title %}{% trans "Tableau de bord" %}{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-slate-900">{% blocktrans with nom=user.get_short_name %}Bonjour {{ nom }}{% endblocktrans %}</h1>
-<p class="mt-1 text-slate-600">
-  {% for a in attributions %}<span class="me-1 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{{ a.role }} · {{ a.libelle_portee }}</span>{% empty %}{% trans "Aucun rôle actif : contactez l'administrateur." %}{% endfor %}
-</p>
-<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {% for titre, entrees in menu %}{% if titre %}
-    <section class="rounded-lg border border-slate-200 bg-white p-4">
-      <h2 class="mb-2 font-semibold text-slate-800">{{ titre }}</h2>
-      <ul class="space-y-1 text-sm">
-        {% for entree in entrees %}
-          <li>{% if entree.url %}<a href="{% url entree.url %}" class="text-indigo-700 hover:underline">{{ entree.libelle_traduit }}</a>{% else %}<span class="text-slate-400">{{ entree.libelle_traduit }} <em class="text-xs">({% trans "bientôt" %})</em></span>{% endif %}</li>
-        {% endfor %}
-      </ul>
+
+<div class="page-header">
+  <div>
+    <p class="text-sm font-medium text-slate-500">{{ aujourd_hui|date:"l j F Y"|capfirst }}</p>
+    <h1 class="page-title mt-1">{% blocktrans with nom=user.get_short_name %}Bonjour {{ nom }}{% endblocktrans %}</h1>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {% for a in attributions %}
+        <span class="badge badge-brand">{% icone "shield-check" "h-3.5 w-3.5" %}{% trans a.role.libelle %} · {{ a.libelle_portee }}</span>
+      {% empty %}
+        <span class="badge badge-warning">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{% trans "Aucun rôle actif : contactez l'administrateur." %}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% if est_gestionnaire %}
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'accounts:import_csv' %}" class="btn btn-secondary">{% icone "arrow-up-tray" "h-4 w-4" %}{% trans "Importer" %}</a>
+      <a href="{% url 'accounts:utilisateurs' %}" class="btn btn-primary">{% icone "users" "h-4 w-4" %}{% trans "Gérer les utilisateurs" %}</a>
+    </div>
+  {% endif %}
+</div>
+
+{# --- Indicateurs (gestion des comptes) --------------------------------- #}
+{% if stats %}
+  <section aria-label="{% trans 'Indicateurs' %}" class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <div class="card p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2"><p class="text-sm font-medium text-slate-500">{% trans "Comptes actifs" %}</p><span class="text-slate-400">{% icone "users" %}</span></div>
+      <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ stats.actifs }}</p>
+      <p class="mt-1 text-xs text-slate-500">{% blocktrans with total=stats.total %}sur {{ total }} comptes{% endblocktrans %}</p>
+    </div>
+    <div class="card p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2"><p class="text-sm font-medium text-slate-500">{% trans "Étudiants" %}</p><span class="text-slate-400">{% icone "academic-cap" %}</span></div>
+      <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ stats.etudiants }}</p>
+      <p class="mt-1 text-xs text-slate-500">{% trans "comptes actifs" %}</p>
+    </div>
+    <div class="card p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2"><p class="text-sm font-medium text-slate-500">{% trans "Enseignants" %}</p><span class="text-slate-400">{% icone "user-group" %}</span></div>
+      <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ stats.enseignants }}</p>
+      <p class="mt-1 text-xs text-slate-500">{% trans "comptes actifs" %}</p>
+    </div>
+    <div class="card p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2"><p class="text-sm font-medium text-slate-500">{% trans "Connexions (24 h)" %}</p><span class="text-slate-400">{% icone "clock" %}</span></div>
+      <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ stats.connexions }}</p>
+      {% if stats.echecs %}
+        <p class="mt-1 flex items-center gap-1 text-xs font-medium text-amber-700">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{% blocktrans count n=stats.echecs %}{{ n }} échec de connexion{% plural %}{{ n }} échecs de connexion{% endblocktrans %}</p>
+      {% else %}
+        <p class="mt-1 flex items-center gap-1 text-xs text-slate-500">{% icone "check-circle" "h-3.5 w-3.5 text-emerald-600" %}{% trans "Aucun échec de connexion" %}</p>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  {# --- Mes espaces ---------------------------------------------------- #}
+  <div class="space-y-6 lg:col-span-2">
+    {% for titre, entrees in menu %}{% if titre %}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">{{ titre }}</h2></div>
+        <ul class="grid gap-3 p-4 sm:grid-cols-2">
+          {% for entree in entrees %}
+            <li>
+              {% if entree.url %}
+                <a href="{% url entree.url %}" class="group flex items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 transition hover:bg-brand-50/50 hover:ring-brand-300">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 group-hover:bg-brand-600 group-hover:text-white">{% icone entree.icone %}</span>
+                  <span class="flex-1 text-sm font-medium text-slate-800">{{ entree.libelle_traduit }}</span>
+                  <span class="inline-flex text-slate-300 group-hover:text-brand-600 rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span>
+                </a>
+              {% else %}
+                <div class="flex items-center gap-3 rounded-lg p-3 ring-1 ring-slate-100" aria-disabled="true">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-400">{% icone entree.icone %}</span>
+                  <span class="flex-1 text-sm text-slate-500">{{ entree.libelle_traduit }}</span>
+                  <span class="badge badge-neutral">{% trans "bientôt" %}</span>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}{% endfor %}
+  </div>
+
+  {# --- Colonne latérale ---------------------------------------------- #}
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-body flex items-center gap-4">
+        <span class="avatar h-14 w-14 text-lg">{{ user|initiales }}</span>
+        <div class="min-w-0">
+          <p class="truncate font-semibold text-slate-900" dir="auto">{{ user.nom_complet }}</p>
+          <p class="truncate text-sm text-slate-500" dir="ltr">{{ user.email }}</p>
+          <p class="mt-1"><span class="badge badge-neutral">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</span></p>
+        </div>
+      </div>
+      <dl class="divide-y divide-slate-100 border-t border-slate-100 text-sm">
+        {% if profil.filiere %}<div class="flex justify-between gap-4 px-5 py-3"><dt class="text-slate-500">{% trans "Filière" %}</dt><dd class="font-medium text-slate-800">{{ profil.filiere.code }}</dd></div>{% endif %}
+        {% if profil.departement %}<div class="flex justify-between gap-4 px-5 py-3"><dt class="text-slate-500">{% trans "Département" %}</dt><dd class="font-medium text-slate-800">{{ profil.departement.code }}</dd></div>{% endif %}
+        {% if profil.entreprise %}<div class="flex justify-between gap-4 px-5 py-3"><dt class="text-slate-500">{% trans "Entreprise" %}</dt><dd class="font-medium text-slate-800">{{ profil.entreprise }}</dd></div>{% endif %}
+        <div class="flex justify-between gap-4 px-5 py-3"><dt class="text-slate-500">{% trans "Dernière connexion" %}</dt>
+          <dd class="font-medium text-slate-800">{% with precedente=mes_connexions.1 %}{% if precedente %}{{ precedente.date|date:"d/m/Y H:i" }}{% else %}—{% endif %}{% endwith %}</dd></div>
+      </dl>
+      <div class="card-footer justify-start">
+        <a href="{% url 'accounts:mon_compte' %}" class="link text-sm">{% trans "Voir mon compte" %}</a>
+      </div>
     </section>
-  {% endif %}{% endfor %}
+
+    {% if activite is not None %}
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">{% trans "Activité récente" %}</h2>
+          <a href="{% url 'accounts:journal_audit' %}" class="link text-sm">{% trans "Tout voir" %}</a>
+        </div>
+        <ul class="divide-y divide-slate-100">
+          {% for e in activite %}
+            <li class="flex gap-3 px-5 py-3">
+              <span class="mt-0.5 text-slate-400">{% if e.action == "ECHEC_CONNEXION" %}<span class="text-amber-600">{% icone "exclamation-triangle" "h-4 w-4" %}</span>{% elif e.action == "CONNEXION" %}{% icone "arrow-right-start-on-rectangle" "h-4 w-4" %}{% else %}{% icone "pencil-square" "h-4 w-4" %}{% endif %}</span>
+              <div class="min-w-0 text-sm">
+                <p class="truncate text-slate-700"><span class="font-medium" dir="auto">{{ e.utilisateur.nom_complet|default:e.cible }}</span> · <span class="text-slate-500">{{ e.action|libelle_action }}</span></p>
+                <p class="text-xs text-slate-400">{{ e.date|naturaltime }}</p>
+              </div>
+            </li>
+          {% empty %}
+            <li class="px-5 py-6 text-center text-sm text-slate-500">{% trans "Aucune activité." %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </aside>
 </div>
 {% endblock %}

@@ -1,4 +1,7 @@
+import pytest
 from django.urls import reverse
+
+pytestmark = pytest.mark.django_db  # les pages affichent l'année universitaire (paramètre en base)
 
 
 def test_accueil_repond(client):

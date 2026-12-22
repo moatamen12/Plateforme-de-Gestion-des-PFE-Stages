@@ -1,43 +1,96 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Utilisateurs{% endblock %}
 {% block content %}
-<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="text-2xl font-bold">Utilisateurs</h1>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Utilisateurs</h1>
+    <p class="page-subtitle">{{ page.paginator.count }} compte{{ page.paginator.count|pluralize }}{% if q or type_filtre or actif %} correspondant{{ page.paginator.count|pluralize }} aux filtres{% endif %}</p>
+  </div>
   <div class="flex flex-wrap gap-2">
-    {% for slug, libelle in types_creables %}
-      <a href="{% url 'accounts:creer_utilisateur' slug %}" class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-700">+ {{ libelle }}</a>
-    {% endfor %}
-    <a href="{% url 'accounts:import_csv' %}" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100">Import CSV</a>
+    <a href="{% url 'accounts:import_csv' %}" class="btn btn-secondary">{% icone "arrow-up-tray" "h-4 w-4" %}Importer (CSV)</a>
+    {% if types_creables %}
+      <details class="relative" data-menu-deroulant>
+        <summary class="btn btn-primary cursor-pointer">{% icone "user-plus" "h-4 w-4" %}Nouveau compte{% icone "chevron-down" "h-4 w-4 opacity-80" %}</summary>
+        <div class="absolute end-0 z-20 mt-2 w-60 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10">
+          <p class="px-3 py-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Type de compte</p>
+          {% for slug, libelle in types_creables %}
+            <a href="{% url 'accounts:creer_utilisateur' slug %}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{{ libelle }}</a>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
   </div>
 </div>
-<form method="get" class="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
-  <label>Recherche<input name="q" value="{{ q }}" placeholder="nom, email, matricule" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5"></label>
-  <label>Type<select name="type" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5">
-    <option value="">Tous</option>
-    {% for code, libelle in types %}<option value="{{ code }}" {% if code == type_filtre %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
-  </select></label>
-  <label>État<select name="actif" class="mt-1 block rounded-md border border-slate-300 px-3 py-1.5">
-    <option value="">Tous</option><option value="1" {% if actif == "1" %}selected{% endif %}>Actifs</option><option value="0" {% if actif == "0" %}selected{% endif %}>Inactifs</option>
-  </select></label>
-  <button class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Filtrer</button>
-</form>
-<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-  <table class="min-w-full text-sm">
-    <thead class="bg-slate-50 text-start text-slate-500"><tr>
-      <th class="px-4 py-2">Nom</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Matricule</th><th class="px-4 py-2">Type</th><th class="px-4 py-2">État</th>
-    </tr></thead>
-    <tbody class="divide-y divide-slate-100">
-      {% for u in page %}
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-2"><a href="{% url 'accounts:fiche_utilisateur' u.pk %}" class="font-medium text-indigo-700 hover:underline">{{ u.nom_complet }}</a></td>
-          <td class="px-4 py-2">{{ u.email }}</td>
-          <td class="px-4 py-2">{{ u.matricule|default:"—" }}</td>
-          <td class="px-4 py-2">{{ u.get_type_utilisateur_display|default:"Technique" }}</td>
-          <td class="px-4 py-2">{% include "partials/badge_actif.html" with actif=u.is_active %}</td>
-        </tr>
-      {% empty %}<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Aucun utilisateur.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+
+<div class="card">
+  <form method="get" class="flex flex-wrap items-end gap-3 border-b border-slate-100 p-4" role="search">
+    <div class="min-w-56 flex-1">
+      <label for="f-q" class="sr-only">Rechercher</label>
+      <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">{% icone "magnifying-glass" "h-4 w-4" %}</span>
+        <input id="f-q" name="q" value="{{ q }}" placeholder="Nom, email ou matricule" class="input ps-9">
+      </div>
+    </div>
+    <div>
+      <label for="f-type" class="sr-only">Type</label>
+      <select id="f-type" name="type" class="input">
+        <option value="">Tous les types</option>
+        {% for code, libelle in types %}<option value="{{ code }}" {% if code == type_filtre %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="f-actif" class="sr-only">État</label>
+      <select id="f-actif" name="actif" class="input">
+        <option value="">Tous les états</option>
+        <option value="1" {% if actif == "1" %}selected{% endif %}>Actifs</option>
+        <option value="0" {% if actif == "0" %}selected{% endif %}>Inactifs</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}Filtrer</button>
+    {% if q or type_filtre or actif %}<a href="{% url 'accounts:utilisateurs' %}" class="btn btn-ghost">{% icone "x-mark" "h-4 w-4" %}Réinitialiser</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr>
+          <th scope="col">Utilisateur</th><th scope="col">Matricule</th><th scope="col">Type</th>
+          <th scope="col">État</th><th scope="col">Dernière connexion</th><th scope="col"><span class="sr-only">Ouvrir</span></th>
+        </tr></thead>
+        <tbody>
+          {% for u in page %}
+            <tr class="group">
+              <td>
+                <a href="{% url 'accounts:fiche_utilisateur' u.pk %}" class="flex items-center gap-3">
+                  <span class="avatar h-9 w-9 text-xs">{{ u|initiales }}</span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-medium text-slate-900 group-hover:text-brand-700">{{ u.nom_complet }}</span>
+                    <span class="block truncate text-xs text-slate-500">{{ u.email }}</span>
+                  </span>
+                </a>
+              </td>
+              <td class="font-mono text-xs">{{ u.matricule|default:"—" }}</td>
+              <td><span class="badge badge-neutral">{{ u.get_type_utilisateur_display|default:"Technique" }}</span></td>
+              <td>{% include "partials/badge_actif.html" with actif=u.is_active %}</td>
+              <td class="text-slate-500">{{ u.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
+              <td class="text-end">
+                <a href="{% url 'accounts:fiche_utilisateur' u.pk %}" class="btn-icon" aria-label="Ouvrir la fiche de {{ u.nom_complet }}">
+                  <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span></a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    {% url 'accounts:utilisateurs' as url_liste %}
+    {% if q or type_filtre or actif %}
+      {% include "partials/etat_vide.html" with icone="magnifying-glass" titre="Aucun résultat" texte="Aucun compte ne correspond à ces filtres." lien_url=url_liste lien_texte="Réinitialiser les filtres" %}
+    {% else %}
+      {% include "partials/etat_vide.html" with icone="users" titre="Aucun utilisateur" texte="Créez un premier compte ou importez une liste depuis un fichier CSV." %}
+    {% endif %}
+  {% endif %}
 </div>
-{% include "partials/pagination.html" %}
 {% endblock %}

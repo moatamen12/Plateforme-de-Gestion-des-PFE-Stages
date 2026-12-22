@@ -16,6 +16,16 @@ from .models import (
 CHAMPS_COMMUNS = ["matricule", "nom_complet", "email"]
 
 
+def libeller_listes(form):
+    """Remplace le « --------- » de Django par une invite claire dans les listes déroulantes."""
+    for champ in form.fields.values():
+        invite = "Choisir…" if champ.required else "— Aucun —"
+        if isinstance(champ, forms.ModelChoiceField):
+            champ.empty_label = invite
+        elif isinstance(champ, forms.ChoiceField) and champ.choices and champ.choices[0][0] == "":
+            champ.choices = [("", invite)] + list(champ.choices)[1:]
+
+
 class CompteFormBase(forms.ModelForm):
     def __init__(self, *args, filieres=None, departements=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -23,6 +33,7 @@ class CompteFormBase(forms.ModelForm):
             self.fields["filiere"].queryset = filieres.select_related("departement")
         if departements is not None and "departement" in self.fields:
             self.fields["departement"].queryset = departements
+        libeller_listes(self)
 
     def clean_email(self):
         return self.cleaned_data["email"].lower()
@@ -77,6 +88,10 @@ class DateInput(forms.DateInput):
 
 
 class AttributionRoleForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        libeller_listes(self)
+
     class Meta:
         model = AttributionRole
         fields = ["role", "portee", "departement", "filiere", "date_debut", "date_fin"]
@@ -102,6 +117,7 @@ class FiliereForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if departements is not None:
             self.fields["departement"].queryset = departements
+        libeller_listes(self)
 
 
 class ImportCSVForm(forms.Form):

@@ -2,335 +2,867 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: PFE-Connect\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 00:36+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"POT-Creation-Date: 2026-12-22 01:13+0100\n"
+"PO-Revision-Date: 2026-12-22 01:30+0100\n"
+"Last-Translator: Equipe PFE-Connect\n"
+"Language-Team: Arabic\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
-"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: .\apps\core\context_processors.py:18
-msgid "Faculté des Sciences Exactes et de l'Informatique — UMAB"
-msgstr "كلية العلوم الدقيقة والإعلام الآلي — جامعة مستغانم"
-
-#: .\apps\core\navigation.py:28 .\templates\dashboard\tableau_de_bord.html:3
-msgid "Tableau de bord"
-msgstr "لوحة القيادة"
-
-#: .\apps\core\navigation.py:29
-msgid "Mon compte"
-msgstr "حسابي"
-
-#: .\apps\core\navigation.py:30
-msgid "Notifications"
-msgstr "الإشعارات"
-
-#: .\apps\core\navigation.py:31
-msgid "Messagerie"
-msgstr "المراسلة"
-
-#: .\apps\core\navigation.py:35
-msgid "Sujets PFE"
-msgstr "مواضيع مشاريع التخرج"
-
-#: .\apps\core\navigation.py:35
-msgid "Mon binôme"
-msgstr "ثنائيّي"
-
-#: .\apps\core\navigation.py:35
-msgid "Mes vœux"
-msgstr "رغباتي"
-
-#: .\apps\core\navigation.py:36
-msgid "Idée Startup"
-msgstr "فكرة مؤسسة ناشئة"
-
-#: .\apps\core\navigation.py:36
-msgid "Mes stages"
-msgstr "تربّصاتي"
-
-#: .\apps\core\navigation.py:36
-msgid "Mon projet"
-msgstr "مشروعي"
-
-#: .\apps\core\navigation.py:37
-msgid "Mes sujets"
-msgstr "مواضيعي"
-
-#: .\apps\core\navigation.py:37
-msgid "Candidatures Startup"
-msgstr "ترشّحات المؤسسات الناشئة"
-
-#: .\apps\core\navigation.py:38
-msgid "Binômes encadrés"
-msgstr "الثنائيات المؤطَّرة"
-
-#: .\apps\core\navigation.py:38 .\templates\dashboard\accueil.html:11
-msgid "Soutenances"
-msgstr "المناقشات"
-
-#: .\apps\core\navigation.py:39
-msgid "Validation des sujets"
-msgstr "المصادقة على المواضيع"
-
-#: .\apps\core\navigation.py:39
-msgid "Affectation"
-msgstr "التوزيع"
-
-#: .\apps\core\navigation.py:40
-msgid "Planning des soutenances"
-msgstr "برنامج المناقشات"
-
-#: .\apps\core\navigation.py:40
-msgid "Statistiques de filière"
-msgstr "إحصائيات الشعبة"
-
-#: .\apps\core\navigation.py:41
-msgid "Campagnes PFE"
-msgstr "حملات مشاريع التخرج"
-
-#: .\apps\core\navigation.py:41
-msgid "Publication des notes"
-msgstr "نشر النقاط"
-
-#: .\apps\core\navigation.py:42
-msgid "Plan d'action & quotas"
-msgstr "خطة العمل والحصص"
-
-#: .\apps\core\navigation.py:42
-msgid "Documents à signer"
-msgstr "وثائق في انتظار التوقيع"
-
-#: .\apps\core\navigation.py:42
-msgid "Statistiques"
-msgstr "الإحصائيات"
-
-#: .\apps\core\navigation.py:43
-msgid "Attestations à signer"
-msgstr "شهادات في انتظار التوقيع"
-
-#: .\apps\core\navigation.py:43
-msgid "Statistiques de la faculté"
-msgstr "إحصائيات الكلية"
-
-#: .\apps\core\navigation.py:44
-msgid "Demandes de stage"
-msgstr "طلبات التربّص"
-
-#: .\apps\core\navigation.py:44
-msgid "Conventions"
-msgstr "الاتفاقيات"
-
-#: .\apps\core\navigation.py:44
-msgid "Attestations"
-msgstr "الشهادات"
-
-#: .\apps\core\navigation.py:45
-msgid "Idées Startup"
-msgstr "أفكار المؤسسات الناشئة"
-
-#: .\apps\core\navigation.py:45
-msgid "Formations"
-msgstr "التكوينات"
-
-#: .\apps\core\navigation.py:46
-msgid "Rapports à archiver"
-msgstr "تقارير للأرشفة"
-
-#: .\apps\core\navigation.py:47
-msgid "Indemnisations"
-msgstr "التعويضات"
-
-#: .\apps\core\navigation.py:48
-msgid "Dossiers étudiants"
-msgstr "ملفات الطلبة"
-
-#: .\apps\core\navigation.py:49
-msgid "Mes offres"
-msgstr "عروضي"
-
-#: .\apps\core\navigation.py:49
-msgid "Demandes reçues"
-msgstr "الطلبات المستلمة"
-
-#: .\apps\core\navigation.py:49
-msgid "Stagiaires"
-msgstr "المتربّصون"
-
-#: .\apps\core\navigation.py:53
-msgid "Utilisateurs"
-msgstr "المستخدمون"
-
-#: .\apps\core\navigation.py:54
-msgid "Import CSV"
-msgstr "استيراد CSV"
-
-#: .\apps\core\navigation.py:55
-msgid "Départements & filières"
-msgstr "الأقسام والشعب"
-
-#: .\apps\core\navigation.py:56
-msgid "Rôles & permissions"
-msgstr "الأدوار والصلاحيات"
-
-#: .\apps\core\navigation.py:57
-msgid "Paramètres"
-msgstr "الإعدادات"
-
-#: .\apps\core\navigation.py:58
-msgid "Journal d'audit"
-msgstr "سجل التدقيق"
-
-#: .\apps\core\navigation.py:65
-msgid "Enseignant"
-msgstr "أستاذ"
-
-#: .\apps\core\navigation.py:65
+#: .\apps\accounts\models.py:23 .\apps\accounts\models.py:32 .\apps\core\context_processors.py:21 .\apps\core\navigation.py:90
 msgid "Étudiant"
 msgstr "طالب"
 
-#: .\apps\core\navigation.py:65
+#: .\apps\accounts\models.py:24 .\apps\accounts\models.py:31 .\apps\core\context_processors.py:20 .\apps\core\navigation.py:90
+msgid "Enseignant"
+msgstr "أستاذ"
+
+#: .\apps\accounts\models.py:25
+#| msgid "Administration"
+msgid "Agent administratif"
+msgstr "عون إداري"
+
+#: .\apps\accounts\models.py:26
+#| msgid "Entreprise"
+msgid "Contact entreprise"
+msgstr "ممثل المؤسسة"
+
+#: .\apps\accounts\models.py:27
+#| msgid "Entreprises & incubateur"
+msgid "Représentant incubateur"
+msgstr "ممثل الحاضنة"
+
+#: .\apps\accounts\models.py:33 .\apps\core\context_processors.py:18 .\apps\core\navigation.py:90
 msgid "Chef de département"
 msgstr "رئيس القسم"
 
-#: .\apps\core\navigation.py:65
+#: .\apps\accounts\models.py:34 .\apps\core\context_processors.py:19 .\apps\core\navigation.py:90
 msgid "Responsable de filière"
 msgstr "مسؤول الشعبة"
 
-#: .\apps\core\navigation.py:66
+#: .\apps\accounts\models.py:35 .\apps\core\navigation.py:91
 msgid "Vice-doyen chargé de la pédagogie"
 msgstr "نائب العميد المكلف بالبيداغوجيا"
 
-#: .\apps\core\navigation.py:66
+#: .\apps\accounts\models.py:36 .\apps\core\navigation.py:91
 msgid "Doyen"
 msgstr "العميد"
 
-#: .\apps\core\navigation.py:66
+#: .\apps\accounts\models.py:37 .\apps\core\context_processors.py:22 .\apps\core\navigation.py:91
 msgid "Responsable des stages"
 msgstr "مسؤول التربّصات"
 
-#: .\apps\core\navigation.py:67
+#: .\apps\accounts\models.py:38 .\apps\core\navigation.py:92
 msgid "Responsable de la bibliothèque"
 msgstr "مسؤول المكتبة"
 
-#: .\apps\core\navigation.py:67
+#: .\apps\accounts\models.py:39 .\apps\core\navigation.py:92
 msgid "Responsable de l'incubateur"
 msgstr "مسؤول الحاضنة"
 
-#: .\apps\core\navigation.py:67
+#: .\apps\accounts\models.py:40 .\apps\core\navigation.py:92
 msgid "Agent de scolarité"
 msgstr "عون مصلحة التمدرس"
 
-#: .\apps\core\navigation.py:68
+#: .\apps\accounts\models.py:41 .\apps\core\navigation.py:93
 msgid "Agent de comptabilité"
 msgstr "عون المحاسبة"
 
-#: .\apps\core\navigation.py:68
+#: .\apps\accounts\models.py:42 .\apps\core\context_processors.py:17 .\apps\core\navigation.py:93
 msgid "Administrateur"
 msgstr "المدير"
 
-#: .\apps\core\navigation.py:68
+#: .\apps\accounts\models.py:43 .\apps\core\navigation.py:93
 msgid "Entreprise d'accueil"
 msgstr "المؤسسة المستقبِلة"
 
-#: .\apps\core\navigation.py:68 .\apps\core\navigation.py:86
+#: .\apps\accounts\models.py:47 .\apps\accounts\models.py:343
+msgid "Faculté"
+msgstr "الكلية"
+
+#: .\apps\accounts\models.py:48 .\templates\accounts\mon_compte.html:36 .\templates\dashboard\tableau_de_bord.html:98
+msgid "Département"
+msgstr "القسم"
+
+#: .\apps\accounts\models.py:49 .\templates\accounts\mon_compte.html:32 .\templates\dashboard\tableau_de_bord.html:97
+msgid "Filière"
+msgstr "الشعبة"
+
+#: .\apps\accounts\models.py:53
+#| msgid "Sécurité"
+msgid "Scolarité"
+msgstr "التمدرس"
+
+#: .\apps\accounts\models.py:54
+#| msgid "Agent de comptabilité"
+msgid "Comptabilité"
+msgstr "المحاسبة"
+
+#: .\apps\accounts\models.py:55
+msgid "Bibliothèque"
+msgstr "المكتبة"
+
+#: .\apps\accounts\models.py:56 .\apps\dashboard\views.py:22
+msgid "Stages"
+msgstr "التربّصات"
+
+#: .\apps\accounts\models.py:57
+msgid "Système"
+msgstr "النظام"
+
+#: .\apps\accounts\models.py:340
+#, python-format
+#| msgid "Département"
+msgid "Département %(code)s"
+msgstr "قسم %(code)s"
+
+#: .\apps\accounts\models.py:342
+#, python-format
+#| msgid "Filière"
+msgid "Filière %(code)s"
+msgstr "شعبة %(code)s"
+
+#: .\apps\core\audit.py:9 .\templates\partials\topbar.html:59 .\templates\registration\login.html:3 .\templates\registration\login.html:30
+msgid "Connexion"
+msgstr "تسجيل الدخول"
+
+#: .\apps\core\audit.py:10 .\templates\partials\topbar.html:53
+msgid "Déconnexion"
+msgstr "تسجيل الخروج"
+
+#: .\apps\core\audit.py:11
+#| msgid "%(n)s échec de connexion"
+#| msgid_plural "%(n)s échecs de connexion"
+msgid "Échec de connexion"
+msgstr "محاولة دخول فاشلة"
+
+#: .\apps\core\audit.py:12
+msgid "Compte créé"
+msgstr "إنشاء حساب"
+
+#: .\apps\core\audit.py:13
+#| msgid "Mot de passe modifié"
+msgid "Compte modifié"
+msgstr "تعديل حساب"
+
+#: .\apps\core\audit.py:14
+#| msgid "Comptes actifs"
+msgid "Compte réactivé"
+msgstr "إعادة تفعيل حساب"
+
+#: .\apps\core\audit.py:15
+#| msgid "Comptes actifs"
+msgid "Compte désactivé"
+msgstr "تعطيل حساب"
+
+#: .\apps\core\audit.py:16
+#| msgid "Afficher le mot de passe"
+msgid "Lien de mot de passe envoyé"
+msgstr "إرسال رابط كلمة المرور"
+
+#: .\apps\core\audit.py:17
+msgid "Rôle attribué"
+msgstr "منح دور"
+
+#: .\apps\core\audit.py:18
+msgid "Rôle retiré"
+msgstr "سحب دور"
+
+#: .\apps\core\audit.py:19
+msgid "Permissions modifiées"
+msgstr "تعديل الصلاحيات"
+
+#: .\apps\core\audit.py:20
+#| msgid "Paramètres"
+msgid "Paramètre modifié"
+msgstr "تعديل إعداد"
+
+#: .\apps\core\audit.py:21 .\apps\core\navigation.py:80
+msgid "Import CSV"
+msgstr "استيراد CSV"
+
+#: .\apps\core\audit.py:22
+msgid "Référentiel modifié"
+msgstr "تعديل المرجعيات"
+
+#: .\apps\core\context_processors.py:41
+msgid "Faculté des Sciences Exactes et de l'Informatique — UMAB"
+msgstr "كلية العلوم الدقيقة والإعلام الآلي — جامعة مستغانم"
+
+#: .\apps\core\navigation.py:29 .\templates\dashboard\tableau_de_bord.html:3
+msgid "Tableau de bord"
+msgstr "لوحة القيادة"
+
+#: .\apps\core\navigation.py:30 .\templates\accounts\mon_compte.html:3 .\templates\partials\topbar.html:49
+msgid "Mon compte"
+msgstr "حسابي"
+
+#: .\apps\core\navigation.py:31
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: .\apps\core\navigation.py:32
+msgid "Messagerie"
+msgstr "المراسلة"
+
+#: .\apps\core\navigation.py:37
+msgid "Sujets PFE"
+msgstr "مواضيع مشاريع التخرج"
+
+#: .\apps\core\navigation.py:37
+msgid "Mon binôme"
+msgstr "ثنائيّي"
+
+#: .\apps\core\navigation.py:38
+msgid "Mes vœux"
+msgstr "رغباتي"
+
+#: .\apps\core\navigation.py:38
+msgid "Idée Startup"
+msgstr "فكرة مؤسسة ناشئة"
+
+#: .\apps\core\navigation.py:39
+msgid "Mes stages"
+msgstr "تربّصاتي"
+
+#: .\apps\core\navigation.py:39
+msgid "Mon projet"
+msgstr "مشروعي"
+
+#: .\apps\core\navigation.py:42
+msgid "Mes sujets"
+msgstr "مواضيعي"
+
+#: .\apps\core\navigation.py:42
+msgid "Candidatures Startup"
+msgstr "ترشّحات المؤسسات الناشئة"
+
+#: .\apps\core\navigation.py:43
+msgid "Binômes encadrés"
+msgstr "الثنائيات المؤطَّرة"
+
+#: .\apps\core\navigation.py:43 .\apps\dashboard\views.py:24
+msgid "Soutenances"
+msgstr "المناقشات"
+
+#: .\apps\core\navigation.py:46
+msgid "Validation des sujets"
+msgstr "المصادقة على المواضيع"
+
+#: .\apps\core\navigation.py:46
+msgid "Affectation"
+msgstr "التوزيع"
+
+#: .\apps\core\navigation.py:47
+msgid "Planning des soutenances"
+msgstr "برنامج المناقشات"
+
+#: .\apps\core\navigation.py:48
+msgid "Statistiques de filière"
+msgstr "إحصائيات الشعبة"
+
+#: .\apps\core\navigation.py:51
+msgid "Campagnes PFE"
+msgstr "حملات مشاريع التخرج"
+
+#: .\apps\core\navigation.py:52
+msgid "Publication des notes"
+msgstr "نشر النقاط"
+
+#: .\apps\core\navigation.py:55
+msgid "Plan d'action & quotas"
+msgstr "خطة العمل والحصص"
+
+#: .\apps\core\navigation.py:56
+msgid "Documents à signer"
+msgstr "وثائق في انتظار التوقيع"
+
+#: .\apps\core\navigation.py:56
+msgid "Statistiques"
+msgstr "الإحصائيات"
+
+#: .\apps\core\navigation.py:59
+msgid "Attestations à signer"
+msgstr "شهادات في انتظار التوقيع"
+
+#: .\apps\core\navigation.py:60
+msgid "Statistiques de la faculté"
+msgstr "إحصائيات الكلية"
+
+#: .\apps\core\navigation.py:63
+msgid "Demandes de stage"
+msgstr "طلبات التربّص"
+
+#: .\apps\core\navigation.py:63
+msgid "Conventions"
+msgstr "الاتفاقيات"
+
+#: .\apps\core\navigation.py:64
+msgid "Attestations"
+msgstr "الشهادات"
+
+#: .\apps\core\navigation.py:67
+msgid "Idées Startup"
+msgstr "أفكار المؤسسات الناشئة"
+
+#: .\apps\core\navigation.py:67
+msgid "Formations"
+msgstr "التكوينات"
+
+#: .\apps\core\navigation.py:69
+msgid "Rapports à archiver"
+msgstr "تقارير للأرشفة"
+
+#: .\apps\core\navigation.py:70
+msgid "Indemnisations"
+msgstr "التعويضات"
+
+#: .\apps\core\navigation.py:71
+msgid "Dossiers étudiants"
+msgstr "ملفات الطلبة"
+
+#: .\apps\core\navigation.py:73
+msgid "Mes offres"
+msgstr "عروضي"
+
+#: .\apps\core\navigation.py:73
+msgid "Demandes reçues"
+msgstr "الطلبات المستلمة"
+
+#: .\apps\core\navigation.py:74
+msgid "Stagiaires"
+msgstr "المتربّصون"
+
+#: .\apps\core\navigation.py:79
+msgid "Utilisateurs"
+msgstr "المستخدمون"
+
+#: .\apps\core\navigation.py:81
+msgid "Départements & filières"
+msgstr "الأقسام والشعب"
+
+#: .\apps\core\navigation.py:82
+msgid "Rôles & permissions"
+msgstr "الأدوار والصلاحيات"
+
+#: .\apps\core\navigation.py:83
+msgid "Paramètres"
+msgstr "الإعدادات"
+
+#: .\apps\core\navigation.py:84
+msgid "Journal d'audit"
+msgstr "سجل التدقيق"
+
+#: .\apps\core\navigation.py:93 .\apps\core\navigation.py:111 .\apps\dashboard\views.py:30
 msgid "Administration"
 msgstr "الإدارة"
 
-#: .\templates\403.html:3 .\templates\403.html:7
+#: .\apps\dashboard\views.py:14
+msgid "Proposition des sujets"
+msgstr "اقتراح المواضيع"
+
+#: .\apps\dashboard\views.py:14
+msgid "Les enseignants déposent leurs sujets, validés puis publiés par la filière."
+msgstr "يودع الأساتذة مواضيعهم، فتصادق عليها الشعبة ثم تنشرها."
+
+#: .\apps\dashboard\views.py:15
+msgid "Vœux et affectation"
+msgstr "الرغبات والتوزيع"
+
+#: .\apps\dashboard\views.py:15
+msgid "Les binômes classent leurs vœux ; l'affectation suit le mérite et les capacités."
+msgstr "ترتّب الثنائيات رغباتها؛ ويتم التوزيع حسب الاستحقاق والطاقة الاستيعابية."
+
+#: .\apps\dashboard\views.py:16
+msgid "Suivi du projet"
+msgstr "متابعة المشروع"
+
+#: .\apps\dashboard\views.py:16
+msgid "Livrables, journal de bord, rencontres et remarques de l'encadrant."
+msgstr "المخرجات، سجل المتابعة، اللقاءات وملاحظات المؤطر."
+
+#: .\apps\dashboard\views.py:17
+msgid "Soutenance"
+msgstr "المناقشة"
+
+#: .\apps\dashboard\views.py:17
+msgid "Planning, jurys, grilles d'évaluation et procès-verbal."
+msgstr "البرمجة، اللجان، شبكات التقييم والمحضر."
+
+#: .\apps\dashboard\views.py:20
+msgid "PFE classiques"
+msgstr "مشاريع التخرج الكلاسيكية"
+
+#: .\apps\dashboard\views.py:20
+msgid "Dépôt et validation des sujets, constitution des binômes, vœux classés et affectation par ordre de mérite."
+msgstr "إيداع المواضيع والمصادقة عليها، تكوين الثنائيات، ترتيب الرغبات والتوزيع حسب الاستحقاق."
+
+#: .\apps\dashboard\views.py:21
+msgid "PFE Startup"
+msgstr "مشاريع المؤسسات الناشئة"
+
+#: .\apps\dashboard\views.py:21
+msgid "Soumission des idées innovantes, choix de l'encadrant, avis de l'incubateur et formations."
+msgstr "تقديم الأفكار المبتكرة، اختيار المؤطر، رأي الحاضنة والتكوينات."
+
+#: .\apps\dashboard\views.py:22
+msgid "Demandes, conventions, attestations et dossiers d'indemnisation, avec les entreprises d'accueil."
+msgstr "الطلبات والاتفاقيات والشهادات وملفات التعويض، مع المؤسسات المستقبِلة."
+
+#: .\apps\dashboard\views.py:23
+msgid "Suivi des travaux"
+msgstr "متابعة الأعمال"
+
+#: .\apps\dashboard\views.py:23
+msgid "Dépôt des livrables, versions, commentaires de l'encadrant et journal de bord."
+msgstr "إيداع المخرجات ونسخها، تعليقات المؤطر وسجل المتابعة."
+
+#: .\apps\dashboard\views.py:24
+msgid "Sessions, salles, jurys, évaluations pondérées et publication des résultats."
+msgstr "الدورات، القاعات، اللجان، التقييمات الموزونة ونشر النتائج."
+
+#: .\apps\dashboard\views.py:25
+msgid "Assistant intelligent"
+msgstr "المساعد الذكي"
+
+#: .\apps\dashboard\views.py:25
+msgid "Détection des sujets similaires, chatbot, résumés de documents et alertes de retard."
+msgstr "كشف المواضيع المتشابهة، روبوت المحادثة، تلخيص الوثائق وتنبيهات التأخر."
+
+#: .\apps\dashboard\views.py:28 .\templates\dashboard\tableau_de_bord.html:35
+msgid "Étudiants"
+msgstr "الطلبة"
+
+#: .\apps\dashboard\views.py:28
+msgid "Choisir un sujet, suivre son projet et ses démarches de stage."
+msgstr "اختيار موضوع، متابعة المشروع وإجراءات التربّص."
+
+#: .\apps\dashboard\views.py:29 .\templates\dashboard\tableau_de_bord.html:40
+msgid "Enseignants"
+msgstr "الأساتذة"
+
+#: .\apps\dashboard\views.py:29
+msgid "Proposer des sujets, encadrer et évaluer les binômes."
+msgstr "اقتراح المواضيع، تأطير الثنائيات وتقييمها."
+
+#: .\apps\dashboard\views.py:30
+msgid "Piloter les campagnes, les conventions et les soutenances."
+msgstr "قيادة الحملات والاتفاقيات والمناقشات."
+
+#: .\apps\dashboard\views.py:31
+msgid "Entreprises & incubateur"
+msgstr "المؤسسات والحاضنة"
+
+#: .\apps\dashboard\views.py:31
+msgid "Publier des offres, accueillir des stagiaires, accompagner les startups."
+msgstr "نشر العروض، استقبال المتربّصين ومرافقة المؤسسات الناشئة."
+
+#: .\templates\403.html:3 .\templates\403.html:9
 msgid "Accès refusé"
 msgstr "وصول مرفوض"
 
 #: .\templates\403.html:8 .\templates\404.html:8
+msgid "Erreur"
+msgstr "خطأ"
+
+#: .\templates\403.html:10
+msgid "Votre compte n'a pas les droits nécessaires pour ouvrir cette page. Si vous pensez que c'est une erreur, contactez l'administrateur."
+msgstr "لا يملك حسابك الصلاحيات اللازمة لفتح هذه الصفحة. إذا كنت تعتقد أن هذا خطأ، اتصل بالمدير."
+
+#: .\templates\403.html:12 .\templates\404.html:12
 msgid "Retour à l'accueil"
 msgstr "العودة إلى الصفحة الرئيسية"
 
-#: .\templates\404.html:3 .\templates\404.html:7
+#: .\templates\404.html:3 .\templates\404.html:9
 msgid "Page introuvable"
 msgstr "الصفحة غير موجودة"
+
+#: .\templates\404.html:10
+msgid "La page demandée n'existe pas ou a été déplacée. Vérifiez l'adresse ou revenez à l'accueil."
+msgstr "الصفحة المطلوبة غير موجودة أو تم نقلها. تحقق من العنوان أو عُد إلى الصفحة الرئيسية."
+
+#: .\templates\accounts\mon_compte.html:12 .\templates\accounts\mon_compte.html:30 .\templates\dashboard\tableau_de_bord.html:93 .\templates\partials\topbar.html:40
+msgid "Compte technique"
+msgstr "حساب تقني"
+
+#: .\templates\accounts\mon_compte.html:16 .\templates\accounts\mon_compte.html:75 .\templates\partials\topbar.html:50 .\templates\registration\password_change_form.html:3 .\templates\registration\password_change_form.html:5 .\templates\registration\password_change_form.html:12
+msgid "Changer le mot de passe"
+msgstr "تغيير كلمة المرور"
+
+#: .\templates\accounts\mon_compte.html:23
+msgid "Informations personnelles"
+msgstr "المعلومات الشخصية"
+
+#: .\templates\accounts\mon_compte.html:24
+msgid "Gérées par l'administration de la faculté."
+msgstr "تسيّرها إدارة الكلية."
+
+#: .\templates\accounts\mon_compte.html:27
+msgid "Nom complet"
+msgstr "الاسم الكامل"
+
+#: .\templates\accounts\mon_compte.html:28 .\templates\registration\login.html:42
+msgid "Adresse email"
+msgstr "البريد الإلكتروني"
+
+#: .\templates\accounts\mon_compte.html:29
+msgid "Matricule"
+msgstr "رقم التسجيل"
+
+#: .\templates\accounts\mon_compte.html:30
+msgid "Type de compte"
+msgstr "نوع الحساب"
+
+#: .\templates\accounts\mon_compte.html:33
+msgid "Moyenne / rang"
+msgstr "المعدل / الرتبة"
+
+#: .\templates\accounts\mon_compte.html:37
+msgid "Grade"
+msgstr "الرتبة العلمية"
+
+#: .\templates\accounts\mon_compte.html:39
+msgid "Service"
+msgstr "المصلحة"
+
+#: .\templates\accounts\mon_compte.html:40 .\templates\dashboard\tableau_de_bord.html:99
+msgid "Entreprise"
+msgstr "المؤسسة"
+
+#: .\templates\accounts\mon_compte.html:45
+msgid "Mes rôles"
+msgstr "أدواري"
+
+#: .\templates\accounts\mon_compte.html:52
+#, python-format
+msgid "jusqu'au %(fin)s"
+msgstr "إلى غاية %(fin)s"
+
+#: .\templates\accounts\mon_compte.html:56
+msgid "Aucun rôle actif."
+msgstr "لا يوجد دور فعّال."
+
+#: .\templates\accounts\mon_compte.html:64
+msgid "Sécurité"
+msgstr "الأمان"
+
+#: .\templates\accounts\mon_compte.html:68 .\templates\dashboard\tableau_de_bord.html:100
+msgid "Dernière connexion"
+msgstr "آخر تسجيل دخول"
+
+#: .\templates\accounts\mon_compte.html:73 .\templates\registration\login.html:52
+msgid "Mot de passe"
+msgstr "كلمة المرور"
+
+#: .\templates\accounts\mon_compte.html:74
+msgid "Changez-le régulièrement et ne le partagez jamais."
+msgstr "غيّرها بانتظام ولا تشاركها أبدًا."
+
+#: .\templates\accounts\mon_compte.html:82
+msgid "Une information est incorrecte ? Contactez le service de scolarité ou l'administrateur de la plateforme."
+msgstr "هل هناك معلومة غير صحيحة؟ اتصل بمصلحة التمدرس أو بمدير المنصة."
+
+#: .\templates\base.html:14
+msgid "Aller au contenu"
+msgstr "الانتقال إلى المحتوى"
+
+#: .\templates\base.html:31 .\templates\dashboard\accueil.html:13 .\templates\partials\sidebar.html:49
+msgid "Année universitaire"
+msgstr "السنة الجامعية"
 
 #: .\templates\dashboard\accueil.html:3
 msgid "Accueil"
 msgstr "الرئيسية"
 
-#: .\templates\dashboard\accueil.html:6
-#, python-format
-msgid "Bienvenue sur %(PLATEFORME_NOM)s"
-msgstr "مرحبًا بكم في %(PLATEFORME_NOM)s"
+#: .\templates\dashboard\accueil.html:15
+msgid "Bienvenue sur"
+msgstr "مرحبًا بكم في"
 
-#: .\templates\dashboard\accueil.html:7
-msgid ""
-"Plateforme de gestion des projets de fin d'études (classiques et Startup) et "
-"des stages."
+#: .\templates\dashboard\accueil.html:18
+msgid "Plateforme de gestion des projets de fin d'études (classiques et Startup) et des stages."
 msgstr "منصة تسيير مشاريع نهاية الدراسة (الكلاسيكية والمؤسسات الناشئة) والتربّصات."
 
-#: .\templates\dashboard\accueil.html:9
-msgid "Sujets, binômes, vœux et affectation."
-msgstr "المواضيع والثنائيات والرغبات والتوزيع."
+#: .\templates\dashboard\accueil.html:19
+msgid "Un seul espace pour les étudiants, les enseignants, l'administration et les entreprises."
+msgstr "فضاء واحد للطلبة والأساتذة والإدارة والمؤسسات."
 
-#: .\templates\dashboard\accueil.html:10
-msgid "Stages"
-msgstr "التربّصات"
+#: .\templates\dashboard\accueil.html:22 .\templates\registration\login.html:67 .\templates\registration\password_reset_complete.html:8
+msgid "Se connecter"
+msgstr "دخول"
 
-#: .\templates\dashboard\accueil.html:10
-msgid "Demandes, conventions, attestations."
-msgstr "الطلبات والاتفاقيات والشهادات."
+#: .\templates\dashboard\accueil.html:24
+msgid "Découvrir les modules"
+msgstr "اكتشف الوحدات"
 
-#: .\templates\dashboard\accueil.html:11
-msgid "Jurys, planning et évaluations."
-msgstr "اللجان والبرمجة والتقييمات."
+#: .\templates\dashboard\accueil.html:31
+msgid "Le parcours d'un PFE"
+msgstr "مسار مشروع التخرج"
 
-#: .\templates\dashboard\tableau_de_bord.html:5
+#: .\templates\dashboard\accueil.html:51
+msgid "Tout le cycle, au même endroit"
+msgstr "الدورة كاملة في مكان واحد"
+
+#: .\templates\dashboard\accueil.html:52
+msgid "Fini les fichiers Excel et les échanges d'emails dispersés : chaque étape est suivie, tracée et notifiée."
+msgstr "لا مزيد من ملفات Excel والرسائل المتفرقة: كل مرحلة متابَعة وموثّقة ومُبلَّغ عنها."
+
+#: .\templates\dashboard\accueil.html:68
+msgid "Un espace pour chaque acteur"
+msgstr "فضاء لكل فاعل"
+
+#: .\templates\dashboard\accueil.html:79
+msgid "Accéder à mon espace"
+msgstr "الدخول إلى فضائي"
+
+#: .\templates\dashboard\tableau_de_bord.html:9
 #, python-format
 msgid "Bonjour %(nom)s"
 msgstr "مرحبًا %(nom)s"
 
-#: .\templates\dashboard\tableau_de_bord.html:7
+#: .\templates\dashboard\tableau_de_bord.html:14
 msgid "Aucun rôle actif : contactez l'administrateur."
 msgstr "لا يوجد دور فعّال: اتصل بالمدير."
 
-#: .\templates\dashboard\tableau_de_bord.html:15
+#: .\templates\dashboard\tableau_de_bord.html:20
+msgid "Importer"
+msgstr "استيراد"
+
+#: .\templates\dashboard\tableau_de_bord.html:21
+msgid "Gérer les utilisateurs"
+msgstr "تسيير المستخدمين"
+
+#: .\templates\dashboard\tableau_de_bord.html:28
+msgid "Indicateurs"
+msgstr "المؤشرات"
+
+#: .\templates\dashboard\tableau_de_bord.html:30
+msgid "Comptes actifs"
+msgstr "الحسابات الفعّالة"
+
+#: .\templates\dashboard\tableau_de_bord.html:32
+#, python-format
+msgid "sur %(total)s comptes"
+msgstr "من أصل %(total)s حساب"
+
+#: .\templates\dashboard\tableau_de_bord.html:37 .\templates\dashboard\tableau_de_bord.html:42
+msgid "comptes actifs"
+msgstr "حسابات فعّالة"
+
+#: .\templates\dashboard\tableau_de_bord.html:45
+msgid "Connexions (24 h)"
+msgstr "عمليات الدخول (24 سا)"
+
+#: .\templates\dashboard\tableau_de_bord.html:48
+#, python-format
+msgid "%(n)s échec de connexion"
+msgid_plural "%(n)s échecs de connexion"
+msgstr[0] "لا توجد محاولة فاشلة"
+msgstr[1] "محاولة دخول فاشلة واحدة"
+msgstr[2] "محاولتا دخول فاشلتان"
+msgstr[3] "%(n)s محاولات دخول فاشلة"
+msgstr[4] "%(n)s محاولة دخول فاشلة"
+msgstr[5] "%(n)s محاولة دخول فاشلة"
+
+#: .\templates\dashboard\tableau_de_bord.html:50
+msgid "Aucun échec de connexion"
+msgstr "لا توجد محاولة دخول فاشلة"
+
+#: .\templates\dashboard\tableau_de_bord.html:75 .\templates\partials\sidebar.html:36
 msgid "bientôt"
 msgstr "قريبًا"
 
-#: .\templates\partials\sidebar.html:12
+#: .\templates\dashboard\tableau_de_bord.html:104
+msgid "Voir mon compte"
+msgstr "عرض حسابي"
+
+#: .\templates\dashboard\tableau_de_bord.html:111
+msgid "Activité récente"
+msgstr "النشاط الأخير"
+
+#: .\templates\dashboard\tableau_de_bord.html:112
+msgid "Tout voir"
+msgstr "عرض الكل"
+
+#: .\templates\dashboard\tableau_de_bord.html:124
+msgid "Aucune activité."
+msgstr "لا يوجد نشاط."
+
+#: .\templates\partials\dialogue_confirmation.html:7
+msgid "Confirmer l'action"
+msgstr "تأكيد العملية"
+
+#: .\templates\partials\dialogue_confirmation.html:12
+msgid "Confirmer"
+msgstr "تأكيد"
+
+#: .\templates\partials\dialogue_confirmation.html:13 .\templates\registration\password_change_form.html:11
+msgid "Annuler"
+msgstr "إلغاء"
+
+#: .\templates\partials\messages.html:12
+msgid "Fermer"
+msgstr "إغلاق"
+
+#: .\templates\partials\sidebar.html:5
+msgid "Navigation principale"
+msgstr "التنقل الرئيسي"
+
+#: .\templates\partials\sidebar.html:11
+msgid "PFE & Stages · FSEI"
+msgstr "مشاريع التخرج والتربّصات"
+
+#: .\templates\partials\sidebar.html:14
+msgid "Fermer le menu"
+msgstr "إغلاق القائمة"
+
+#: .\templates\partials\sidebar.html:33
 msgid "Bientôt disponible"
 msgstr "متاح قريبًا"
 
-#: .\templates\partials\topbar.html:19
-msgid "Déconnexion"
-msgstr "تسجيل الخروج"
+#: .\templates\partials\topbar.html:4
+msgid "Ouvrir le menu"
+msgstr "فتح القائمة"
 
-#: .\templates\partials\topbar.html:22 .\templates\registration\login.html:3
-#: .\templates\registration\login.html:6
-msgid "Connexion"
-msgstr "تسجيل الدخول"
+#: .\templates\partials\topbar.html:10
+msgid "Page précédente"
+msgstr "الصفحة السابقة"
 
-#: .\templates\registration\login.html:7
+#: .\templates\partials\topbar.html:12
+msgid "Retour"
+msgstr "رجوع"
+
+#: .\templates\partials\topbar.html:24
+msgid "Langue"
+msgstr "اللغة"
+
+#: .\templates\partials\topbar.html:36
+msgid "Menu du compte"
+msgstr "قائمة الحساب"
+
+#: .\templates\registration\login.html:18
+msgid "Les PFE et les stages de la faculté, réunis dans un seul espace."
+msgstr "مشاريع التخرج والتربّصات في الكلية، مجتمعة في فضاء واحد."
+
+#: .\templates\registration\login.html:20
+msgid "Sujets, vœux et affectation par mérite"
+msgstr "المواضيع والرغبات والتوزيع حسب الاستحقاق"
+
+#: .\templates\registration\login.html:21
+msgid "Conventions et attestations de stage"
+msgstr "اتفاقيات وشهادات التربّص"
+
+#: .\templates\registration\login.html:22
+msgid "Suivi des projets et soutenances"
+msgstr "متابعة المشاريع والمناقشات"
+
+#: .\templates\registration\login.html:31
+msgid "Utilisez l'email de votre compte universitaire."
+msgstr "استعمل البريد الإلكتروني لحسابك الجامعي."
+
+#: .\templates\registration\login.html:36
 msgid "Identifiants incorrects."
 msgstr "بيانات الدخول غير صحيحة."
 
-#: .\templates\registration\login.html:9
-msgid "Email"
-msgstr "البريد الإلكتروني"
+#: .\templates\registration\login.html:36
+msgid "Vérifiez votre email et votre mot de passe."
+msgstr "تحقق من بريدك الإلكتروني وكلمة المرور."
 
-#: .\templates\registration\login.html:11
-msgid "Mot de passe"
-msgstr "كلمة المرور"
-
-#: .\templates\registration\login.html:14
-msgid "Se connecter"
-msgstr "دخول"
-
-#: .\templates\registration\login.html:16
+#: .\templates\registration\login.html:53
 msgid "Mot de passe oublié ?"
 msgstr "هل نسيت كلمة المرور؟"
+
+#: .\templates\registration\login.html:59
+msgid "Afficher le mot de passe"
+msgstr "إظهار كلمة المرور"
+
+#: .\templates\registration\login.html:74
+msgid "Comptes de démonstration"
+msgstr "حسابات تجريبية"
+
+#: .\templates\registration\login.html:75
+msgid "mode développement"
+msgstr "وضع التطوير"
+
+#: .\templates\registration\password_change_done.html:3 .\templates\registration\password_change_done.html:6
+msgid "Mot de passe modifié"
+msgstr "تم تغيير كلمة المرور"
+
+#: .\templates\registration\password_change_done.html:7
+msgid "Votre mot de passe a bien été modifié."
+msgstr "تم تغيير كلمة المرور بنجاح."
+
+#: .\templates\registration\password_change_done.html:8
+msgid "Retour à mon compte"
+msgstr "العودة إلى حسابي"
+
+#: .\templates\registration\password_change_form.html:6
+msgid "Saisissez votre mot de passe actuel, puis le nouveau deux fois."
+msgstr "أدخل كلمة المرور الحالية، ثم الجديدة مرتين."
+
+#: .\templates\registration\password_reset_complete.html:3 .\templates\registration\password_reset_complete.html:6
+msgid "Mot de passe enregistré"
+msgstr "تم حفظ كلمة المرور"
+
+#: .\templates\registration\password_reset_complete.html:7
+msgid "Votre mot de passe a été enregistré. Vous pouvez maintenant vous connecter."
+msgstr "تم حفظ كلمة المرور. يمكنك الآن تسجيل الدخول."
+
+#: .\templates\registration\password_reset_confirm.html:3 .\templates\registration\password_reset_confirm.html:6
+msgid "Choisir un mot de passe"
+msgstr "اختيار كلمة المرور"
+
+#: .\templates\registration\password_reset_confirm.html:6
+msgid "Lien invalide"
+msgstr "رابط غير صالح"
+
+#: .\templates\registration\password_reset_confirm.html:7
+msgid "Au moins 8 caractères, pas uniquement des chiffres, et différent de vos informations personnelles."
+msgstr "8 أحرف على الأقل، لا تتكون من أرقام فقط، ومختلفة عن معلوماتك الشخصية."
+
+#: .\templates\registration\password_reset_confirm.html:7
+msgid "Ce lien est invalide ou a déjà servi. Demandez-en un nouveau."
+msgstr "هذا الرابط غير صالح أو تم استعماله. اطلب رابطًا جديدًا."
+
+#: .\templates\registration\password_reset_confirm.html:12
+msgid "Enregistrer le mot de passe"
+msgstr "حفظ كلمة المرور"
+
+#: .\templates\registration\password_reset_confirm.html:15
+msgid "Demander un nouveau lien"
+msgstr "طلب رابط جديد"
+
+#: .\templates\registration\password_reset_done.html:3
+msgid "Email envoyé"
+msgstr "تم إرسال البريد"
+
+#: .\templates\registration\password_reset_done.html:6
+msgid "Vérifiez votre boîte mail"
+msgstr "تفقّد بريدك الإلكتروني"
+
+#: .\templates\registration\password_reset_done.html:7
+msgid "Si un compte correspond à cet email, un lien vient de vous être envoyé. Pensez à vérifier vos courriers indésirables."
+msgstr "إذا كان هناك حساب مرتبط بهذا البريد، فقد أُرسل إليك رابط. لا تنسَ تفقّد البريد غير المرغوب فيه."
+
+#: .\templates\registration\password_reset_done.html:8 .\templates\registration\password_reset_form.html:13
+msgid "Retour à la connexion"
+msgstr "العودة إلى تسجيل الدخول"
+
+#: .\templates\registration\password_reset_form.html:3 .\templates\registration\password_reset_form.html:5
+msgid "Mot de passe oublié"
+msgstr "نسيت كلمة المرور"
+
+#: .\templates\registration\password_reset_form.html:6
+msgid "Saisissez l'email de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe."
+msgstr "أدخل البريد الإلكتروني لحسابك: سنرسل لك رابطًا لاختيار كلمة مرور جديدة."
+
+#: .\templates\registration\password_reset_form.html:10
+msgid "Envoyer le lien"
+msgstr "إرسال الرابط"

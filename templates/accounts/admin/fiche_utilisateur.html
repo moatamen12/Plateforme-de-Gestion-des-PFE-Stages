@@ -1,69 +1,125 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}{{ compte.nom_complet }}{% endblock %}
 {% block content %}
-<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-  <div>
-    <a href="{% url 'accounts:utilisateurs' %}" class="text-sm text-slate-500 hover:underline">← Utilisateurs</a>
-    <h1 class="text-2xl font-bold">{{ compte.nom_complet }} {% include "partials/badge_actif.html" with actif=compte.is_active %}</h1>
-    <p class="text-sm text-slate-500">{{ compte.get_type_utilisateur_display|default:"Compte technique" }} · dernière connexion : {{ compte.last_login|date:"d/m/Y H:i"|default:"jamais" }}</p>
+<div class="page-header">
+  <div class="min-w-0">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="{% url 'accounts:utilisateurs' %}">Utilisateurs</a>
+      <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+      <span class="truncate text-slate-700">{{ compte.nom_complet }}</span>
+    </nav>
+    <div class="flex items-center gap-4">
+      <span class="avatar h-14 w-14 text-lg">{{ compte|initiales }}</span>
+      <div class="min-w-0">
+        <h1 class="page-title truncate">{{ compte.nom_complet }}</h1>
+        <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <span class="badge badge-neutral">{{ compte.get_type_utilisateur_display|default:"Compte technique" }}</span>
+          {% include "partials/badge_actif.html" with actif=compte.is_active %}
+          <span class="inline-flex items-center gap-1">{% icone "clock" "h-4 w-4" %}Dernière connexion : {{ compte.last_login|date:"d/m/Y H:i"|default:"jamais" }}</span>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     <form method="post" action="{% url 'accounts:renvoyer_activation' compte.pk %}">{% csrf_token %}
-      <button class="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100">Envoyer un lien de mot de passe</button></form>
+      <button class="btn btn-secondary">{% icone "envelope" "h-4 w-4" %}Envoyer un lien de mot de passe</button>
+    </form>
     {% if compte.pk != user.pk %}
-    <form method="post" action="{% url 'accounts:basculer_actif' compte.pk %}">{% csrf_token %}
-      <button class="rounded-md px-3 py-1.5 text-sm text-white {% if compte.is_active %}bg-red-600 hover:bg-red-700{% else %}bg-green-600 hover:bg-green-700{% endif %}">{% if compte.is_active %}Désactiver{% else %}Réactiver{% endif %}</button></form>
+      {% if compte.is_active %}
+        <form method="post" action="{% url 'accounts:basculer_actif' compte.pk %}"
+              data-confirmer="{{ compte.nom_complet }} ne pourra plus se connecter. Vous pourrez réactiver le compte à tout moment."
+              data-confirmer-bouton="Désactiver le compte">{% csrf_token %}
+          <button class="btn btn-danger-soft">{% icone "no-symbol" "h-4 w-4" %}Désactiver</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'accounts:basculer_actif' compte.pk %}">{% csrf_token %}
+          <button class="btn btn-success">{% icone "check-circle" "h-4 w-4" %}Réactiver</button>
+        </form>
+      {% endif %}
     {% endif %}
   </div>
 </div>
 
-<div class="grid gap-6 lg:grid-cols-2">
-  <section class="rounded-lg border border-slate-200 bg-white p-5">
-    <h2 class="mb-3 font-semibold">Profil</h2>
+<div class="grid gap-6 lg:grid-cols-3">
+  {# --- Profil ---------------------------------------------------------- #}
+  <section class="lg:col-span-2">
     {% if form %}
-      <form method="post">{% csrf_token %}
-        {% include "partials/form_fields.html" %}
-        <button class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">Enregistrer</button>
+      <form method="post" class="card" novalidate>{% csrf_token %}
+        <div class="card-header">
+          <div><h2 class="card-title">Profil</h2><p class="card-subtitle">Identité et rattachement du compte.</p></div>
+        </div>
+        <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
+        <div class="card-footer">
+          <button type="submit" class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer les modifications</button>
+        </div>
       </form>
     {% else %}
-      <p class="text-sm text-slate-500">Compte technique sans profil métier ({{ compte.email }}). Gérez-le depuis l'admin Django.</p>
+      <div class="card">
+        {% include "partials/etat_vide.html" with icone="cog-6-tooth" titre="Compte technique" texte="Ce compte n'a pas de profil métier. Gérez-le depuis le back-office Django (/admin/)." %}
+      </div>
     {% endif %}
   </section>
 
-  <section class="space-y-6">
-    <div class="rounded-lg border border-slate-200 bg-white p-5">
-      <h2 class="mb-3 font-semibold">Rôles</h2>
-      <ul class="divide-y divide-slate-100 text-sm">
+  {# --- Rôles et activité ---------------------------------------------- #}
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Rôles</h2></div>
+      <ul class="divide-y divide-slate-100">
         {% for a, active in attributions %}
-          <li class="flex items-center justify-between py-2 {% if not active %}text-slate-400{% endif %}">
-            <span><span class="font-medium">{{ a.role }}</span> — {{ a.libelle_portee }}
-              <span class="block text-xs">du {{ a.date_debut|date:"d/m/Y" }}{% if a.date_fin %} au {{ a.date_fin|date:"d/m/Y" }}{% endif %}{% if not active %} · inactif{% endif %}</span></span>
+          <li class="flex items-start gap-3 px-5 py-3.5">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {% if active %}bg-brand-50 text-brand-700{% else %}bg-slate-100 text-slate-400{% endif %}">{% icone "shield-check" "h-4 w-4" %}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium {% if active %}text-slate-900{% else %}text-slate-500{% endif %}">{{ a.role }}</p>
+              <p class="text-xs text-slate-500">{{ a.libelle_portee }} · depuis le {{ a.date_debut|date:"d/m/Y" }}{% if a.date_fin %} · jusqu'au {{ a.date_fin|date:"d/m/Y" }}{% endif %}</p>
+              {% if not active %}<span class="badge badge-neutral mt-1">Inactif</span>{% endif %}
+            </div>
             {% if peut_attribuer and active %}
-              <form method="post" action="{% url 'accounts:retirer_attribution' a.pk %}">{% csrf_token %}
-                <button class="text-xs text-red-600 hover:underline">Retirer</button></form>
+              <form method="post" action="{% url 'accounts:retirer_attribution' a.pk %}"
+                    data-confirmer="Retirer le rôle « {{ a.role }} » ({{ a.libelle_portee }}) à {{ compte.nom_complet }} ?"
+                    data-confirmer-bouton="Retirer le rôle">{% csrf_token %}
+                <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="Retirer le rôle {{ a.role }}">{% icone "trash" "h-4 w-4" %}</button>
+              </form>
             {% endif %}
           </li>
-        {% empty %}<li class="py-2 text-slate-500">Aucun rôle.</li>{% endfor %}
+        {% empty %}
+          <li>{% include "partials/etat_vide.html" with icone="shield-check" titre="Aucun rôle" texte="Ce compte n'a encore aucune habilitation." %}</li>
+        {% endfor %}
       </ul>
-    </div>
+    </section>
+
     {% if form_attribution %}
-      <div class="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 class="mb-3 font-semibold">Attribuer un rôle</h2>
-        <form method="post" action="{% url 'accounts:ajouter_attribution' compte.pk %}">{% csrf_token %}
-          {% include "partials/form_fields.html" with form=form_attribution %}
-          <button class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">Attribuer</button>
+      <section class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">Attribuer un rôle</h2><p class="card-subtitle">La portée limite le rôle à un département ou une filière.</p></div>
+        </div>
+        <form method="post" action="{% url 'accounts:ajouter_attribution' compte.pk %}" novalidate>{% csrf_token %}
+          <div class="card-body">{% include "partials/form_fields.html" with form=form_attribution %}</div>
+          <div class="card-footer"><button class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Attribuer</button></div>
         </form>
-      </div>
+      </section>
     {% endif %}
+
     {% if audit is not None %}
-      <div class="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 class="mb-3 font-semibold">Dernières actions</h2>
-        <ul class="space-y-1 text-xs text-slate-600">
-          {% for e in audit %}<li>{{ e.date|date:"d/m/Y H:i" }} — <span class="font-medium">{{ e.action }}</span> {{ e.details }}</li>
-          {% empty %}<li>Aucune.</li>{% endfor %}
-        </ul>
-      </div>
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Activité récente</h2></div>
+        <ol class="space-y-4 p-5">
+          {% for e in audit %}
+            <li class="relative flex gap-3">
+              {% if not forloop.last %}<span class="absolute start-[7px] top-5 h-full w-px bg-slate-200" aria-hidden="true"></span>{% endif %}
+              <span class="relative mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full ring-4 ring-white {% if e.action == 'ECHEC_CONNEXION' %}bg-amber-400{% elif e.action == 'CONNEXION' %}bg-emerald-400{% else %}bg-brand-400{% endif %}"></span>
+              <div class="min-w-0 text-sm">
+                <p class="text-sm font-medium text-slate-800">{{ e.action|libelle_action }}</p>
+                {% if e.details %}<p class="truncate text-xs text-slate-500">{{ e.details }}</p>{% endif %}
+                <p class="text-xs text-slate-400">{{ e.date|date:"d/m/Y H:i" }}</p>
+              </div>
+            </li>
+          {% empty %}
+            <li class="text-center text-sm text-slate-500">Aucune activité enregistrée.</li>
+          {% endfor %}
+        </ol>
+      </section>
     {% endif %}
-  </section>
+  </aside>
 </div>
 {% endblock %}

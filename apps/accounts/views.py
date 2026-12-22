@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -319,7 +319,11 @@ def matrice_roles(request):
 @permission_requise("referentiels.gerer")
 def referentiels(request):
     user = request.user
-    departements = Departement.objects.prefetch_related("filieres")
+    departements = Departement.objects.annotate(
+        nb_enseignants=Count("enseignants", distinct=True),
+    ).prefetch_related(
+        Prefetch("filieres", queryset=Filiere.objects.annotate(nb_etudiants=Count("etudiants")))
+    )
     return render(request, "accounts/admin/referentiels.html", {
         "departements": [
             (d, user.a_droit("referentiels.gerer", d),
