@@ -21,15 +21,24 @@
 
   <div class="ms-auto flex items-center gap-2 sm:gap-3">
     {# Langue : contrôle segmenté, la langue active est visible d'un coup d'œil #}
-    <form method="post" action="{% url 'set_language' %}" class="flex items-center rounded-lg bg-slate-100 p-0.5 text-xs font-semibold" aria-label="{% trans 'Langue' %}">
+    <form method="post" action="{% url 'set_language' %}" class="segments" aria-label="{% trans 'Langue' %}">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <span class="hidden px-1.5 text-slate-400 sm:inline-flex">{% icone "language" "h-4 w-4" %}</span>
-      <button type="submit" name="language" value="fr" lang="fr" aria-pressed="{% if LANGUE == 'fr' %}true{% else %}false{% endif %}"
-              class="rounded-md px-2.5 py-1.5 transition-colors {% if LANGUE == 'fr' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-500 hover:text-slate-800{% endif %}">Français</button>
-      <button type="submit" name="language" value="ar" lang="ar" aria-pressed="{% if LANGUE == 'ar' %}true{% else %}false{% endif %}"
-              class="rounded-md px-2.5 py-1 transition-colors {% if LANGUE == 'ar' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-500 hover:text-slate-800{% endif %}">العربية</button>
+      <button type="submit" name="language" value="fr" lang="fr" aria-pressed="{% if LANGUE == 'fr' %}true{% else %}false{% endif %}" class="segment">Français</button>
+      <button type="submit" name="language" value="ar" lang="ar" aria-pressed="{% if LANGUE == 'ar' %}true{% else %}false{% endif %}" class="segment py-1">العربية</button>
     </form>
+
+    {# Thème : sur téléphone, une fois connecté, le choix est dans le menu du compte #}
+    <details class="relative {% if user.is_authenticated %}hidden sm:block{% endif %}" data-menu-deroulant>
+      <summary class="btn-icon cursor-pointer" title="{% trans 'Thème' %}" aria-label="{% trans 'Thème' %}">
+        <span class="dark:hidden">{% icone "sun" %}</span>
+        <span class="hidden dark:block">{% icone "moon" %}</span>
+      </summary>
+      <div class="absolute end-0 z-40 mt-2 w-64 rounded-xl bg-white p-3 shadow-lg ring-1 ring-slate-900/10 dark:shadow-black/50 dark:ring-slate-900/15">
+        {% include "partials/choix_theme.html" %}
+      </div>
+    </details>
 
     {% if user.is_authenticated %}
       <a href="{% url 'suivi:messagerie' %}" class="btn-icon relative" title="{% trans 'Messagerie' %}" aria-label="{% blocktrans with n=NB_MESSAGES %}Messagerie ({{ n }} non lus){% endblocktrans %}">
@@ -50,13 +59,14 @@
           </span>
           <span class="hidden text-slate-400 md:inline-flex">{% icone "chevron-down" "h-4 w-4" %}</span>
         </summary>
-        <div class="absolute end-0 z-40 mt-2 w-64 origin-top rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10">
+        <div class="absolute end-0 z-40 mt-2 w-64 origin-top rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10 dark:shadow-black/50 dark:ring-slate-900/15">
           <div class="border-b border-slate-100 px-3 py-2.5">
             <p class="truncate text-sm font-semibold text-slate-900" dir="auto">{{ user.get_full_name }}</p>
             <p class="truncate text-xs text-slate-500" dir="ltr">{{ user.email }}</p>
           </div>
           <a href="{% url 'accounts:mon_compte' %}" class="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{% icone "user-circle" "h-4 w-4 text-slate-400" %}{% trans "Mon compte" %}</a>
           <a href="{% url 'password_change' %}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{% icone "key" "h-4 w-4 text-slate-400" %}{% trans "Changer le mot de passe" %}</a>
+          <div class="mt-1 border-t border-slate-100 px-3 py-2.5 sm:hidden">{% include "partials/choix_theme.html" %}</div>
           <form method="post" action="{% url 'logout' %}" class="mt-1 border-t border-slate-100 pt-1">{% csrf_token %}
             <button type="submit" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-700 hover:bg-red-50">
               <span class="inline-flex rtl:rotate-180">{% icone "arrow-right-start-on-rectangle" "h-4 w-4" %}</span>{% trans "Déconnexion" %}

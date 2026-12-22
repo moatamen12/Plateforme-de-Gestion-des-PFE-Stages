@@ -10,7 +10,7 @@
   </nav>
   <h1 class="page-title mb-4">{% trans "Modifier et renvoyer" %}</h1>
   <div class="mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">{% icone "pencil-square" "h-5 w-5 shrink-0 text-amber-600" %}
-    <div class="text-sm text-amber-900"><p class="font-semibold">{% trans "Modifications demandées" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision }}</p></div></div>
+    <div class="text-sm text-amber-900"><p class="font-semibold">{% trans "Modifications demandées" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision|relire }}</p></div></div>
   <form method="post" class="card" novalidate>{% csrf_token %}
     <div class="card-body">{% include "partials/form_fields.html" %}</div>
     <div class="card-footer">

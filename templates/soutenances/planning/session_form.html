@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}{% if session.pk %}Modifier la session{% else %}Nouvelle session{% endif %}{% endblock %}
+{% load i18n ui %}
+{% block title %}{% if session.pk %}{% trans "Modifier la session" %}{% else %}{% trans "Nouvelle session" %}{% endif %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
-  <a href="{% url 'soutenances:sessions' %}">Planning des soutenances</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
-  {% if session.pk %}<a href="{% url 'soutenances:session' session.pk %}">{{ session.intitule }}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="text-slate-700">Modifier</span>{% else %}<span class="text-slate-700">Nouvelle session</span>{% endif %}
+<nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}">
+  <a href="{% url 'soutenances:sessions' %}">{% trans "Planning des soutenances" %}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
+  {% if session.pk %}<a href="{% url 'soutenances:session' session.pk %}">{{ session.intitule }}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="text-slate-700">{% trans "Modifier" %}</span>{% else %}<span class="text-slate-700">{% trans "Nouvelle session" %}</span>{% endif %}
 </nav>
-<div class="page-header"><div><h1 class="page-title">{% if session.pk %}Modifier la session{% else %}Nouvelle session{% endif %}</h1>
-  <p class="page-subtitle">Les soutenances ne peuvent être placées qu'entre ces deux dates.</p></div></div>
+<div class="page-header"><div><h1 class="page-title">{% if session.pk %}{% trans "Modifier la session" %}{% else %}{% trans "Nouvelle session" %}{% endif %}</h1>
+  <p class="page-subtitle">{% trans "Les soutenances ne peuvent être placées qu'entre ces deux dates." %}</p></div></div>
 <form method="post" class="card max-w-3xl" novalidate>{% csrf_token %}
   <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
   <div class="card-footer">
-    <a href="{% if session.pk %}{% url 'soutenances:session' session.pk %}{% else %}{% url 'soutenances:sessions' %}{% endif %}" class="btn btn-ghost">Annuler</a>
-    <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer</button>
+    <a href="{% if session.pk %}{% url 'soutenances:session' session.pk %}{% else %}{% url 'soutenances:sessions' %}{% endif %}" class="btn btn-ghost">{% trans "Annuler" %}</a>
+    <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer" %}</button>
   </div>
 </form>
 {% endblock %}

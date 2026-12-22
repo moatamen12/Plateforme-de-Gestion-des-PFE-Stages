@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n ui %}
 {% block title %}{{ titre }}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
   <div class="page-header">
     <div>
-      <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <span>Administration</span>
+      <nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}">
+        <span>{% trans "Administration" %}</span>
         <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
-        {% if retour %}<a href="{% url retour %}">{% if retour == "accounts:utilisateurs" %}Utilisateurs{% else %}Départements & filières{% endif %}</a>
+        {% if retour %}<a href="{% url retour %}">{% if retour == "accounts:utilisateurs" %}{% trans "Utilisateurs" %}{% else %}{% trans "Départements & filières" %}{% endif %}</a>
         <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>{% endif %}
         <span class="text-slate-700">{{ titre }}</span>
       </nav>
@@ -18,12 +18,12 @@
   </div>
   <form method="post" class="card" novalidate>{% csrf_token %}
     <div class="card-body">
-      <p class="mb-5 text-xs text-slate-500"><span class="text-red-500">*</span> Champ obligatoire</p>
+      <p class="mb-5 text-xs text-slate-500"><span class="text-red-500">*</span> {% trans "Champ obligatoire" %}</p>
       {% include "partials/form_fields.html" with colonnes=2 %}
     </div>
     <div class="card-footer">
-      {% if retour %}<a href="{% url retour %}" class="btn btn-secondary">Annuler</a>{% endif %}
-      <button type="submit" class="btn btn-primary">{% icone "check" "h-4 w-4" %}{{ bouton|default:"Enregistrer" }}</button>
+      {% if retour %}<a href="{% url retour %}" class="btn btn-secondary">{% trans "Annuler" %}</a>{% endif %}
+      <button type="submit" class="btn btn-primary">{% icone "check" "h-4 w-4" %}{{ bouton|default:_("Enregistrer") }}</button>
     </div>
   </form>
 </div>

@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Soutenances Startup{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Soutenances Startup" %}{% endblock %}
 {% block content %}
-<div class="page-header"><div><h1 class="page-title">Soutenances Startup</h1>
-  <p class="page-subtitle">Désignez l'évaluateur du BP/BMC de chaque projet, puis transmettez sa note et sa fiche au jury.</p></div></div>
+<div class="page-header"><div><h1 class="page-title">{% trans "Soutenances Startup" %}</h1>
+  <p class="page-subtitle">{% trans "Désignez l'évaluateur du BP/BMC de chaque projet, puis transmettez sa note et sa fiche au jury." %}</p></div></div>
 {% if soutenances %}
   <section class="card overflow-hidden"><div class="relative overflow-x-auto"><table class="table">
-    <thead><tr><th>Projet</th><th>Soutenance</th><th>Évaluateur BP/BMC</th><th>Note</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <thead><tr><th>{% trans "Projet" %}</th><th>{% trans "Soutenance" %}</th><th>{% trans "Évaluateur BP/BMC" %}</th><th>{% trans "Note" %}</th><th><span class="sr-only">{% trans "Actions" %}</span></th></tr></thead>
     <tbody>
       {% for s in soutenances %}{% with bp=s.evaluation_bp_bmc_ou_none pv=s.proces_verbal_ou_none %}
         <tr>
           <td><p class="font-medium text-slate-900">{{ s.dossier.binome.nom }}</p><p class="max-w-xs truncate text-slate-500">{{ s.dossier.titre }}</p></td>
-          <td class="whitespace-nowrap">{{ s.date|date:"d/m/Y" }} à {{ s.heure_debut|date:"H:i" }}<br><span class="text-slate-500">Salle {{ s.salle.code }}</span></td>
-          <td>{% if bp %}{{ bp.evaluateur }}{% else %}<span class="badge badge-warning">À désigner</span>{% endif %}</td>
-          <td class="whitespace-nowrap">{% if bp.note is not None %}<span class="font-medium tabular-nums text-slate-900">{{ bp.note }}/20</span>{% elif s.date <= aujourd_hui and not pv %}<span class="badge badge-warning">À transmettre</span>{% else %}—{% endif %}</td>
-          <td class="text-end"><a href="{% url 'soutenances:soutenance' s.pk %}#bp-bmc" class="btn btn-secondary btn-sm">{% if pv %}Consulter{% else %}Compléter{% endif %}</a></td>
+          <td class="whitespace-nowrap">{{ s.date|date:"d/m/Y" }} {% trans "à" %} {{ s.heure_debut|date:"H:i" }}<br><span class="text-slate-500">{% blocktrans with code=s.salle.code %}Salle {{ code }}{% endblocktrans %}</span></td>
+          <td>{% if bp %}{{ bp.evaluateur }}{% else %}<span class="badge badge-warning">{% trans "À désigner" %}</span>{% endif %}</td>
+          <td class="whitespace-nowrap">{% if bp.note is not None %}<span class="font-medium tabular-nums text-slate-900">{{ bp.note }}/20</span>{% elif s.date <= aujourd_hui and not pv %}<span class="badge badge-warning">{% trans "À transmettre" %}</span>{% else %}—{% endif %}</td>
+          <td class="text-end"><a href="{% url 'soutenances:soutenance' s.pk %}#bp-bmc" class="btn btn-secondary btn-sm">{% if pv %}{% trans "Consulter" %}{% else %}{% trans "Compléter" %}{% endif %}</a></td>
         </tr>
       {% endwith %}{% endfor %}
     </tbody></table></div></section>
 {% else %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="rocket-launch" titre="Aucune soutenance Startup" texte="Les soutenances apparaissent ici dès la publication du planning d'une session." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="rocket-launch" titre=_("Aucune soutenance Startup") texte=_("Les soutenances apparaissent ici dès la publication du planning d'une session.") %}</div>
 {% endif %}
 {% endblock %}

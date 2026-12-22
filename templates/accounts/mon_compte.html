@@ -30,7 +30,7 @@
         <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Type de compte" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</dd></div>
         {% if profil.filiere %}
           <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Filière" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.filiere.nom }} <span class="text-slate-500">({{ profil.filiere.code }})</span></dd></div>
-          <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Moyenne / rang" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.moyenne|default:"—" }} / {{ profil.rang|default:"—" }}</dd></div>
+          <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Moyenne / rang" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900"><bdi dir="ltr">{{ profil.moyenne|default:"—" }} / {{ profil.rang|default:"—" }}</bdi></dd></div>
         {% endif %}
         {% if profil.departement %}
           <div><dt class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Département" %}</dt><dd class="mt-1 text-sm font-medium text-slate-900">{{ profil.departement.nom }}</dd></div>

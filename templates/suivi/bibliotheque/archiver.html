@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Contrôle du rapport final{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Contrôle du rapport final" %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'suivi:a_archiver' %}">Rapports à archiver</a>
+<nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}"><a href="{% url 'suivi:a_archiver' %}">{% trans "Rapports à archiver" %}</a>
   <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="truncate text-slate-700">{{ d.binome.nom }}</span></nav>
 <div class="page-header"><div class="min-w-0"><h1 class="page-title">{{ d.titre }}</h1>
-  <p class="page-subtitle">{{ d.binome.nom }} · {{ d.sujet.filiere }} · {{ d.affectation.campagne.annee_universitaire }} · encadrant {{ d.encadrant.nom_complet }}</p></div></div>
+  <p class="page-subtitle">{{ d.binome.nom }} · {{ d.sujet.filiere }} · {{ d.affectation.campagne.annee_universitaire }} · {% blocktrans with nom_complet=d.encadrant.nom_complet %}encadrant {{ nom_complet }}{% endblocktrans %}</p></div></div>
 <div class="grid gap-6 lg:grid-cols-3">
   <form method="post" class="card lg:col-span-2" novalidate>{% csrf_token %}
-    <div class="card-header"><div><h2 class="card-title">Décision de la bibliothèque</h2><p class="card-subtitle">Version {{ version.numero }} du {{ version.date_depot|date:"d/m/Y" }} · <a class="link" href="{% url 'suivi:document_version' version.pk %}">{{ version.document.nom }}</a> ({{ version.document.taille_lisible }})</p></div></div>
+    <div class="card-header"><div><h2 class="card-title">{% trans "Décision de la bibliothèque" %}</h2><p class="card-subtitle">{% blocktrans with numero=version.numero date_depot=version.date_depot|date:"d/m/Y" %}Version {{ numero }} du {{ date_depot }}{% endblocktrans %} · <a class="link" href="{% url 'suivi:document_version' version.pk %}">{{ version.document.nom }}</a> ({{ version.document.taille_lisible }})</p></div></div>
     <div class="card-body space-y-5">
       {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 p-3 text-sm text-red-800">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-      <fieldset><legend class="label">Conformité</legend>
+      <fieldset><legend class="label">{% trans "Conformité" %}</legend>
         <div class="mt-2 grid gap-3 sm:grid-cols-2">
           {% for valeur, libelle in form.fields.conforme.choices %}
             <label class="flex cursor-pointer items-center gap-3 rounded-lg p-3 text-sm ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
@@ -23,22 +23,22 @@
           {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}{% if field.errors %}<p class="error-text">{{ field.errors|join:" " }}</p>{% endif %}</div>
       {% endif %}{% endfor %}
     </div>
-    <div class="card-footer"><a href="{% url 'suivi:a_archiver' %}" class="btn btn-secondary">Annuler</a><button class="btn btn-primary">{% icone "archive-box" "h-4 w-4" %}Enregistrer la décision</button></div>
+    <div class="card-footer"><a href="{% url 'suivi:a_archiver' %}" class="btn btn-secondary">{% trans "Annuler" %}</a><button class="btn btn-primary">{% icone "archive-box" "h-4 w-4" %}{% trans "Enregistrer la décision" %}</button></div>
   </form>
   <aside class="space-y-6">
     <section class="card">
-      <div class="card-header"><h2 class="card-title">Contrôle automatique du format</h2></div>
+      <div class="card-header"><h2 class="card-title">{% trans "Contrôle automatique du format" %}</h2></div>
       <div class="card-body">
         {% if problemes %}
           <ul class="space-y-2 text-sm text-amber-900">{% for p in problemes %}<li class="flex gap-2">{% icone "exclamation-triangle" "h-4 w-4 shrink-0 text-amber-600" %}{{ p }}</li>{% endfor %}</ul>
         {% else %}
-          <p class="flex items-center gap-2 text-sm text-emerald-700">{% icone "check-circle" "h-5 w-5" %}PDF lisible et indexable.</p>
+          <p class="flex items-center gap-2 text-sm text-emerald-700">{% icone "check-circle" "h-5 w-5" %}{% trans "PDF lisible et indexable." %}</p>
         {% endif %}
       </div>
     </section>
     {% if historique %}
-      <section class="card"><div class="card-header"><h2 class="card-title">Contrôles précédents</h2></div>
-        <ul class="divide-y divide-slate-100">{% for a in historique %}<li class="px-5 py-3 text-sm"><p class="font-medium">{% if a.conforme %}Archivé ({{ a.reference }}){% else %}Non conforme{% endif %}</p><p class="text-xs text-slate-500">{{ a.date_archivage|date:"d/m/Y" }} · {{ a.agent.nom_complet }}</p>{% if a.motif_non_conformite %}<p class="mt-1 text-xs text-slate-600">{{ a.motif_non_conformite }}</p>{% endif %}</li>{% endfor %}</ul></section>
+      <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Contrôles précédents" %}</h2></div>
+        <ul class="divide-y divide-slate-100">{% for a in historique %}<li class="px-5 py-3 text-sm"><p class="font-medium">{% if a.conforme %}{% blocktrans with reference=a.reference %}Archivé ({{ reference }}){% endblocktrans %}{% else %}{% trans "Non conforme" %}{% endif %}</p><p class="text-xs text-slate-500">{{ a.date_archivage|date:"d/m/Y" }} · {{ a.agent.nom_complet }}</p>{% if a.motif_non_conformite %}<p class="mt-1 text-xs text-slate-600">{{ a.motif_non_conformite }}</p>{% endif %}</li>{% endfor %}</ul></section>
     {% endif %}
   </aside>
 </div>

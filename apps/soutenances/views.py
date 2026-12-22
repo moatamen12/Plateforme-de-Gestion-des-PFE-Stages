@@ -16,6 +16,7 @@ from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.accounts import rbac
@@ -134,7 +135,7 @@ def editer_session(request, pk=None):
         except ValidationError as e:
             form.add_error(None, e.messages)
         else:
-            messages.success(request, "Session enregistrée.")
+            messages.success(request, _("Session enregistrée."))
             return redirect("soutenances:session", session.pk)
     return render(request, "soutenances/planning/session_form.html", {"form": form, "session": session})
 
@@ -162,7 +163,7 @@ def session(request, pk):
         except ValidationError as e:
             form.add_error(None, e.messages)
         else:
-            messages.success(request, "Soutenance planifiée.")
+            messages.success(request, _("Soutenance planifiée."))
             for a in avertissements:
                 messages.warning(request, a)
             return redirect("soutenances:session", pk)
@@ -182,7 +183,7 @@ def session(request, pk):
 def publier_planning(request, pk):
     se = _session(request, pk)
     executer(request, lambda: services.publier_planning(se, request.user),
-             "Planning publié : étudiants, jurys et incubateur sont notifiés.")
+             _("Planning publié : étudiants, jurys et incubateur sont notifiés."))
     return redirect("soutenances:session", pk)
 
 
@@ -190,7 +191,7 @@ def publier_planning(request, pk):
 @permission_requise("soutenance.planifier")
 def cloturer_session(request, pk):
     se = _session(request, pk)
-    executer(request, lambda: services.cloturer_session(se, request.user), "Session clôturée.")
+    executer(request, lambda: services.cloturer_session(se, request.user), _("Session clôturée."))
     return redirect("soutenances:session", pk)
 
 
@@ -200,7 +201,7 @@ def salles(request, pk=None):
     form = SalleForm(request.POST or None, instance=salle)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Salle enregistrée.")
+        messages.success(request, _("Salle enregistrée."))
         return redirect("soutenances:salles")
     return render(request, "soutenances/planning/salles.html", {
         "form": form, "salle": salle, "salles": Salle.objects.annotate(nb=Count("soutenances"))})
@@ -217,7 +218,7 @@ def editer_jury(request, session_pk=None, pk=None):
         except ValidationError as e:
             form.add_error(None, e.messages)
         else:
-            messages.success(request, "Jury enregistré : il est transmis pour approbation.")
+            messages.success(request, _("Jury enregistré : il est transmis pour approbation."))
             return redirect("soutenances:session", se.pk)
     return render(request, "soutenances/planning/jury_form.html", {"form": form, "jury": jury, "session": se})
 
@@ -241,7 +242,7 @@ def jurys_a_approuver(request):
 @permission_requise("jury.approuver")
 def approuver_jury(request, pk):
     jury = get_object_or_404(Jury, pk=pk)
-    executer(request, lambda: services.approuver_jury(jury, request.user), f"« {jury.designation} » est approuvé.")
+    executer(request, lambda: services.approuver_jury(jury, request.user), _("« %(designation)s » est approuvé.") % {"designation": jury.designation})
     return redirect("soutenances:jurys_a_approuver")
 
 
@@ -309,7 +310,7 @@ def reprogrammer(request, pk):
             for a in avertissements:
                 messages.warning(request, a)
 
-        executer(request, action, "Soutenance reprogrammée.")
+        executer(request, action, _("Soutenance reprogrammée."))
     else:
         _erreurs(request, form)
     return redirect("soutenances:soutenance", pk)
@@ -321,13 +322,13 @@ def action_soutenance(request, pk, action):
     s, _roles = _soutenance(request, pk)
     if action == "annuler":
         executer(request, lambda: services.annuler(s, request.user, request.POST.get("motif", "")),
-                 "Soutenance annulée : les personnes concernées sont notifiées.")
+                 _("Soutenance annulée : les personnes concernées sont notifiées."))
     elif action == "tenue":
         executer(request, lambda: services.marquer_tenue(s, request.user),
-                 "Séance ouverte : les membres du jury peuvent noter.")
+                 _("Séance ouverte : les membres du jury peuvent noter."))
     elif action == "absence":
         executer(request, lambda: services.constater_absence(s, request.user, request.POST.get("observation", "")),
-                 "Absence consignée : le responsable du planning est prévenu.")
+                 _("Absence consignée : le responsable du planning est prévenu."))
     else:
         raise Http404
     return redirect("soutenances:soutenance", pk)
@@ -366,11 +367,11 @@ def evaluer(request, pk):
     grille = services.grille_pour(s)
     evaluation = s.evaluations.filter(evaluateur=participation).first()
     if evaluation and evaluation.validee:
-        messages.info(request, "Votre évaluation est validée.")
+        messages.info(request, _("Votre évaluation est validée."))
         return redirect("soutenances:soutenance", pk)
     if s.statut != StatutSoutenance.TENUE or grille is None or s.proces_verbal_ou_none() is not None:
-        messages.error(request, "Aucune grille d'évaluation validée pour ce type de projet et cette année."
-                       if grille is None else "L'évaluation n'est pas ouverte pour cette soutenance.")
+        messages.error(request, _("Aucune grille d'évaluation validée pour ce type de projet et cette année.")
+                       if grille is None else _("L'évaluation n'est pas ouverte pour cette soutenance."))
         return redirect("soutenances:soutenance", pk)
     form = EvaluationForm(request.POST or None, grille=grille, evaluation=evaluation)
     if request.method == "POST" and form.is_valid():
@@ -380,7 +381,7 @@ def evaluer(request, pk):
         except ValidationError as e:
             form.add_error(None, e.messages)
         else:
-            messages.success(request, "Évaluation validée." if valider else "Brouillon enregistré.")
+            messages.success(request, _("Évaluation validée.") if valider else _("Brouillon enregistré."))
             return redirect("soutenances:soutenance" if valider else "soutenances:evaluer", pk)
     return render(request, "soutenances/evaluer.html", {
         "s": s, "d": s.dossier, "form": form, "grille": grille, "participation": participation,
@@ -397,7 +398,7 @@ def deliberer(request, pk):
     if form.is_valid():
         c = form.cleaned_data
         executer(request, lambda: services.deliberer(s, request.user, c["decisions"], c["corrections"], c["date_limite"]),
-                 "Procès-verbal établi et signé : il est transmis au chef de département.")
+                 _("Procès-verbal établi et signé : il est transmis au chef de département."))
     else:
         _erreurs(request, form)
     return redirect("soutenances:soutenance", pk)
@@ -448,7 +449,7 @@ def enregistrer_bp_bmc(request, pk):
             fiche = enregistrer_document(c["fiche"], request.user) if c.get("fiche") else None
             services.enregistrer_bp_bmc(s, request.user, c["evaluateur"], c.get("note"), c.get("appreciation", ""), fiche)
 
-        executer(request, action, "Évaluation BP/BMC enregistrée : le jury est informé.")
+        executer(request, action, _("Évaluation BP/BMC enregistrée : le jury est informé."))
     else:
         _erreurs(request, form)
     return redirect("soutenances:soutenance", pk)
@@ -488,7 +489,7 @@ def publication_notes(request):
 @permission_requise("notes.publier")
 def publier_resultats(request, pk):
     se = get_object_or_404(SessionSoutenance, pk=pk)
-    executer(request, lambda: services.publier_resultats(se, request.user), "Résultats publiés : les étudiants sont notifiés.")
+    executer(request, lambda: services.publier_resultats(se, request.user), _("Résultats publiés : les étudiants sont notifiés."))
     return redirect("soutenances:publication_notes")
 
 
@@ -530,7 +531,7 @@ def grille(request, pk):
 def supprimer_element(request, pk):
     element = get_object_or_404(ElementGrille, pk=pk)
     grille_pk = element.grille_racine_id
-    executer(request, lambda: services.supprimer_element(element, request.user), "Élément supprimé.")
+    executer(request, lambda: services.supprimer_element(element, request.user), _("Élément supprimé."))
     return redirect("soutenances:grille", grille_pk)
 
 
@@ -539,12 +540,12 @@ def supprimer_element(request, pk):
 def action_grille(request, pk, action):
     g = get_object_or_404(GrilleEvaluation, pk=pk)
     if action == "valider":
-        executer(request, lambda: services.valider_grille(g, request.user), "Grille validée : les jurys peuvent l'utiliser.")
+        executer(request, lambda: services.valider_grille(g, request.user), _("Grille validée : les jurys peuvent l'utiliser."))
     elif action == "dupliquer":
-        messages.success(request, "Copie créée : modifiez-la puis validez-la.")
+        messages.success(request, _("Copie créée : modifiez-la puis validez-la."))
         return redirect("soutenances:grille", services.dupliquer_grille(g, request.user).pk)
     elif action == "supprimer":
-        if executer(request, lambda: services.supprimer_grille(g, request.user), "Grille supprimée."):
+        if executer(request, lambda: services.supprimer_grille(g, request.user), _("Grille supprimée.")):
             return redirect("soutenances:grilles")
     else:
         raise Http404

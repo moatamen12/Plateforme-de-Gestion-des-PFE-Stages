@@ -7,6 +7,8 @@ sur un créneau qui la chevauche.
     if not spec.est_satisfaite_par(soutenance): raise ValidationError(spec.message)
 """
 
+from django.utils.translation import gettext_lazy as _
+
 from apps.core.specifications import Specification
 
 
@@ -21,13 +23,12 @@ def _concurrentes(soutenance):
 
 
 class SpecConflitSalle(Specification):
-    message = "La salle est déjà occupée sur ce créneau."
+    message = _("La salle est déjà occupée sur ce créneau.")
 
     def est_satisfaite_par(self, soutenance):
         for autre in _concurrentes(soutenance).filter(salle_id=soutenance.salle_id):
             if soutenance.chevauche(autre):
-                self.message = (f"La salle {soutenance.salle.code} est occupée de {autre.heure_debut:%H:%M} à "
-                                f"{autre.heure_fin:%H:%M} ({autre.dossier.binome.nom}).")
+                self.message = (_("La salle %(salle)s est occupée de %(heure_debut)s à %(heure_fin)s (%(binome)s).") % {"salle": soutenance.salle.code, "heure_debut": f"{autre.heure_debut:%H:%M}", "heure_fin": f"{autre.heure_fin:%H:%M}", "binome": autre.dossier.binome.nom})
                 return False
         return True
 
@@ -35,7 +36,7 @@ class SpecConflitSalle(Specification):
 class SpecConflitJury(Specification):
     """Aucun membre du jury ne siège dans une autre soutenance qui chevauche celle-ci."""
 
-    message = "Un membre du jury est déjà pris sur ce créneau."
+    message = _("Un membre du jury est déjà pris sur ce créneau.")
 
     def est_satisfaite_par(self, soutenance):
         membres = set(soutenance.jury.participations.values_list("utilisateur_id", flat=True))
@@ -44,8 +45,7 @@ class SpecConflitJury(Specification):
                 continue
             communs = [p.utilisateur for p in autre.jury.participations.all() if p.utilisateur_id in membres]
             if communs:
-                self.message = (f"{communs[0].nom_complet} siège déjà de {autre.heure_debut:%H:%M} à "
-                                f"{autre.heure_fin:%H:%M} ({autre.dossier.binome.nom}).")
+                self.message = (_("%(nom_complet)s siège déjà de %(heure_debut)s à %(heure_fin)s (%(binome)s).") % {"nom_complet": communs[0].nom_complet, "heure_debut": f"{autre.heure_debut:%H:%M}", "heure_fin": f"{autre.heure_fin:%H:%M}", "binome": autre.dossier.binome.nom})
                 return False
         return True
 
@@ -53,7 +53,7 @@ class SpecConflitJury(Specification):
 class SpecConflitEtudiant(Specification):
     """Un étudiant du binôme ne peut pas être attendu à deux endroits (ex. membre d'un autre jury invité)."""
 
-    message = "Un étudiant du binôme est déjà attendu sur ce créneau."
+    message = _("Un étudiant du binôme est déjà attendu sur ce créneau.")
 
     def est_satisfaite_par(self, soutenance):
         etudiants = {e.pk for e in soutenance.dossier.etudiants}

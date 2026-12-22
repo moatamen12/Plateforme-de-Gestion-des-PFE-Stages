@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Import CSV{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Import CSV" %}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-4xl">
   <div class="page-header">
     <div>
-      <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href="{% url 'accounts:utilisateurs' %}">Utilisateurs</a>
+      <nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}">
+        <a href="{% url 'accounts:utilisateurs' %}">{% trans "Utilisateurs" %}</a>
         <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
-        <span class="text-slate-700">Import CSV</span>
+        <span class="text-slate-700">{% trans "Import CSV" %}</span>
       </nav>
-      <h1 class="page-title">Importer des profils</h1>
-      <p class="page-subtitle">Créez ou mettez à jour des étudiants et des enseignants à partir d'un fichier Excel/CSV.</p>
+      <h1 class="page-title">{% trans "Importer des profils" %}</h1>
+      <p class="page-subtitle">{% trans "Créez ou mettez à jour des étudiants et des enseignants à partir d'un fichier Excel/CSV." %}</p>
     </div>
   </div>
 
@@ -22,8 +22,8 @@
         <div class="flex gap-3 bg-emerald-50 px-5 py-4">
           {% icone "check-circle" "h-6 w-6 shrink-0 text-emerald-600" %}
           <div>
-            <h2 class="font-semibold text-emerald-900">Import réussi</h2>
-            <p class="text-sm text-emerald-800">{{ resultat.crees|length }} compte{{ resultat.crees|length|pluralize }} créé{{ resultat.crees|length|pluralize }}, {{ resultat.mis_a_jour|length }} mis à jour.</p>
+            <h2 class="font-semibold text-emerald-900">{% trans "Import réussi" %}</h2>
+            <p class="text-sm text-emerald-800">{% blocktrans count n=resultat.crees|length with mis_a_jour=resultat.mis_a_jour|length %}{{ n }} compte créé, {{ mis_a_jour }} mis à jour.{% plural %}{{ n }} comptes créés, {{ mis_a_jour }} mis à jour.{% endblocktrans %}</p>
           </div>
         </div>
         {% if resultat.crees %}
@@ -40,14 +40,14 @@
         <div class="flex gap-3 bg-red-50 px-5 py-4">
           {% icone "x-circle" "h-6 w-6 shrink-0 text-red-600" %}
           <div>
-            <h2 class="font-semibold text-red-900">Import refusé : aucun compte n'a été créé</h2>
-            <p class="text-sm text-red-800">Corrigez {{ resultat.erreurs|length }} problème{{ resultat.erreurs|length|pluralize }} dans le fichier puis réessayez.</p>
+            <h2 class="font-semibold text-red-900">{% trans "Import refusé : aucun compte n'a été créé" %}</h2>
+            <p class="text-sm text-red-800">{% blocktrans count n=resultat.erreurs|length %}Corrigez {{ n }} problème dans le fichier puis réessayez.{% plural %}Corrigez {{ n }} problèmes dans le fichier puis réessayez.{% endblocktrans %}</p>
           </div>
         </div>
         <ul class="divide-y divide-slate-100 text-sm">
           {% for ligne, msg in resultat.erreurs %}
             <li class="flex items-start gap-3 px-5 py-2.5">
-              {% if ligne %}<span class="badge badge-danger shrink-0 font-mono">Ligne {{ ligne }}</span>{% endif %}
+              {% if ligne %}<span class="badge badge-danger shrink-0 font-mono">{% blocktrans %}Ligne {{ ligne }}{% endblocktrans %}</span>{% endif %}
               <span class="text-slate-700">{{ msg }}</span>
             </li>
           {% endfor %}
@@ -59,24 +59,24 @@
   <div class="grid gap-6 lg:grid-cols-5">
     {# --- Étapes 1 et 2 ------------------------------------------------- #}
     <section class="card lg:col-span-2">
-      <div class="card-header"><h2 class="card-title">Préparer le fichier</h2></div>
+      <div class="card-header"><h2 class="card-title">{% trans "Préparer le fichier" %}</h2></div>
       <ol class="space-y-5 p-5 text-sm">
         <li class="flex gap-3">
           <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">1</span>
           <div class="space-y-2">
-            <p class="font-medium text-slate-900">Télécharger un modèle</p>
+            <p class="font-medium text-slate-900">{% trans "Télécharger un modèle" %}</p>
             {% for type, cols in colonnes.items %}
-              <a href="{% url 'accounts:modele_csv' type %}" class="btn btn-secondary btn-sm w-full justify-start">{% icone "arrow-down-tray" "h-4 w-4" %}Modèle {% if type == "etudiants" %}étudiants{% else %}enseignants{% endif %}</a>
+              <a href="{% url 'accounts:modele_csv' type %}" class="btn btn-secondary btn-sm w-full justify-start">{% icone "arrow-down-tray" "h-4 w-4" %}{% if type == "etudiants" %}{% trans "Modèle étudiants" %}{% else %}{% trans "Modèle enseignants" %}{% endif %}</a>
             {% endfor %}
           </div>
         </li>
         <li class="flex gap-3">
           <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">2</span>
           <div>
-            <p class="font-medium text-slate-900">Le remplir dans Excel</p>
-            <p class="mt-1 text-slate-500">Une ligne par personne. Un matricule déjà connu met le compte à jour.</p>
+            <p class="font-medium text-slate-900">{% trans "Le remplir dans Excel" %}</p>
+            <p class="mt-1 text-slate-500">{% trans "Une ligne par personne. Un matricule déjà connu met le compte à jour." %}</p>
             {% for type, cols in colonnes.items %}
-              <p class="mt-2 text-xs text-slate-500"><span class="font-medium text-slate-700">{% if type == "etudiants" %}Étudiants{% else %}Enseignants{% endif %} :</span></p>
+              <p class="mt-2 text-xs text-slate-500"><span class="font-medium text-slate-700">{% if type == "etudiants" %}{% trans "Étudiants" %}{% else %}{% trans "Enseignants" %}{% endif %} :</span></p>
               <div class="mt-1 flex flex-wrap gap-1">{% for c in cols %}<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">{{ c }}</code>{% endfor %}</div>
             {% endfor %}
           </div>
@@ -89,7 +89,7 @@
       <div class="card-header">
         <div class="flex items-center gap-3">
           <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">3</span>
-          <h2 class="card-title">Importer</h2>
+          <h2 class="card-title">{% trans "Importer" %}</h2>
         </div>
       </div>
       <div class="card-body space-y-5">
@@ -102,8 +102,8 @@
           <label data-zone-depot for="{{ form.fichier.id_for_label }}"
                  class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed {% if form.fichier.errors %}border-red-300 bg-red-50/40{% else %}border-slate-300{% endif %} px-6 py-10 text-center transition hover:border-brand-400 hover:bg-brand-50/40">
             <span class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">{% icone "cloud-arrow-up" "h-6 w-6" %}</span>
-            <span class="mt-3 text-sm font-semibold text-slate-800">Glissez votre fichier ici ou <span class="text-brand-700 underline underline-offset-2">parcourez</span></span>
-            <span class="mt-1 text-xs text-slate-500">{{ form.fichier.help_text }} · 5 Mo maximum</span>
+            <span class="mt-3 text-sm font-semibold text-slate-800">{% blocktrans %}Glissez votre fichier ici ou <span class="text-brand-700 underline underline-offset-2">parcourez</span>{% endblocktrans %}</span>
+            <span class="mt-1 text-xs text-slate-500">{{ form.fichier.help_text }} · {% trans "5 Mo maximum" %}</span>
             <span data-nom-fichier class="mt-3 text-sm font-medium text-brand-700"></span>
             {{ form.fichier|tw }}
           </label>
@@ -112,13 +112,13 @@
         <label class="flex items-start gap-3 rounded-lg bg-slate-50 p-3 text-sm">
           <span class="mt-0.5">{{ form.envoyer_activation|tw }}</span>
           <span><span class="font-medium text-slate-800">{{ form.envoyer_activation.label }}</span>
-            <span class="block text-xs text-slate-500">Chaque nouveau compte reçoit un email pour choisir son mot de passe.</span></span>
+            <span class="block text-xs text-slate-500">{% trans "Chaque nouveau compte reçoit un email pour choisir son mot de passe." %}</span></span>
         </label>
-        <p class="flex items-start gap-2 text-xs text-slate-500">{% icone "shield-check" "h-4 w-4 shrink-0" %}Tout ou rien : si une seule ligne est invalide, aucun compte n'est créé et les erreurs sont listées.</p>
+        <p class="flex items-start gap-2 text-xs text-slate-500">{% icone "shield-check" "h-4 w-4 shrink-0" %}{% trans "Tout ou rien : si une seule ligne est invalide, aucun compte n'est créé et les erreurs sont listées." %}</p>
       </div>
       <div class="card-footer">
-        <a href="{% url 'accounts:utilisateurs' %}" class="btn btn-secondary">Annuler</a>
-        <button type="submit" class="btn btn-primary">{% icone "arrow-up-tray" "h-4 w-4" %}Importer le fichier</button>
+        <a href="{% url 'accounts:utilisateurs' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+        <button type="submit" class="btn btn-primary">{% icone "arrow-up-tray" "h-4 w-4" %}{% trans "Importer le fichier" %}</button>
       </div>
     </form>
   </div>

@@ -25,3 +25,5 @@ class JournalAuditAdmin(admin.ModelAdmin):
 @admin.register(ParametrePlateforme)
 class ParametrePlateformeAdmin(admin.ModelAdmin):
     list_display = ["cle", "valeur", "description"]
+
+#python manage.py seed_demo

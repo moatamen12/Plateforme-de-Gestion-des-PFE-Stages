@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 from django.core.exceptions import ValidationError
 from django.db.models import Prefetch
+from django.utils.translation import gettext as _
 
 from .models import STATUTS_ACTIFS, Affectation, Binome, MembreBinome, StatutSujet, TypeSujet, VoeuClassique
 from .specifications import SpecCapaciteDisponible, SpecChargeEncadrant
@@ -123,7 +124,7 @@ class AffectationParMerite(StrategieAffectation):
 
 class AffectationStartup(StrategieAffectation):
     def affecter(self, campagne, filiere):
-        raise ValidationError("En PFE Startup, l'affectation se fait au fil des acceptations des encadrants.")
+        raise ValidationError(_("En PFE Startup, l'affectation se fait au fil des acceptations des encadrants."))
 
 
 class FabriqueStrategieAffectation:

@@ -1,0 +1,51 @@
+{% load i18n static ui %}
+{# Assistant : bouton flottant et panneau (plein écran sur téléphone). Comportement : static/js/assistant.js #}
+<div data-assistant data-url="{% url 'ia:conversation' %}" data-url-effacer="{% url 'ia:effacer' %}"
+     data-texte-attente="{% trans 'L’assistant cherche la réponse…' %}"
+     data-texte-erreur="{% trans 'La réponse n’est pas arrivée. Vérifiez votre connexion, puis réessayez.' %}"
+     data-texte-serveur="{% trans 'Le serveur a rencontré une erreur. Réessayez ; si cela continue, prévenez l’administrateur.' %}"
+     data-texte-session="{% trans 'Votre session a expiré : rechargez la page pour vous reconnecter.' %}"
+     data-texte-source="{% trans 'Source :' %}" data-texte-vous="{% trans 'Vous :' %}" data-texte-assistant="{% trans 'Assistant :' %}">
+  <button type="button" data-assistant-ouvrir aria-expanded="false" aria-controls="assistant-panneau"
+          class="fixed end-4 bottom-4 z-40 h-13 w-13 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg ring-1 ring-white/20 transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:end-6 sm:bottom-6 print:hidden {% if masquer_sur_telephone %}hidden sm:flex{% else %}flex{% endif %}">
+    {% icone "sparkles" "h-6 w-6" %}<span class="sr-only">{% trans "Ouvrir l'assistant" %}</span>
+  </button>
+
+  <section id="assistant-panneau" role="dialog" aria-labelledby="assistant-titre" hidden
+           class="fixed inset-0 z-50 flex flex-col bg-white shadow-2xl ring-1 ring-slate-900/10 sm:inset-auto sm:end-6 sm:bottom-6 sm:h-[min(38rem,calc(100dvh-3rem))] sm:w-[25rem] sm:rounded-2xl print:hidden">
+    <header class="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700">{% icone "sparkles" "h-5 w-5" %}</span>
+      <div class="min-w-0 flex-1">
+        <h2 id="assistant-titre" class="text-sm font-semibold text-slate-900">{% trans "Assistant" %}</h2>
+        <p class="truncate text-xs text-slate-500">{% if gemini %}{% trans "Avec Google Gemini" %}{% else %}{% trans "Règlement et vos données" %}{% endif %}</p>
+      </div>
+      <button type="button" data-assistant-effacer class="btn-icon" title="{% trans 'Nouvelle conversation' %}" aria-label="{% trans 'Nouvelle conversation' %}" hidden>{% icone "arrow-path" %}</button>
+      <button type="button" data-assistant-fermer class="btn-icon" title="{% trans 'Fermer' %}" aria-label="{% trans 'Fermer' %}">{% icone "x-mark" %}</button>
+    </header>
+
+    <div data-assistant-defilement class="flex-1 overflow-y-auto overscroll-contain bg-slate-50 px-4 py-4">
+      <div data-assistant-accueil>
+        <p class="text-sm font-semibold text-slate-900">{% trans "Que voulez-vous savoir ?" %}</p>
+        <p class="mt-1 text-sm text-slate-600">{% trans "Je réponds sur le PFE, les stages et les soutenances. Je peux consulter votre situation, sans rien modifier." %}</p>
+        <ul class="mt-4 space-y-2">
+          {% for q in questions %}
+            <li><button type="button" data-assistant-question class="w-full rounded-lg bg-white px-3 py-2.5 text-start text-sm text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-600">{{ q }}</button></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <ol data-assistant-fil role="log" aria-live="polite" class="space-y-4"></ol>
+    </div>
+
+    <form method="post" action="{% url 'ia:question' %}" class="border-t border-slate-200 p-3" novalidate>{% csrf_token %}
+      <div class="flex items-end gap-2">
+        <label for="assistant-saisie" class="sr-only">{% trans "Votre question" %}</label>
+        <textarea id="assistant-saisie" name="question" rows="1" maxlength="{{ longueur_max }}" dir="auto" enterkeyhint="send" placeholder="{% trans 'Posez votre question' %}" class="input max-h-32 min-h-10 flex-1 resize-none text-base sm:text-sm"></textarea>
+        <button class="btn btn-primary h-10 w-10 shrink-0 px-0" title="{% trans 'Envoyer' %}" aria-label="{% trans 'Envoyer' %}">{% icone "paper-airplane" "h-5 w-5 rtl:-scale-x-100" %}</button>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">
+        {% if gemini %}{% trans "Vos questions sont envoyées à Google Gemini : n'écrivez ni mot de passe ni donnée personnelle. Vérifiez les réponses importantes." %}
+        {% else %}{% trans "Réponses tirées du règlement de la plateforme et de votre situation." %}{% endif %}</p>
+    </form>
+  </section>
+</div>
+<script src="{% static 'js/assistant.js' %}" defer></script>

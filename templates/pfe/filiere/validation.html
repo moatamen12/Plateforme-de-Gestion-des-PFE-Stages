@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Validation des sujets{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Validation des sujets" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Validation des sujets</h1>
-    <p class="page-subtitle">Validez les sujets proposés par les enseignants, puis publiez-les : les binômes peuvent alors les classer en vœux (classique) ou y postuler (Startup).</p>
+    <h1 class="page-title">{% trans "Validation des sujets" %}</h1>
+    <p class="page-subtitle">{% trans "Validez les sujets proposés par les enseignants, puis publiez-les : les binômes peuvent alors les classer en vœux (classique) ou y postuler (Startup)." %}</p>
   </div>
   {% if statut == "A_TRAITER" %}
-    <form method="post" action="{% url 'pfe:publier_valides' %}" data-confirmer="Publier tous les sujets validés ? Les étudiants pourront y postuler immédiatement." data-confirmer-bouton="Publier">{% csrf_token %}
-      <button class="btn btn-primary">{% icone "megaphone" "h-4 w-4" %}Publier tous les sujets validés</button></form>
+    <form method="post" action="{% url 'pfe:publier_valides' %}" data-confirmer="{% trans 'Publier tous les sujets validés ? Les étudiants pourront y postuler immédiatement.' %}" data-confirmer-bouton="{% trans 'Publier' %}">{% csrf_token %}
+      <button class="btn btn-primary">{% icone "megaphone" "h-4 w-4" %}{% trans "Publier tous les sujets validés" %}</button></form>
   {% endif %}
 </div>
 {% if quotas %}
@@ -17,16 +17,16 @@
     {% for q, publies in quotas %}
       <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-sm shadow-xs ring-1 {% if publies >= q.nb_sujets %}ring-amber-200{% else %}ring-slate-900/5{% endif %}">
         <span class="{% if publies >= q.nb_sujets %}text-amber-600{% else %}text-slate-400{% endif %}">{% icone "adjustments-horizontal" "h-5 w-5" %}</span>
-        <span><span class="font-medium text-slate-900">Quota {{ q.filiere.code }}</span> · {{ q.campagne }}<br>
-          <span class="{% if publies >= q.nb_sujets %}font-medium text-amber-700{% else %}text-slate-500{% endif %}">{{ publies }} / {{ q.nb_sujets }} sujet{{ q.nb_sujets|pluralize }} publié{{ q.nb_sujets|pluralize }}{% if publies >= q.nb_sujets %} · quota atteint{% endif %}</span></span>
+        <span><span class="font-medium text-slate-900">{% blocktrans with code=q.filiere.code %}Quota {{ code }}{% endblocktrans %}</span> · {{ q.campagne }}<br>
+          <span class="{% if publies >= q.nb_sujets %}font-medium text-amber-700{% else %}text-slate-500{% endif %}">{% blocktrans count n=q.nb_sujets %}{{ publies }} / {{ n }} sujet publié{% plural %}{{ publies }} / {{ n }} sujets publiés{% endblocktrans %}{% if publies >= q.nb_sujets %} · {% trans "quota atteint" %}{% endif %}</span></span>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 <div class="mb-4 flex gap-1 border-b border-slate-200" role="tablist">
-  <a href="?statut=A_TRAITER" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if statut == 'A_TRAITER' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">À traiter <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ compteurs.A_TRAITER }}</span></a>
-  <a href="?statut=PUBLIE" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if statut == 'PUBLIE' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Publiés <span class="ms-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ compteurs.PUBLIE }}</span></a>
-  <a href="?statut=ARCHIVE" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if statut == 'ARCHIVE' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Refusés <span class="ms-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ compteurs.ARCHIVE }}</span></a>
+  <a href="?statut=A_TRAITER" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if statut == 'A_TRAITER' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "À traiter" %} <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ compteurs.A_TRAITER }}</span></a>
+  <a href="?statut=PUBLIE" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if statut == 'PUBLIE' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Publiés" %} <span class="ms-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ compteurs.PUBLIE }}</span></a>
+  <a href="?statut=ARCHIVE" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if statut == 'ARCHIVE' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Refusés" %} <span class="ms-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ compteurs.ARCHIVE }}</span></a>
 </div>
 {% if sujets %}
   <div class="space-y-4">
@@ -36,36 +36,44 @@
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">{% include "pfe/partials/badge_sujet.html" with statut=s.statut libelle=s.get_statut_display %}<span class="badge badge-neutral">{{ s.get_type_display }}</span><span class="font-mono text-xs text-slate-500">{{ s.filiere.code }}</span></div>
             <h2 class="mt-2 font-semibold text-slate-900">{{ s.titre }}</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ s.enseignant.nom_complet }} · capacité {{ s.capacite_max }} binôme{{ s.capacite_max|pluralize }} · {{ s.date_creation|date:"d/m/Y" }}</p>
-            <details class="mt-2 text-sm"><summary class="link cursor-pointer text-sm">Lire la description</summary>
+            <p class="mt-1 text-sm text-slate-500">{{ s.enseignant.nom_complet }} · {% blocktrans count n=s.capacite_max %}capacité {{ n }} binôme{% plural %}capacité {{ n }} binômes{% endblocktrans %} · {{ s.date_creation|date:"d/m/Y" }}</p>
+            <details class="mt-2 text-sm"><summary class="link cursor-pointer text-sm">{% trans "Lire la description" %}</summary>
               <p class="mt-2 whitespace-pre-line text-slate-700">{{ s.description }}</p>
               {% if s.liste_technologies %}<div class="mt-2 flex flex-wrap gap-1.5">{% for t in s.liste_technologies %}<span class="badge badge-neutral">{{ t }}</span>{% endfor %}</div>{% endif %}
             </details>
-            {% if s.remarque %}<p class="mt-2 text-sm text-red-700">Motif : {{ s.remarque }}</p>{% endif %}
+            {% with r=similaires|get_item:s.pk %}{% if r.details %}
+              <details class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+                <summary class="flex cursor-pointer items-center gap-2 font-medium">{% icone "document-duplicate" "h-4 w-4 shrink-0 text-amber-600" %}{% blocktrans count n=r.details|length with pourcentage=r.pourcentage %}{{ n }} sujet similaire, jusqu'à {{ pourcentage }} % de ressemblance{% plural %}{{ n }} sujets similaires, jusqu'à {{ pourcentage }} % de ressemblance{% endblocktrans %}<span class="ms-auto">{% icone "chevron-down" "h-4 w-4" %}</span></summary>
+                <ul class="mt-2 space-y-1.5 border-t border-amber-200 pt-2">
+                  {% for d in r.details %}<li><span class="font-medium">{{ d.titre }}</span><br><span class="text-xs text-amber-800">{{ d.origine }} · {{ d.precision }} · {{ d.pourcentage }} %</span></li>{% endfor %}
+                </ul>
+              </details>
+            {% endif %}{% endwith %}
+            {% if s.remarque %}<p class="mt-2 text-sm text-red-700">{% blocktrans with remarque=s.remarque %}Motif : {{ remarque }}{% endblocktrans %}</p>{% endif %}
           </div>
           {% if s.statut == "PROPOSE" or s.statut == "VALIDE" %}
             <div class="flex flex-wrap items-center gap-2">
               <details class="relative" data-menu-deroulant>
-                <summary class="btn btn-danger-soft btn-sm cursor-pointer">{% icone "x-mark" "h-4 w-4" %}Refuser</summary>
+                <summary class="btn btn-danger-soft btn-sm cursor-pointer">{% icone "x-mark" "h-4 w-4" %}{% trans "Refuser" %}</summary>
                 <form method="post" action="{% url 'pfe:changer_statut_sujet' s.pk 'refuser' %}" class="absolute end-0 z-20 mt-2 w-80 space-y-3 rounded-xl bg-white p-4 shadow-lg ring-1 ring-slate-900/10">{% csrf_token %}
-                  <label for="motif-{{ s.pk }}" class="label">Motif du refus (transmis à l'enseignant)</label>
+                  <label for="motif-{{ s.pk }}" class="label">{% trans "Motif du refus (transmis à l'enseignant)" %}</label>
                   <textarea id="motif-{{ s.pk }}" name="remarque" rows="3" required class="input"></textarea>
-                  <button class="btn btn-danger btn-sm w-full">Confirmer le refus</button>
+                  <button class="btn btn-danger btn-sm w-full">{% trans "Confirmer le refus" %}</button>
                 </form>
               </details>
               {% if s.statut == "PROPOSE" %}
-                <form method="post" action="{% url 'pfe:changer_statut_sujet' s.pk 'valider' %}">{% csrf_token %}<button class="btn btn-secondary btn-sm">{% icone "check" "h-4 w-4" %}Valider</button></form>
+                <form method="post" action="{% url 'pfe:changer_statut_sujet' s.pk 'valider' %}">{% csrf_token %}<button class="btn btn-secondary btn-sm">{% icone "check" "h-4 w-4" %}{% trans "Valider" %}</button></form>
               {% endif %}
-              <form method="post" action="{% url 'pfe:changer_statut_sujet' s.pk 'publier' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">{% icone "megaphone" "h-4 w-4" %}Publier</button></form>
+              <form method="post" action="{% url 'pfe:changer_statut_sujet' s.pk 'publier' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">{% icone "megaphone" "h-4 w-4" %}{% trans "Publier" %}</button></form>
             </div>
           {% elif s.statut == "PUBLIE" or s.statut == "AFFECTE" %}
-            <span class="text-sm text-slate-500">{{ s.nb_affectes }} / {{ s.capacite_max }} affecté{{ s.nb_affectes|pluralize }}</span>
+            <span class="text-sm text-slate-500">{% blocktrans count n=s.nb_affectes with capacite_max=s.capacite_max %}{{ n }} / {{ capacite_max }} affecté{% plural %}{{ n }} / {{ capacite_max }} affectés{% endblocktrans %}</span>
           {% endif %}
         </div>
       </article>
     {% endfor %}
   </div>
 {% else %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="check-badge" titre="Rien à afficher" texte="Aucun sujet dans cette catégorie pour vos filières." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="check-badge" titre=_("Rien à afficher") texte=_("Aucun sujet dans cette catégorie pour vos filières.") %}</div>
 {% endif %}
 {% endblock %}

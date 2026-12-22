@@ -83,18 +83,18 @@ class DossierProjet(models.Model):
     affectation = models.OneToOneField("pfe.Affectation", on_delete=models.PROTECT, related_name="dossier")
     encadrant = models.ForeignKey("accounts.Enseignant", on_delete=models.PROTECT, related_name="dossiers_encadres")
     co_encadrant = models.ForeignKey("accounts.Enseignant", on_delete=models.SET_NULL, null=True, blank=True,
-                                     related_name="dossiers_coencadres", verbose_name="co-encadrant")
-    date_fin_prevue = models.DateField("fin prévue")
+                                     related_name="dossiers_coencadres", verbose_name=_("co-encadrant"))
+    date_fin_prevue = models.DateField(_("fin prévue"))
     statut = models.CharField(max_length=10, choices=StatutDossier.choices, default=StatutDossier.EN_COURS)
     date_creation = models.DateTimeField(default=timezone.now)
-    derniere_activite = models.DateTimeField("dernière activité", default=timezone.now)
+    derniere_activite = models.DateTimeField(_("dernière activité"), default=timezone.now)
 
     objects = DossierQuerySet.as_manager()
 
     class Meta:
         ordering = ["-date_creation"]
-        verbose_name = "dossier de projet"
-        verbose_name_plural = "dossiers de projet"
+        verbose_name = _("dossier de projet")
+        verbose_name_plural = _("dossiers de projet")
         constraints = [
             models.CheckConstraint(name="ck_dp_encadrants",
                                    condition=Q(co_encadrant__isnull=True) | ~Q(co_encadrant=F("encadrant"))),
@@ -177,16 +177,16 @@ class Livrable(models.Model):
     dossier = models.ForeignKey(DossierProjet, on_delete=models.CASCADE, related_name="livrables")
     titre = models.CharField(max_length=255)
     type = models.CharField(max_length=15, choices=TypeLivrable.choices)
-    description = models.CharField(max_length=500, blank=True, help_text="Consignes de l'encadrant.")
+    description = models.CharField(max_length=500, blank=True, help_text=_("Consignes de l'encadrant."))
     statut = models.CharField(max_length=12, choices=StatutLivrable.choices, default=StatutLivrable.BROUILLON)
-    date_limite = models.DateField("échéance", null=True, blank=True)
-    est_rapport_final = models.BooleanField("rapport final", default=False,
-                                            help_text="Mémoire transmis à la bibliothèque après la soutenance.")
+    date_limite = models.DateField(_("échéance"), null=True, blank=True)
+    est_rapport_final = models.BooleanField(_("rapport final"), default=False,
+                                            help_text=_("Mémoire transmis à la bibliothèque après la soutenance."))
     ordre = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ["ordre", "date_limite", "pk"]
-        verbose_name = "livrable"
+        verbose_name = _("livrable")
 
     def __str__(self):
         return self.titre
@@ -218,11 +218,11 @@ class VersionLivrable(models.Model):
     date_depot = models.DateTimeField(default=timezone.now)
     document = models.OneToOneField("core.Document", on_delete=models.PROTECT, related_name="+")
     depose_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
-    note = models.CharField("message", max_length=500, blank=True, help_text="Ce qui a changé dans cette version.")
+    note = models.CharField(_("message"), max_length=500, blank=True, help_text=_("Ce qui a changé dans cette version."))
 
     class Meta:
         ordering = ["-numero"]
-        verbose_name = "version de livrable"
+        verbose_name = _("version de livrable")
         constraints = [models.UniqueConstraint(fields=["livrable", "numero"], name="uk_version")]
 
     def __str__(self):
@@ -248,39 +248,39 @@ class JournalDeBord(models.Model):
     date_creation = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        verbose_name = "journal de bord"
-        verbose_name_plural = "journaux de bord"
+        verbose_name = _("journal de bord")
+        verbose_name_plural = _("journaux de bord")
 
 
 class EntreeJournal(models.Model):
     journal = models.ForeignKey(JournalDeBord, on_delete=models.CASCADE, related_name="entrees")
     date = models.DateField(default=timezone.localdate)
-    taches = models.TextField("travail réalisé")
-    difficultes = models.TextField("difficultés", blank=True)
+    taches = models.TextField(_("travail réalisé"))
+    difficultes = models.TextField(_("difficultés"), blank=True)
     auteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     date_creation = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ["-date", "-date_creation"]
-        verbose_name = "entrée du journal"
-        verbose_name_plural = "entrées du journal"
+        verbose_name = _("entrée du journal")
+        verbose_name_plural = _("entrées du journal")
 
 
 class Rencontre(models.Model):
     dossier = models.ForeignKey(DossierProjet, on_delete=models.CASCADE, related_name="rencontres")
     date = models.DateTimeField()
-    duree = models.PositiveSmallIntegerField("durée (minutes)", default=60)
+    duree = models.PositiveSmallIntegerField(_("durée (minutes)"), default=60)
     mode = models.CharField(max_length=10, choices=ModeRencontre.choices, default=ModeRencontre.PRESENTIEL)
-    lieu_ou_lien = models.CharField("lieu ou lien", max_length=500, blank=True)
-    ordre_du_jour = models.TextField("ordre du jour", blank=True)
-    compte_rendu = models.TextField("compte rendu", blank=True)
+    lieu_ou_lien = models.CharField(_("lieu ou lien"), max_length=500, blank=True)
+    ordre_du_jour = models.TextField(_("ordre du jour"), blank=True)
+    compte_rendu = models.TextField(_("compte rendu"), blank=True)
     statut = models.CharField(max_length=10, choices=StatutRencontre.choices, default=StatutRencontre.PLANIFIEE)
     demandee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     participants = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="rencontres")
 
     class Meta:
         ordering = ["-date"]
-        verbose_name = "rencontre"
+        verbose_name = _("rencontre")
 
     def __str__(self):
         return f"Rencontre du {timezone.localtime(self.date):%d/%m/%Y %H:%M}"
@@ -333,18 +333,18 @@ class ArchiveRapport(models.Model):
     dossier = models.ForeignKey(DossierProjet, on_delete=models.PROTECT, related_name="archives")
     document = models.ForeignKey("core.Document", on_delete=models.PROTECT, related_name="+")
     agent = models.ForeignKey("accounts.AgentAdministratif", on_delete=models.PROTECT, related_name="archives",
-                              verbose_name="contrôlé par")
-    reference = models.CharField("cote", max_length=50, unique=True, null=True, blank=True)
+                              verbose_name=_("contrôlé par"))
+    reference = models.CharField(_("cote"), max_length=50, unique=True, null=True, blank=True)
     date_archivage = models.DateTimeField(default=timezone.now)
     conforme = models.BooleanField()
     motif_non_conformite = models.CharField(max_length=500, blank=True)
-    resume = models.TextField("résumé", blank=True)
-    mots_cles = models.CharField("mots-clés", max_length=500, blank=True)
+    resume = models.TextField(_("résumé"), blank=True)
+    mots_cles = models.CharField(_("mots-clés"), max_length=500, blank=True)
 
     class Meta:
         ordering = ["-date_archivage"]
-        verbose_name = "archive de rapport"
-        verbose_name_plural = "archives des rapports"
+        verbose_name = _("archive de rapport")
+        verbose_name_plural = _("archives des rapports")
         constraints = [
             models.CheckConstraint(name="ck_arch_motif", condition=Q(conforme=True) | ~Q(motif_non_conformite="")),
             models.CheckConstraint(name="ck_arch_cote", condition=Q(conforme=False) | Q(reference__isnull=False)),

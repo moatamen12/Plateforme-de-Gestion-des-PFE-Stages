@@ -1,16 +1,16 @@
-{% load ui %}
+{% load i18n ui %}
 {% if page.paginator.num_pages > 1 %}
-<nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600" aria-label="Pagination">
-  <p>Page <span class="font-semibold text-slate-900">{{ page.number }}</span> sur {{ page.paginator.num_pages }}
-    · {{ page.paginator.count }} résultat{{ page.paginator.count|pluralize }}</p>
+<nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600" aria-label="{% trans 'Pagination' %}">
+  <p>{% blocktrans with page=page.number total=page.paginator.num_pages %}Page <span class="font-semibold text-slate-900">{{ page }}</span> sur {{ total }}{% endblocktrans %}
+    · {% blocktrans count n=page.paginator.count %}{{ n }} résultat{% plural %}{{ n }} résultats{% endblocktrans %}</p>
   <div class="flex gap-2">
     {% if page.has_previous %}
       <a class="btn btn-secondary btn-sm" href="?{% if filtres_url %}{{ filtres_url }}&{% endif %}page={{ page.previous_page_number }}">
-        <span class="inline-flex rtl:rotate-180">{% icone "arrow-left" "h-4 w-4" %}</span>Précédente</a>
+        <span class="inline-flex rtl:rotate-180">{% icone "arrow-left" "h-4 w-4" %}</span>{% trans "Précédente" %}</a>
     {% endif %}
     {% if page.has_next %}
       <a class="btn btn-secondary btn-sm" href="?{% if filtres_url %}{{ filtres_url }}&{% endif %}page={{ page.next_page_number }}">
-        Suivante<span class="inline-flex rotate-180 rtl:rotate-0">{% icone "arrow-left" "h-4 w-4" %}</span></a>
+        {% trans "Suivante" %}<span class="inline-flex rotate-180 rtl:rotate-0">{% icone "arrow-left" "h-4 w-4" %}</span></a>
     {% endif %}
   </div>
 </nav>

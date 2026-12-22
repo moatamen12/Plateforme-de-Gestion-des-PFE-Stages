@@ -1,9 +1,10 @@
-"""Formulaires du module Stages. Ceux des étudiants sont traduits ; les autres restent en français."""
+"""Formulaires du module Stages (étudiants, personnel et entreprises)."""
 
 import datetime
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from apps.accounts.forms import libeller_listes
 from apps.accounts.models import Enseignant
@@ -62,26 +63,27 @@ class OffreForm(forms.ModelForm):
     class Meta:
         model = OffreStage
         fields = ["titre", "description", "competences", "duree", "nb_places", "lieu", "date_limite"]
+        labels = {"titre": _("Titre"), "description": _("Description"), "lieu": _("Lieu")}
         widgets = {"description": forms.Textarea(attrs={"rows": 6}), "date_limite": DateInput()}
 
 
 class DecisionDemandeForm(forms.Form):
-    decision = forms.ChoiceField(choices=[("accepter", "Accepter le stagiaire"), ("refuser", "Refuser")],
+    decision = forms.ChoiceField(choices=[("accepter", _("Accepter le stagiaire")), ("refuser", _("Refuser"))],
                                  widget=forms.RadioSelect)
-    motif = forms.CharField(label="Motif (en cas de refus)", required=False, max_length=1000,
+    motif = forms.CharField(label=_("Motif (en cas de refus)"), required=False, max_length=1000,
                             widget=forms.Textarea(attrs={"rows": 3}))
 
     def clean(self):
         donnees = super().clean()
         if donnees.get("decision") == "refuser" and not (donnees.get("motif") or "").strip():
-            self.add_error("motif", "Indiquez le motif du refus : il est communiqué à l'étudiant.")
+            self.add_error("motif", _("Indiquez le motif du refus : il est communiqué à l'étudiant."))
         return donnees
 
 
 class SignatureScanForm(forms.Form):
     """Exemplaire signé : facultatif pour le contact de l'entreprise, obligatoire pour une saisie papier."""
 
-    scan = ChampDocument(label="Exemplaire signé (scan)", help_text="PDF ou image de l'exemplaire signé.")
+    scan = ChampDocument(label=_("Exemplaire signé (scan)"), help_text=_("PDF ou image de l'exemplaire signé."))
 
     def __init__(self, *args, obligatoire=False, **kwargs):
         super().__init__(*args, **kwargs)
@@ -89,8 +91,8 @@ class SignatureScanForm(forms.Form):
 
 
 class EvaluationForm(forms.Form):
-    note = forms.DecimalField(label="Note du stagiaire (sur 20)", min_value=0, max_value=20, decimal_places=2)
-    appreciation = forms.CharField(label="Appréciation", widget=forms.Textarea(attrs={"rows": 4}))
+    note = forms.DecimalField(label=_("Note du stagiaire (sur 20)"), min_value=0, max_value=20, decimal_places=2)
+    appreciation = forms.CharField(label=_("Appréciation"), widget=forms.Textarea(attrs={"rows": 4}))
 
 
 # --- Responsable des stages ---------------------------------------------------------
@@ -100,13 +102,14 @@ class EntrepriseForm(forms.ModelForm):
     class Meta:
         model = Entreprise
         fields = ["raison_sociale", "secteur", "adresse", "email", "telephone", "convention_propre"]
+        labels = {"secteur": _("Secteur"), "adresse": _("Adresse"), "email": pgettext_lazy("champ", "Email")}
 
 
 class ConventionForm(forms.Form):
-    encadrant = forms.ModelChoiceField(label="Encadrant académique", queryset=Enseignant.objects.none(),
-                                       help_text="Il suit le stagiaire et valide son rapport.")
-    document_entreprise = ChampDocument(label="Convention fournie par l'entreprise",
-                                        help_text="Obligatoire pour une entreprise qui impose sa propre convention.")
+    encadrant = forms.ModelChoiceField(label=_("Encadrant académique"), queryset=Enseignant.objects.none(),
+                                       help_text=_("Il suit le stagiaire et valide son rapport."))
+    document_entreprise = ChampDocument(label=_("Convention fournie par l'entreprise"),
+                                        help_text=_("Obligatoire pour une entreprise qui impose sa propre convention."))
 
     def __init__(self, *args, demande=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -121,15 +124,15 @@ class ConventionForm(forms.Form):
 
 
 class AttestationForm(forms.Form):
-    document_entreprise = ChampDocument(label="Attestation délivrée par l'entreprise", required=True)
+    document_entreprise = ChampDocument(label=_("Attestation délivrée par l'entreprise"), required=True)
 
 
 class MotifForm(forms.Form):
-    motif = forms.CharField(label="Motif", max_length=1000, widget=forms.Textarea(attrs={"rows": 3}))
+    motif = forms.CharField(label=_("Motif"), max_length=1000, widget=forms.Textarea(attrs={"rows": 3}))
 
 
 class ControlePieceForm(forms.Form):
-    decision = forms.ChoiceField(choices=[("accepter", "Accepter"), ("refuser", "Refuser")])
+    decision = forms.ChoiceField(choices=[("accepter", _("Accepter")), ("refuser", _("Refuser"))])
     remarque = forms.CharField(required=False, max_length=500)
 
 
@@ -137,15 +140,15 @@ class ControlePieceForm(forms.Form):
 
 
 class StatuerRapportForm(forms.Form):
-    decision = forms.ChoiceField(choices=[("valider", "Valider le rapport"), ("corriger", "Demander des corrections")],
+    decision = forms.ChoiceField(choices=[("valider", _("Valider le rapport")), ("corriger", _("Demander des corrections"))],
                                  widget=forms.RadioSelect)
-    remarque = forms.CharField(label="Corrections attendues", required=False, max_length=1000,
+    remarque = forms.CharField(label=_("Corrections attendues"), required=False, max_length=1000,
                                widget=forms.Textarea(attrs={"rows": 3}))
 
 
 class MontantForm(forms.Form):
-    montant = forms.DecimalField(label="Montant à verser (DA)", min_value=0, max_digits=12, decimal_places=2)
+    montant = forms.DecimalField(label=_("Montant à verser (DA)"), min_value=0, max_digits=12, decimal_places=2)
 
 
 class PaiementForm(forms.Form):
-    reference = forms.CharField(label="Référence du virement", max_length=50)
+    reference = forms.CharField(label=_("Référence du virement"), max_length=50)

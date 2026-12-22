@@ -13,6 +13,7 @@ Tâche quotidienne du suivi de projet :
 
 from django.core.management.base import BaseCommand
 
+from apps.ia.services import alerter_risques
 from apps.suivi.services import suivi_quotidien
 
 
@@ -21,11 +22,6 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         resume = suivi_quotidien()
-        try:
-            from apps.ia.services import alerter_risques
-
-            resume["alertes_ia"] = alerter_risques()
-        except ImportError:
-            pass
+        resume["alertes_ia"] = alerter_risques()
         self.stdout.write(self.style.SUCCESS(
             " · ".join(f"{cle.replace('_', ' ')} : {valeur}" for cle, valeur in resume.items())))

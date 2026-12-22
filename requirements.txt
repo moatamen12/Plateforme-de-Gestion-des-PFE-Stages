@@ -3,3 +3,4 @@ mysqlclient>=2.2
 django-environ>=0.11
 Pillow>=10.0
 xhtml2pdf>=0.2.16
+pypdf>=4.0

@@ -155,6 +155,16 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="PFE-Connect <noreply@fsei.local>")
 
 
+# --- Assistant IA (Gemini, facultatif) --------------------------------------
+
+# Sans clé, l'assistant répond avec ses règles locales. Clé gratuite : https://aistudio.google.com/apikey
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="").strip()
+# Modèles du palier gratuit, essayés dans l'ordre (chacun a son propre quota quotidien)
+GEMINI_MODELES = [m.strip() for m in env.list(
+    "GEMINI_MODELES", default=["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]) if m.strip()]
+GEMINI_DELAI = env.int("GEMINI_DELAI", default=20)  # secondes
+
+
 # --- Plateforme -------------------------------------------------------------
 
 PLATEFORME_NOM = "PFE-Connect"

@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}{% if offre.pk %}{{ offre.titre }}{% else %}Nouvelle offre{% endif %}{% endblock %}
+{% load i18n ui %}
+{% block title %}{% if offre.pk %}{{ offre.titre }}{% else %}{% trans "Nouvelle offre" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'stages:mes_offres' %}">Offres de stage</a>
-    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{% if offre.pk %}Modifier{% else %}Nouvelle offre{% endif %}</span></nav>
-  <h1 class="page-title mb-6">{% if offre.pk %}Modifier l'offre{% else %}Nouvelle offre de stage{% endif %}</h1>
+  <nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}"><a href="{% url 'stages:mes_offres' %}">{% trans "Offres de stage" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{% if offre.pk %}{% trans "Modifier" %}{% else %}{% trans "Nouvelle offre" %}{% endif %}</span></nav>
+  <h1 class="page-title mb-6">{% if offre.pk %}{% trans "Modifier l'offre" %}{% else %}{% trans "Nouvelle offre de stage" %}{% endif %}</h1>
   <form method="post" class="card" novalidate>{% csrf_token %}
     <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
     <div class="card-footer">
-      <a href="{% url 'stages:mes_offres' %}" class="btn btn-secondary">Annuler</a>
-      <button class="btn btn-secondary" name="brouillon">Enregistrer</button>
-      {% if not offre.publiee %}<button class="btn btn-primary" name="publier">{% icone "megaphone" "h-4 w-4" %}Enregistrer et publier</button>{% endif %}
+      <a href="{% url 'stages:mes_offres' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-secondary" name="brouillon">{% trans "Enregistrer" %}</button>
+      {% if not offre.publiee %}<button class="btn btn-primary" name="publier">{% icone "megaphone" "h-4 w-4" %}{% trans "Enregistrer et publier" %}</button>{% endif %}
     </div>
   </form>
 </div>

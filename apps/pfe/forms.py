@@ -1,6 +1,7 @@
 from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from apps.accounts.forms import libeller_listes
 from apps.accounts.models import Enseignant, Etudiant
@@ -17,7 +18,9 @@ class SujetForm(forms.ModelForm):
         model = SujetPFE
         fields = ["campagne", "titre", "description", "technologies", "filiere", "capacite_max"]
         widgets = {"description": forms.Textarea(attrs={"rows": 6})}
-        help_texts = {"campagne": "Seules les campagnes non clôturées sont proposées."}
+        labels = {"campagne": _("Campagne"), "titre": _("Titre"), "description": _("Description"),
+                  "technologies": _("Technologies")}
+        help_texts = {"campagne": _("Seules les campagnes non clôturées sont proposées.")}
 
     def __init__(self, *args, enseignant=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -28,22 +31,22 @@ class SujetForm(forms.ModelForm):
 
 
 class DecisionForm(forms.Form):
-    ACTIONS = [("accepter", "Accepter"), ("modifier", "Demander des modifications"), ("refuser", "Refuser")]
+    ACTIONS = [("accepter", _("Accepter")), ("modifier", _("Demander des modifications")), ("refuser", _("Refuser"))]
     action = forms.ChoiceField(choices=ACTIONS, widget=forms.RadioSelect)
     motif = forms.CharField(
-        label="Message au binôme", required=False, widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="Obligatoire pour un refus ou une demande de modifications.",
+        label=_("Message au binôme"), required=False, widget=forms.Textarea(attrs={"rows": 4}),
+        help_text=_("Obligatoire pour un refus ou une demande de modifications."),
     )
 
     def clean(self):
         donnees = super().clean()
         if donnees.get("action") in ("refuser", "modifier") and not donnees.get("motif", "").strip():
-            self.add_error("motif", "Expliquez votre décision au binôme.")
+            self.add_error("motif", _("Expliquez votre décision au binôme."))
         return donnees
 
 
 class RemarqueForm(forms.Form):
-    remarque = forms.CharField(label="Motif", required=False, max_length=500,
+    remarque = forms.CharField(label=_("Motif"), required=False, max_length=500,
                                widget=forms.Textarea(attrs={"rows": 3}))
 
 
@@ -141,36 +144,37 @@ class RecoursForm(forms.Form):
 
 def _libelle_sujet(sujet):
     places = sujet.capacite_max - getattr(sujet, "nb_affectes", 0)
-    return f"{sujet.titre} — {sujet.enseignant.nom_complet} ({places} place{'s' if places > 1 else ''})"
+    restantes = ngettext("%(n)d place restante", "%(n)d places restantes", places) % {"n": places}
+    return f"{sujet.titre} — {sujet.enseignant.nom_complet} ({restantes})"
 
 
 class AffectationManuelleForm(forms.Form):
-    sujet = forms.ModelChoiceField(queryset=SujetPFE.objects.none(), label="Sujet attribué")
+    sujet = forms.ModelChoiceField(queryset=SujetPFE.objects.none(), label=_("Sujet attribué"))
 
     def __init__(self, *args, sujets=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sujet"].queryset = sujets if sujets is not None else SujetPFE.objects.none()
         self.fields["sujet"].label_from_instance = _libelle_sujet
-        self.fields["sujet"].empty_label = "Choisir un sujet avec des places…"
+        self.fields["sujet"].empty_label = _("Choisir un sujet avec des places…")
 
 
 class TraitementRecoursForm(forms.Form):
-    DECISIONS = [("rejeter", "Rejeter le recours"), ("accepter", "Accepter et réaffecter le binôme")]
-    decision = forms.ChoiceField(choices=DECISIONS, widget=forms.RadioSelect, label="Décision")
-    nouveau_sujet = forms.ModelChoiceField(queryset=SujetPFE.objects.none(), required=False, label="Nouveau sujet",
-                                           help_text="Seuls les sujets ayant encore une place sont proposés.")
-    reponse = forms.CharField(label="Réponse au binôme", widget=forms.Textarea(attrs={"rows": 4}))
+    DECISIONS = [("rejeter", _("Rejeter le recours")), ("accepter", _("Accepter et réaffecter le binôme"))]
+    decision = forms.ChoiceField(choices=DECISIONS, widget=forms.RadioSelect, label=_("Décision"))
+    nouveau_sujet = forms.ModelChoiceField(queryset=SujetPFE.objects.none(), required=False, label=_("Nouveau sujet"),
+                                           help_text=_("Seuls les sujets ayant encore une place sont proposés."))
+    reponse = forms.CharField(label=_("Réponse au binôme"), widget=forms.Textarea(attrs={"rows": 4}))
 
     def __init__(self, *args, sujets=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["nouveau_sujet"].queryset = sujets if sujets is not None else SujetPFE.objects.none()
         self.fields["nouveau_sujet"].label_from_instance = _libelle_sujet
-        self.fields["nouveau_sujet"].empty_label = "Choisir un sujet…"
+        self.fields["nouveau_sujet"].empty_label = _("Choisir un sujet…")
 
     def clean(self):
         donnees = super().clean()
         if donnees.get("decision") == "accepter" and not donnees.get("nouveau_sujet"):
-            self.add_error("nouveau_sujet", "Choisissez le nouveau sujet du binôme.")
+            self.add_error("nouveau_sujet", _("Choisissez le nouveau sujet du binôme."))
         return donnees
 
 
@@ -183,7 +187,7 @@ class QuotasForm(forms.Form):
         self.filieres = list(filieres)
         for filiere in self.filieres:
             self.fields[f"quota_{filiere.pk}"] = forms.IntegerField(
-                label=f"Quota {filiere.code}", required=False, min_value=1, max_value=500,
+                label=_("Quota %(filiere)s") % {"filiere": filiere.code}, required=False, min_value=1, max_value=500,
                 initial=quotas.get(filiere.pk), widget=forms.NumberInput(attrs={"placeholder": "—"}),
             )
 
@@ -198,15 +202,16 @@ class QuotasForm(forms.Form):
 
 
 class AvisForm(forms.Form):
-    decision = forms.ChoiceField(choices=DecisionAvis.choices, widget=forms.RadioSelect, label="Avis")
+    decision = forms.ChoiceField(choices=DecisionAvis.choices, widget=forms.RadioSelect, label=_("Avis"))
     remarques = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 4}),
-                                help_text="Obligatoires sauf avis favorable : elles sont transmises au binôme.")
+                                help_text=_("Obligatoires sauf avis favorable : elles sont transmises au binôme."))
 
 
 class FormationForm(forms.ModelForm):
     class Meta:
         model = FormationStartup
         fields = ["intitule", "date_debut", "date_fin", "lieu", "description"]
+        labels = {"lieu": _("Lieu"), "description": _("Description")}
         widgets = {"date_debut": DateHeureInput(), "date_fin": DateHeureInput(),
                    "description": forms.Textarea(attrs={"rows": 4})}
 
@@ -214,7 +219,7 @@ class FormationForm(forms.ModelForm):
 class ParticipantsForm(forms.Form):
     binomes = forms.ModelMultipleChoiceField(
         queryset=Binome.objects.none(), required=False, widget=forms.CheckboxSelectMultiple(attrs={"class": "checkbox"}),
-        label="Binômes inscrits"
+        label=_("Binômes inscrits")
     )
 
     def __init__(self, *args, binomes=None, **kwargs):
@@ -230,13 +235,14 @@ class CampagneForm(forms.ModelForm):
     class Meta:
         model = CampagneAffectation
         fields = ["annee_universitaire", "type", "date_ouverture", "date_cloture", "capacite_max_sujet"]
+        labels = {"type": _("Type")}
         widgets = {"date_ouverture": DateInput(), "date_cloture": DateInput()}
 
     def __init__(self, *args, peut_fixer_capacite=True, **kwargs):
         super().__init__(*args, **kwargs)
         if not peut_fixer_capacite:
             self.fields["capacite_max_sujet"].disabled = True
-            self.fields["capacite_max_sujet"].help_text = "Fixée par le vice-doyen chargé de la pédagogie."
+            self.fields["capacite_max_sujet"].help_text = _("Fixée par le vice-doyen chargé de la pédagogie.")
         if self.instance.pk:
             self.fields["type"].disabled = True  # les sujets et binômes en dépendent
         libeller_listes(self)

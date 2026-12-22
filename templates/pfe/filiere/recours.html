@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Recours{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Recours" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Recours</h1>
-    <p class="page-subtitle">Contestations des affectations publiées : rejetez-les ou réaffectez le binôme à un sujet ayant encore une place.</p>
+    <h1 class="page-title">{% trans "Recours" %}</h1>
+    <p class="page-subtitle">{% trans "Contestations des affectations publiées : rejetez-les ou réaffectez le binôme à un sujet ayant encore une place." %}</p>
   </div>
-  <a href="{% url 'pfe:affectation' %}" class="btn btn-secondary">{% icone "arrows-right-left" "h-4 w-4" %}Affectation</a>
+  <a href="{% url 'pfe:affectation' %}" class="btn btn-secondary">{% icone "arrows-right-left" "h-4 w-4" %}{% trans "Affectation" %}</a>
 </div>
 <div class="mb-4 flex gap-1 border-b border-slate-200" role="tablist">
-  <a href="?onglet=en_attente" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'en_attente' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">En attente <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_en_attente }}</span></a>
-  <a href="?onglet=traites" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet != 'en_attente' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Traités</a>
+  <a href="?onglet=en_attente" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'en_attente' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "En attente" %} <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_en_attente }}</span></a>
+  <a href="?onglet=traites" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet != 'en_attente' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Traités" %}</a>
 </div>
 {% if recours %}
   <ul class="space-y-3">
@@ -20,10 +20,10 @@
         <a href="{% url 'pfe:traiter_recours' r.pk %}" class="card group flex flex-wrap items-start gap-4 p-5 transition hover:shadow-md">
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">{% icone "hand-raised" %}</span>
           <div class="min-w-0 flex-1">
-            <p class="font-semibold text-slate-900 group-hover:text-brand-700">Binôme {{ r.binome.nom }}</p>
-            <p class="mt-0.5 text-sm text-slate-500">Conteste « {{ r.sujet_conteste.titre }} » · {{ r.sujet_conteste.enseignant.nom_complet }} · déposé le {{ r.date_depot|date:"d/m/Y" }}</p>
+            <p class="font-semibold text-slate-900 group-hover:text-brand-700">{% blocktrans with nom=r.binome.nom %}Binôme {{ nom }}{% endblocktrans %}</p>
+            <p class="mt-0.5 text-sm text-slate-500">{% blocktrans with titre=r.sujet_conteste.titre %}Conteste « {{ titre }} »{% endblocktrans %} · {{ r.sujet_conteste.enseignant.nom_complet }} · {% blocktrans with date_depot=r.date_depot|date:"d/m/Y" %}déposé le {{ date_depot }}{% endblocktrans %}</p>
             <p class="mt-2 line-clamp-2 text-sm text-slate-700">{{ r.motif }}</p>
-            {% if r.nouveau_sujet %}<p class="mt-2 text-sm text-emerald-700">Réaffecté à « {{ r.nouveau_sujet.titre }} »</p>{% endif %}
+            {% if r.nouveau_sujet %}<p class="mt-2 text-sm text-emerald-700">{% blocktrans with titre=r.nouveau_sujet.titre %}Réaffecté à « {{ titre }} »{% endblocktrans %}</p>{% endif %}
           </div>
           {% include "pfe/partials/badge_recours.html" with statut=r.statut libelle=r.get_statut_display %}
         </a>
@@ -31,6 +31,6 @@
     {% endfor %}
   </ul>
 {% else %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="hand-raised" titre="Aucun recours" texte="Aucun recours dans cette catégorie pour vos filières." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="hand-raised" titre=_("Aucun recours") texte=_("Aucun recours dans cette catégorie pour vos filières.") %}</div>
 {% endif %}
 {% endblock %}

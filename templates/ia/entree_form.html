@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}"><a href="{% url 'ia:administration' %}">{% trans "Assistant IA" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{{ titre }}</span></nav>
+  <h1 class="page-title mb-6">{{ titre }}</h1>
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">
+      <p class="mb-5 text-xs text-slate-500"><span class="text-red-500">*</span> {% trans "Champ obligatoire. Pour citer un paramètre de la plateforme, écrivez sa clé entre accolades : sa valeur du moment sera affichée. Exemple :" %} <code class="rounded bg-slate-100 px-1 py-0.5" dir="ltr">{nb_max_voeux}</code></p>
+      {% include "partials/form_fields.html" %}
+    </div>
+    <div class="card-footer">
+      <a href="{% url 'ia:administration' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer" %}</button>
+    </div>
+  </form>
+  {% if entree %}
+    <form method="post" action="{% url 'ia:supprimer_entree' entree.pk %}" class="mt-4 flex justify-end" data-confirmer="{% trans "Supprimer cette réponse ? L'assistant ne pourra plus s'en servir. Pour la retirer provisoirement, décochez plutôt « utilisée par l'assistant »." %}" data-confirmer-bouton="{% trans 'Supprimer' %}">{% csrf_token %}
+      <button class="btn btn-danger-soft btn-sm">{% icone "trash" "h-4 w-4" %}{% trans "Supprimer cette réponse" %}</button></form>
+  {% endif %}
+</div>
+{% endblock %}

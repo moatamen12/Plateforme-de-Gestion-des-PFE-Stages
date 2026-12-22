@@ -15,6 +15,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import ContactEntreprise, Enseignant, Etudiant
@@ -292,7 +293,7 @@ def demande(request, pk):
     pour_entreprise = gestion or entreprise
     contexte = {
         "d": d, "roles": roles, "etapes": services.etapes(d), "convention": convention, "attestation": attestation,
-        "rapport": rapport, "evaluation": d.get_evaluation(), "dossier": dossier,
+        "rapport": rapport, "peut_lire_rapport": roles != {"comptabilite"}, "evaluation": d.get_evaluation(), "dossier": dossier,
         "pieces": d.pieces.select_related("document", "controlee_par"), "saisie_papier": gestion and not entreprise,
         "signatures_convention": convention.document.signatures.select_related("signataire") if convention else [],
         "signatures_attestation": (attestation.document.signatures.select_related("signataire")
@@ -359,8 +360,8 @@ def decider(request, pk):
     if form.is_valid():
         accepter = form.cleaned_data["decision"] == "accepter"
         executer(request, lambda: services.decider_demande(d, request.user, accepter, form.cleaned_data["motif"]),
-                 "Stage accepté : l'étudiant et le responsable des stages sont notifiés." if accepter
-                 else "Demande refusée : l'étudiant est notifié.")
+                 _("Stage accepté : l'étudiant et le responsable des stages sont notifiés.") if accepter
+                 else _("Demande refusée : l'étudiant est notifié."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d)
@@ -376,7 +377,7 @@ def etablir_convention(request, pk):
             fichier = form.cleaned_data.get("document_entreprise")
             document = enregistrer_document(fichier, request.user) if fichier else None
             services.etablir_convention(d, request.user, form.cleaned_data["encadrant"], document)
-        executer(request, action, "Convention établie et transmise au vice-doyen pour signature.")
+        executer(request, action, _("Convention établie et transmise au vice-doyen pour signature."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d, "convention")
@@ -393,7 +394,7 @@ def signer_convention_entreprise(request, pk):
             fichier = form.cleaned_data.get("scan")
             document = enregistrer_document(fichier, request.user) if fichier else None
             services.signer_convention_entreprise(convention, request.user, document)
-        executer(request, action, "Convention signée : le stage peut commencer.")
+        executer(request, action, _("Convention signée : le stage peut commencer."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d, "convention")
@@ -407,7 +408,7 @@ def resilier_convention(request, pk):
     form = MotifForm(request.POST)
     if form.is_valid():
         executer(request, lambda: services.resilier_convention(convention, request.user, form.cleaned_data["motif"]),
-                 "Convention résiliée.")
+                 _("Convention résiliée."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d, "convention")
@@ -421,7 +422,7 @@ def evaluer(request, pk):
     if form.is_valid():
         executer(request, lambda: services.evaluer_stagiaire(d, request.user, form.cleaned_data["note"],
                                                              form.cleaned_data["appreciation"]),
-                 "Évaluation enregistrée.")
+                 _("Évaluation enregistrée."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d, "evaluation")
@@ -439,7 +440,7 @@ def statuer_rapport(request, pk):
         valider = form.cleaned_data["decision"] == "valider"
         executer(request, lambda: services.statuer_rapport(rapport, request.user.profil, valider,
                                                            form.cleaned_data["remarque"]),
-                 "Rapport validé." if valider else "Corrections demandées à l'étudiant.")
+                 _("Rapport validé.") if valider else _("Corrections demandées à l'étudiant."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d, "rapport")
@@ -461,7 +462,7 @@ def etablir_attestation(request, pk):
         document = enregistrer_document(fichier, request.user) if fichier else None
         services.etablir_attestation(d, request.user, document)
 
-    executer(request, action, "Attestation établie.")
+    executer(request, action, _("Attestation établie."))
     return _retour(d, "attestation")
 
 
@@ -476,7 +477,7 @@ def signer_attestation_entreprise(request, pk):
             fichier = form.cleaned_data.get("scan")
             document = enregistrer_document(fichier, request.user) if fichier else None
             services.signer_attestation_entreprise(attestation, request.user, document)
-        executer(request, action, "Attestation signée : transmise au vice-doyen.")
+        executer(request, action, _("Attestation signée : transmise au vice-doyen."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(d, "attestation")
@@ -490,7 +491,7 @@ def controler_piece(request, pk):
     if form.is_valid():
         valide = form.cleaned_data["decision"] == "accepter"
         executer(request, lambda: services.controler_piece(p, request.user, valide, form.cleaned_data["remarque"]),
-                 "Pièce acceptée." if valide else "Pièce refusée : l'étudiant est notifié.")
+                 _("Pièce acceptée.") if valide else _("Pièce refusée : l'étudiant est notifié."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(p.demande, "indemnisation")
@@ -505,7 +506,7 @@ def _dossier(request, pk):
 def transmettre_indemnisation(request, pk):
     dossier = _dossier(request, pk)
     executer(request, lambda: services.transmettre_indemnisation(dossier, request.user),
-             "Dossier transmis à la comptabilité.")
+             _("Dossier transmis à la comptabilité."))
     return _retour(dossier.demande, "indemnisation")
 
 
@@ -516,7 +517,7 @@ def valider_indemnisation(request, pk):
     form = MontantForm(request.POST)
     if form.is_valid():
         executer(request, lambda: services.valider_indemnisation(dossier, request.user, form.cleaned_data["montant"]),
-                 "Dossier validé pour paiement.")
+                 _("Dossier validé pour paiement."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(dossier.demande, "indemnisation")
@@ -529,7 +530,7 @@ def payer_indemnisation(request, pk):
     form = PaiementForm(request.POST)
     if form.is_valid():
         executer(request, lambda: services.payer_indemnisation(dossier, request.user, form.cleaned_data["reference"]),
-                 "Paiement enregistré.")
+                 _("Paiement enregistré."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(dossier.demande, "indemnisation")
@@ -542,7 +543,7 @@ def rejeter_indemnisation(request, pk):
     form = MotifForm(request.POST)
     if form.is_valid():
         executer(request, lambda: services.rejeter_indemnisation(dossier, request.user, form.cleaned_data["motif"]),
-                 "Dossier renvoyé à l'étudiant pour complément.")
+                 _("Dossier renvoyé à l'étudiant pour complément."))
     else:
         _erreurs_formulaire(request, form)
     return _retour(dossier.demande, "indemnisation")
@@ -553,10 +554,10 @@ def rejeter_indemnisation(request, pk):
 # ============================================================================
 
 FILTRES_DEMANDES = [
-    ("a_traiter", "À traiter", None),
-    ("en_cours", "En cours", None),
-    ("terminees", "Clôturées", [StatutDemande.TERMINEE]),
-    ("toutes", "Toutes", None),
+    ("a_traiter", gettext_noop("À traiter"), None),
+    ("en_cours", gettext_noop("En cours"), None),
+    ("terminees", gettext_noop("Clôturées"), [StatutDemande.TERMINEE]),
+    ("toutes", gettext_noop("Toutes"), None),
 ]
 
 
@@ -594,9 +595,9 @@ def _page_demandes(request, qs, titre, sous_titre, filtres=True, defaut="a_trait
 
 @permission_requise("stage.gerer")
 def demandes(request):
-    return _page_demandes(request, DemandeStage.objects.all(), "Demandes de stage",
-                          "Conventions à établir, décisions à saisir pour les entreprises sans compte, "
-                          "attestations et dossiers d'indemnisation.")
+    return _page_demandes(request, DemandeStage.objects.all(), _("Demandes de stage"),
+                          _("Conventions à établir, décisions à saisir pour les entreprises sans compte, "
+                             "attestations et dossiers d'indemnisation."))
 
 
 def _contact(request):
@@ -610,7 +611,7 @@ def _contact(request):
 def demandes_recues(request):
     contact = _contact(request)
     qs = DemandeStage.objects.filter(entreprise=contact.entreprise).exclude(statut=StatutDemande.ANNULEE)
-    return _page_demandes(request, qs, "Demandes reçues", f"Candidatures de stage adressées à {contact.entreprise}.",
+    return _page_demandes(request, qs, _("Demandes reçues"), _("Candidatures de stage adressées à %(entreprise)s.") % {"entreprise": contact.entreprise},
                           filtres=False)
 
 
@@ -619,16 +620,15 @@ def stagiaires(request):
     contact = _contact(request)
     qs = DemandeStage.objects.filter(entreprise=contact.entreprise, convention__isnull=False).exclude(
         statut=StatutDemande.ANNULEE)
-    return _page_demandes(request, qs, "Stagiaires", "Stagiaires dont la convention est établie : signatures, "
-                                                    "évaluation et attestation.", filtres=False)
+    return _page_demandes(request, qs, _("Stagiaires"), _("Stagiaires dont la convention est établie : signatures, évaluation et attestation."), filtres=False)
 
 
 @login_required
 @profil_requis(Enseignant)
 def stagiaires_encadres(request):
     qs = DemandeStage.objects.filter(encadrant=request.profil).exclude(statut=StatutDemande.ANNULEE)
-    return _page_demandes(request, qs, "Stagiaires encadrés",
-                          "Stages dont vous êtes l'encadrant académique : suivi et validation du rapport.",
+    return _page_demandes(request, qs, _("Stagiaires encadrés"),
+                          _("Stages dont vous êtes l'encadrant académique : suivi et validation du rapport."),
                           filtres=False)
 
 
@@ -706,9 +706,9 @@ def a_signer(request):
                 ok = False
             signees += ok
         if signees:
-            messages.success(request, f"{signees} document(s) signé(s).")
+            messages.success(request, _("%(signees)s document(s) signé(s).") % {"signees": signees})
         elif not messages.get_messages(request):
-            messages.warning(request, "Sélectionnez au moins un document.")
+            messages.warning(request, _("Sélectionnez au moins un document."))
         return redirect("stages:a_signer")
     relations = "demande__etudiant__filiere", "demande__entreprise"
     return render(request, "stages/signatures.html", {
@@ -750,7 +750,7 @@ def editer_offre(request, pk=None):
         except ValidationError as e:
             form.add_error(None, e)
         else:
-            messages.success(request, "Offre publiée." if offre.publiee else "Offre enregistrée (brouillon).")
+            messages.success(request, _("Offre publiée.") if offre.publiee else _("Offre enregistrée (brouillon)."))
             return redirect("stages:mes_offres")
     return render(request, "stages/entreprise/offre_form.html", {"form": form, "offre": offre})
 
@@ -761,9 +761,9 @@ def basculer_offre(request, pk, action):
     contact = _contact(request)
     offre = get_object_or_404(OffreStage, pk=pk, entreprise=contact.entreprise)
     if action == "publier":
-        executer(request, lambda: services.publier_offre(offre, request.user), "Offre publiée.")
+        executer(request, lambda: services.publier_offre(offre, request.user), _("Offre publiée."))
     elif action == "cloturer":
-        executer(request, lambda: services.cloturer_offre(offre, request.user), "Offre clôturée.")
+        executer(request, lambda: services.cloturer_offre(offre, request.user), _("Offre clôturée."))
     return redirect("stages:mes_offres")
 
 
@@ -794,6 +794,6 @@ def editer_entreprise(request, pk=None):
         entreprise = form.save()
         journaliser(request.user, "ENTREPRISE_CREEE" if creation else "ENTREPRISE_MODIFIEE",
                     f"Entreprise#{entreprise.pk}", entreprise.raison_sociale)
-        messages.success(request, "Entreprise enregistrée.")
+        messages.success(request, _("Entreprise enregistrée."))
         return redirect("stages:entreprises")
     return render(request, "stages/gestion/entreprise_form.html", {"form": form, "entreprise": entreprise})

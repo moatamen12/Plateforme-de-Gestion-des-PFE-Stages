@@ -66,7 +66,7 @@ class Departement(models.Model):
 
     class Meta:
         ordering = ["code"]
-        verbose_name = "département"
+        verbose_name = _("département")
 
     def __str__(self):
         return f"{self.code} — {self.nom}"
@@ -75,14 +75,14 @@ class Departement(models.Model):
 class Filiere(models.Model):
     code = models.CharField(max_length=20, unique=True)
     nom = models.CharField(max_length=150)
-    niveau = models.CharField(max_length=20, help_text="L3, M1, M2…")
+    niveau = models.CharField(max_length=20, help_text=_("L3, M1, M2…"))
     departement = models.ForeignKey(
-        Departement, on_delete=models.PROTECT, related_name="filieres", verbose_name="département"
+        Departement, on_delete=models.PROTECT, related_name="filieres", verbose_name=_("département")
     )
 
     class Meta:
         ordering = ["departement__code", "code"]
-        verbose_name = "filière"
+        verbose_name = _("filière")
 
     def __str__(self):
         return f"{self.code} ({self.niveau})"
@@ -117,18 +117,18 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
     TYPE = None  # redéfini par chaque sous-classe
 
     matricule = models.CharField(max_length=30, unique=True, null=True, blank=True)
-    nom_complet = models.CharField("nom complet", max_length=150)
+    nom_complet = models.CharField(_("nom complet"), max_length=150)
     email = models.EmailField(unique=True)
-    is_active = models.BooleanField("actif", default=True)
+    is_active = models.BooleanField(_("actif"), default=True)
     is_staff = models.BooleanField(
-        "accès à l'admin Django", default=False,
-        help_text="Accès au back-office technique /admin/.",
+        _("accès à l'admin Django"), default=False,
+        help_text=_("Accès au back-office technique /admin/."),
     )
     type_utilisateur = models.CharField(
-        "type", max_length=30, choices=TypeUtilisateur.choices, blank=True,
-        help_text="Vide pour un compte purement technique (superutilisateur).",
+        _("type"), max_length=30, choices=TypeUtilisateur.choices, blank=True,
+        help_text=_("Vide pour un compte purement technique (superutilisateur)."),
     )
-    date_creation = models.DateTimeField("créé le", default=timezone.now)
+    date_creation = models.DateTimeField(_("créé le"), default=timezone.now)
 
     objects = UtilisateurManager()
 
@@ -138,7 +138,7 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         ordering = ["nom_complet"]
-        verbose_name = "utilisateur"
+        verbose_name = _("utilisateur")
 
     def __str__(self):
         return f"{self.nom_complet} <{self.email}>"
@@ -201,26 +201,26 @@ class Etudiant(Utilisateur):
     )
     rang = models.PositiveIntegerField(null=True, blank=True)
     filiere = models.ForeignKey(
-        Filiere, on_delete=models.PROTECT, related_name="etudiants", verbose_name="filière"
+        Filiere, on_delete=models.PROTECT, related_name="etudiants", verbose_name=_("filière")
     )
 
     class Meta:
-        verbose_name = "étudiant"
+        verbose_name = _("étudiant")
 
 
 class Enseignant(Utilisateur):
     TYPE = TypeUtilisateur.ENSEIGNANT
 
-    grade = models.CharField(max_length=50, blank=True, help_text="MAA, MCB, MCA, Professeur…")
+    grade = models.CharField(max_length=50, blank=True, help_text=_("MAA, MCB, MCA, Professeur…"))
     charge_max = models.PositiveIntegerField(
-        "charge maximale", default=4, help_text="Nombre maximal de projets encadrés en parallèle."
+        _("charge maximale"), default=4, help_text=_("Nombre maximal de projets encadrés en parallèle.")
     )
     departement = models.ForeignKey(
-        Departement, on_delete=models.PROTECT, related_name="enseignants", verbose_name="département"
+        Departement, on_delete=models.PROTECT, related_name="enseignants", verbose_name=_("département")
     )
 
     class Meta:
-        verbose_name = "enseignant"
+        verbose_name = _("enseignant")
 
 
 class AgentAdministratif(Utilisateur):
@@ -230,7 +230,7 @@ class AgentAdministratif(Utilisateur):
     fonction = models.CharField(max_length=100, blank=True)
 
     class Meta:
-        verbose_name = "agent administratif"
+        verbose_name = _("agent administratif")
 
 
 class ContactEntreprise(Utilisateur):
@@ -242,7 +242,7 @@ class ContactEntreprise(Utilisateur):
     )
 
     class Meta:
-        verbose_name = "contact entreprise"
+        verbose_name = _("contact entreprise")
 
 
 class RepresentantIncubateur(Utilisateur):
@@ -251,7 +251,7 @@ class RepresentantIncubateur(Utilisateur):
     organisme = models.CharField(max_length=150, blank=True)
 
     class Meta:
-        verbose_name = "représentant incubateur"
+        verbose_name = _("représentant incubateur")
 
 
 # --- RBAC -------------------------------------------------------------------
@@ -265,7 +265,7 @@ class Permission(models.Model):
 
     class Meta:
         ordering = ["code"]
-        verbose_name = "permission"
+        verbose_name = _("permission")
 
     def __str__(self):
         return self.code
@@ -273,12 +273,12 @@ class Permission(models.Model):
 
 class Role(models.Model):
     code = models.CharField(max_length=30, choices=TypeRole.choices, unique=True)
-    libelle = models.CharField("libellé", max_length=100)
+    libelle = models.CharField(_("libellé"), max_length=100)
     permissions = models.ManyToManyField(Permission, blank=True, related_name="roles")
 
     class Meta:
         ordering = ["libelle"]
-        verbose_name = "rôle"
+        verbose_name = _("rôle")
 
     def __str__(self):
         return self.libelle
@@ -299,23 +299,23 @@ class AttributionRole(models.Model):
     """
 
     utilisateur = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name="attributions")
-    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="attributions", verbose_name="rôle")
-    portee = models.CharField("portée", max_length=20, choices=PorteeRole.choices)
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="attributions", verbose_name=_("rôle"))
+    portee = models.CharField(_("portée"), max_length=20, choices=PorteeRole.choices)
     departement = models.ForeignKey(
-        Departement, on_delete=models.CASCADE, null=True, blank=True, verbose_name="département"
+        Departement, on_delete=models.CASCADE, null=True, blank=True, verbose_name=_("département")
     )
     filiere = models.ForeignKey(
-        Filiere, on_delete=models.CASCADE, null=True, blank=True, verbose_name="filière"
+        Filiere, on_delete=models.CASCADE, null=True, blank=True, verbose_name=_("filière")
     )
-    date_debut = models.DateField("début", default=timezone.localdate)
-    date_fin = models.DateField("fin", null=True, blank=True)
+    date_debut = models.DateField(_("début"), default=timezone.localdate)
+    date_fin = models.DateField(_("fin"), null=True, blank=True)
 
     objects = AttributionRoleQuerySet.as_manager()
 
     class Meta:
         ordering = ["-date_debut"]
-        verbose_name = "attribution de rôle"
-        verbose_name_plural = "attributions de rôle"
+        verbose_name = _("attribution de rôle")
+        verbose_name_plural = _("attributions de rôle")
         constraints = [
             models.CheckConstraint(
                 name="ck_ar_portee",
@@ -346,19 +346,19 @@ class AttributionRole(models.Model):
         erreurs = {}
         if self.portee == PorteeRole.FACULTE:
             if self.departement_id or self.filiere_id:
-                erreurs["portee"] = "Une portée Faculté ne cible ni département ni filière."
+                erreurs["portee"] = _("Une portée Faculté ne cible ni département ni filière.")
         elif self.portee == PorteeRole.DEPARTEMENT:
             if not self.departement_id:
-                erreurs["departement"] = "Choisissez le département."
+                erreurs["departement"] = _("Choisissez le département.")
             if self.filiere_id:
-                erreurs["filiere"] = "Laissez la filière vide pour une portée Département."
+                erreurs["filiere"] = _("Laissez la filière vide pour une portée Département.")
         elif self.portee == PorteeRole.FILIERE:
             if not self.filiere_id:
-                erreurs["filiere"] = "Choisissez la filière."
+                erreurs["filiere"] = _("Choisissez la filière.")
             if self.departement_id:
-                erreurs["departement"] = "Laissez le département vide pour une portée Filière."
+                erreurs["departement"] = _("Laissez le département vide pour une portée Filière.")
         if self.date_fin and self.date_debut and self.date_fin < self.date_debut:
-            erreurs["date_fin"] = "La date de fin précède la date de début."
+            erreurs["date_fin"] = _("La date de fin précède la date de début.")
         if erreurs:
             raise ValidationError(erreurs)
 

@@ -1,0 +1,3 @@
+{% load i18n %}{# Risque de retard dans un tableau : include avec r=ResultatIA #}
+<span class="badge {% if r.niveau == 'eleve' %}badge-danger{% elif r.niveau == 'moyen' %}badge-warning{% else %}badge-success{% endif %}" title="{{ r.explication }}">
+  {% if r.niveau == "eleve" %}{% trans "Élevé" %}{% elif r.niveau == "moyen" %}{% trans "Moyen" %}{% else %}{% trans "Faible" %}{% endif %} · {{ r.pourcentage }} %</span>

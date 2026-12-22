@@ -1,33 +1,33 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Publication des notes{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Publication des notes" %}{% endblock %}
 {% block content %}
-<div class="page-header"><div><h1 class="page-title">Publication des notes</h1>
-  <p class="page-subtitle">Les étudiants ne voient leur note qu'après votre publication, session par session.</p></div></div>
+<div class="page-header"><div><h1 class="page-title">{% trans "Publication des notes" %}</h1>
+  <p class="page-subtitle">{% trans "Les étudiants ne voient leur note qu'après votre publication, session par session." %}</p></div></div>
 {% for g in groupes %}
   <section class="card mb-6 overflow-hidden">
     <div class="card-header">
-      <div><h2 class="card-title">{{ g.session }}</h2><p class="card-subtitle">{{ g.resultats|length }} résultat{{ g.resultats|length|pluralize }}{% if g.nb_a_publier %} · {{ g.nb_a_publier }} à publier{% endif %}</p></div>
+      <div><h2 class="card-title">{{ g.session }}</h2><p class="card-subtitle">{% blocktrans count n=g.resultats|length %}{{ n }} résultat{% plural %}{{ n }} résultats{% endblocktrans %}{% if g.nb_a_publier %} · {% blocktrans with nb_a_publier=g.nb_a_publier %}{{ nb_a_publier }} à publier{% endblocktrans %}{% endif %}</p></div>
       {% if g.nb_a_publier %}
-        <form method="post" action="{% url 'soutenances:publier_resultats' g.session.pk %}" data-confirmer="Publier {{ g.nb_a_publier }} résultat{{ g.nb_a_publier|pluralize }} de « {{ g.session }} » ? Les étudiants seront notifiés de leur note." data-confirmer-bouton="Publier">{% csrf_token %}
-          <button class="btn btn-primary btn-sm">{% icone "megaphone" "h-4 w-4" %}Publier</button></form>
-      {% else %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}Tout est publié</span>{% endif %}
+        <form method="post" action="{% url 'soutenances:publier_resultats' g.session.pk %}" data-confirmer="{% blocktrans count n=g.nb_a_publier with session=g.session %}Publier {{ n }} résultat de « {{ session }} » ? Les étudiants seront notifiés de leur note.{% plural %}Publier {{ n }} résultats de « {{ session }} » ? Les étudiants seront notifiés de leur note.{% endblocktrans %}" data-confirmer-bouton="{% trans 'Publier' %}">{% csrf_token %}
+          <button class="btn btn-primary btn-sm">{% icone "megaphone" "h-4 w-4" %}{% trans "Publier" %}</button></form>
+      {% else %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Tout est publié" %}</span>{% endif %}
     </div>
     <div class="relative overflow-x-auto"><table class="table">
-      <thead><tr><th>Étudiant</th><th>Projet</th><th>Note</th><th>Mention</th><th>Procès-verbal</th><th>État</th></tr></thead>
+      <thead><tr><th>{% trans "Étudiant" %}</th><th>{% trans "Projet" %}</th><th>{% trans "Note" %}</th><th>{% trans "Mention" %}</th><th>{% trans "Procès-verbal" %}</th><th>{% trans "État" %}</th></tr></thead>
       <tbody>
         {% for r in g.resultats %}
           <tr>
             <td class="font-medium text-slate-900">{{ r.etudiant.nom_complet }}<br><span class="text-xs font-normal text-slate-500">{{ r.etudiant.matricule }}</span></td>
             <td><a href="{% url 'soutenances:soutenance' r.soutenance_id %}" class="link line-clamp-2 max-w-xs">{{ r.soutenance.dossier.titre }}</a></td>
-            <td class="font-semibold tabular-nums text-slate-900">{{ r.note_finale }}</td><td>{{ r.mention }}</td>
+            <td class="font-semibold tabular-nums text-slate-900">{{ r.note_finale }}</td><td>{{ r.mention|traduire }}</td>
             <td><a href="{% url 'soutenances:telecharger_pv' r.soutenance_id %}" class="link inline-flex items-center gap-1 whitespace-nowrap">{% icone "arrow-down-tray" "h-4 w-4" %}{{ r.soutenance.proces_verbal.reference }}</a></td>
-            <td class="whitespace-nowrap">{% if r.publie %}<span class="badge badge-success">Publié le {{ r.date_publication|date:"d/m/Y" }}</span>{% else %}<span class="badge badge-warning">À publier</span>{% endif %}</td>
+            <td class="whitespace-nowrap">{% if r.publie %}<span class="badge badge-success">{% blocktrans with date_publication=r.date_publication|date:"d/m/Y" %}Publié le {{ date_publication }}{% endblocktrans %}</span>{% else %}<span class="badge badge-warning">{% trans "À publier" %}</span>{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody></table></div>
   </section>
 {% empty %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="clipboard-document-check" titre="Aucun résultat" texte="Les résultats arrivent ici dès qu'un président de jury signe son procès-verbal." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="clipboard-document-check" titre=_("Aucun résultat") texte=_("Les résultats arrivent ici dès qu'un président de jury signe son procès-verbal.") %}</div>
 {% endfor %}
 {% endblock %}

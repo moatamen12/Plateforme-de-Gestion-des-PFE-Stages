@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}{% if entreprise.pk %}{{ entreprise }}{% else %}Nouvelle entreprise{% endif %}{% endblock %}
+{% load i18n ui %}
+{% block title %}{% if entreprise.pk %}{{ entreprise }}{% else %}{% trans "Nouvelle entreprise" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'stages:entreprises' %}">Entreprises</a>
-    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{% if entreprise.pk %}{{ entreprise }}{% else %}Nouvelle{% endif %}</span></nav>
-  <h1 class="page-title mb-6">{% if entreprise.pk %}Modifier {{ entreprise }}{% else %}Nouvelle entreprise{% endif %}</h1>
+  <nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}"><a href="{% url 'stages:entreprises' %}">{% trans "Entreprises" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{% if entreprise.pk %}{{ entreprise }}{% else %}{% trans "Nouvelle" %}{% endif %}</span></nav>
+  <h1 class="page-title mb-6">{% if entreprise.pk %}{% blocktrans %}Modifier {{ entreprise }}{% endblocktrans %}{% else %}{% trans "Nouvelle entreprise" %}{% endif %}</h1>
   <form method="post" class="card" novalidate>{% csrf_token %}
     <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
-    <div class="card-footer"><a href="{% url 'stages:entreprises' %}" class="btn btn-secondary">Annuler</a><button class="btn btn-primary">Enregistrer</button></div>
+    <div class="card-footer"><a href="{% url 'stages:entreprises' %}" class="btn btn-secondary">{% trans "Annuler" %}</a><button class="btn btn-primary">{% trans "Enregistrer" %}</button></div>
   </form>
-  <p class="mt-4 flex items-start gap-2 text-xs text-slate-500">{% icone "information-circle" "h-4 w-4 shrink-0" %}Les comptes des contacts de l'entreprise se créent dans Administration › Utilisateurs (type « Contact entreprise »).</p>
+  <p class="mt-4 flex items-start gap-2 text-xs text-slate-500">{% icone "information-circle" "h-4 w-4 shrink-0" %}{% trans "Les comptes des contacts de l'entreprise se créent dans Administration › Utilisateurs (type « Contact entreprise »)." %}</p>
 </div>
 {% endblock %}

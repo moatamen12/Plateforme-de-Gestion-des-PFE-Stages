@@ -18,6 +18,7 @@ from io import BytesIO
 from django.core.files.base import ContentFile
 from django.template.loader import get_template
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .models import Document, ParametrePlateforme
 
@@ -66,7 +67,7 @@ class GenerateurDocument:
         tampon = BytesIO()
         resultat = pisa.CreatePDF(html, dest=tampon, encoding="utf-8")
         if resultat.err:
-            raise ErreurGeneration("Le PDF n'a pas pu être produit.")
+            raise ErreurGeneration(_("Le PDF n'a pas pu être produit."))
         return tampon.getvalue()
 
     def nom_fichier(self, source):

@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Rôles & permissions{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Rôles & permissions" %}{% endblock %}
 {% block content %}
 <form method="post">{% csrf_token %}
   <div class="page-header">
     <div>
-      <h1 class="page-title">Rôles & permissions</h1>
-      <p class="page-subtitle">Cochez les permissions accordées par chaque rôle. Les changements s'appliquent à tous les titulaires du rôle.</p>
+      <h1 class="page-title">{% trans "Rôles & permissions" %}</h1>
+      <p class="page-subtitle">{% trans "Cochez les permissions accordées par chaque rôle. Les changements s'appliquent à tous les titulaires du rôle." %}</p>
     </div>
-    <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer</button>
+    <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer" %}</button>
   </div>
 
   <div class="mb-4 flex gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900 ring-1 ring-brand-100">
     {% icone "information-circle" "h-5 w-5 shrink-0 text-brand-600" %}
-    <p>Les cases <span class="inline-flex items-center gap-1 font-medium">{% icone "lock-closed" "h-3.5 w-3.5" %}verrouillées</span> restent accordées à l'Administrateur pour qu'il ne perde jamais l'accès à la console.</p>
+    <p><span class="me-1 inline-flex align-middle">{% icone "lock-closed" "h-3.5 w-3.5" %}</span>{% trans "Les cases verrouillées restent accordées à l'Administrateur pour qu'il ne perde jamais l'accès à la console." %}</p>
   </div>
 
   <div class="card overflow-hidden">
@@ -21,8 +21,8 @@
       <table class="table">
         <thead>
           <tr>
-            <th scope="col" class="sticky start-0 z-10 min-w-64 bg-slate-50">Permission</th>
-            {% for r in roles %}<th scope="col" class="min-w-24 !text-center !normal-case !tracking-normal"><span class="block text-xs leading-tight font-semibold text-slate-600">{{ r.libelle }}</span></th>{% endfor %}
+            <th scope="col" class="sticky start-0 z-10 min-w-64 bg-slate-50">{% trans "Permission" %}</th>
+            {% for r in roles %}<th scope="col" class="min-w-24 !text-center !normal-case !tracking-normal"><span class="block text-xs leading-tight font-semibold text-slate-600">{% trans r.libelle %}</span></th>{% endfor %}
           </tr>
         </thead>
         <tbody>
@@ -30,15 +30,15 @@
             <tr>
               <th scope="row" class="sticky start-0 z-10 bg-white px-4 py-3 text-start font-normal">
                 <span class="block font-mono text-xs font-semibold text-slate-800">{{ p.code }}</span>
-                <span class="block text-xs text-slate-500">{{ p.description }}</span>
+                <span class="block text-xs text-slate-500">{% trans p.description %}</span>
               </th>
               {% for r, coche, verrou in cases %}
                 <td class="text-center">
                   {% if verrou %}
-                    <span class="inline-flex text-slate-400" title="Verrouillé pour l'Administrateur">{% icone "lock-closed" "h-4 w-4" %}</span>
+                    <span class="inline-flex text-slate-400" title="{% trans "Verrouillé pour l'Administrateur" %}">{% icone "lock-closed" "h-4 w-4" %}</span>
                   {% else %}
                     <input type="checkbox" name="role_{{ r.pk }}" value="{{ p.pk }}" {% if coche %}checked{% endif %} class="checkbox h-[18px] w-[18px] cursor-pointer"
-                           aria-label="{{ p.code }} pour {{ r.libelle }}">
+                           aria-label="{% blocktrans with code=p.code libelle=r.libelle|traduire %}{{ code }} pour {{ libelle }}{% endblocktrans %}">
                   {% endif %}
                 </td>
               {% endfor %}
@@ -47,7 +47,7 @@
         </tbody>
       </table>
     </div>
-    <div class="card-footer"><button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer</button></div>
+    <div class="card-footer"><button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer" %}</button></div>
   </div>
 </form>
 {% endblock %}

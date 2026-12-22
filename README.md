@@ -28,7 +28,7 @@ npm run build:css                 # ou : npm run watch:css pendant le développe
 
 # 5. Tables + rôles/permissions + données de démo
 python manage.py migrate
-python manage.py seed_demo        # facultatif : un compte par rôle
+python manage.py seed_demo        # facultatif : un compte par rôle et des données pour chaque cas d'utilisation
 
 # 6. Lancer
 python manage.py runserver        # http://127.0.0.1:8000
@@ -48,7 +48,46 @@ python manage.py runserver        # http://127.0.0.1:8000
 | etudiant14@ · etudiant15@pfe.local | Startup, soutenance planifiée le jour du `seed_demo` |
 | etudiant16@ · etudiant17@pfe.local | Startup, soutenance à planifier |
 | etudiant18@ · etudiant19@pfe.local | M2-RSD, soutenance délibérée, note à publier |
-| stages@ · biblio@ · compta@ · scolarite@ · incubateur@ · entreprise@pfe.local | Services, incubateur, SONATRACH |
+| enseignant3@ · enseignant4@ · enseignant5@pfe.local | Enseignants (projets suivis, jurys, candidatures reçues) |
+| resp.rsd@ · chef.pc@ · resp.phy@pfe.local | Responsable M2-RSD · chef du département PC · responsable M2-PHY |
+| etudiant20@ … etudiant29@ · etudiant48@ · etudiant49@pfe.local | Startup, à chaque étape (invitation, avis, projet, soutenance) |
+| etudiant30@ … etudiant34@ · etudiant37@ … etudiant47@pfe.local | M2-RSD : affectation publiée, recours, soutenances |
+| etudiant35@ · etudiant36@pfe.local | M2-PHY, vœux classés |
+| etudiant11@ … etudiant13@ · stagiaire1@ … stagiaire13@pfe.local | Stagiaires, un par étape |
+| ancien1@ … ancien14@pfe.local | Promotion 2025-2026 : résultats publiés, mémoires archivés |
+| stages@ · biblio@ · compta@ · scolarite@ · incubateur@pfe.local | Services et incubateur |
+| entreprise@ · numidia@ · dahra@pfe.local | SONATRACH · Numidia Soft · Dahra Télécom |
+
+`seed_demo` est relançable : rien n'est supprimé, et un scénario déjà en place n'est pas rejoué. Aucun email n'est envoyé.
+Les noms, entreprises et notes sont fictifs.
+
+**Un exemple prêt pour chaque cas d'utilisation**
+
+| Cas d'utilisation | Compte | Où regarder |
+|---|---|---|
+| Former un binôme, répondre à une invitation | etudiant28 (invité), etudiant29 (seul) | *Mon binôme* |
+| Classer ses vœux | etudiant4 (forme d'abord son binôme), etudiant5 (déjà classés) | *Mon binôme* ; *Mes vœux* |
+| Déposer un recours, le traiter | etudiant32, puis resp.rsd | *Mes vœux* ; *Recours* |
+| Binôme resté sans sujet, affectation manuelle | etudiant34, resp.rsd | *Affectation* |
+| Proposer un sujet, le corriger après refus | enseignant4 | *Mes sujets* |
+| Valider ou refuser un sujet, sujets similaires | resp.isi, chef.pc | *Validation des sujets* |
+| Proposer une idée Startup, suivre les décisions | etudiant25 | *Mes candidatures* |
+| Candidature à modifier | etudiant24 | *Mes candidatures* |
+| Accepter ou refuser une candidature | enseignant5, enseignant1 | *Candidatures reçues* |
+| Donner un avis sur un BP/BMC, organiser une formation | incubateur | *Idées Startup* ; *Formations* |
+| Suivre un projet : livrables, journal, rencontres, discussion | etudiant20, enseignant3 | *Mon projet* ; *Projets encadrés* |
+| Projet en retard | etudiant22, enseignant4 | *Mon projet* ; *Projets encadrés* |
+| Demander un stage | etudiant11, stagiaire1 à stagiaire3 | *Offres de stage* ; *Mes stages* |
+| Publier une offre, répondre, signer | dahra, numidia, entreprise | *Mes offres* ; *Demandes reçues* |
+| Établir conventions et attestations | stages, puis vicedoyen et doyen | *Demandes de stage* ; *Documents à signer* ; *Attestations à signer* |
+| Rapport de stage à déposer, à corriger | stagiaire7, stagiaire8 | *Mes stages* |
+| Indemnisation : vérifier, valider, payer | stages, compta | *Indemnisations* |
+| Planifier, constituer un jury, l'approuver | resp.isi, puis chef.mi | *Planning des soutenances* ; *Jurys à approuver* |
+| Noter, délibérer | enseignant3, resp.rsd | *Soutenances* |
+| Note BP/BMC d'un projet Startup | incubateur | *Soutenances Startup* |
+| Publier les notes | chef.mi | *Publication des notes* |
+| Archiver un mémoire, chercher dans la bibliothèque | biblio, puis tout compte | *Rapports à archiver* ; *Bibliothèque des PFE* |
+| Comptes, rôles, import CSV, paramètres, journal d'audit | admin, scolarite | *Administration* |
 
 Sans données de démo : `python manage.py createsuperuser` crée un compte technique avec tous les droits.
 
@@ -96,19 +135,27 @@ réutiliser plutôt que d'empiler des utilitaires Tailwind :
 - **Action sensible** : `<form data-confirmer="Message" data-confirmer-bouton="Supprimer">` ouvre une
   boîte de confirmation.
 - **Messages** : `messages.success(request, "…")` s'affiche en notification (toast).
+- **Thème sombre** : bouton soleil / lune de la barre supérieure (menu du compte sur téléphone) ;
+  clair, sombre ou système, gardé dans le navigateur. Les couleurs sombres sont dans `input.css`
+  sous `:root[data-theme="dark"]` : les classes habituelles (`bg-white`, `text-slate-700`…) s'adaptent
+  seules. N'utiliser que les palettes slate, brand, emerald, amber, red et violet.
 - Les comptes de démonstration apparaissent sur la page de connexion **uniquement si `DEBUG=True`**.
 
 ## Langues (français / arabe)
 
 Le bouton **العربية / Français** de la barre supérieure change la langue (cookie `django_language`)
-et passe l'interface en **RTL** pour l'arabe. Les textes sont en français dans le code
+et passe l'interface en **RTL** pour l'arabe. **Toutes les pages** sont traduites, administration comprise. Restent en français :
+les PDF officiels, les e-mails de notification et ce que les utilisateurs saisissent. Les textes sont en français dans le code
 (`{% trans "…" %}`) ; les traductions arabes sont dans [locale/ar/LC_MESSAGES/django.po](locale/ar/LC_MESSAGES/django.po).
 
 Pour traduire un nouvel écran :
 1. Dans le template : `{% load i18n %}` puis `{% trans "Texte" %}` (en Python : `gettext_lazy`).
-2. `python manage.py makemessages -l ar --no-obsolete -i .venv -i node_modules`
+2. `python manage.py makemessages -l ar --no-obsolete -i "node_modules/*" -i "static/*" -i "staticfiles/*" -i "media/*" -i "apps/*/tests/*"`
 3. Renseigner les `msgstr` dans `django.po`.
 4. `python manage.py compilemessages -l ar` (le fichier `django.mo` est versionné).
+
+Les notifications et le journal d'audit sont enregistrés en français et traduits à l'affichage (`{{ texte|relire }}`) :
+ajouter le modèle de tout nouveau texte dans `MODELES` ([apps/core/textes.py](apps/core/textes.py)).
 
 Utiliser les classes Tailwind logiques pour que le RTL fonctionne : `ms-/me-`, `ps-/pe-`,
 `text-start/text-end`, `border-s/border-e` (et non `ml-/mr-/pl-/pr-/text-left/text-right`).
@@ -182,6 +229,37 @@ Règles principales, dans [apps/soutenances/services.py](apps/soutenances/servic
 `chef.mi@pfe.local` publie ; `etudiant14@pfe.local` voit sa note. Planification : `chef.mi` approuve le jury 2, puis
 `resp.isi@pfe.local` place le projet d'Imene et Sofia.
 
+## Assistant et intelligence artificielle (phase 7)
+
+| Fonction | Où | Gemini |
+|---|---|---|
+| **Assistant** : répond en français, en arabe ou en anglais sur le règlement et la situation de l'utilisateur | Bouton rond en bas de chaque page | oui, facultatif |
+| Sujets similaires | Pendant la saisie d'un sujet, et sur *Validation des sujets* | non |
+| Pertinence des candidatures Startup | *Candidatures reçues* ; l'enseignant décide | non |
+| Risque de retard | *Projets encadrés* et fiche du projet ; alerte de l'encadrant par `suivi_quotidien` | non |
+| Résumé et mots-clés d'un rapport PDF | Page d'un livrable, archivage à la bibliothèque | seulement si autorisé |
+
+**Activer Gemini (palier gratuit).**
+1. Créer une clé sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. Ajouter `GEMINI_API_KEY=…` au fichier `.env` (jamais dans le code ni dans Git).
+3. Redémarrer le serveur, puis `python manage.py tester_ia`, ou *Administration → Assistant IA → Tester la connexion*.
+
+Sans clé, ou quand le quota gratuit est épuisé, l'assistant répond quand même : il choisit la réponse officielle ou
+l'outil le plus proche de la question. L'utilisateur est prévenu quand Gemini est indisponible.
+
+- **Outils** ([apps/ia/outils.py](apps/ia/outils.py)) : l'assistant consulte les échéances, le projet, la soutenance, les
+  stages, les sujets ou les offres de la personne connectée. Il ne modifie rien.
+- **Réponses officielles** : modifiables dans *Administration → Assistant IA*, en français et en arabe. `{nb_max_voeux}`
+  et les autres paramètres y sont remplacés par leur valeur du moment.
+- **Données personnelles** : sur le palier gratuit, Google peut réutiliser les textes envoyés. Le nom de l'utilisateur,
+  les emails et les longs numéros sont masqués avant l'envoi, et les outils ne donnent ni nom ni note. Le reste de la question
+  part tel quel. Les rapports sont résumés sur le serveur, sauf si `ia_documents_externes` vaut 1.
+- **Réglages** (*Administration → Paramètres*) : `ia_quota_quotidien`, `ia_seuil_similarite`, `ia_seuil_retard`,
+  `ia_documents_externes`. Modèles : `GEMINI_MODELES` dans `.env`, essayés dans l'ordre.
+
+**À essayer** : `etudiant14@pfe.local` demande « Quand est ma soutenance ? » ; `enseignant1@pfe.local` propose un sujet
+« Détection de la fraude bancaire » et voit l'alerte ; `admin@pfe.local` ouvre *Assistant IA*.
+
 ## Tests
 
 ```bash
@@ -201,7 +279,7 @@ apps/
   suivi/           dossiers projet, livrables, journal de bord, rencontres, messagerie, archivage
   soutenances/     sessions, jurys, grilles, évaluations, PV, résultats
   notifications/   événements métier, notifications interne/email
-  ia/              façade IA (doublons, chatbot, résumé, prédiction de retard)
+  ia/              façade IA : assistant (Gemini ou local), doublons, pertinence, résumé, risque de retard
   dashboard/       tableaux de bord par rôle
 templates/  static/  database/ (schéma SQL de référence)
 ```
@@ -217,7 +295,7 @@ templates/  static/  database/ (schéma SQL de référence)
 | 4 | Stages (demande, convention, indemnisation, attestation) | ✅ |
 | 5 | Suivi, messagerie, archivage, notifications | ✅ |
 | 6 | Soutenances et évaluation | ✅ |
-| 7 | Intelligence artificielle | |
+| 7 | Intelligence artificielle (assistant Gemini, doublons, pertinence, résumé, risque de retard) | ✅ |
 | 8 | Tableaux de bord, tests, déploiement | |
 
 Le schéma [database/pfe_stages_schema.sql](database/pfe_stages_schema.sql) est la référence de

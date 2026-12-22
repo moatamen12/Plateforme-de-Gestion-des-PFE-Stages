@@ -79,18 +79,17 @@ class MessageForm(forms.Form):
 
 
 class ArchivageForm(forms.Form):
-    conforme = forms.TypedChoiceField(choices=[("1", "Conforme : archiver"), ("0", "Non conforme : demander une "
-                                                                                    "nouvelle soumission")],
+    conforme = forms.TypedChoiceField(choices=[("1", _("Conforme : archiver")), ("0", _("Non conforme : demander une nouvelle soumission"))],
                                       coerce=lambda v: v == "1", widget=forms.RadioSelect)
-    motif = forms.CharField(label="Motif de non-conformité", required=False, max_length=500,
+    motif = forms.CharField(label=_("Motif de non-conformité"), required=False, max_length=500,
                             widget=forms.Textarea(attrs={"rows": 2}))
-    resume = forms.CharField(label="Résumé", required=False, widget=forms.Textarea(attrs={"rows": 5}),
-                             help_text="Pré-rempli par l'assistant : relisez-le avant d'archiver.")
-    mots_cles = forms.CharField(label="Mots-clés", required=False, max_length=500,
-                                help_text="Séparés par des virgules ; servent à la recherche dans la bibliothèque.")
+    resume = forms.CharField(label=_("Résumé"), required=False, widget=forms.Textarea(attrs={"rows": 5}),
+                             help_text=_("Pré-rempli par l'assistant : relisez-le avant d'archiver."))
+    mots_cles = forms.CharField(label=_("Mots-clés"), required=False, max_length=500,
+                                help_text=_("Séparés par des virgules ; servent à la recherche dans la bibliothèque."))
 
     def clean(self):
         donnees = super().clean()
         if donnees.get("conforme") is False and not (donnees.get("motif") or "").strip():
-            self.add_error("motif", "Indiquez ce que le binôme doit corriger.")
+            self.add_error("motif", _("Indiquez ce que le binôme doit corriger."))
         return donnees

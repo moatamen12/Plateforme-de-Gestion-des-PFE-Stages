@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Soutenances{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Soutenances" %}{% endblock %}
 {% block content %}
-<div class="page-header"><div><h1 class="page-title">Soutenances</h1>
-  <p class="page-subtitle">Celles où vous siégez au jury et celles des projets que vous encadrez.</p></div></div>
+<div class="page-header"><div><h1 class="page-title">{% trans "Soutenances" %}</h1>
+  <p class="page-subtitle">{% trans "Celles où vous siégez au jury et celles des projets que vous encadrez." %}</p></div></div>
 {% if a_venir or passees %}
   {% if a_venir %}
     <section class="card overflow-hidden">
-      <div class="card-header"><h2 class="card-title">À venir et à évaluer</h2></div>
+      <div class="card-header"><h2 class="card-title">{% trans "À venir et à évaluer" %}</h2></div>
       <ul class="divide-y divide-slate-100">
         {% for x in a_venir %}
           <li>{% include "soutenances/partials/ligne_soutenance.html" with s=x.s avec_date=True %}
             <div class="flex flex-wrap items-center gap-3 px-5 pb-4 text-sm text-slate-500 sm:ps-[8.25rem]">
-              <span>{% if x.p %}Vous êtes {{ x.p.get_role_jury_display|lower }}{% else %}Vous encadrez ce projet{% endif %}</span>
-              {% if x.a_evaluer %}<a href="{% url 'soutenances:evaluer' x.s.pk %}" class="btn btn-primary btn-sm">{% icone "clipboard-document-check" "h-4 w-4" %}{% if x.evaluation %}Reprendre mon évaluation{% else %}Noter la soutenance{% endif %}</a>{% endif %}
+              <span>{% if x.p %}{% blocktrans with get_role_jury_display=x.p.get_role_jury_display|lower %}Vous êtes {{ get_role_jury_display }}{% endblocktrans %}{% else %}{% trans "Vous encadrez ce projet" %}{% endif %}</span>
+              {% if x.a_evaluer %}<a href="{% url 'soutenances:evaluer' x.s.pk %}" class="btn btn-primary btn-sm">{% icone "clipboard-document-check" "h-4 w-4" %}{% if x.evaluation %}{% trans "Reprendre mon évaluation" %}{% else %}{% trans "Noter la soutenance" %}{% endif %}</a>{% endif %}
             </div></li>
         {% endfor %}
       </ul>
@@ -21,11 +21,11 @@
   {% endif %}
   {% if passees %}
     <section class="card mt-6 overflow-hidden">
-      <div class="card-header"><h2 class="card-title">Terminées</h2></div>
+      <div class="card-header"><h2 class="card-title">{% trans "Terminées" %}</h2></div>
       <ul class="divide-y divide-slate-100">{% for x in passees %}<li>{% include "soutenances/partials/ligne_soutenance.html" with s=x.s avec_date=True %}</li>{% endfor %}</ul>
     </section>
   {% endif %}
 {% else %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="presentation-chart-line" titre="Aucune soutenance" texte="Vos soutenances apparaissent ici dès la publication du planning par le responsable de filière." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="presentation-chart-line" titre=_("Aucune soutenance") texte=_("Vos soutenances apparaissent ici dès la publication du planning par le responsable de filière.") %}</div>
 {% endif %}
 {% endblock %}

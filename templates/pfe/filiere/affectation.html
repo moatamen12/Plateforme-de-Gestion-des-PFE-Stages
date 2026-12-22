@@ -1,56 +1,56 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Affectation des sujets{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Affectation des sujets" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Affectation des sujets</h1>
-    <p class="page-subtitle">PFE classique : chaque binôme, du mieux classé au moins bien classé, reçoit le premier de ses vœux encore disponible.</p>
+    <h1 class="page-title">{% trans "Affectation des sujets" %}</h1>
+    <p class="page-subtitle">{% trans "PFE classique : chaque binôme, du mieux classé au moins bien classé, reçoit le premier de ses vœux encore disponible." %}</p>
   </div>
   {% if campagne and filiere %}
     <form method="get" class="flex flex-wrap items-end gap-2">
-      <div><label for="f-campagne" class="label">Campagne</label>
+      <div><label for="f-campagne" class="label">{% trans "Campagne" %}</label>
         <select id="f-campagne" name="campagne" class="input">{% for c in campagnes %}<option value="{{ c.pk }}" {% if c.pk == campagne.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
-      <div><label for="f-filiere" class="label">Filière</label>
+      <div><label for="f-filiere" class="label">{% trans "Filière" %}</label>
         <select id="f-filiere" name="filiere" class="input">{% for f in filieres %}<option value="{{ f.pk }}" {% if f.pk == filiere.pk %}selected{% endif %}>{{ f.code }}</option>{% endfor %}</select></div>
-      <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}Afficher</button>
+      <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}{% trans "Afficher" %}</button>
     </form>
   {% endif %}
 </div>
 
 {% if not campagne %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="megaphone" titre="Aucune campagne de PFE classique" texte="Le chef de département crée la campagne et son calendrier de vœux." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="megaphone" titre=_("Aucune campagne de PFE classique") texte=_("Le chef de département crée la campagne et son calendrier de vœux.") %}</div>
 {% elif not filiere %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="building-library" titre="Aucune filière dans votre périmètre" texte="Vos rôles ne couvrent aucune filière." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="building-library" titre=_("Aucune filière dans votre périmètre") texte=_("Vos rôles ne couvrent aucune filière.") %}</div>
 {% else %}
 
 {# --- Étapes ------------------------------------------------------------ #}
-<ol class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Étapes de l'affectation">
+<ol class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="{% trans "Étapes de l'affectation" %}">
   {% with e=etape %}
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 1 %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 1 %}aria-current="step"{% endif %}>
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e > 1 %}bg-emerald-600 text-white{% elif e == 1 %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e > 1 %}{% icone "check" "h-4 w-4" %}{% else %}1{% endif %}</span>
-    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">Vœux des binômes</p>
-      <p class="text-xs text-slate-500">{% if e == 1 %}jusqu'au {{ campagne.date_cloture|date:"d/m/Y" }}{% else %}clôturés le {{ campagne.date_cloture|date:"d/m/Y" }}{% endif %}</p></div>
+    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Vœux des binômes" %}</p>
+      <p class="text-xs text-slate-500">{% if e == 1 %}{% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}jusqu'au {{ date_cloture }}{% endblocktrans %}{% else %}{% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}clôturés le {{ date_cloture }}{% endblocktrans %}{% endif %}</p></div>
   </li>
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 2 %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 2 %}aria-current="step"{% endif %}>
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e > 2 %}bg-emerald-600 text-white{% elif e == 2 %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e > 2 %}{% icone "check" "h-4 w-4" %}{% else %}2{% endif %}</span>
-    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">Calcul par mérite</p>
-      <p class="text-xs text-slate-500">{% if lancement %}lancé le {{ lancement.date_lancement|date:"d/m/Y H:i" }}{% else %}après la clôture{% endif %}</p></div>
+    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Calcul par mérite" %}</p>
+      <p class="text-xs text-slate-500">{% if lancement %}{% blocktrans with date_lancement=lancement.date_lancement|date:"d/m/Y H:i" %}lancé le {{ date_lancement }}{% endblocktrans %}{% else %}{% trans "après la clôture" %}{% endif %}</p></div>
   </li>
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 3 %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 3 %}aria-current="step"{% endif %}>
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e > 3 %}bg-emerald-600 text-white{% elif e == 3 %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e > 3 %}{% icone "check" "h-4 w-4" %}{% else %}3{% endif %}</span>
-    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">Vérification</p>
-      <p class="text-xs text-slate-500">ajustements manuels</p></div>
+    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Vérification" %}</p>
+      <p class="text-xs text-slate-500">{% trans "ajustements manuels" %}</p></div>
   </li>
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-900/5">
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e >= 4 %}bg-emerald-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e >= 4 %}{% icone "check" "h-4 w-4" %}{% else %}4{% endif %}</span>
-    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">Publication</p>
-      <p class="text-xs text-slate-500">{% if lancement.est_publie %}le {{ lancement.date_publication|date:"d/m/Y H:i" }}{% else %}binômes et encadrants notifiés{% endif %}</p></div>
+    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Publication" %}</p>
+      <p class="text-xs text-slate-500">{% if lancement.est_publie %}{% blocktrans with date_publication=lancement.date_publication|date:"d/m/Y H:i" %}le {{ date_publication }}{% endblocktrans %}{% else %}{% trans "binômes et encadrants notifiés" %}{% endif %}</p></div>
   </li>
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 4 and lancement.recours_ouverts %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 4 and lancement.recours_ouverts %}aria-current="step"{% endif %}>
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e == 4 and not lancement.recours_ouverts %}bg-emerald-600 text-white{% elif e == 4 %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e == 4 and not lancement.recours_ouverts %}{% icone "check" "h-4 w-4" %}{% else %}5{% endif %}</span>
-    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">Recours</p>
-      <p class="text-xs text-slate-500">{% if lancement.est_publie %}jusqu'au {{ lancement.date_limite_recours|date:"d/m/Y" }}{% else %}après publication{% endif %}</p></div>
+    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Recours" %}</p>
+      <p class="text-xs text-slate-500">{% if lancement.est_publie %}{% blocktrans with date_limite_recours=lancement.date_limite_recours|date:"d/m/Y" %}jusqu'au {{ date_limite_recours }}{% endblocktrans %}{% else %}{% trans "après publication" %}{% endif %}</p></div>
   </li>
   {% endwith %}
 </ol>
@@ -59,59 +59,59 @@
 {% if etape == 1 %}
   <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-brand-50 p-5 ring-1 ring-brand-100">
     <span class="text-brand-600">{% icone "information-circle" "h-6 w-6" %}</span>
-    <p class="min-w-0 flex-1 text-sm text-brand-900"><span class="font-semibold">Les binômes classent encore leurs vœux.</span> Le classement ci-dessous est une <span class="font-semibold">simulation</span> recalculée à chaque visite : rien n'est enregistré ni communiqué. Le calcul définitif se lance après la clôture du {{ campagne.date_cloture|date:"d/m/Y" }}.</p>
-    <button class="btn btn-primary" disabled title="Disponible après la clôture des vœux">{% icone "play" "h-4 w-4" %}Lancer l'affectation</button>
+    <p class="min-w-0 flex-1 text-sm text-brand-900"><span class="font-semibold">{% trans "Les binômes classent encore leurs vœux." %}</span> {% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}Le classement ci-dessous est une <span class="font-semibold">simulation</span> recalculée à chaque visite : rien n'est enregistré ni communiqué. Le calcul définitif se lance après la clôture du {{ date_cloture }}.{% endblocktrans %}</p>
+    <button class="btn btn-primary" disabled title="{% trans 'Disponible après la clôture des vœux' %}">{% icone "play" "h-4 w-4" %}{% trans "Lancer l'affectation" %}</button>
   </div>
 {% elif etape == 2 %}
   <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-white p-5 shadow-xs ring-1 ring-brand-200">
     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{% icone "play" %}</span>
-    <p class="min-w-0 flex-1 text-sm text-slate-700"><span class="font-semibold text-slate-900">Les vœux sont clôturés.</span> Lancez le calcul : les résultats resteront <span class="font-semibold">provisoires</span> et invisibles pour les étudiants jusqu'à leur publication. L'aperçu ci-dessous montre le résultat attendu.</p>
-    <form method="post" action="{% url 'pfe:lancer_affectation' %}" data-confirmer="Lancer l'affectation par mérite de la filière {{ filiere.code }} ?" data-confirmer-bouton="Lancer">{% csrf_token %}
+    <p class="min-w-0 flex-1 text-sm text-slate-700"><span class="font-semibold text-slate-900">{% trans "Les vœux sont clôturés." %}</span> {% blocktrans %}Lancez le calcul : les résultats resteront <span class="font-semibold">provisoires</span> et invisibles pour les étudiants jusqu'à leur publication. L'aperçu ci-dessous montre le résultat attendu.{% endblocktrans %}</p>
+    <form method="post" action="{% url 'pfe:lancer_affectation' %}" data-confirmer="{% blocktrans with code=filiere.code %}Lancer l'affectation par mérite de la filière {{ code }} ?{% endblocktrans %}" data-confirmer-bouton="{% trans 'Lancer' %}">{% csrf_token %}
       <input type="hidden" name="campagne" value="{{ campagne.pk }}"><input type="hidden" name="filiere" value="{{ filiere.pk }}">
-      <button class="btn btn-primary">{% icone "play" "h-4 w-4" %}Lancer l'affectation</button></form>
+      <button class="btn btn-primary">{% icone "play" "h-4 w-4" %}{% trans "Lancer l'affectation" %}</button></form>
   </div>
 {% elif etape == 3 %}
   <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-amber-50 p-5 ring-1 ring-amber-200">
     <span class="text-amber-600">{% icone "exclamation-triangle" "h-6 w-6" %}</span>
-    <p class="min-w-0 flex-1 text-sm text-amber-900"><span class="font-semibold">Résultats provisoires</span>, invisibles pour les étudiants. Affectez les binômes restés sans sujet, puis publiez : les binômes et les encadrants seront notifiés.</p>
+    <p class="min-w-0 flex-1 text-sm text-amber-900"><span class="font-semibold">{% trans "Résultats provisoires" %}</span> : {% trans "invisibles pour les étudiants. Affectez les binômes restés sans sujet, puis publiez : les binômes et les encadrants seront notifiés." %}</p>
     <div class="flex flex-wrap gap-2">
-      <form method="post" action="{% url 'pfe:lancer_affectation' %}" data-confirmer="Recalculer l'affectation automatique ? Les affectations manuelles sont conservées." data-confirmer-bouton="Recalculer">{% csrf_token %}
+      <form method="post" action="{% url 'pfe:lancer_affectation' %}" data-confirmer="{% trans "Recalculer l'affectation automatique ? Les affectations manuelles sont conservées." %}" data-confirmer-bouton="{% trans 'Recalculer' %}">{% csrf_token %}
         <input type="hidden" name="campagne" value="{{ campagne.pk }}"><input type="hidden" name="filiere" value="{{ filiere.pk }}">
-        <button class="btn btn-secondary">{% icone "arrow-path" "h-4 w-4" %}Recalculer</button></form>
-      <form method="post" action="{% url 'pfe:publier_affectation' %}" data-confirmer="Publier les résultats de {{ filiere.code }} ? Ils ne pourront plus être modifiés que par un recours." data-confirmer-bouton="Publier">{% csrf_token %}
+        <button class="btn btn-secondary">{% icone "arrow-path" "h-4 w-4" %}{% trans "Recalculer" %}</button></form>
+      <form method="post" action="{% url 'pfe:publier_affectation' %}" data-confirmer="{% blocktrans with code=filiere.code %}Publier les résultats de {{ code }} ? Ils ne pourront plus être modifiés que par un recours.{% endblocktrans %}" data-confirmer-bouton="{% trans 'Publier' %}">{% csrf_token %}
         <input type="hidden" name="campagne" value="{{ campagne.pk }}"><input type="hidden" name="filiere" value="{{ filiere.pk }}">
-        <button class="btn btn-primary">{% icone "megaphone" "h-4 w-4" %}Publier les résultats</button></form>
+        <button class="btn btn-primary">{% icone "megaphone" "h-4 w-4" %}{% trans "Publier les résultats" %}</button></form>
     </div>
   </div>
 {% else %}
   <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
     <span class="text-emerald-600">{% icone "check-circle" "h-6 w-6" %}</span>
-    <p class="min-w-0 flex-1 text-sm text-emerald-900"><span class="font-semibold">Résultats publiés</span> le {{ lancement.date_publication|date:"d/m/Y à H:i" }}{% if lancement.publie_par %} par {{ lancement.publie_par.nom_complet }}{% endif %}. Recours possibles jusqu'au {{ lancement.date_limite_recours|date:"d/m/Y" }}.</p>
-    <a href="{% url 'pfe:recours' %}" class="btn btn-secondary">{% icone "hand-raised" "h-4 w-4" %}Recours{% if nb_recours %} <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{{ nb_recours }} en attente</span>{% endif %}</a>
+    <p class="min-w-0 flex-1 text-sm text-emerald-900"><span class="font-semibold">{% trans "Résultats publiés" %}</span> {% blocktrans with date_publication=lancement.date_publication|date:_("d/m/Y à H:i") %}le {{ date_publication }}{% endblocktrans %}{% if lancement.publie_par %} (<span dir="auto">{{ lancement.publie_par.nom_complet }}</span>){% endif %}. {% blocktrans with date_limite_recours=lancement.date_limite_recours|date:"d/m/Y" %}Recours possibles jusqu'au {{ date_limite_recours }}.{% endblocktrans %}</p>
+    <a href="{% url 'pfe:recours' %}" class="btn btn-secondary">{% icone "hand-raised" "h-4 w-4" %}{% trans "Recours" %}{% if nb_recours %} <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{% blocktrans %}{{ nb_recours }} en attente{% endblocktrans %}</span>{% endif %}</a>
   </div>
 {% endif %}
 
 {# --- Indicateurs -------------------------------------------------------- #}
-<section aria-label="Indicateurs" class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+<section aria-label="{% trans 'Indicateurs' %}" class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
   <div class="card p-4 sm:p-5">
-    <p class="text-sm font-medium text-slate-500">Binômes classés</p>
+    <p class="text-sm font-medium text-slate-500">{% trans "Binômes classés" %}</p>
     <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ resultat.lignes|length }}</p>
-    <p class="mt-1 text-xs text-slate-500">filière {{ filiere.code }}</p>
+    <p class="mt-1 text-xs text-slate-500">{% blocktrans with code=filiere.code %}filière {{ code }}{% endblocktrans %}</p>
   </div>
   <div class="card p-4 sm:p-5">
-    <p class="text-sm font-medium text-slate-500">Affectés{% if simulation %} (simulation){% endif %}</p>
+    <p class="text-sm font-medium text-slate-500">{% trans "Affectés" %}{% if simulation %} ({% trans "simulation" %}){% endif %}</p>
     <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ resultat.affectes|length }}</p>
-    <p class="mt-1 text-xs text-slate-500">{% if taux_premier_voeu is not None %}{{ taux_premier_voeu }} % au 1er vœu{% else %}—{% endif %}</p>
+    <p class="mt-1 text-xs text-slate-500">{% if taux_premier_voeu is not None %}{% blocktrans %}{{ taux_premier_voeu }} % au 1er vœu{% endblocktrans %}{% else %}—{% endif %}</p>
   </div>
   <div class="card p-4 sm:p-5 {% if resultat.non_affectes %}ring-amber-200{% endif %}">
-    <p class="flex items-center gap-1.5 text-sm font-medium {% if resultat.non_affectes %}text-amber-700{% else %}text-slate-500{% endif %}">{% if resultat.non_affectes %}{% icone "exclamation-triangle" "h-4 w-4" %}{% endif %}Sans sujet</p>
+    <p class="flex items-center gap-1.5 text-sm font-medium {% if resultat.non_affectes %}text-amber-700{% else %}text-slate-500{% endif %}">{% if resultat.non_affectes %}{% icone "exclamation-triangle" "h-4 w-4" %}{% endif %}{% trans "Sans sujet" %}</p>
     <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ resultat.non_affectes|length }}</p>
-    <p class="mt-1 text-xs text-slate-500">{% if resultat.non_affectes %}à affecter manuellement{% else %}tous les binômes ont un sujet{% endif %}</p>
+    <p class="mt-1 text-xs text-slate-500">{% if resultat.non_affectes %}{% trans "à affecter manuellement" %}{% else %}{% trans "tous les binômes ont un sujet" %}{% endif %}</p>
   </div>
   <div class="card p-4 sm:p-5">
-    <p class="text-sm font-medium text-slate-500">Places restantes</p>
+    <p class="text-sm font-medium text-slate-500">{% trans "Places restantes" %}</p>
     <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ places_libres }}</p>
-    <p class="mt-1 text-xs text-slate-500">sur {{ places_total }} place{{ places_total|pluralize }} publiée{{ places_total|pluralize }}</p>
+    <p class="mt-1 text-xs text-slate-500">{% blocktrans count n=places_total %}sur {{ n }} place publiée{% plural %}sur {{ n }} places publiées{% endblocktrans %}</p>
   </div>
 </section>
 
@@ -119,16 +119,16 @@
   {# --- Classement --------------------------------------------------------- #}
   <section class="card overflow-hidden lg:col-span-2">
     <div class="card-header">
-      <div><h2 class="card-title">Classement par mérite</h2>
-        <p class="card-subtitle">Moyenne du binôme ; départage par le meilleur rang individuel.</p></div>
-      {% if simulation %}<span class="badge badge-violet">{% icone "sparkles" "h-3.5 w-3.5" %}Simulation</span>
-      {% elif not lancement.est_publie %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}Provisoire</span>
-      {% else %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}Publié</span>{% endif %}
+      <div><h2 class="card-title">{% trans "Classement par mérite" %}</h2>
+        <p class="card-subtitle">{% trans "Moyenne du binôme ; départage par le meilleur rang individuel." %}</p></div>
+      {% if simulation %}<span class="badge badge-violet">{% icone "sparkles" "h-3.5 w-3.5" %}{% trans "Simulation" %}</span>
+      {% elif not lancement.est_publie %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}{% trans "Provisoire" %}</span>
+      {% else %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Publié" %}</span>{% endif %}
     </div>
     {% if resultat.lignes %}
       <div class="overflow-x-auto">
         <table class="table">
-          <thead><tr><th scope="col" class="w-12">#</th><th scope="col">Binôme</th><th scope="col" class="text-end">Moyenne</th><th scope="col" class="text-end">Vœux</th><th scope="col">Résultat</th>{% if not simulation %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+          <thead><tr><th scope="col" class="w-12">#</th><th scope="col">{% trans "Binôme" %}</th><th scope="col" class="text-end">{% trans "Moyenne" %}</th><th scope="col" class="text-end">{% trans "Vœux" %}</th><th scope="col">{% trans "Résultat" %}</th>{% if not simulation %}<th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th>{% endif %}</tr></thead>
           <tbody>
             {% for l in resultat.lignes %}
               <tr>
@@ -140,27 +140,27 @@
                   {% if l.affectation %}
                     <p class="font-medium text-slate-900">{{ l.affectation.sujet.titre }}</p>
                     <p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">{{ l.affectation.sujet.enseignant.nom_complet }}
-                      {% if l.affectation.manuelle %}<span class="badge badge-violet">Manuelle</span>{% endif %}
-                      {% if l.affectation.rang_voeu_obtenu %}<span class="badge {% if l.affectation.rang_voeu_obtenu == 1 %}badge-success{% else %}badge-neutral{% endif %}">Vœu n°{{ l.affectation.rang_voeu_obtenu }}</span>{% endif %}</p>
+                      {% if l.affectation.manuelle %}<span class="badge badge-violet">{% trans "Manuelle" %}</span>{% endif %}
+                      {% if l.affectation.rang_voeu_obtenu %}<span class="badge {% if l.affectation.rang_voeu_obtenu == 1 %}badge-success{% else %}badge-neutral{% endif %}">{% blocktrans with rang_voeu_obtenu=l.affectation.rang_voeu_obtenu %}Vœu n°{{ rang_voeu_obtenu }}{% endblocktrans %}</span>{% endif %}</p>
                   {% else %}
-                    <span class="badge badge-warning">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}Sans sujet</span>
-                    <p class="mt-1 text-xs text-slate-500">{{ l.motif }}</p>
+                    <span class="badge badge-warning">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{% trans "Sans sujet" %}</span>
+                    <p class="mt-1 text-xs text-slate-500">{% trans l.motif %}</p>
                   {% endif %}
                 </td>
                 {% if not simulation %}
                   <td class="text-end whitespace-nowrap">
                     {% if l.affectation and not l.affectation.confirmee %}
-                      <form method="post" action="{% url 'pfe:retirer_affectation' l.affectation.pk %}" class="inline" data-confirmer="Retirer cette affectation provisoire ? La place sera libérée." data-confirmer-bouton="Retirer">{% csrf_token %}
-                        <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="Retirer l'affectation de {{ l.binome.nom }}" title="Retirer">{% icone "x-mark" "h-4 w-4" %}</button></form>
+                      <form method="post" action="{% url 'pfe:retirer_affectation' l.affectation.pk %}" class="inline" data-confirmer="{% trans 'Retirer cette affectation provisoire ? La place sera libérée.' %}" data-confirmer-bouton="{% trans 'Retirer' %}">{% csrf_token %}
+                        <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="{% blocktrans with nom=l.binome.nom %}Retirer l'affectation de {{ nom }}{% endblocktrans %}" title="{% trans 'Retirer' %}">{% icone "x-mark" "h-4 w-4" %}</button></form>
                     {% elif not l.affectation %}
                       <details class="relative inline-block text-start" data-menu-deroulant>
-                        <summary class="btn btn-primary btn-sm cursor-pointer">{% icone "plus" "h-4 w-4" %}Affecter</summary>
+                        <summary class="btn btn-primary btn-sm cursor-pointer">{% icone "plus" "h-4 w-4" %}{% trans "Affecter" %}</summary>
                         <form method="post" action="{% url 'pfe:affecter_manuellement' l.binome.pk %}" class="absolute end-0 z-20 mt-2 w-80 space-y-3 rounded-xl bg-white p-4 shadow-lg ring-1 ring-slate-900/10">{% csrf_token %}
-                          <label for="sujet-{{ l.binome.pk }}" class="label">Sujet attribué à {{ l.binome.nom }}</label>
+                          <label for="sujet-{{ l.binome.pk }}" class="label">{% blocktrans with nom=l.binome.nom %}Sujet attribué à {{ nom }}{% endblocktrans %}</label>
                           <select id="sujet-{{ l.binome.pk }}" name="sujet" class="input" required>
                             {% for valeur, libelle in choix_sujets %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
                           </select>
-                          <button class="btn btn-primary btn-sm w-full">Confirmer l'affectation</button>
+                          <button class="btn btn-primary btn-sm w-full">{% trans "Confirmer l'affectation" %}</button>
                         </form>
                       </details>
                     {% endif %}
@@ -172,52 +172,52 @@
         </table>
       </div>
     {% else %}
-      {% include "partials/etat_vide.html" with icone="user-group" titre="Aucun binôme" texte="Aucun binôme de cette filière n'est inscrit à la campagne." %}
+      {% include "partials/etat_vide.html" with icone="user-group" titre=_("Aucun binôme") texte=_("Aucun binôme de cette filière n'est inscrit à la campagne.") %}
     {% endif %}
   </section>
 
   <aside class="space-y-6">
     {# --- Satisfaction ------------------------------------------------------ #}
     <section class="card">
-      <div class="card-header"><h2 class="card-title">Rang du vœu obtenu</h2></div>
+      <div class="card-header"><h2 class="card-title">{% trans "Rang du vœu obtenu" %}</h2></div>
       {% if repartition %}
         <ul class="space-y-3 p-5">
           {% for rang, n, pct in repartition %}
             <li>
-              <div class="flex items-baseline justify-between gap-2 text-sm"><span class="text-slate-700">{% if rang %}Vœu n°{{ rang }}{% else %}Hors vœux{% endif %}</span><span class="font-medium tabular-nums text-slate-900">{{ n }} <span class="font-normal text-slate-500">({{ pct }} %)</span></span></div>
+              <div class="flex items-baseline justify-between gap-2 text-sm"><span class="text-slate-700">{% if rang %}{% blocktrans %}Vœu n°{{ rang }}{% endblocktrans %}{% else %}{% trans "Hors vœux" %}{% endif %}</span><span class="font-medium tabular-nums text-slate-900">{{ n }} <span class="font-normal text-slate-500">({{ pct }} %)</span></span></div>
               <div class="mt-1.5 h-2 rounded-full bg-slate-100" aria-hidden="true"><div class="h-2 rounded-full {% if rang == 1 %}bg-emerald-500{% else %}bg-brand-500{% endif %}" style="width: {{ pct }}%"></div></div>
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="px-5 py-6 text-center text-sm text-slate-500">Aucune affectation pour l'instant.</p>
+        <p class="px-5 py-6 text-center text-sm text-slate-500">{% trans "Aucune affectation pour l'instant." %}</p>
       {% endif %}
     </section>
 
     {# --- Sujets -------------------------------------------------------------- #}
     <section class="card">
-      <div class="card-header"><h2 class="card-title">Sujets et places</h2><a href="{% url 'pfe:validation_sujets' %}" class="link text-sm">Gérer</a></div>
+      <div class="card-header"><h2 class="card-title">{% trans "Sujets et places" %}</h2><a href="{% url 'pfe:validation_sujets' %}" class="link text-sm">{% trans "Gérer" %}</a></div>
       <ul class="divide-y divide-slate-100">
         {% for ls in lignes_sujets %}
           <li class="px-5 py-3">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0"><p class="text-sm font-medium text-slate-900">{{ ls.sujet.titre }}</p><p class="truncate text-xs text-slate-500">{{ ls.sujet.enseignant.nom_complet }}</p></div>
-              <span class="shrink-0 text-xs font-medium tabular-nums {% if ls.libres %}text-slate-600{% else %}text-emerald-700{% endif %}">{{ ls.occupees }} / {{ ls.sujet.capacite_max }}</span>
+              <span class="shrink-0 text-xs font-medium tabular-nums {% if ls.libres %}text-slate-600{% else %}text-emerald-700{% endif %}"><bdi dir="ltr">{{ ls.occupees }} / {{ ls.sujet.capacite_max }}</bdi></span>
             </div>
           </li>
         {% empty %}
-          <li class="px-5 py-6 text-center text-sm text-slate-500">Aucun sujet publié pour cette filière.</li>
+          <li class="px-5 py-6 text-center text-sm text-slate-500">{% trans "Aucun sujet publié pour cette filière." %}</li>
         {% endfor %}
       </ul>
     </section>
 
     <section class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
-      <p class="mb-2 font-semibold text-slate-800">Règles appliquées</p>
+      <p class="mb-2 font-semibold text-slate-800">{% trans "Règles appliquées" %}</p>
       <ul class="list-disc space-y-1.5 ps-5">
-        <li>Ordre de mérite : moyenne du binôme, puis meilleur rang individuel, puis ancienneté du binôme.</li>
-        <li>Un sujet ne dépasse pas sa capacité (en binômes).</li>
-        <li>Un encadrant ne dépasse pas sa charge maximale sur l'année.</li>
-        <li>Les affectations manuelles sont conservées si vous recalculez.</li>
+        <li>{% trans "Ordre de mérite : moyenne du binôme, puis meilleur rang individuel, puis ancienneté du binôme." %}</li>
+        <li>{% trans "Un sujet ne dépasse pas sa capacité (en binômes)." %}</li>
+        <li>{% trans "Un encadrant ne dépasse pas sa charge maximale sur l'année." %}</li>
+        <li>{% trans "Les affectations manuelles sont conservées si vous recalculez." %}</li>
       </ul>
     </section>
   </aside>

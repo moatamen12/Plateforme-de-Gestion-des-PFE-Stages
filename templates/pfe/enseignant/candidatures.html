@@ -1,18 +1,27 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Candidatures reçues{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Candidatures reçues" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Candidatures reçues</h1>
-    <p class="page-subtitle">Candidatures sur vos sujets Startup et idées d'étudiants qui vous sont adressées. La décision vous appartient.</p>
+    <h1 class="page-title">{% trans "Candidatures reçues" %}</h1>
+    <p class="page-subtitle">{% trans "Candidatures sur vos sujets Startup et idées d'étudiants qui vous sont adressées. La décision vous appartient." %}</p>
   </div>
 </div>
 <div class="mb-4 flex gap-1 border-b border-slate-200" role="tablist">
   <a href="?onglet=a_traiter" role="tab" aria-selected="{% if onglet != 'traitees' %}true{% else %}false{% endif %}" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet != 'traitees' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">
-    À traiter <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_a_traiter }}</span></a>
-  <a href="?onglet=traitees" role="tab" aria-selected="{% if onglet == 'traitees' %}true{% else %}false{% endif %}" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'traitees' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Historique</a>
+    {% trans "À traiter" %} <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_a_traiter }}</span></a>
+  <a href="?onglet=traitees" role="tab" aria-selected="{% if onglet == 'traitees' %}true{% else %}false{% endif %}" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'traitees' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Historique" %}</a>
 </div>
+{% if pertinences and candidatures|length > 1 %}
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <p class="flex items-center gap-1.5 text-sm text-slate-500">{% icone "sparkles" "h-4 w-4 text-violet-600" %}{% trans "La pertinence est une estimation, pour vous aider à lire." %}</p>
+    <nav class="segments" aria-label="{% trans "Ordre d'affichage" %}">
+      <a href="?tri=pertinence" class="segment" {% if tri == "pertinence" %}aria-current="true"{% endif %}>{% trans "Par pertinence" %}</a>
+      <a href="?tri=date" class="segment" {% if tri == "date" %}aria-current="true"{% endif %}>{% trans "Par date" %}</a>
+    </nav>
+  </div>
+{% endif %}
 <div class="card overflow-hidden">
   {% if candidatures %}
     <ul class="divide-y divide-slate-100">
@@ -23,7 +32,8 @@
               {% if c.type_candidature == 'IDEE_STARTUP' %}{% icone "light-bulb" %}{% else %}{% icone "document-text" %}{% endif %}</span>
             <div class="min-w-0 flex-1">
               <p class="truncate font-medium text-slate-900 group-hover:text-brand-700">{{ c.titre }}</p>
-              <p class="truncate text-sm text-slate-500">{{ c.get_type_candidature_display }} · binôme {{ c.binome.nom }} · {{ c.date_depot|date:"d/m/Y" }}</p>
+              <p class="truncate text-sm text-slate-500">{{ c.get_type_candidature_display }} · {% blocktrans with nom=c.binome.nom %}binôme {{ nom }}{% endblocktrans %} · {{ c.date_depot|date:"d/m/Y" }}</p>
+              {% with r=pertinences|get_item:c.pk %}{% if r %}<p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-violet-700">{% blocktrans with pourcentage=r.pourcentage %}Pertinence {{ pourcentage }} %{% endblocktrans %}</span> · {{ r.explication }}</p>{% endif %}{% endwith %}
             </div>
             {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
             <span class="hidden text-slate-300 sm:inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span>
@@ -32,9 +42,9 @@
       {% endfor %}
     </ul>
   {% elif onglet == "traitees" %}
-    {% include "partials/etat_vide.html" with icone="inbox" titre="Aucun historique" texte="Les candidatures que vous avez traitées apparaîtront ici." %}
+    {% include "partials/etat_vide.html" with icone="inbox" titre=_("Aucun historique") texte=_("Les candidatures que vous avez traitées apparaîtront ici.") %}
   {% else %}
-    {% include "partials/etat_vide.html" with icone="check-circle" titre="Tout est à jour" texte="Aucune candidature n'attend votre décision." %}
+    {% include "partials/etat_vide.html" with icone="check-circle" titre=_("Tout est à jour") texte=_("Aucune candidature n'attend votre décision.") %}
   {% endif %}
 </div>
 {% endblock %}

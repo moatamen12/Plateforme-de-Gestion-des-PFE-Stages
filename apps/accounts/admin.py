@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.contrib.auth.models import Group
+from django.utils.translation import gettext_lazy as _
 
 from .models import (
     AgentAdministratif,
@@ -50,9 +51,9 @@ class UtilisateurAdmin(UserAdmin):
     readonly_fields = ["type_utilisateur", "last_login", "date_creation"]
     fieldsets = [
         (None, {"fields": ["email", "password"]}),
-        ("Identité", {"fields": ["nom_complet", "matricule", "type_utilisateur"]}),
-        ("Accès", {"fields": ["is_active", "is_staff", "is_superuser"]}),
-        ("Dates", {"fields": ["last_login", "date_creation"]}),
+        (_("Identité"), {"fields": ["nom_complet", "matricule", "type_utilisateur"]}),
+        (_("Accès"), {"fields": ["is_active", "is_staff", "is_superuser"]}),
+        (_("Dates"), {"fields": ["last_login", "date_creation"]}),
     ]
     add_fieldsets = [(None, {"classes": ["wide"], "fields": ["email", "nom_complet", "password1", "password2"]})]
     filter_horizontal = []

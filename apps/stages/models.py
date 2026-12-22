@@ -103,15 +103,15 @@ def mention_pour(note):
 class Entreprise(models.Model):
     """Organisme d'accueil des stagiaires."""
 
-    raison_sociale = models.CharField("raison sociale", max_length=200)
+    raison_sociale = models.CharField(_("raison sociale"), max_length=200)
     secteur = models.CharField(max_length=100, blank=True)
     adresse = models.CharField(max_length=300, blank=True)
     email = models.EmailField(blank=True)
-    telephone = models.CharField("téléphone", max_length=30, blank=True)
+    telephone = models.CharField(_("téléphone"), max_length=30, blank=True)
     convention_propre = models.BooleanField(
-        "convention propre",
+        _("convention propre"),
         default=False,
-        help_text="L'entreprise impose sa propre convention et délivre sa propre attestation (ex. SONATRACH).",
+        help_text=_("L'entreprise impose sa propre convention et délivre sa propre attestation (ex. SONATRACH)."),
     )
 
     class Meta:
@@ -140,14 +140,14 @@ class OffreStage(models.Model):
     entreprise = models.ForeignKey(Entreprise, on_delete=models.PROTECT, related_name="offres")
     titre = models.CharField(max_length=255)
     description = models.TextField()
-    competences = models.CharField("compétences recherchées", max_length=500, blank=True,
-                                   help_text="Séparées par des virgules.")
-    duree = models.PositiveSmallIntegerField("durée (semaines)", validators=[MinValueValidator(1), MaxValueValidator(52)])
+    competences = models.CharField(_("compétences recherchées"), max_length=500, blank=True,
+                                   help_text=_("Séparées par des virgules."))
+    duree = models.PositiveSmallIntegerField(_("durée (semaines)"), validators=[MinValueValidator(1), MaxValueValidator(52)])
     lieu = models.CharField(max_length=150, blank=True)
-    nb_places = models.PositiveSmallIntegerField("places", default=1, validators=[MinValueValidator(1)])
-    date_limite = models.DateField("candidatures jusqu'au", null=True, blank=True)
-    publiee = models.BooleanField("publiée", default=False)
-    cloturee = models.BooleanField("clôturée", default=False)
+    nb_places = models.PositiveSmallIntegerField(_("places"), default=1, validators=[MinValueValidator(1)])
+    date_limite = models.DateField(_("candidatures jusqu'au"), null=True, blank=True)
+    publiee = models.BooleanField(_("publiée"), default=False)
+    cloturee = models.BooleanField(_("clôturée"), default=False)
     date_creation = models.DateTimeField(default=timezone.now)
     creee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                   related_name="+")
@@ -156,8 +156,8 @@ class OffreStage(models.Model):
 
     class Meta:
         ordering = ["-date_creation"]
-        verbose_name = "offre de stage"
-        verbose_name_plural = "offres de stage"
+        verbose_name = _("offre de stage")
+        verbose_name_plural = _("offres de stage")
 
     def __str__(self):
         return f"{self.titre} — {self.entreprise}"
@@ -191,19 +191,19 @@ class DemandeQuerySet(models.QuerySet):
 class DemandeStage(models.Model):
     etudiant = models.ForeignKey("accounts.Etudiant", on_delete=models.PROTECT, related_name="demandes_stage")
     entreprise = models.ForeignKey(Entreprise, on_delete=models.PROTECT, related_name="demandes",
-                                   verbose_name="organisme d'accueil")
+                                   verbose_name=_("organisme d'accueil"))
     offre = models.ForeignKey(OffreStage, on_delete=models.SET_NULL, null=True, blank=True, related_name="demandes",
-                              verbose_name="en réponse à l'offre")
-    sujet_stage = models.CharField("sujet du stage", max_length=255)
+                              verbose_name=_("en réponse à l'offre"))
+    sujet_stage = models.CharField(_("sujet du stage"), max_length=255)
     motivation = models.TextField(blank=True)
-    periode_debut = models.DateField("début")
-    periode_fin = models.DateField("fin")
+    periode_debut = models.DateField(_("début"))
+    periode_fin = models.DateField(_("fin"))
     statut = models.CharField(max_length=20, choices=StatutDemande.choices, default=StatutDemande.DEPOSEE)
-    motif_refus = models.CharField("motif", max_length=1000, blank=True)
+    motif_refus = models.CharField(_("motif"), max_length=1000, blank=True)
     encadrant = models.ForeignKey("accounts.Enseignant", on_delete=models.SET_NULL, null=True, blank=True,
-                                  related_name="stages_encadres", verbose_name="encadrant académique")
+                                  related_name="stages_encadres", verbose_name=_("encadrant académique"))
     annee_universitaire = models.CharField(max_length=9)
-    date_depot = models.DateTimeField("déposée le", default=timezone.now)
+    date_depot = models.DateTimeField(_("déposée le"), default=timezone.now)
     date_decision = models.DateTimeField(null=True, blank=True)
     decide_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                    related_name="+")
@@ -212,8 +212,8 @@ class DemandeStage(models.Model):
 
     class Meta:
         ordering = ["-date_depot"]
-        verbose_name = "demande de stage"
-        verbose_name_plural = "demandes de stage"
+        verbose_name = _("demande de stage")
+        verbose_name_plural = _("demandes de stage")
         indexes = [models.Index(fields=["statut"], name="idx_demande_statut")]
         constraints = [
             models.CheckConstraint(name="ck_demande_periode", condition=Q(periode_fin__gte=F("periode_debut"))),
@@ -226,7 +226,7 @@ class DemandeStage(models.Model):
 
     def clean(self):
         if self.periode_debut and self.periode_fin and self.periode_fin < self.periode_debut:
-            raise ValidationError({"periode_fin": "La fin du stage doit suivre son début."})
+            raise ValidationError({"periode_fin": _("La fin du stage doit suivre son début.")})
 
     @property
     def cible_audit(self):
@@ -284,30 +284,30 @@ class ConventionStage(models.Model):
     """
 
     demande = models.OneToOneField(DemandeStage, on_delete=models.CASCADE, related_name="convention")
-    reference = models.CharField("référence", max_length=50, unique=True)
-    modele = models.CharField("modèle", max_length=12, choices=ModeleConvention.choices,
+    reference = models.CharField(_("référence"), max_length=50, unique=True)
+    modele = models.CharField(_("modèle"), max_length=12, choices=ModeleConvention.choices,
                               default=ModeleConvention.STANDARD)
-    etat = models.CharField("état", max_length=12, choices=EtatConvention.choices, default=EtatConvention.EN_ATTENTE)
-    date_generation = models.DateTimeField("établie le", default=timezone.now)
+    etat = models.CharField(_("état"), max_length=12, choices=EtatConvention.choices, default=EtatConvention.EN_ATTENTE)
+    date_generation = models.DateTimeField(_("établie le"), default=timezone.now)
     etablie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
-    date_validation = models.DateTimeField("signée par la faculté le", null=True, blank=True)
+    date_validation = models.DateTimeField(_("signée par la faculté le"), null=True, blank=True)
     valide_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                   related_name="+", verbose_name="signée pour la faculté par")
-    date_signature = models.DateTimeField("signée par l'entreprise le", null=True, blank=True)
+                                   related_name="+", verbose_name=_("signée pour la faculté par"))
+    date_signature = models.DateTimeField(_("signée par l'entreprise le"), null=True, blank=True)
     signee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                   related_name="+", verbose_name="signature de l'entreprise enregistrée par")
+                                   related_name="+", verbose_name=_("signature de l'entreprise enregistrée par"))
     date_resiliation = models.DateTimeField(null=True, blank=True)
     motif_resiliation = models.CharField(max_length=500, blank=True)
     document = models.ForeignKey("core.Document", on_delete=models.PROTECT, related_name="+",
-                                 help_text="Convention générée par la plateforme, ou celle fournie par l'entreprise.")
+                                 help_text=_("Convention générée par la plateforme, ou celle fournie par l'entreprise."))
     document_signe = models.ForeignKey("core.Document", on_delete=models.SET_NULL, null=True, blank=True,
-                                       related_name="+", verbose_name="exemplaire signé (scan)")
+                                       related_name="+", verbose_name=_("exemplaire signé (scan)"))
 
     class Meta:
         ordering = ["-date_generation"]
-        verbose_name = "convention de stage"
-        verbose_name_plural = "conventions de stage"
+        verbose_name = _("convention de stage")
+        verbose_name_plural = _("conventions de stage")
         constraints = [
             models.CheckConstraint(
                 name="ck_conv_etat",
@@ -355,16 +355,16 @@ class ConventionStage(models.Model):
 class RapportStage(models.Model):
     demande = models.OneToOneField(DemandeStage, on_delete=models.CASCADE, related_name="rapport")
     document = models.ForeignKey("core.Document", on_delete=models.PROTECT, related_name="+")
-    date_depot = models.DateTimeField("déposé le", default=timezone.now)
-    valide = models.BooleanField("validé", default=False)
+    date_depot = models.DateTimeField(_("déposé le"), default=timezone.now)
+    valide = models.BooleanField(_("validé"), default=False)
     date_validation = models.DateTimeField(null=True, blank=True)
     valide_par = models.ForeignKey("accounts.Enseignant", on_delete=models.SET_NULL, null=True, blank=True,
                                    related_name="+")
-    remarque = models.CharField("corrections demandées", max_length=1000, blank=True)
+    remarque = models.CharField(_("corrections demandées"), max_length=1000, blank=True)
 
     class Meta:
-        verbose_name = "rapport de stage"
-        verbose_name_plural = "rapports de stage"
+        verbose_name = _("rapport de stage")
+        verbose_name_plural = _("rapports de stage")
 
     @property
     def statut(self):
@@ -377,14 +377,14 @@ class EvaluationStagiaire(models.Model):
     demande = models.OneToOneField(DemandeStage, on_delete=models.CASCADE, related_name="evaluation")
     note = models.DecimalField(max_digits=4, decimal_places=2,
                                validators=[MinValueValidator(0), MaxValueValidator(20)])
-    appreciation = models.TextField("appréciation")
+    appreciation = models.TextField(_("appréciation"))
     date = models.DateField(default=timezone.localdate)
     redigee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                    related_name="+", help_text="Contact de l'entreprise (ou responsable des stages).")
+                                    related_name="+", help_text=_("Contact de l'entreprise (ou responsable des stages)."))
 
     class Meta:
-        verbose_name = "évaluation du stagiaire"
-        verbose_name_plural = "évaluations des stagiaires"
+        verbose_name = _("évaluation du stagiaire")
+        verbose_name_plural = _("évaluations des stagiaires")
         constraints = [models.CheckConstraint(name="ck_eval_note", condition=Q(note__gte=0, note__lte=20))]
 
     @property
@@ -394,24 +394,24 @@ class EvaluationStagiaire(models.Model):
 
 class AttestationStage(models.Model):
     demande = models.OneToOneField(DemandeStage, on_delete=models.CASCADE, related_name="attestation")
-    reference = models.CharField("référence", max_length=50, unique=True)
-    date_fin = models.DateField("fin du stage")
+    reference = models.CharField(_("référence"), max_length=50, unique=True)
+    date_fin = models.DateField(_("fin du stage"))
     mention = models.CharField(max_length=50, blank=True)
     statut = models.CharField(max_length=25, choices=StatutAttestation.choices,
                               default=StatutAttestation.EN_ATTENTE_ENTREPRISE)
     document = models.ForeignKey("core.Document", on_delete=models.PROTECT, related_name="+",
-                                 help_text="Attestation générée par la plateforme, ou celle délivrée par l'entreprise.")
+                                 help_text=_("Attestation générée par la plateforme, ou celle délivrée par l'entreprise."))
     delivree_par_entreprise = models.BooleanField(default=False,
-                                                  help_text="Attestation propre à l'entreprise (cas SONATRACH).")
-    date_etablissement = models.DateTimeField("établie le", default=timezone.now)
+                                                  help_text=_("Attestation propre à l'entreprise (cas SONATRACH)."))
+    date_etablissement = models.DateTimeField(_("établie le"), default=timezone.now)
     etablie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
     date_signature_finale = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-date_etablissement"]
-        verbose_name = "attestation de stage"
-        verbose_name_plural = "attestations de stage"
+        verbose_name = _("attestation de stage")
+        verbose_name_plural = _("attestations de stage")
         constraints = [
             models.CheckConstraint(name="ck_att_signee",
                                    condition=~Q(statut="SIGNEE") | Q(date_signature_finale__isnull=False)),
@@ -438,21 +438,21 @@ class DossierIndemnisation(models.Model):
     montant = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
                                   validators=[MinValueValidator(0)])
     statut = models.CharField(max_length=20, choices=StatutIndemnisation.choices, default=StatutIndemnisation.DEPOSE)
-    date_depot = models.DateTimeField("déposé le", default=timezone.now)
-    date_transmission = models.DateTimeField("transmis le", null=True, blank=True)
+    date_depot = models.DateTimeField(_("déposé le"), default=timezone.now)
+    date_transmission = models.DateTimeField(_("transmis le"), null=True, blank=True)
     transmis_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                      related_name="+")
     agent = models.ForeignKey("accounts.AgentAdministratif", on_delete=models.SET_NULL, null=True, blank=True,
-                              related_name="indemnisations_traitees", verbose_name="traité par")
+                              related_name="indemnisations_traitees", verbose_name=_("traité par"))
     date_validation = models.DateTimeField(null=True, blank=True)
     date_paiement = models.DateTimeField(null=True, blank=True)
-    reference_paiement = models.CharField("référence du virement", max_length=50, blank=True)
-    motif_rejet = models.CharField("pièces à compléter", max_length=1000, blank=True)
+    reference_paiement = models.CharField(_("référence du virement"), max_length=50, blank=True)
+    motif_rejet = models.CharField(_("pièces à compléter"), max_length=1000, blank=True)
 
     class Meta:
         ordering = ["-date_depot"]
-        verbose_name = "dossier d'indemnisation"
-        verbose_name_plural = "dossiers d'indemnisation"
+        verbose_name = _("dossier d'indemnisation")
+        verbose_name_plural = _("dossiers d'indemnisation")
         constraints = [
             models.CheckConstraint(name="ck_indem_montant", condition=Q(montant__isnull=True) | Q(montant__gte=0)),
             models.CheckConstraint(name="ck_indem_rejet", condition=~Q(statut="REJETE") | ~Q(motif_rejet="")),
@@ -481,15 +481,15 @@ class PieceJustificative(models.Model):
     type = models.CharField(max_length=25, choices=TypePiece.choices)
     document = models.OneToOneField("core.Document", on_delete=models.PROTECT, related_name="+")
     date_depot = models.DateTimeField(default=timezone.now)
-    valide = models.BooleanField("contrôlée", default=False)
-    remarque = models.CharField(max_length=500, blank=True, help_text="Motif si la pièce est refusée.")
+    valide = models.BooleanField(_("contrôlée"), default=False)
+    remarque = models.CharField(max_length=500, blank=True, help_text=_("Motif si la pièce est refusée."))
     controlee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                       related_name="+")
 
     class Meta:
         ordering = ["type", "-date_depot"]
-        verbose_name = "pièce justificative"
-        verbose_name_plural = "pièces justificatives"
+        verbose_name = _("pièce justificative")
+        verbose_name_plural = _("pièces justificatives")
 
     @property
     def statut(self):

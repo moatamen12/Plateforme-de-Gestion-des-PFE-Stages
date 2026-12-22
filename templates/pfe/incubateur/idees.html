@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Idées Startup{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Idées Startup" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Idées Startup</h1>
-    <p class="page-subtitle">Examinez les business plans et business model canvas des idées proposées par les étudiants.</p>
+    <h1 class="page-title">{% trans "Idées Startup" %}</h1>
+    <p class="page-subtitle">{% trans "Examinez les business plans et business model canvas des idées proposées par les étudiants." %}</p>
   </div>
 </div>
 <div class="mb-4 flex gap-1 border-b border-slate-200">
-  <a href="?onglet=a_examiner" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet != 'toutes' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">À examiner <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_a_examiner }}</span></a>
-  <a href="?onglet=toutes" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'toutes' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Toutes les idées</a>
+  <a href="?onglet=a_examiner" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet != 'toutes' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "À examiner" %} <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_a_examiner }}</span></a>
+  <a href="?onglet=toutes" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'toutes' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Toutes les idées" %}</a>
 </div>
 <div class="card overflow-hidden">
   {% if idees %}
     <div class="overflow-x-auto">
       <table class="table">
-        <thead><tr><th scope="col">Idée</th><th scope="col">Encadrement</th><th scope="col">Documents</th><th scope="col">Avis</th><th scope="col"><span class="sr-only">Ouvrir</span></th></tr></thead>
+        <thead><tr><th scope="col">{% trans "Idée" %}</th><th scope="col">{% trans "Encadrement" %}</th><th scope="col">{% trans "Documents" %}</th><th scope="col">{% trans "Avis" %}</th><th scope="col"><span class="sr-only">{% trans "Ouvrir" %}</span></th></tr></thead>
         <tbody>
           {% for idee, avis in idees %}
             <tr class="group">
               <td class="max-w-sm"><a href="{% url 'pfe:incubateur_idee' idee.pk %}" class="font-medium text-slate-900 group-hover:text-brand-700">{{ idee.titre_idee }}</a>
-                <p class="text-xs text-slate-500">Binôme {{ idee.binome.nom }} · {{ idee.date_depot|date:"d/m/Y" }}</p></td>
+                <p class="text-xs text-slate-500">{% blocktrans with nom=idee.binome.nom %}Binôme {{ nom }}{% endblocktrans %} · {{ idee.date_depot|date:"d/m/Y" }}</p></td>
               <td>{% include "pfe/partials/badge_candidature.html" with statut=idee.statut libelle=idee.get_statut_display %}<p class="mt-1 text-xs text-slate-500">{{ idee.encadrant_pressenti.nom_complet }}</p></td>
-              <td class="text-xs">{% if idee.business_plan %}<span class="badge badge-neutral">BP</span>{% endif %} {% if idee.bmc %}<span class="badge badge-neutral">BMC</span>{% endif %}{% if not idee.business_plan and not idee.bmc %}<span class="text-slate-400">aucun</span>{% endif %}</td>
-              <td>{% if avis %}{% include "pfe/partials/badge_avis.html" with decision=avis.decision libelle=avis.get_decision_display %}{% else %}{% include "pfe/partials/badge_avis.html" with decision="" libelle="En attente" %}{% endif %}</td>
-              <td class="text-end"><a href="{% url 'pfe:incubateur_idee' idee.pk %}" class="btn-icon" aria-label="Examiner {{ idee.titre_idee }}"><span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span></a></td>
+              <td class="text-xs">{% if idee.business_plan %}<span class="badge badge-neutral">BP</span>{% endif %} {% if idee.bmc %}<span class="badge badge-neutral">BMC</span>{% endif %}{% if not idee.business_plan and not idee.bmc %}<span class="text-slate-400">{% trans "aucun" %}</span>{% endif %}</td>
+              <td>{% if avis %}{% include "pfe/partials/badge_avis.html" with decision=avis.decision libelle=avis.get_decision_display %}{% else %}{% include "pfe/partials/badge_avis.html" with decision="" libelle=_("En attente") %}{% endif %}</td>
+              <td class="text-end"><a href="{% url 'pfe:incubateur_idee' idee.pk %}" class="btn-icon" aria-label="{% blocktrans with titre_idee=idee.titre_idee %}Examiner {{ titre_idee }}{% endblocktrans %}"><span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span></a></td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    {% include "partials/etat_vide.html" with icone="rocket-launch" titre="Rien à examiner" texte="Les nouvelles idées Startup apparaîtront ici." %}
+    {% include "partials/etat_vide.html" with icone="rocket-launch" titre=_("Rien à examiner") texte=_("Les nouvelles idées Startup apparaîtront ici.") %}
   {% endif %}
 </div>
 {% endblock %}

@@ -1,6 +1,6 @@
 # Handoff: PFE-Connect, Phases 4 to 8
 
-You are picking up this repository with Phases 0 to 6 built, on 2026-12-22. Next: Phase 7. This file records what has been built, the project's conventions, what is half-done, and what is left. Read it before touching code.
+You are picking up this repository with Phases 0 to 7 built, on 2026-12-22. Next: Phase 8. This file records what has been built, the project's conventions, what is half-done, and what is left. Read it before touching code.
 
 ---
 
@@ -18,15 +18,15 @@ PFE-Connect is a Django platform for managing PFE (final-year projects) and inte
 | 1 | Accounts, RBAC with scope, admin console, CSV import, audit log | Done |
 | 2 | Classic PFE: ranked wishes, merit assignment, quotas, appeals | Done |
 | 3 | Startup PFE: idea forms, 3 ranked supervisors, incubator opinion, trainings | Done |
-| 4 | **Internships** | **Done.** Missing: Arabic translations, README section, visual check |
-| 5 | **Project follow-up**: project file, deliverables, logbook, meetings, messaging, library | **Done.** Same three items missing |
+| 4 | **Internships** | **Done.** Missing: README section |
+| 5 | **Project follow-up**: project file, deliverables, logbook, meetings, messaging, library | **Done.** Same item missing |
 | 6 | **Defenses and grading** | **Done** (see §6): screens, migration, tests, demo data, README, Arabic student page |
-| 7 | AI module | Not started (design fixed below; other code already calls it) |
+| 7 | **AI module**: Gemini assistant with local fallback, similar subjects, relevance, summaries, late risk | **Done** (see §7). Not yet tried with a real Gemini key |
 | 8 | Statistics dashboards, deployment, final tests | Not started |
 
-**Git state.** Branch `moatamen`. Last commit: `313d4ae "safe"`, one ahead of `origin/moatamen`. The rest of Phase 6 is in the working tree, **not committed**: the user commits.
+**Git state.** Branch `moatamen`. Last commit: `d0af23e` (Phase 6). Dark mode, Phase 7, the Arabic translation of every page and the full demo data (`apps/core/demo`) are in the working tree, **not committed**: the user commits.
 
-**Tests: 171 passed** on SQLite. The Phase 6 tests also pass on MySQL 8 (`TEST_DB=mysql`).
+**Tests: 278 passed** on SQLite. The Phase 6 and 7 tests also pass on MySQL 8 (`TEST_DB=mysql`).
 
 ---
 
@@ -37,7 +37,7 @@ PFE-Connect is a Django platform for managing PFE (final-year projects) and inte
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 3. **Demo password** for every seeded account: `demo1234`. Emails look like `<name>@pfe.local`.
 4. **Reporting style.** The user wants two things: a short "what I'll do" before starting, and a final report covering what was built, how to try it, test results and caveats. They write casually in English; answer in English.
-5. **Translation rule.** Student-facing and shared pages are translated into French and Arabic, with RTL for Arabic. Staff-only pages stay **French only**: they don't `{% load i18n %}` and use plain strings.
+5. **Translation rule.** **Every page** exists in French and Arabic (RTL), staff and administration included. The user asked for it on 2026-12-22; it replaces the earlier rule that kept staff pages in French. See "Translations" in §4.
 6. **Never** test against a real MySQL with destructive commands. The test suite runs on in-memory SQLite.
 
 ---
@@ -57,11 +57,11 @@ npm run build:css                                           # Tailwind v4 → st
 ```
 
 - **Settings.** `manage.py` defaults to `config.settings.dev`, which uses MySQL credentials from `.env`. Use `config.settings.test` for `check` and `makemigrations` so no database is needed.
-- **Demo data.** `python manage.py seed_demo` (`--force` if `DEBUG=False`) is idempotent. Each scenario is guarded: it returns early if its data already exists.
-  - `apps/core/tests/test_seed.py` runs the whole seed on SQLite and expects exactly 4 internship requests. Update that test when you extend the seed.
-- **Daily job.** `python manage.py suivi_quotidien` handles delay detection and deadline reminders. It also tries to import `apps.ia.services.alerter_risques`.
+- **Demo data.** `python manage.py seed_demo` (`--force` if `DEBUG=False`) is idempotent and additive: it deletes nothing, sends no email, and skips a scenario whose data already exists. It takes 10 to 20 seconds. See "Demo data" in §5.
+  - `apps/core/tests/test_seed.py` runs it twice on SQLite and fails if a table or a status has no example, if a role has nothing to do, or if a visible link leads to an error. Add a scenario when you add a status.
+- **Daily job.** `python manage.py suivi_quotidien` handles delay detection and deadline reminders. It then calls `apps.ia.services.alerter_risques`.
 - **i18n tools.** GNU `msgfmt` and `xgettext` are on PATH; `polib` is installed in the venv. `makemessages` needs these ignore patterns:
-  `--ignore "templates/accounts/admin/*" --ignore "templates/pfe/enseignant/*" --ignore "templates/pfe/filiere/*" --ignore "templates/pfe/campagnes/*" --ignore "templates/pfe/incubateur/*" --ignore "templates/pfe/plan/*" --ignore "node_modules/*" --ignore "static/*" --ignore "staticfiles/*"`
+  `--ignore "node_modules/*" --ignore "static/*" --ignore "staticfiles/*" --ignore "media/*" --ignore "apps/*/tests/*"`
 - **Earlier helper scripts** may still exist in the previous session's scratchpad. It is temporary, so they may be gone:
   - `C:\Users\motx9\AppData\Local\Temp\claude\s\948902258914\scratchpad\p2\traduire.py` fills Arabic `msgstr` entries from a Python dict using polib.
   - `C:\Users\motx9\AppData\Local\Temp\claude\s\948902258914\scratchpad\p2\capture.py` renders pages to HTML with the Django test client and `force_login`, for screenshots.
@@ -101,6 +101,10 @@ Follow these patterns; every module uses them.
 
 ### UI
 - **Templates.** All pages extend `templates/base.html`. Design-system classes live in `static/src/input.css`: `page-header`, `page-title`, `page-subtitle`, `card`, `card-header`, `card-title`, `card-body`, `card-footer`, `btn btn-primary|secondary|ghost|danger|danger-soft|success btn-sm`, `badge badge-neutral|brand|success|warning|danger|violet`, `table`, `input`, `label`, `help`, `error-text`, `avatar`, `breadcrumb`, `link`.
+- **Dark mode.** `static/js/theme.js` (loaded in `<head>` without `defer`, to avoid a white flash) sets `data-theme="dark"` on `<html>`; the choice (light, dark, system) is in `localStorage` under `pfe-theme`. The picker is `partials/choix_theme.html`, in the top bar, and in the account menu on phones.
+  - Colours are remapped in `input.css` under `:root[data-theme="dark"]`, so templates keep the usual classes: `bg-white` becomes the card surface, `text-white` stays white, `bg-brand-600` stays dark enough for white text. Use `dark:` only for an exception.
+  - Only slate, brand, emerald, amber, red and violet have dark values; `apps/core/tests/test_theme.py` fails on any other palette. Areas that are dark in both themes (sidebar, login panel) carry the class `zone-sombre`.
+  - Print and PDFs always stay light.
 - **Template tags** (`{% load ui %}`):
   - `{% icone "name" "classes" %}`: only icons listed in `apps/core/icones.py`;
   - `{{ field|tw }}`: styled widget with ARIA attributes;
@@ -118,8 +122,16 @@ Follow these patterns; every module uses them.
   - drop zones;
   - polling of top-bar counters (`data-compteurs-url`, `data-compteur="notifications|messages"`);
   - contact search (`data-recherche-contacts`, `data-resultats-contacts`);
-  - on-demand document summary (`data-resumer="url" data-cible="id"`, which expects JSON `{resume, mots_cles}`).
-- **RTL.** Latin names and titles inside translated pages go in `<span dir="auto">…</span>` on an inner span, not on the whole block. Mirror directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`.
+  - on-demand document summary (`data-resumer="url" data-cible="id"`, which expects JSON `{resume, mots_cles}`);
+  - similar subjects while typing (`data-sujets-similaires="url" data-ignorer="pk"`).
+  - The assistant has its own file, `static/js/assistant.js`.
+- **Translations.** Code and source texts are in French; `locale/ar/LC_MESSAGES/django.po` holds the Arabic.
+  - Templates: `{% trans %}` and `{% blocktrans %}`. With a plural and other variables: `{% blocktrans count n=… with x=… %}` (without `with`, the page fails with a TemplateSyntaxError).
+  - Python: `_()` for a text shown at once, `gettext_lazy` for forms and models, `gettext_noop` for labels kept in a constant. `makemessages` does not extract an alias such as `N_`. No `_()` inside a nested f-string.
+  - **Stored texts** (notifications, audit details, reasons, automatic comments) stay **in French in the database** and are translated on display with `{{ texte|relire }}` (`apps/core/textes.py`). A new notification or audit text needs its template in `MODELES`: a test fails otherwise. When a role, status or type label goes into a stored text, wrap it: `en_francais(obj.get_x_display)`.
+  - `{{ libelle|traduire }}` translates a label that comes from a constant or the database.
+  - Still in French on purpose: official PDFs, notification and activation emails, technical codes, and whatever people typed (subjects, companies, programs, juries).
+- **RTL.** Ratios and date ranges go in `<bdi dir="ltr">a / b</bdi>`, otherwise they read backwards in Arabic. Latin names and titles inside translated pages go in `<span dir="auto">…</span>` on an inner span, not on the whole block. Mirror directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`.
 - **Sidebar.** Entries are defined in `apps/core/navigation.py` as `Entree(libellé, icône, "app:url", ("perm", ...))`. An entry without a URL renders greyed out with "bientôt" (coming soon).
 - **Dashboard to-do items.** Each app has a `taches.py`. They are concatenated in `apps/dashboard/views.py` as `taches_pour(user) + taches_stages(user) + taches_suivi(user)`.
 
@@ -137,13 +149,13 @@ Follow these patterns; every module uses them.
   - `indemnite_stage_jour_da` (300), `duree_max_stage_semaines` (26);
   - `date_fin_pfe` (2027-06-15), `jours_inactivite_retard` (21);
   - `taille_min_jury` (2);
-  - `ia_seuil_similarite` (0.35), `ia_seuil_retard` (0.6), `ia_quota_quotidien` (50).
+  - `ia_seuil_similarite` (0.35), `ia_seuil_retard` (0.6), `ia_quota_quotidien` (50), `ia_documents_externes` (0).
   - `apps/accounts/tests/test_console.py` now posts every default key, so new keys don't break it.
 
 ### Design patterns from the class diagram, and where they live
 | Pattern | Where |
 |---|---|
-| Strategy | `pfe/strategies.py` (assignment); `soutenances/calcul.py` (`CalculPondere`, grades); `apps/ia` (planned) |
+| Strategy | `pfe/strategies.py` (assignment); `soutenances/calcul.py` (`CalculPondere`, grades); `apps/ia/strategies.py` (`StrategieIA`, five strategies) |
 | Factory | `pfe/strategies.FabriqueStrategieAffectation` |
 | Builder | `stages/constructeur.ConstructeurConvention` |
 | State | `stages/etats.py` (`ConventionEnAttente → ConventionValidee → ConventionSignee`, plus `ConventionResiliee`) |
@@ -152,7 +164,7 @@ Follow these patterns; every module uses them.
 | Specification | `pfe/specifications.py`, `soutenances/specifications.py` |
 | Observer | `notifications/services.notifier` (`evenement_metier` signal); `pfe/evenements.py` signals consumed by `suivi/receivers.py` |
 | Unit of work | `@transaction.atomic` services |
-| Facade, Proxy, Adapter | `apps/ia` (planned, §7) |
+| Facade, Proxy, Adapter | `apps/ia`: `facade.FacadeIA`, `fournisseurs.ProxyModeleIA`, `fournisseurs.AdaptateurLLM`, `vectorielle.AdaptateurBaseVectorielle` |
 
 ---
 
@@ -176,8 +188,8 @@ Follow these patterns; every module uses them.
 - `services.py`: every rule; see the internship flow below.
 - `forms.py`, `views.py`, `urls.py` (namespace `stages`, prefix `/stages/`), `admin.py`, `taches.py`.
 - **Templates:**
-  - students (translated): `templates/stages/etudiant/{offres,demande_form,mes_stages,mon_stage,_carte_demande}.html`, plus `stages/partials/etapes.html`;
-  - staff (French): `stages/{demande,liste_demandes,indemnisations,signatures}.html`, `stages/gestion/{documents,entreprises,entreprise_form}.html`, `stages/entreprise/{offres,offre_form}.html`, badges in `stages/partials/`.
+  - students: `templates/stages/etudiant/{offres,demande_form,mes_stages,mon_stage,_carte_demande}.html`, plus `stages/partials/etapes.html`;
+  - staff: `stages/{demande,liste_demandes,indemnisations,signatures}.html`, `stages/gestion/{documents,entreprises,entreprise_form}.html`, `stages/entreprise/{offres,offre_form}.html`, badges in `stages/partials/`.
 - **Permissions:**
 
   | Permission | Default roles |
@@ -257,12 +269,28 @@ Follow these patterns; every module uses them.
 **Permissions:** `suivi.consulter` (ADMINISTRATEUR, RESPONSABLE_FILIERE, CHEF_DEPARTEMENT, VICE_DOYEN) and `archive.gerer` (RESPONSABLE_BIBLIOTHEQUE).
 
 **Templates**
-- Translated (shared or student pages): `suivi/{dossier,_journal,_rencontres,livrable,livrable_form,messagerie,discussion,_fils,archives,mon_projet_vide}.html` and `suivi/partials/*`.
-- French (staff): `suivi/projets.html`, `suivi/bibliotheque/*`.
+- Shared or student pages: `suivi/{dossier,_journal,_rencontres,livrable,livrable_form,messagerie,discussion,_fils,archives,mon_projet_vide}.html` and `suivi/partials/*`.
+- Staff: `suivi/projets.html`, `suivi/bibliotheque/*`.
 
 **Tests:** `apps/suivi/tests/test_suivi.py` (11). Its `conftest.py` re-imports fixtures from `apps/pfe/tests/conftest.py`; the `doc` fixture comes from `apps/stages/tests/conftest.py`.
 
-### Demo data added (`apps/accounts/management/commands/seed_demo.py`)
+### Demo data (`seed_demo` and `apps/core/demo`)
+
+The command creates the base accounts and the first scenarios of each phase (below), then calls `apps.core.demo.remplir()`, which adds one example for every use case. README has the table "use case, account, page".
+
+| Module | Content |
+|---|---|
+| `outils.py` | `horloge(date)` replays real services at a past date (rules, notifications and audit log see that date); `parametres()` changes platform settings for one scenario, then restores them; `sans_emails()`; small PDFs |
+| `comptes.py` | teachers `enseignant3` to `5`, `resp.rsd`, `chef.pc`, `resp.phy`, students `etudiant20` to `49`, `stagiaire1` to `13` through the CSV import, an ended interim role, a disabled account |
+| `annee_passee.py` | the whole 2025-2026 year with students `ancien1` to `14`: campaigns, appeals, follow-up, defenses, make-up session, library |
+| `pfe.py` | M2-RSD assignment published with a pending appeal, subjects in every state, Startup applications in every state |
+| `suivi.py`, `soutenances.py`, `stages.py`, `echanges.py` | an active project and a late one; defenses in every state; one internship per step; messages and read notifications |
+
+- Each scenario runs in its own savepoint. A business rule that refuses it (for example a campaign the user closed) is reported as "ignoré : …" and does not stop the others.
+- The base scenarios stay as they were: Lina and Omar's application is pending, the classic campaign is open. Put new current-year projects on `enseignant3` to `5`: `enseignant1` and `enseignant2` are close to their maximum load.
+- Not seeded on purpose: AI calls (`AppelIA`), and audit entries for things that did not happen.
+
+### Base scenarios (`apps/accounts/management/commands/seed_demo.py`)
 - **Accounts:** `numidia@pfe.local` (contact for Numidia Soft); company without an account "Atelier Web Bensalem"; students `etudiant11` (Amine, L3-INFO), `etudiant12` (Kenza, M2-RSD) and `etudiant13` (Yanis, L3-INFO).
 - **`_stages()`:** four offers (three published, one draft) and one internship waiting at each step:
 
@@ -274,7 +302,6 @@ Follow these patterns; every module uses them.
   | Kenza | Atelier Web Bensalem | dean signature on the certificate; payment file with accounting |
 
 - `Command._document(nom, titre, paragraphes)` builds small real PDFs for seeded uploads.
-- **Partly seeded:** the Phase 6 demo creates three project files (`_projet`), without logbook, meetings or messages. See §8.
 
 ---
 
@@ -291,30 +318,22 @@ Follow these patterns; every module uses them.
 
 ---
 
-## 7. Phase 7: AI (`apps/ia`), the agreed design
+## 7. Phase 7: AI (`apps/ia`), done
 
-The plan decided "provider to be chosen at Phase 7". The recommended default is **local and offline**: no API key, no cost, no student data leaving the faculty. It sits behind the diagram's interfaces, with an **optional** LLM adapter enabled by an environment variable.
+The user asked for an AI agent on Gemini's free API. Gemini is optional: without a key, or when it fails, every feature still answers locally.
 
-> **Before writing any code that calls an LLM API (for example the optional Claude adapter), load the `claude-api` skill.** It has the current model IDs and SDK usage. Never hard-code a key; read it from `.env` with `environ`.
-
-### Code already calls this module; implement exactly these names
-- `apps/ia/facade.py` → `class FacadeIA` with:
-  - `predire_retard(dossier)` returns a `ResultatIA`. Used by `suivi/views._risques` (it catches only `ImportError`).
-  - `resumer_document(document, utilisateur=None)` returns a `ResultatIA` with `.explication` (summary text), `.sources` (list of keywords) and `.est_fiable()`. Used by `suivi/views.resumer_version` (JSON for `data-resumer`) and `suivi/views.archiver` (pre-fills the summary and keywords).
-- `apps/ia/services.py` → `alerter_risques()` returns the number of alerts sent. Called by `suivi_quotidien`; notify the supervisor when the score is at least `ia_seuil_retard`.
-- Templates: `templates/ia/partials/jauge_risque.html` (receives `r`) and `templates/ia/partials/badge_risque.html` (receives `r`). They are included from `suivi/dossier.html` and `suivi/projets.html`.
-
-### Classes to build (from the class diagram, frame ⑦)
-- `EntreeIA(type, contenu, contexte)` and `ResultatIA(score, explication, sources, est_fiable())`.
-- `StrategieIA.executer(entree)` with five strategies:
-  - `StrategieDetectionDoublons` (`seuilSimilarite` = `ia_seuil_similarite`): TF-IDF cosine against current subjects, old subjects and archived theses (`ArchiveRapport.resume` and `mots_cles`). Use it on the teacher's subject form (live JSON endpoint, debounced, warns without blocking) and on `pfe:validation_sujets`.
-  - `StrategieChatbot`: retrieval over a FAQ and rules model (create something like `EntreeBaseConnaissances` with question, answer, keywords and category, managed under `ia.configurer`), plus live facts (open campaigns and their dates, the user's own deadlines, assignment, defense). Extractive answer by default, with the `ia_quota_quotidien` limit. Floating chat widget for students, using fetch and JSON.
-  - `StrategieResumeDocument` (`longueurMax`): pypdf text extraction, extractive summary, top-N keywords, French stop words.
-  - `StrategiePredictionRetard` (`seuilAlerte`): weighted score from overdue ratio, days since the last upload or meeting, logbook entries in the last 14 days, and progress versus time elapsed. Include an explanation.
-  - `StrategieClassementPertinence`: rank the candidatures a teacher receives by relevance (match between idea and teacher's past subjects, presence of BP/BMC, incubator opinion, averages). Show a score and an explanation on `pfe:candidatures_recues`; **the decision stays human**.
-- `FournisseurLLM.generer(prompt)`: `FournisseurLocal` (default), `AdaptateurLLM` (optional), and `ProxyModeleIA` (lazy loading, cache, per-user quota, logging, e.g. an `AppelIA` log model).
-- `BaseVectorielle` and `AdaptateurBaseVectorielle`: a local TF-IDF index.
-- Permission `ia.configurer` (ADMINISTRATEUR) is already in the catalogue.
+- **Layers.** `facade.FacadeIA` is the only entry point for other apps. `strategies.py` holds the five `StrategieIA` classes; `domaine.py` holds `EntreeIA` and `ResultatIA`; `texte.py` and `vectorielle.py` do French and Arabic normalisation and local TF-IDF.
+- **Gemini (`fournisseurs.py`).** `AdaptateurLLM` calls the REST `generateContent` endpoint with `urllib` (no extra dependency), always with `store: false`. Models in `GEMINI_MODELES` are tried in order, since each has its own free quota. A failing model is paused in the cache (`PAUSES`). Every failure raises `FournisseurIndisponible(code)`; `CODES_ERREUR` has the text for administrators.
+- **`ProxyModeleIA`** adds lazy loading, a response cache, the daily quota per user (`ia_quota_quotidien`) and one `AppelIA` row per call (never the content).
+- **Assistant (`StrategieChatbot`).** Function-calling loop, at most 4 calls. The tools are in `outils.py`: read-only, limited to what the user already sees, and **their output must never contain a person's name, an email or a grade**, because it goes to Google. A test checks this for every tool. To add a tool, append an `Outil` with a description (for Gemini) and typical questions in French and Arabic (for local mode).
+- **Local mode.** The question is compared with each official answer's wording and keywords, and with the tools' typical questions. The threshold is `SEUIL_LOCAL`; below it, the assistant suggests close questions.
+- **Official answers.** Model `EntreeBaseConnaissances`, seeded once by migration `0002` from `base_connaissances.py`, then edited under *Assistant IA* (`ia.configurer`).
+- **Conversation.** Stored in the session (last 20 messages); the last 6 go to Gemini with the user's own name, emails and long numbers masked. Another person's name typed in a question is not masked.
+- **Widget.** `{% assistant %}` (tag library `assistant`) in `base.html`; `static/js/assistant.js` builds the answer with `textContent` only and makes only internal links clickable. A page whose bottom is already used on phones passes `masquer_sur_telephone=True` (see `suivi/discussion.html`).
+- **Late risk.** `alerter_risques()` alerts supervisors at `ia_seuil_retard`, at most once a week per project.
+- **Tests** (`apps/ia/tests`, 54). The autouse fixture `reseau` replaces `urlopen`, so no test reaches the Internet; `gemini` adds a fake key and scripted answers. `config/settings/test.py` empties `GEMINI_API_KEY`.
+- **Not verified:** a real call with a valid key. The request format was accepted by Google's endpoint (only the key was rejected). First thing to do once the user has a key: `python manage.py tester_ia`.
+- **Before calling another LLM API** (for example Claude), load the `claude-api` skill. Never hard-code a key; read it from `.env` with `environ`.
 
 ---
 
@@ -325,24 +344,11 @@ The plan decided "provider to be chosen at Phase 7". The recommended default is 
   - No CDN: render charts as server-side SVG or HTML with vanilla-JS tooltips, or vendor a library into `static/`.
   - Include a table view, legends, and the palette validator the skill provides.
 - **Deployment:** `config/settings/prod.py` (security headers, HSTS, secure cookies, `ALLOWED_HOSTS` from env, `manage.py check --deploy` clean), a `Dockerfile` (gunicorn), `docker-compose.yml` (web + MySQL 8 + nginx for static and media), `collectstatic`, and the daily `suivi_quotidien` via cron.
-- **Seed for Phase 5** (Phase 6 is seeded: `_soutenances`, students `etudiant14` to `etudiant19`):
-  - a confirmed Startup project with a project file: for example new students in M2-ISI, an idea accepted by `enseignant2`, a favourable incubator opinion. Then uploaded versions, comments, logbook entries, meetings, messages;
-  - a 2025-2026 history: defended projects with archived theses (feeds library search and AI duplicate detection), plus one defended project whose thesis is still to archive, for the `biblio@pfe.local` demo.
-
-  Keep existing Phase 2 and 3 scenarios unchanged: Lina and Omar's application must stay pending, and the classic campaign must stay open.
-- **Arabic translations.** Run `makemessages -l ar` with the ignore list from §3, translate every new `msgid`, then `compilemessages` (or `msgfmt`) and check that `msgfmt --check` passes. Sources of new strings:
-  - `templates/stages/etudiant/*`, `stages/partials/etapes.html`;
-  - every translated `templates/suivi/*` file;
-  - `templates/partials/zone_depot.html`, `templates/partials/topbar.html` (messaging labels);
-  - `gettext_lazy` labels in `stages/forms.py` (student forms) and `suivi/forms.py`;
-  - `N_()` labels in `stages/services.etapes()` and `suivi/services.LIVRABLES_*`;
-  - model choice labels and `core/audit.py` labels;
-  - `stages/taches.py` and `suivi/taches.py`.
-
-  The Phase 6 student page, its tasks, audit labels and the whole sidebar are already translated.
+- **Arabic translations.** Done for every page (2599 messages). The wording was written by Claude: have a native speaker check the official terms. After adding a text, run `makemessages -l ar` with the ignore list from §3, translate the new `msgid`, compile, and check that `msgfmt --check` passes. `apps/core/tests/test_textes.py` fails on an empty or fuzzy entry.
+- **Phone width (390 px).** Pages with a wide table scroll sideways as a whole, in French and Arabic, because the `sr-only` labels inside `.overflow-x-auto` are positioned against the page (`position: relative` on the container fixes it). The public top bar, `/pfe/candidatures/` and the assistant administration page also overflow.
 - **Visual check** of every new screen, French and Arabic, desktop and 390 px wide.
-- **README:** add sections for Phases 4 to 8 with demo scenarios, and update the demo accounts table (add `numidia@pfe.local`, `etudiant11` to `etudiant13`). The login page's demo-account list is `COMPTES_DEMO` in `core/context_processors.py`.
-- **MySQL.** I have not applied the new migrations to the user's MySQL database (`core 0003`, `stages 0002`, `suivi 0001`, `soutenances 0001`). Tell the user to run `migrate`, `seed_demo` and `npm run build:css`.
+- **README:** add sections for Phases 4 to 8 (the demo accounts and the use-case table are up to date). The login page's demo-account list is `COMPTES_DEMO` in `core/context_processors.py`.
+- **MySQL.** I have not applied the new migrations to the user's MySQL database (`core 0003`, `stages 0002`, `suivi 0001`, `soutenances 0001`, `ia 0001` and `0002`). Tell the user to run `migrate`, `seed_demo` and `npm run build:css`.
 
 ---
 
@@ -360,6 +366,8 @@ Mention these in the final report:
 9. **Delays:** a project is "late" when a deadline is missed or after 21 days without activity.
 10. **BP/BMC weight:** the BPMN says the incubator sends a grade to the jury but gives no weight; 25 % is an assumption.
 11. **Failing grade:** a project defended with less than 10 is SOUTENU like the others; no second defense is planned for it.
+12. **Reports and Gemini:** report text stays on the server unless an administrator sets `ia_documents_externes` to 1, because Google may reuse text sent on the free tier.
+13. **Official answers:** the 25 seeded answers describe the rules as the code applies them; the faculty has not reviewed them.
 
 ---
 
@@ -367,7 +375,8 @@ Mention these in the final report:
 
 - Don't call `.update(confirmee=True)` on assignments without also calling `publier_confirmation(...)`. Querysets don't send the event, and no project file would open.
 - `ElementGrille` needs `grille` set on root elements only, but `grille_racine` set on **all** elements. `GroupeCriteres.ajouter()` handles this.
-- Staff templates use plain French strings, with no `{% load i18n %}`, so they produce no `msgid` entries. Student and shared templates must use `{% trans %}` and `{% blocktrans %}` everywhere.
+- Every template must use `{% trans %}` and `{% blocktrans %}`, staff pages too. A plain French string stays in French on the Arabic page.
 - Mind the habit that produced bugs here: stray, empty `{% for … %}{% endfor %}` lines in templates. Search for them after writing a template.
 - New Tailwind classes only exist after `npm run build:css`.
+- Don't filter with `date__date` (or `__year`, `Trunc…`): MySQL without its time zone tables, the default on Windows, returns no row. Compare with aware datetimes, as `journal_audit` does.
 - New icons must be added to `scripts/generer_icones.py`, then the script re-run. `{% icone %}` renders nothing for an unknown name.

@@ -37,7 +37,7 @@
     <div class="card">
       <div class="flex gap-4 p-6"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">{% icone "x-circle" %}</span>
         <div><h2 class="font-semibold text-slate-900">{% trans "Votre soutenance n'a pas eu lieu" %}</h2>
-          {% if s.motif %}<p class="mt-1 text-sm text-slate-600" dir="auto">{{ s.motif }}</p>{% endif %}
+          {% if s.motif %}<p class="mt-1 text-sm text-slate-600" dir="auto">{{ s.motif|relire }}</p>{% endif %}
           <p class="mt-1 text-sm text-slate-600">{% trans "Vous serez notifiés dès qu'un nouveau créneau sera fixé. Contactez votre responsable de filière pour toute question." %}</p></div></div>
     </div>
   {% elif s %}
@@ -46,7 +46,7 @@
         <div class="card-header"><h2 class="card-title">{% trans "Votre créneau" %}</h2>{% include "soutenances/partials/badge_soutenance.html" with statut=s.statut libelle=s.get_statut_display %}</div>
         <dl class="grid gap-6 p-6 sm:grid-cols-3">
           <div class="flex gap-3"><span class="text-brand-600">{% icone "calendar-days" %}</span><div><dt class="text-xs text-slate-500">{% trans "Date" %}</dt><dd class="mt-0.5 font-semibold text-slate-900">{{ s.date|date:"l j F Y" }}</dd></div></div>
-          <div class="flex gap-3"><span class="text-brand-600">{% icone "clock" %}</span><div><dt class="text-xs text-slate-500">{% trans "Horaire" %}</dt><dd class="mt-0.5 font-semibold tabular-nums text-slate-900"><span dir="ltr">{{ s.heure_debut|date:"H:i" }} – {{ s.heure_fin|date:"H:i" }}</span></dd></div></div>
+          <div class="flex gap-3"><span class="text-brand-600">{% icone "clock" %}</span><div><dt class="text-xs text-slate-500">{% trans "Horaire" %}</dt><dd class="mt-0.5 font-semibold tabular-nums text-slate-900"><span dir="ltr"><bdi dir="ltr">{{ s.heure_debut|date:"H:i" }} – {{ s.heure_fin|date:"H:i" }}</bdi></span></dd></div></div>
           <div class="flex gap-3"><span class="text-brand-600">{% icone "map" %}</span><div><dt class="text-xs text-slate-500">{% trans "Salle" %}</dt><dd class="mt-0.5 font-semibold text-slate-900"><span dir="auto">{{ s.salle }}</span></dd></div></div>
         </dl>
         <div class="border-t border-slate-100 px-6 py-4 text-sm text-slate-600">

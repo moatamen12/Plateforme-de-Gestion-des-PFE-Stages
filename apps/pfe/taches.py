@@ -97,7 +97,7 @@ def _taches_classique(user, profil):
             taches.append(_tache("user-group", _("Formez votre binôme : la campagne PFE est ouverte"),
                                  reverse("pfe:binome")))
         elif (binome is not None and binome.campagne.type == TypeSujet.CLASSIQUE and binome.campagne.est_ouverte()
-              and not VoeuClassique.objects.filter(binome=binome).exists()):
+              and not binome.affectations.exists() and not VoeuClassique.objects.filter(binome=binome).exists()):
             taches.append(_tache("queue-list", _("Classez vos vœux avant le %(date)s")
                                  % {"date": binome.campagne.date_cloture.strftime("%d/%m/%Y")},
                                  reverse("pfe:voeux"), "warning"))

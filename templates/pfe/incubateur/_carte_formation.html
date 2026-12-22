@@ -1,14 +1,14 @@
-{% load ui %}
+{% load i18n ui %}
 <article class="card flex gap-4 p-5">
   <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl {% if f.cloturee %}bg-slate-100 text-slate-500{% else %}bg-brand-50 text-brand-700{% endif %}">
     <span class="text-lg leading-none font-bold">{{ f.date_debut|date:"d" }}</span><span class="text-xs uppercase">{{ f.date_debut|date:"M" }}</span></span>
   <div class="min-w-0 flex-1">
     <h3 class="font-semibold text-slate-900">{{ f.intitule }}</h3>
-    <p class="mt-0.5 text-sm text-slate-500">{{ f.date_debut|date:"d/m/Y H:i" }} → {{ f.date_fin|date:"H:i" }} · {{ f.lieu }}</p>
-    <p class="mt-2 flex items-center gap-1.5 text-sm text-slate-600">{% icone "user-group" "h-4 w-4" %}{{ f.nb_participants }} binôme{{ f.nb_participants|pluralize }} inscrit{{ f.nb_participants|pluralize }}{% if f.cloturee %} · <span class="badge badge-neutral">Clôturée</span>{% endif %}</p>
+    <p class="mt-0.5 text-sm text-slate-500"><bdi dir="ltr">{{ f.date_debut|date:"d/m/Y H:i" }} → {{ f.date_fin|date:"H:i" }}</bdi> · {{ f.lieu }}</p>
+    <p class="mt-2 flex items-center gap-1.5 text-sm text-slate-600">{% icone "user-group" "h-4 w-4" %}{% blocktrans count n=f.nb_participants %}{{ n }} binôme inscrit{% plural %}{{ n }} binômes inscrits{% endblocktrans %}{% if f.cloturee %} · <span class="badge badge-neutral">{% trans "Clôturée" %}</span>{% endif %}</p>
     <div class="mt-3 flex gap-2">
-      <a href="{% url 'pfe:modifier_formation' f.pk %}" class="btn btn-secondary btn-sm">{% icone "pencil" "h-4 w-4" %}Modifier / inscrire</a>
-      {% if not f.cloturee %}<form method="post" action="{% url 'pfe:cloturer_formation' f.pk %}" data-confirmer="Clôturer la formation « {{ f.intitule }} » ?" data-confirmer-bouton="Clôturer">{% csrf_token %}<button class="btn btn-ghost btn-sm">Clôturer</button></form>{% endif %}
+      <a href="{% url 'pfe:modifier_formation' f.pk %}" class="btn btn-secondary btn-sm">{% icone "pencil" "h-4 w-4" %}{% trans "Modifier / inscrire" %}</a>
+      {% if not f.cloturee %}<form method="post" action="{% url 'pfe:cloturer_formation' f.pk %}" data-confirmer="{% blocktrans with intitule=f.intitule %}Clôturer la formation « {{ intitule }} » ?{% endblocktrans %}" data-confirmer-bouton="{% trans 'Clôturer' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% trans "Clôturer" %}</button></form>{% endif %}
     </div>
   </div>
 </article>

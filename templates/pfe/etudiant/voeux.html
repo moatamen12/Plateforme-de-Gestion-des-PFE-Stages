@@ -139,7 +139,7 @@
       <div class="card-header">
         <div><h2 class="card-title">{% trans "Mon classement" %}</h2>
           <p class="card-subtitle">{% if modifiable %}{% trans "Le 1er vœu est votre sujet préféré." %}{% else %}{{ binome.nom }}{% endif %}</p></div>
-        <span class="badge {% if voeux|length >= nb_max %}badge-brand{% else %}badge-neutral{% endif %}">{{ voeux|length }} / {{ nb_max }}</span>
+        <span class="badge {% if voeux|length >= nb_max %}badge-brand{% else %}badge-neutral{% endif %}"><bdi dir="ltr">{{ voeux|length }} / {{ nb_max }}</bdi></span>
       </div>
       {% if voeux %}
         <ol class="divide-y divide-slate-100">
@@ -151,7 +151,7 @@
                 <p class="truncate text-xs text-slate-500"><span dir="auto">{{ v.sujet.enseignant.nom_complet }}</span></p>
                 {% if publie %}
                   <div class="mt-1.5">{% include "pfe/partials/badge_candidature.html" with statut=v.statut libelle=v.get_statut_display %}</div>
-                  {% if v.motif_decision %}<p class="mt-1 text-xs text-slate-500">{% trans v.motif_decision %}</p>{% endif %}
+                  {% if v.motif_decision %}<p class="mt-1 text-xs text-slate-500">{{ v.motif_decision|relire }}</p>{% endif %}
                 {% endif %}
               </div>
               {% if modifiable %}

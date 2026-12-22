@@ -1,37 +1,37 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}{% if jury %}Modifier {{ jury.designation }}{% else %}Nouveau jury{% endif %}{% endblock %}
+{% load i18n ui %}
+{% block title %}{% if jury %}{% blocktrans with designation=jury.designation %}Modifier {{ designation }}{% endblocktrans %}{% else %}{% trans "Nouveau jury" %}{% endif %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
-  <a href="{% url 'soutenances:sessions' %}">Planning des soutenances</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
+<nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}">
+  <a href="{% url 'soutenances:sessions' %}">{% trans "Planning des soutenances" %}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
   <a href="{% url 'soutenances:session' session.pk %}">{{ session.intitule }}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
-  <span class="text-slate-700">{% if jury %}{{ jury.designation }}{% else %}Nouveau jury{% endif %}</span>
+  <span class="text-slate-700">{% if jury %}{{ jury.designation }}{% else %}{% trans "Nouveau jury" %}{% endif %}</span>
 </nav>
-<div class="page-header"><div><h1 class="page-title">{% if jury %}Modifier le jury{% else %}Nouveau jury{% endif %}</h1>
-  <p class="page-subtitle">Un seul président. Les invités assistent sans noter. Le chef de département approuve la composition.</p></div></div>
+<div class="page-header"><div><h1 class="page-title">{% if jury %}{% trans "Modifier le jury" %}{% else %}{% trans "Nouveau jury" %}{% endif %}</h1>
+  <p class="page-subtitle">{% trans "Un seul président. Les invités assistent sans noter. Le chef de département approuve la composition." %}</p></div></div>
 {% if jury.approuve %}
-  <div class="mb-6 flex max-w-3xl gap-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">{% icone "exclamation-triangle" "h-5 w-5 shrink-0 text-amber-500" %}<p>Ce jury est approuvé. Toute modification lui retire son approbation et le soumet de nouveau au chef de département.</p></div>
+  <div class="mb-6 flex max-w-3xl gap-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">{% icone "exclamation-triangle" "h-5 w-5 shrink-0 text-amber-500" %}<p>{% trans "Ce jury est approuvé. Toute modification lui retire son approbation et le soumet de nouveau au chef de département." %}</p></div>
 {% endif %}
 <form method="post" class="card max-w-3xl" novalidate>{% csrf_token %}
   <div class="card-body space-y-6">
     {% if form.non_field_errors %}<div class="flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">{% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>{% endif %}
     <div>
-      <label for="{{ form.designation.id_for_label }}" class="label">Désignation <span class="text-red-500" aria-hidden="true">*</span></label>
+      <label for="{{ form.designation.id_for_label }}" class="label">{% trans "Désignation" %} <span class="text-red-500" aria-hidden="true">*</span></label>
       <div class="mt-1.5">{{ form.designation|tw }}</div>
-      {% if form.designation.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ form.designation.errors|join:" " }}</p>{% else %}<p class="help">ex. Jury 1 — Génie logiciel</p>{% endif %}
+      {% if form.designation.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ form.designation.errors|join:" " }}</p>{% else %}<p class="help">{% trans "ex. Jury 1 — Génie logiciel" %}</p>{% endif %}
     </div>
     <fieldset>
-      <legend class="label">Membres</legend>
+      <legend class="label">{% trans "Membres" %}</legend>
       <div class="mt-2 space-y-3">
         {% for membre, role in form.lignes %}
           <div class="grid gap-3 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-100 sm:grid-cols-[1fr_12rem]">
             <div><label for="{{ membre.id_for_label }}" class="sr-only">{{ membre.label }}</label>{{ membre|tw }}{% if membre.errors %}<p class="error-text">{{ membre.errors|join:" " }}</p>{% endif %}</div>
-            <div><label for="{{ role.id_for_label }}" class="sr-only">Rôle du membre {{ forloop.counter }}</label>{{ role|tw }}</div>
+            <div><label for="{{ role.id_for_label }}" class="sr-only">{% blocktrans with counter=forloop.counter %}Rôle du membre {{ counter }}{% endblocktrans %}</label>{{ role|tw }}</div>
           </div>
         {% endfor %}
       </div>
     </fieldset>
   </div>
-  <div class="card-footer"><a href="{% url 'soutenances:session' session.pk %}" class="btn btn-ghost">Annuler</a><button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer</button></div>
+  <div class="card-footer"><a href="{% url 'soutenances:session' session.pk %}" class="btn btn-ghost">{% trans "Annuler" %}</a><button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer" %}</button></div>
 </form>
 {% endblock %}

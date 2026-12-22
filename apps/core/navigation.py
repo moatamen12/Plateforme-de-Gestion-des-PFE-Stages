@@ -107,6 +107,7 @@ ADMINISTRATION = [
     Entree(_("Départements & filières"), "building-library", "accounts:referentiels", ("referentiels.gerer",)),
     Entree(_("Rôles & permissions"), "shield-check", "accounts:matrice_roles", ("roles.configurer",)),
     Entree(_("Paramètres"), "cog-6-tooth", "accounts:parametres", ("parametres.gerer",)),
+    Entree(_("Assistant IA"), "sparkles", "ia:administration", ("ia.configurer",)),
     Entree(_("Journal d'audit"), "document-magnifying-glass", "accounts:journal_audit", ("audit.consulter",)),
 ]
 

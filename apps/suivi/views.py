@@ -23,6 +23,7 @@ from apps.accounts.permissions import permission_requise
 from apps.core.documents import enregistrer_document, reponse_document
 from apps.core.generateurs import GenerateurDocument
 from apps.core.vues import executer, profil_requis
+from apps.ia.facade import FacadeIA
 
 from . import services
 from .forms import (
@@ -118,8 +119,8 @@ def projets(request):
     dossiers = list(DossierProjet.objects.de_encadrant(request.profil).avec_avancement().charges())
     risques = _risques(dossiers)
     return render(request, "suivi/projets.html", {
-        "dossiers": dossiers, "risques": risques, "titre": "Projets encadrés",
-        "sous_titre": "Avancement de vos binômes : livrables, activité et risque de retard estimé par l'assistant.",
+        "dossiers": dossiers, "risques": risques, "titre": _("Projets encadrés"),
+        "sous_titre": _("Avancement de vos binômes : livrables, activité et risque de retard estimé par l'assistant."),
         "vue_encadrant": True,
     })
 
@@ -136,18 +137,14 @@ def projets_filiere(request):
         qs = qs.filter(affectation__sujet__filiere__code=filiere)
     dossiers = list(qs)
     return render(request, "suivi/projets.html", {
-        "dossiers": dossiers, "risques": _risques(dossiers), "titre": "Suivi des projets",
-        "sous_titre": "Tous les projets de votre portée : avancement, retards et risque estimé.",
+        "dossiers": dossiers, "risques": _risques(dossiers), "titre": _("Suivi des projets"),
+        "sous_titre": _("Tous les projets de votre portée : avancement, retards et risque estimé."),
         "statut": statut, "statuts": StatutDossier.choices, "filieres": filieres, "filiere": filiere,
     })
 
 
 def _risques(dossiers):
-    """Score de risque de retard de chaque dossier actif (assistant IA, phase 7)."""
-    try:
-        from apps.ia.facade import FacadeIA
-    except ImportError:
-        return {}
+    """Risque de retard estimé de chaque dossier actif."""
     facade = FacadeIA()
     return {d.pk: facade.predire_retard(d) for d in dossiers if d.est_actif}
 
@@ -163,7 +160,7 @@ def dossier(request, pk):
         "livrables": d.livrables.prefetch_related("versions"),
         "avancement": d.calculer_avancement(),
         "nb_retard": d.livrables_en_retard().count(),
-        "membres": d.etudiants,
+        "membres": d.etudiants, "peut_lister": request.user.a_droit("suivi.consulter"),
         **_soutenance_du_dossier(request.user, d, membre),
     }
     if onglet == "journal":
@@ -311,8 +308,6 @@ def resumer_version(request, pk):
     v = get_object_or_404(VersionLivrable.objects.select_related("livrable__dossier", "document"), pk=pk)
     if role_sur(request.user, v.livrable.dossier) is None:
         raise PermissionDenied
-    from apps.ia.facade import FacadeIA
-
     resultat = FacadeIA().resumer_document(v.document, utilisateur=request.user)
     return JsonResponse({"resume": resultat.explication, "mots_cles": resultat.sources, "fiable": resultat.est_fiable()})
 
@@ -494,7 +489,7 @@ def archiver(request, pk):
     rapport = d.rapport_final()
     version = rapport.derniere_version() if rapport else None
     if version is None:
-        messages.error(request, "Ce projet n'a pas de rapport final déposé.")
+        messages.error(request, _("Ce projet n'a pas de rapport final déposé."))
         return redirect("suivi:a_archiver")
     form = ArchivageForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -504,19 +499,15 @@ def archiver(request, pk):
         except ValidationError as e:
             form.add_error(None, e)
         else:
-            messages.success(request, f"Rapport archivé sous la cote {archive.reference}." if archive.conforme
-                             else "Nouvelle soumission demandée au binôme.")
+            messages.success(request, _("Rapport archivé sous la cote %(reference)s.") % {"reference": archive.reference} if archive.conforme
+                             else _("Nouvelle soumission demandée au binôme."))
             return redirect("suivi:a_archiver")
     problemes = services.verifier_format(version.document)
     if request.method == "GET":
         initial = {"conforme": "0" if problemes else "1", "motif": " ".join(problemes)}
-        try:
-            from apps.ia.facade import FacadeIA
-
-            analyse = FacadeIA().resumer_document(version.document, utilisateur=request.user)
+        analyse = FacadeIA().resumer_document(version.document, utilisateur=request.user)
+        if analyse.est_fiable():  # sinon l'explication dit pourquoi le document n'a pas pu être lu
             initial.update(resume=analyse.explication, mots_cles=", ".join(analyse.sources))
-        except ImportError:
-            pass
         form = ArchivageForm(initial=initial)
     return render(request, "suivi/bibliotheque/archiver.html", {
         "d": d, "rapport": rapport, "version": version, "problemes": problemes, "form": form,

@@ -20,7 +20,7 @@
       </span>
       <div class="min-w-0 pt-1">
         <p class="text-sm font-medium text-slate-900">{{ e.action|libelle_action }}</p>
-        {% if e.details %}<p class="mt-0.5 text-sm text-slate-600" dir="auto">{{ e.details }}</p>{% endif %}
+        {% if e.details %}<p class="mt-0.5 text-sm text-slate-600" dir="auto">{{ e.details|relire }}</p>{% endif %}
         <p class="mt-0.5 text-xs text-slate-400">{{ e.date|date:"d/m/Y H:i" }}{% if e.utilisateur %} · <span dir="auto">{{ e.utilisateur.nom_complet }}</span>{% endif %}</p>
       </div>
     </li>

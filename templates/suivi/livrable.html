@@ -61,7 +61,7 @@
             <span class="avatar h-8 w-8 shrink-0 text-xs {% if c.auteur_id == d.encadrant_id %}bg-violet-100 text-violet-700{% endif %}">{{ c.auteur|initiales }}</span>
             <div class="min-w-0 flex-1 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
               <p class="text-xs text-slate-500"><span class="font-semibold text-slate-800" dir="auto">{{ c.auteur.nom_complet }}</span> · {{ c.date|date:"d/m/Y H:i" }}{% if c.version %} · v{{ c.version.numero }}{% endif %}</p>
-              <p class="mt-1 whitespace-pre-line text-sm text-slate-700" dir="auto">{{ c.texte }}</p>
+              <p class="mt-1 whitespace-pre-line text-sm text-slate-700" dir="auto">{{ c.texte|relire }}</p>
             </div>
           </li>
         {% empty %}

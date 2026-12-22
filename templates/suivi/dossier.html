@@ -4,7 +4,7 @@
 {% block content %}
 {% if not membre %}
 <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
-  {% if encadrant %}<a href="{% url 'suivi:projets' %}">{% trans "Projets encadrés" %}</a>{% else %}<a href="{% url 'suivi:projets_filiere' %}">{% trans "Suivi des projets" %}</a>{% endif %}
+  {% if encadrant %}<a href="{% url 'suivi:projets' %}">{% trans "Projets encadrés" %}</a>{% elif peut_lister %}<a href="{% url 'suivi:projets_filiere' %}">{% trans "Suivi des projets" %}</a>{% else %}<span>{% trans "Suivi des projets" %}</span>{% endif %}
   <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
   <span class="truncate text-slate-700" dir="auto">{{ d.binome.nom }}</span>
 </nav>
@@ -60,7 +60,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                   <p class="font-medium text-slate-900 group-hover:text-brand-700"><span dir="auto">{% trans l.titre %}</span>{% if l.est_rapport_final %} <span class="ms-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{% trans "mémoire" %}</span>{% endif %}</p>
-                  <p class="text-xs text-slate-500">{{ l.get_type_display }}{% if l.date_limite %} · {% trans "échéance" %} {{ l.date_limite|date:"d/m/Y" }}{% if l.est_en_retard %} <span class="font-semibold text-red-700">({% trans "dépassée" %})</span>{% elif l.statut != "VALIDE" and l.jours_restants is not None and l.jours_restants <= 7 %} <span class="font-semibold text-amber-700">({% blocktrans count n=l.jours_restants %}dans {{ n }} jour{% plural %}dans {{ n }} jours{% endblocktrans %})</span>{% endif %}{% endif %}
+                  <p class="text-xs text-slate-500">{{ l.get_type_display }}{% if l.date_limite %} · {% trans "échéance" %} {{ l.date_limite|date:"d/m/Y" }}{% if l.est_en_retard %} <span class="font-semibold text-red-700">({% trans "dépassée" %})</span>{% elif l.statut != "VALIDE" and l.jours_restants is not None and l.jours_restants >= 0 and l.jours_restants <= 7 %} <span class="font-semibold text-amber-700">({% blocktrans count n=l.jours_restants %}dans {{ n }} jour{% plural %}dans {{ n }} jours{% endblocktrans %})</span>{% endif %}{% endif %}
                     {% with n=l.versions.all|length %}{% if n %} · {% blocktrans count n=n %}{{ n }} version{% plural %}{{ n }} versions{% endblocktrans %}{% endif %}{% endwith %}</p>
                 </div>
                 {% include "suivi/partials/badge_livrable.html" with statut=l.statut libelle=l.get_statut_display %}

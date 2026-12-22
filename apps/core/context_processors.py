@@ -21,9 +21,12 @@ COMPTES_DEMO = [
     ("etudiant1@pfe.local", _("Étudiant")),
     ("etudiant5@pfe.local", _("Étudiant (PFE classique)")),
     ("etudiant14@pfe.local", _("Étudiant (soutenance)")),
+    ("etudiant20@pfe.local", _("Étudiant (projet en cours)")),
     ("incubateur@pfe.local", _("Responsable de l'incubateur")),
     ("vicedoyen@pfe.local", _("Vice-doyen chargé de la pédagogie")),
     ("stages@pfe.local", _("Responsable des stages")),
+    ("dahra@pfe.local", _("Entreprise d'accueil")),
+    ("biblio@pfe.local", _("Responsable de la bibliothèque")),
 ]
 
 

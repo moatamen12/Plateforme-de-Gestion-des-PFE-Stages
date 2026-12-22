@@ -218,8 +218,8 @@ def lancer_affectation(request):
     if _executer(request, lambda: resultat.update(r=services_classique.lancer_affectation(campagne, filiere,
                                                                                           request.user)), None):
         r = resultat["r"]
-        messages.success(request, f"Affectation calculée : {len(r.affectes)} binôme(s) affecté(s), "
-                                  f"{len(r.non_affectes)} sans sujet. Vérifiez les résultats puis publiez-les.")
+        messages.success(request, _("Affectation calculée : %(affectes)s binôme(s) affecté(s), %(non_affectes)s sans sujet. "
+                                     "Vérifiez les résultats puis publiez-les.") % {"affectes": len(r.affectes), "non_affectes": len(r.non_affectes)})
     return _retour_affectation(campagne, filiere)
 
 
@@ -229,7 +229,7 @@ def publier_affectation(request):
     _campagnes, _filieres, campagne, filiere = _choix_campagne_filiere(request)
     _verifier_portee(request, filiere)
     _executer(request, lambda: services_classique.publier_affectation(campagne, filiere, request.user),
-              "Résultats publiés : les binômes et les encadrants sont notifiés.")
+              _("Résultats publiés : les binômes et les encadrants sont notifiés."))
     return _retour_affectation(campagne, filiere)
 
 
@@ -244,9 +244,9 @@ def affecter_manuellement(request, pk):
     if form.is_valid():
         sujet = form.cleaned_data["sujet"]
         _executer(request, lambda: services_classique.affecter_manuellement(binome, sujet, request.user),
-                  f"Binôme {binome.nom} affecté à « {sujet.titre} ».")
+                  _("Binôme %(binome)s affecté à « %(sujet)s ».") % {"binome": binome.nom, "sujet": sujet.titre})
     else:
-        messages.error(request, "Choisissez un sujet ayant encore une place.")
+        messages.error(request, _("Choisissez un sujet ayant encore une place."))
     return _retour_affectation(binome.campagne, filiere)
 
 
@@ -257,7 +257,7 @@ def retirer_affectation(request, pk):
     filiere = affectation_.binome.filiere
     _verifier_portee(request, filiere)
     _executer(request, lambda: services_classique.retirer_affectation(affectation_, request.user),
-              "Affectation retirée : la place est libérée.")
+              _("Affectation retirée : la place est libérée."))
     return _retour_affectation(affectation_.campagne, filiere)
 
 
@@ -301,7 +301,7 @@ def traiter_recours(request, pk):
             accepter = form.cleaned_data["decision"] == "accepter"
             if _executer(request, lambda: services_classique.traiter_recours(
                     recours, request.user, accepter, form.cleaned_data["reponse"], form.cleaned_data["nouveau_sujet"]),
-                    "Recours traité : le binôme est notifié."):
+                    _("Recours traité : le binôme est notifié.")):
                 return redirect("pfe:recours")
     classement_ids = list(binomes_par_merite(binome.campagne, filiere).values_list("pk", flat=True))
     return render(request, "pfe/filiere/traiter_recours.html", {
@@ -338,9 +338,9 @@ def plan_action(request):
         resultat = {}
         if _executer(request, lambda: resultat.update(c=services_classique.fixer_quotas(campagne, form.quotas(),
                                                                                         request.user)), None):
-            messages.success(request, f"Plan d'action enregistré ({len(resultat['c'])} quota(s) modifié(s)) ; "
-                                      f"les responsables de filière sont notifiés." if resultat["c"]
-                             else "Aucune modification.")
+            messages.success(request, _("Plan d'action enregistré (%(valeur)s quota(s) modifié(s)) ; les responsables de filière "
+                                         "sont notifiés.") % {"valeur": len(resultat['c'])} if resultat["c"]
+                             else _("Aucune modification."))
             return redirect(reverse("pfe:plan_action") + f"?campagne={campagne.pk}")
 
     sujets = SujetPFE.objects.filter(campagne=campagne, origine=OrigineSujet.ENSEIGNANT)

@@ -26,7 +26,7 @@
   <div class="mb-6 flex gap-3 rounded-xl bg-red-50 p-5 text-sm text-red-900 ring-1 ring-red-200">
     {% icone "x-circle" "h-5 w-5 shrink-0 text-red-600" %}
     <div><p class="font-semibold">{% if demande.statut == "REFUSEE" %}{% trans "L'entreprise n'a pas retenu votre demande" %}{% else %}{% trans "Demande annulée" %}{% endif %}</p>
-      {% if demande.motif_refus %}<p class="mt-1 whitespace-pre-line" dir="auto">{{ demande.motif_refus }}</p>{% endif %}</div>
+      {% if demande.motif_refus %}<p class="mt-1 whitespace-pre-line" dir="auto">{{ demande.motif_refus|relire }}</p>{% endif %}</div>
   </div>
 {% elif demande.statut == "DEPOSEE" %}
   <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-5 text-sm text-brand-900 ring-1 ring-brand-100">
@@ -128,7 +128,7 @@
           {% else %}
             {% if dossier.statut == "REJETE" %}<div class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200"><p class="font-medium">{% trans "Dossier à compléter" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ dossier.motif_rejet }}</p></div>{% endif %}
             {% if dossier.montant and dossier.statut != "DEPOSE" %}
-              <p class="text-sm text-slate-700">{% trans "Montant" %} : <strong dir="ltr">{{ dossier.montant }} DA</strong>{% if dossier.statut == "PAYE" %} · {% blocktrans with date=dossier.date_paiement|date:"d/m/Y" ref=dossier.reference_paiement %}versé le {{ date }} (virement {{ ref }}){% endblocktrans %}{% endif %}</p>
+              <p class="text-sm text-slate-700">{% trans "Montant" %} : <strong dir="ltr">{{ dossier.montant }} {% trans "DA" %}</strong>{% if dossier.statut == "PAYE" %} · {% blocktrans with date=dossier.date_paiement|date:"d/m/Y" ref=dossier.reference_paiement %}versé le {{ date }} (virement {{ ref }}){% endblocktrans %}{% endif %}</p>
             {% endif %}
             <div>
               <h3 class="text-sm font-semibold text-slate-900">{% trans "Pièces justificatives" %}</h3>

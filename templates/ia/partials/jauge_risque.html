@@ -1,0 +1,22 @@
+{% load i18n ui %}
+{# Risque de retard détaillé (encadrant) : include avec r=ResultatIA. Le repère marque le seuil d'alerte. #}
+<div class="flex items-baseline justify-between gap-3">
+  <p class="text-2xl font-bold text-slate-900 tabular-nums">{{ r.pourcentage }} %</p>
+  {% if r.niveau == "eleve" %}<span class="badge badge-danger">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{% trans "Risque élevé" %}</span>
+  {% elif r.niveau == "moyen" %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}{% trans "Risque moyen" %}</span>
+  {% else %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Risque faible" %}</span>{% endif %}
+</div>
+<div class="relative mt-3" role="meter" aria-valuenow="{{ r.pourcentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% trans 'Risque de retard estimé' %}">
+  <div class="h-2 overflow-hidden rounded-full {% if r.niveau == 'eleve' %}bg-red-100{% elif r.niveau == 'moyen' %}bg-amber-100{% else %}bg-emerald-100{% endif %}">
+    <div class="h-full rounded-full {% if r.niveau == 'eleve' %}bg-red-500{% elif r.niveau == 'moyen' %}bg-amber-500{% else %}bg-emerald-500{% endif %}" style="width: {{ r.pourcentage }}%"></div>
+  </div>
+  <span class="absolute -top-1 h-4 w-0.5 rounded-full bg-slate-500" style="inset-inline-start: {{ r.seuil_pourcentage }}%" aria-hidden="true"></span>
+</div>
+<p class="mt-2 text-xs text-slate-500">{% blocktrans with seuil_pourcentage=r.seuil_pourcentage %}Vous êtes alerté à partir de {{ seuil_pourcentage }} %.{% endblocktrans %}</p>
+<ul class="mt-4 space-y-2 text-sm">
+  {% for d in r.details %}
+    <li class="flex items-start gap-2 {% if d.alerte %}font-medium text-slate-900{% else %}text-slate-600{% endif %}">
+      {% if d.alerte %}<span class="mt-0.5 text-amber-600">{% icone "exclamation-triangle" "h-4 w-4" %}</span>{% else %}<span class="mt-0.5 text-slate-400">{% icone "check" "h-4 w-4" %}</span>{% endif %}
+      <span class="first-letter:uppercase">{{ d.texte }}</span></li>
+  {% endfor %}
+</ul>

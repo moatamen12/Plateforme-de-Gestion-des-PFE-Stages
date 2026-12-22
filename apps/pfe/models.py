@@ -85,21 +85,21 @@ class CampagneQuerySet(models.QuerySet):
 class CampagneAffectation(models.Model):
     """Période pendant laquelle les binômes se forment et déposent leurs candidatures."""
 
-    annee_universitaire = models.CharField("année universitaire", max_length=9, help_text="ex. 2026-2027")
+    annee_universitaire = models.CharField(_("année universitaire"), max_length=9, help_text=_("ex. 2026-2027"))
     type = models.CharField(max_length=10, choices=TypeSujet.choices)
-    date_ouverture = models.DateField("ouverture")
-    date_cloture = models.DateField("clôture")
+    date_ouverture = models.DateField(_("ouverture"))
+    date_cloture = models.DateField(_("clôture"))
     capacite_max_sujet = models.PositiveSmallIntegerField(
-        "capacité maximale par sujet", default=1, validators=[MinValueValidator(1), MaxValueValidator(10)],
-        help_text="Nombre maximal de binômes par sujet (fixé par le vice-doyen).",
+        _("capacité maximale par sujet"), default=1, validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text=_("Nombre maximal de binômes par sujet (fixé par le vice-doyen)."),
     )
 
     objects = CampagneQuerySet.as_manager()
 
     class Meta:
         ordering = ["-annee_universitaire", "type"]
-        verbose_name = "campagne d'affectation"
-        verbose_name_plural = "campagnes d'affectation"
+        verbose_name = _("campagne d'affectation")
+        verbose_name_plural = _("campagnes d'affectation")
         constraints = [
             models.UniqueConstraint(fields=["annee_universitaire", "type"], name="uk_campagne"),
             models.CheckConstraint(name="ck_campagne_dates", condition=Q(date_cloture__gte=F("date_ouverture"))),
@@ -121,7 +121,7 @@ class CampagneAffectation(models.Model):
 
     def clean(self):
         if self.date_ouverture and self.date_cloture and self.date_cloture < self.date_ouverture:
-            raise ValidationError({"date_cloture": "La clôture doit suivre l'ouverture."})
+            raise ValidationError({"date_cloture": _("La clôture doit suivre l'ouverture.")})
 
     def cloturer(self):
         """Clôture anticipée : la campagne se termine hier (les dépôts s'arrêtent tout de suite)."""
@@ -136,13 +136,13 @@ class QuotaFiliere(models.Model):
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.CASCADE, related_name="quotas")
     filiere = models.ForeignKey("accounts.Filiere", on_delete=models.CASCADE, related_name="quotas",
-                                verbose_name="filière")
-    nb_sujets = models.PositiveSmallIntegerField("nombre de sujets", validators=[MinValueValidator(1)])
+                                verbose_name=_("filière"))
+    nb_sujets = models.PositiveSmallIntegerField(_("nombre de sujets"), validators=[MinValueValidator(1)])
 
     class Meta:
         ordering = ["filiere__code"]
-        verbose_name = "quota de filière"
-        verbose_name_plural = "quotas de filière"
+        verbose_name = _("quota de filière")
+        verbose_name_plural = _("quotas de filière")
         constraints = [models.UniqueConstraint(fields=["campagne", "filiere"], name="uk_quota_filiere")]
 
     def __str__(self):
@@ -166,22 +166,22 @@ class SujetQuerySet(models.QuerySet):
 class SujetPFE(models.Model):
     titre = models.CharField(max_length=255)
     description = models.TextField()
-    technologies = models.CharField(max_length=300, blank=True, help_text="Séparées par des virgules.")
+    technologies = models.CharField(max_length=300, blank=True, help_text=_("Séparées par des virgules."))
     type = models.CharField(max_length=10, choices=TypeSujet.choices)
     origine = models.CharField(max_length=12, choices=OrigineSujet.choices, default=OrigineSujet.ENSEIGNANT)
     capacite_max = models.PositiveSmallIntegerField(
-        "capacité (binômes)", default=1, validators=[MinValueValidator(1)]
+        _("capacité (binômes)"), default=1, validators=[MinValueValidator(1)]
     )
     statut = models.CharField(max_length=10, choices=StatutSujet.choices, default=StatutSujet.PROPOSE)
     annee_universitaire = models.CharField(max_length=9)
     remarque = models.CharField(
-        max_length=500, blank=True, help_text="Motif de refus ou remarque du responsable de filière."
+        max_length=500, blank=True, help_text=_("Motif de refus ou remarque du responsable de filière.")
     )
     enseignant = models.ForeignKey(
-        "accounts.Enseignant", on_delete=models.PROTECT, related_name="sujets", verbose_name="encadrant"
+        "accounts.Enseignant", on_delete=models.PROTECT, related_name="sujets", verbose_name=_("encadrant")
     )
     filiere = models.ForeignKey("accounts.Filiere", on_delete=models.PROTECT, related_name="sujets",
-                                verbose_name="filière")
+                                verbose_name=_("filière"))
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.PROTECT, related_name="sujets")
     date_creation = models.DateTimeField(default=timezone.now)
 
@@ -189,8 +189,8 @@ class SujetPFE(models.Model):
 
     class Meta:
         ordering = ["-date_creation"]
-        verbose_name = "sujet de PFE"
-        verbose_name_plural = "sujets de PFE"
+        verbose_name = _("sujet de PFE")
+        verbose_name_plural = _("sujets de PFE")
         indexes = [models.Index(fields=["statut", "filiere"], name="idx_sujet_statut_filiere")]
 
     def __str__(self):
@@ -208,10 +208,9 @@ class SujetPFE(models.Model):
 
     def clean(self):
         if self.campagne_id and self.capacite_max and self.capacite_max > self.campagne.capacite_max_sujet:
-            raise ValidationError({"capacite_max": f"Maximum autorisé pour cette campagne : "
-                                                   f"{self.campagne.capacite_max_sujet} binôme(s)."})
+            raise ValidationError({"capacite_max": _("Maximum autorisé pour cette campagne : %(capacite_max_sujet)s binôme(s).") % {"capacite_max_sujet": self.campagne.capacite_max_sujet}})
         if self.campagne_id and self.type and self.type != self.campagne.type:
-            raise ValidationError({"campagne": "Le type du sujet doit correspondre à celui de la campagne."})
+            raise ValidationError({"campagne": _("Le type du sujet doit correspondre à celui de la campagne.")})
 
 
 # --- Binômes ------------------------------------------------------------------
@@ -243,7 +242,7 @@ class Binome(models.Model):
 
     class Meta:
         ordering = ["-date_creation"]
-        verbose_name = "binôme"
+        verbose_name = _("binôme")
 
     def __str__(self):
         return self.nom
@@ -323,7 +322,7 @@ class Candidature(models.Model):
     binome = models.ForeignKey(Binome, on_delete=models.CASCADE, related_name="candidatures")
     sujet = models.ForeignKey(SujetPFE, on_delete=models.PROTECT, null=True, blank=True, related_name="candidatures")
     statut = models.CharField(max_length=12, choices=StatutCandidature.choices, default=StatutCandidature.DEPOSEE)
-    motivation = models.TextField(blank=True, help_text="Pourquoi ce sujet, compétences, disponibilité…")
+    motivation = models.TextField(blank=True, help_text=_("Pourquoi ce sujet, compétences, disponibilité…"))
     motif_decision = models.CharField(max_length=1000, blank=True)
     date_depot = models.DateTimeField(default=timezone.now)
     date_decision = models.DateTimeField(null=True, blank=True)
@@ -367,25 +366,25 @@ class Candidature(models.Model):
 
 
 class CandidatureStartup(Candidature):
-    titre_idee = models.CharField("titre de l'idée", max_length=255)
-    description = models.TextField("description de l'idée")
+    titre_idee = models.CharField(_("titre de l'idée"), max_length=255)
+    description = models.TextField(_("description de l'idée"))
     objectifs = models.TextField()
-    technologies = models.CharField(max_length=300, help_text="Séparées par des virgules.")
+    technologies = models.CharField(max_length=300, help_text=_("Séparées par des virgules."))
     encadrant_pressenti = models.ForeignKey(
         "accounts.Enseignant", on_delete=models.PROTECT, related_name="idees_recues",
-        verbose_name="encadrant sollicité", help_text="Encadrant qui examine actuellement la fiche.",
+        verbose_name=_("encadrant sollicité"), help_text=_("Encadrant qui examine actuellement la fiche."),
     )
     business_plan = models.ForeignKey(
-        "core.Document", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name="business plan"
+        "core.Document", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("business plan")
     )
     bmc = models.ForeignKey(
         "core.Document", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
-        verbose_name="business model canvas",
+        verbose_name=_("business model canvas"),
     )
 
     class Meta:
-        verbose_name = "idée Startup"
-        verbose_name_plural = "idées Startup"
+        verbose_name = _("idée Startup")
+        verbose_name_plural = _("idées Startup")
 
     @property
     def liste_technologies(self):
@@ -412,8 +411,8 @@ class VoeuClassique(Candidature):
 
     class Meta:
         ordering = ["rang"]
-        verbose_name = "vœu classique"
-        verbose_name_plural = "vœux classiques"
+        verbose_name = _("vœu classique")
+        verbose_name_plural = _("vœux classiques")
 
 
 class ChoixEncadrant(models.Model):
@@ -440,25 +439,25 @@ class AvisIncubateur(models.Model):
 
     class Meta:
         ordering = ["-date"]
-        verbose_name = "avis de l'incubateur"
-        verbose_name_plural = "avis de l'incubateur"
+        verbose_name = _("avis de l'incubateur")
+        verbose_name_plural = _("avis de l'incubateur")
 
 
 class FormationStartup(models.Model):
-    intitule = models.CharField("intitulé", max_length=200)
+    intitule = models.CharField(_("intitulé"), max_length=200)
     description = models.TextField(blank=True)
-    date_debut = models.DateTimeField("début")
-    date_fin = models.DateTimeField("fin")
-    lieu = models.CharField(max_length=200, help_text="Salle, ou lien de visioconférence.")
+    date_debut = models.DateTimeField(_("début"))
+    date_fin = models.DateTimeField(_("fin"))
+    lieu = models.CharField(max_length=200, help_text=_("Salle, ou lien de visioconférence."))
     representant = models.ForeignKey(
-        "accounts.RepresentantIncubateur", on_delete=models.PROTECT, related_name="formations", verbose_name="organisateur"
+        "accounts.RepresentantIncubateur", on_delete=models.PROTECT, related_name="formations", verbose_name=_("organisateur")
     )
     participants = models.ManyToManyField(Binome, blank=True, related_name="formations")
-    cloturee = models.BooleanField("clôturée", default=False)
+    cloturee = models.BooleanField(_("clôturée"), default=False)
 
     class Meta:
         ordering = ["date_debut"]
-        verbose_name = "formation Startup"
+        verbose_name = _("formation Startup")
         constraints = [
             models.CheckConstraint(name="ck_formation_dates", condition=Q(date_fin__gte=F("date_debut"))),
         ]
@@ -468,7 +467,7 @@ class FormationStartup(models.Model):
 
     def clean(self):
         if self.date_debut and self.date_fin and self.date_fin < self.date_debut:
-            raise ValidationError({"date_fin": "La fin doit suivre le début."})
+            raise ValidationError({"date_fin": _("La fin doit suivre le début.")})
 
 
 # --- Affectation --------------------------------------------------------------
@@ -515,18 +514,18 @@ class LancementAffectation(models.Model):
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.CASCADE, related_name="lancements")
     filiere = models.ForeignKey("accounts.Filiere", on_delete=models.PROTECT, related_name="lancements",
-                                verbose_name="filière")
-    date_lancement = models.DateTimeField("lancée le", default=timezone.now)
+                                verbose_name=_("filière"))
+    date_lancement = models.DateTimeField(_("lancée le"), default=timezone.now)
     lance_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+",
-                                  verbose_name="lancée par")
-    date_publication = models.DateTimeField("publiée le", null=True, blank=True)
+                                  verbose_name=_("lancée par"))
+    date_publication = models.DateTimeField(_("publiée le"), null=True, blank=True)
     publie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                   related_name="+", verbose_name="publiée par")
+                                   related_name="+", verbose_name=_("publiée par"))
 
     class Meta:
         ordering = ["-date_lancement"]
-        verbose_name = "lancement d'affectation"
-        verbose_name_plural = "lancements d'affectation"
+        verbose_name = _("lancement d'affectation")
+        verbose_name_plural = _("lancements d'affectation")
         constraints = [models.UniqueConstraint(fields=["campagne", "filiere"], name="uk_lancement_filiere")]
 
     def __str__(self):
@@ -556,21 +555,21 @@ class Recours(models.Model):
     affectation = models.ForeignKey(Affectation, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="recours")
     sujet_conteste = models.ForeignKey(SujetPFE, on_delete=models.PROTECT, related_name="+",
-                                       verbose_name="sujet contesté")
+                                       verbose_name=_("sujet contesté"))
     motif = models.TextField()
-    date_depot = models.DateTimeField("déposé le", default=timezone.now)
+    date_depot = models.DateTimeField(_("déposé le"), default=timezone.now)
     statut = models.CharField(max_length=10, choices=StatutRecours.choices, default=StatutRecours.EN_ATTENTE)
-    decision = models.TextField("réponse", blank=True)
+    decision = models.TextField(_("réponse"), blank=True)
     nouveau_sujet = models.ForeignKey(SujetPFE, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
-                                      verbose_name="nouveau sujet")
+                                      verbose_name=_("nouveau sujet"))
     traite_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                   related_name="+", verbose_name="traité par")
-    date_traitement = models.DateTimeField("traité le", null=True, blank=True)
+                                   related_name="+", verbose_name=_("traité par"))
+    date_traitement = models.DateTimeField(_("traité le"), null=True, blank=True)
 
     class Meta:
         ordering = ["-date_depot"]
-        verbose_name = "recours"
-        verbose_name_plural = "recours"
+        verbose_name = _("recours")
+        verbose_name_plural = _("recours")
         constraints = [
             models.CheckConstraint(name="ck_recours_reponse",
                                    condition=Q(statut="EN_ATTENTE") | ~Q(decision="")),

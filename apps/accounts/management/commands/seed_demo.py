@@ -1,9 +1,12 @@
 """
-Données de démonstration : départements, filières, entreprises et un compte par rôle.
+Données de démonstration : un compte par rôle, et au moins une donnée par cas d'utilisation.
 
     python manage.py seed_demo
 
-Idempotent (relançable). Tous les comptes ont le mot de passe « demo1234 ».
+Cette commande crée les comptes et les premiers scénarios de chaque phase ; `apps/core/demo` complète
+avec une année 2025-2026 entière et les autres situations de l'année en cours.
+Relançable : rien n'est supprimé, et un scénario déjà en place n'est pas rejoué.
+Tous les comptes ont le mot de passe « demo1234 ». Aucun email n'est envoyé.
 Réservé au développement : refuse de s'exécuter si DEBUG=False (sauf --force).
 """
 
@@ -29,10 +32,26 @@ from apps.accounts.models import (
 )
 from apps.accounts.rbac import synchroniser_rbac
 from apps.accounts.services import attribuer_role_de_base
+from apps.core import demo
+from apps.core.demo.outils import DOMAINE, MOT_DE_PASSE, classer_promotion, empreinte_mot_de_passe, sans_emails
 from apps.stages.models import Entreprise
 
-MOT_DE_PASSE = "demo1234"
-DOMAINE = "pfe.local"
+A_ESSAYER = [
+    ("chef.mi", "campagnes, jurys à approuver, notes à publier, recours"),
+    ("resp.rsd", "recours à traiter, soutenance à délibérer, planning"),
+    ("resp.isi", "sujets à valider, jury et planning des soutenances"),
+    ("enseignant3", "projet suivi de bout en bout, candidature à examiner, notes à saisir"),
+    ("etudiant20", "projet actif : livrables, rencontres, discussion, journal"),
+    ("etudiant24", "candidature à modifier"),
+    ("etudiant28", "invitation à rejoindre un binôme"),
+    ("incubateur", "avis à donner, formation, note BP/BMC"),
+    ("dahra", "entreprise : offres, demandes, convention et attestation à signer"),
+    ("stages", "conventions, attestations et indemnisations à préparer"),
+    ("vicedoyen", "conventions et attestations à viser, quotas"),
+    ("compta", "indemnité à mettre en paiement"),
+    ("biblio", "mémoires de 2025-2026 à contrôler et à archiver"),
+    ("admin", "comptes, rôles, paramètres, journal d'audit"),
+]
 
 
 class Command(BaseCommand):
@@ -45,6 +64,23 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not settings.DEBUG and not options["force"]:
             raise CommandError("DEBUG=False : données de démo refusées (utilisez --force si voulu).")
+        with sans_emails():
+            comptes = self._scenarios_de_base()
+            bilan = demo.remplir()
+        self.stdout.write(self.style.SUCCESS(f"Données de démo prêtes — mot de passe : {MOT_DE_PASSE}"))
+        self._tableau(comptes)
+        self.stdout.write("\nScénarios complémentaires :")
+        self._tableau(bilan)
+        self.stdout.write("\nÀ essayer en premier :")
+        self._tableau([(f"{local}@{DOMAINE}", quoi) for local, quoi in A_ESSAYER])
+
+    def _tableau(self, lignes):
+        largeur = max(len(gauche) for gauche, _ in lignes)
+        for gauche, droite in lignes:
+            self.stdout.write(f"  {gauche.ljust(largeur)}  {droite}")
+
+    def _scenarios_de_base(self):
+        """Un compte par rôle et les scénarios des phases 2 à 6 ; renvoie [(email, rôles)]."""
         synchroniser_rbac()
 
         mi, _ = Departement.objects.get_or_create(code="MI", defaults={"nom": "Mathématiques et Informatique"})
@@ -73,7 +109,9 @@ class Command(BaseCommand):
             email = f"{local}@{DOMAINE}"
             user = Utilisateur.objects.filter(email=email).first()
             if user is None:
-                user = modele.objects.create_user(email=email, password=MOT_DE_PASSE, nom_complet=nom, **champs)
+                user = modele.objects.create_user(email=email, nom_complet=nom, **champs)
+                user.password = empreinte_mot_de_passe()
+                user.save(update_fields=["password"])
                 attribuer_role_de_base(user)
             for code_role, portee, cible in roles:
                 AttributionRole.objects.get_or_create(
@@ -110,11 +148,7 @@ class Command(BaseCommand):
         ], start=1):
             compte(Etudiant, f"etudiant{i}", nom, filiere=filieres["M2-ISI"],
                    moyenne=Decimal(moyenne), matricule=f"E2026{i:03d}")
-        # Rang de classement de la promotion, recalculé d'après les moyennes
-        for rang, e in enumerate(Etudiant.objects.filter(filiere=filieres["M2-ISI"]).order_by("-moyenne", "pk"), 1):
-            if e.rang != rang:
-                e.rang = rang
-                e.save(update_fields=["rang"])
+        classer_promotion(filieres["M2-ISI"])
         compte(AgentAdministratif, "stages", "Hakim Brahimi", service=Service.STAGES, matricule="A0002",
                fonction="Responsable des stages", roles=[("RESPONSABLE_STAGES", F, None)])
         compte(AgentAdministratif, "biblio", "Fatima Zerrouki", service=Service.BIBLIOTHEQUE, matricule="A0003",
@@ -146,10 +180,7 @@ class Command(BaseCommand):
         self._circuit_classique()
         self._stages()
         self._soutenances()
-        self.stdout.write(self.style.SUCCESS(f"Données de démo prêtes — mot de passe : {MOT_DE_PASSE}"))
-        largeur = max(len(e) for e, _ in comptes)
-        for email, roles in comptes:
-            self.stdout.write(f"  {email.ljust(largeur)}  {roles}")
+        return comptes
 
     def _circuit_startup(self):
         """Campagne Startup ouverte avec sujets, binômes, candidatures, avis et formation."""

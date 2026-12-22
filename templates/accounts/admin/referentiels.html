@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Départements & filières{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Départements & filières" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Départements & filières</h1>
-    <p class="page-subtitle">Structure pédagogique utilisée pour les portées des rôles, les sujets et les soutenances.</p>
+    <h1 class="page-title">{% trans "Départements & filières" %}</h1>
+    <p class="page-subtitle">{% trans "Structure pédagogique utilisée pour les portées des rôles, les sujets et les soutenances." %}</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    {% if peut_creer_departement %}<a href="{% url 'accounts:creer_departement' %}" class="btn btn-secondary">{% icone "plus" "h-4 w-4" %}Département</a>{% endif %}
-    {% if peut_creer_filiere %}<a href="{% url 'accounts:creer_filiere' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Filière</a>{% endif %}
+    {% if peut_creer_departement %}<a href="{% url 'accounts:creer_departement' %}" class="btn btn-secondary">{% icone "plus" "h-4 w-4" %}{% trans "Département" %}</a>{% endif %}
+    {% if peut_creer_filiere %}<a href="{% url 'accounts:creer_filiere' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Filière" %}</a>{% endif %}
   </div>
 </div>
 
@@ -21,16 +21,16 @@
           <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{% icone "building-library" "h-5 w-5" %}</span>
           <div>
             <h2 class="card-title">{{ d.nom }} <span class="font-mono text-sm font-medium text-slate-400">{{ d.code }}</span></h2>
-            <p class="card-subtitle">{{ filieres|length }} filière{{ filieres|length|pluralize }} · {{ d.nb_enseignants }} enseignant{{ d.nb_enseignants|pluralize }}</p>
+            <p class="card-subtitle">{% blocktrans count n=filieres|length %}{{ n }} filière{% plural %}{{ n }} filières{% endblocktrans %} · {% blocktrans count n=d.nb_enseignants %}{{ n }} enseignant{% plural %}{{ n }} enseignants{% endblocktrans %}</p>
           </div>
         </div>
-        {% if modifiable %}<a href="{% url 'accounts:modifier_departement' d.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}Modifier</a>{% endif %}
+        {% if modifiable %}<a href="{% url 'accounts:modifier_departement' d.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}{% trans "Modifier" %}</a>{% endif %}
       </div>
       {% if filieres %}
         <div class="overflow-x-auto">
           <table class="table table-fixed">
             <colgroup><col class="w-32"><col><col class="w-28"><col class="w-28"><col class="w-36"></colgroup>
-            <thead><tr><th scope="col">Code</th><th scope="col">Filière</th><th scope="col">Niveau</th><th scope="col">Étudiants</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{% trans "Code" %}</th><th scope="col">{% trans "Filière" %}</th><th scope="col">{% trans "Niveau" %}</th><th scope="col">{% trans "Étudiants" %}</th><th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th></tr></thead>
             <tbody>
               {% for f, f_modifiable in filieres %}
                 <tr>
@@ -38,19 +38,19 @@
                   <td class="font-medium text-slate-900">{{ f.nom }}</td>
                   <td><span class="badge badge-neutral">{{ f.niveau }}</span></td>
                   <td>{{ f.nb_etudiants }}</td>
-                  <td class="text-end">{% if f_modifiable %}<a href="{% url 'accounts:modifier_filiere' f.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}Modifier</a>{% endif %}</td>
+                  <td class="text-end">{% if f_modifiable %}<a href="{% url 'accounts:modifier_filiere' f.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}{% trans "Modifier" %}</a>{% endif %}</td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
       {% else %}
-        {% include "partials/etat_vide.html" with icone="academic-cap" titre="Aucune filière" texte="Ce département n'a pas encore de filière." %}
+        {% include "partials/etat_vide.html" with icone="academic-cap" titre=_("Aucune filière") texte=_("Ce département n'a pas encore de filière.") %}
       {% endif %}
     </section>
   {% empty %}
     <div class="card">
-      {% include "partials/etat_vide.html" with icone="building-library" titre="Aucun département" texte="Commencez par créer un département, puis ses filières." %}
+      {% include "partials/etat_vide.html" with icone="building-library" titre=_("Aucun département") texte=_("Commencez par créer un département, puis ses filières.") %}
     </div>
   {% endfor %}
 </div>

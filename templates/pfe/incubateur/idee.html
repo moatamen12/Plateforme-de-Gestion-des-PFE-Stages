@@ -1,34 +1,34 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n ui %}
 {% block title %}{{ c.titre_idee }}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'pfe:incubateur_idees' %}">Idées Startup</a>
+<nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}"><a href="{% url 'pfe:incubateur_idees' %}">{% trans "Idées Startup" %}</a>
   <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="truncate text-slate-700">{{ c.titre_idee }}</span></nav>
 <div class="page-header">
   <div class="min-w-0">
     {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
     <h1 class="page-title mt-2">{{ c.titre_idee }}</h1>
-    <p class="page-subtitle">Binôme {{ c.binome.nom }} · encadrant sollicité : {{ c.encadrant_pressenti.nom_complet }}</p>
+    <p class="page-subtitle">{% blocktrans with nom=c.binome.nom %}Binôme {{ nom }}{% endblocktrans %} · {% blocktrans with nom_complet=c.encadrant_pressenti.nom_complet %}encadrant sollicité : {{ nom_complet }}{% endblocktrans %}</p>
   </div>
 </div>
 <div class="grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
-    <section class="card"><div class="card-header"><h2 class="card-title">Fiche de l'idée</h2></div>
+    <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Fiche de l'idée" %}</h2></div>
       <div class="card-body">{% include "pfe/partials/fiche_idee.html" %}</div></section>
-    <section class="card"><div class="card-header"><h2 class="card-title">Avis rendus</h2></div>
+    <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Avis rendus" %}</h2></div>
       <ul class="divide-y divide-slate-100">
         {% for a in avis %}
           <li class="px-5 py-4"><div class="flex flex-wrap items-center gap-2">{% include "pfe/partials/badge_avis.html" with decision=a.decision libelle=a.get_decision_display %}<span class="text-xs text-slate-500">{{ a.date|date:"d/m/Y H:i" }} · {{ a.representant.nom_complet }}</span></div>
             {% if a.remarques %}<p class="mt-2 whitespace-pre-line text-sm text-slate-700">{{ a.remarques }}</p>{% endif %}</li>
-        {% empty %}<li class="px-5 py-6 text-center text-sm text-slate-500">Aucun avis pour l'instant.</li>{% endfor %}
+        {% empty %}<li class="px-5 py-6 text-center text-sm text-slate-500">{% trans "Aucun avis pour l'instant." %}</li>{% endfor %}
       </ul></section>
   </div>
   <aside class="space-y-6">
     {% if peut_evaluer %}
       <form method="post" class="card ring-brand-200" novalidate>{% csrf_token %}
-        <div class="card-header"><div><h2 class="card-title">Votre avis</h2><p class="card-subtitle">Transmis au binôme et à l'encadrant.</p></div></div>
+        <div class="card-header"><div><h2 class="card-title">{% trans "Votre avis" %}</h2><p class="card-subtitle">{% trans "Transmis au binôme et à l'encadrant." %}</p></div></div>
         <div class="card-body space-y-4">
-          <fieldset><legend class="sr-only">Avis</legend>
+          <fieldset><legend class="sr-only">{% trans "Avis" %}</legend>
             <div class="space-y-2">
               {% for valeur, libelle in form.fields.decision.choices %}
                 <label class="flex cursor-pointer items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
@@ -39,15 +39,15 @@
             </div>
             {% if form.decision.errors %}<p class="error-text">{{ form.decision.errors|join:" " }}</p>{% endif %}
           </fieldset>
-          <div><label for="{{ form.remarques.id_for_label }}" class="label">Remarques</label><div class="mt-1.5">{{ form.remarques|tw }}</div>
+          <div><label for="{{ form.remarques.id_for_label }}" class="label">{% trans "Remarques" %}</label><div class="mt-1.5">{{ form.remarques|tw }}</div>
             <p class="help">{{ form.remarques.help_text }}</p></div>
         </div>
-        <div class="card-footer"><button class="btn btn-primary w-full">{% icone "check" "h-4 w-4" %}Enregistrer l'avis</button></div>
+        <div class="card-footer"><button class="btn btn-primary w-full">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer l'avis" %}</button></div>
       </form>
     {% endif %}
-    <section class="card"><div class="card-header"><h2 class="card-title">Binôme</h2></div>
+    <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Binôme" %}</h2></div>
       <ul class="divide-y divide-slate-100">{% for e in membres %}<li class="flex items-center gap-3 px-5 py-3"><span class="avatar h-8 w-8 text-xs">{{ e|initiales }}</span><span class="text-sm"><span class="block font-medium text-slate-900">{{ e.nom_complet }}</span><span class="text-slate-500">{{ e.filiere.code }}</span></span></li>{% endfor %}</ul></section>
-    <section class="card"><div class="card-header"><h2 class="card-title">Historique</h2></div><div class="p-5">{% include "pfe/partials/historique.html" %}</div></section>
+    <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Historique" %}</h2></div><div class="p-5">{% include "pfe/partials/historique.html" %}</div></section>
   </aside>
 </div>
 {% endblock %}

@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Planning des soutenances{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Planning des soutenances" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Planning des soutenances</h1>
-    <p class="page-subtitle">Une session regroupe les jurys et les créneaux d'une filière. Elle reste invisible des étudiants jusqu'à la publication du planning.</p>
+    <h1 class="page-title">{% trans "Planning des soutenances" %}</h1>
+    <p class="page-subtitle">{% trans "Une session regroupe les jurys et les créneaux d'une filière. Elle reste invisible des étudiants jusqu'à la publication du planning." %}</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <a href="{% url 'soutenances:salles' %}" class="btn btn-secondary">{% icone "building-library" "h-4 w-4" %}Salles <span class="text-slate-400">{{ nb_salles }}</span></a>
-    <a href="{% url 'soutenances:creer_session' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Nouvelle session</a>
+    <a href="{% url 'soutenances:salles' %}" class="btn btn-secondary">{% icone "building-library" "h-4 w-4" %}{% trans "Salles" %} <span class="text-slate-400">{{ nb_salles }}</span></a>
+    <a href="{% url 'soutenances:creer_session' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Nouvelle session" %}</a>
   </div>
 </div>
 {% if sessions %}
@@ -24,14 +24,14 @@
           {% include "soutenances/partials/badge_session.html" with session=se %}
         </div>
         <dl class="grid grid-cols-3 gap-4 p-5 text-sm">
-          <div><dt class="text-xs text-slate-500">Dates</dt><dd class="mt-0.5 font-medium text-slate-900">{{ se.date_debut|date:"d/m" }} → {{ se.date_fin|date:"d/m/Y" }}</dd></div>
-          <div><dt class="text-xs text-slate-500">Soutenances</dt><dd class="mt-0.5 font-medium text-slate-900">{{ se.nb }}</dd></div>
-          <div><dt class="text-xs text-slate-500">Jurys</dt><dd class="mt-0.5 font-medium text-slate-900">{{ se.nb_jurys }}{% if se.nb_a_approuver %} <span class="text-xs font-normal text-amber-700">({{ se.nb_a_approuver }} à approuver)</span>{% endif %}</dd></div>
+          <div><dt class="text-xs text-slate-500">{% trans "Dates" %}</dt><dd class="mt-0.5 font-medium text-slate-900"><bdi dir="ltr">{{ se.date_debut|date:"d/m" }} → {{ se.date_fin|date:"d/m/Y" }}</bdi></dd></div>
+          <div><dt class="text-xs text-slate-500">{% trans "Soutenances" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{{ se.nb }}</dd></div>
+          <div><dt class="text-xs text-slate-500">{% trans "Jurys" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{{ se.nb_jurys }}{% if se.nb_a_approuver %} <span class="text-xs font-normal text-amber-700">{% blocktrans with nb_a_approuver=se.nb_a_approuver %}({{ nb_a_approuver }} à approuver){% endblocktrans %}</span>{% endif %}</dd></div>
         </dl>
       </a>
     {% endfor %}
   </div>
 {% else %}
-  <div class="card">{% url 'soutenances:creer_session' as lien %}{% include "partials/etat_vide.html" with icone="calendar-days" titre="Aucune session" texte="Créez la session de juin ou de septembre, puis constituez les jurys et placez les soutenances." lien_url=lien lien_texte="Nouvelle session" %}</div>
+  <div class="card">{% url 'soutenances:creer_session' as lien %}{% include "partials/etat_vide.html" with icone="calendar-days" titre=_("Aucune session") texte=_("Créez la session de juin ou de septembre, puis constituez les jurys et placez les soutenances.") lien_url=lien lien_texte=_("Nouvelle session") %}</div>
 {% endif %}
 {% endblock %}

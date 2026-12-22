@@ -1,4 +1,5 @@
 import pytest
+from django.utils import translation
 
 from apps.accounts.models import PorteeRole
 from apps.accounts.tests.factories import (
@@ -9,6 +10,14 @@ from apps.accounts.tests.factories import (
     FiliereFactory,
     donner_role,
 )
+
+
+@pytest.fixture(autouse=True)
+def langue_par_defaut():
+    """Une page demandée en arabe laisse l'arabe actif dans le processus : chaque test repart en français."""
+    translation.activate("fr")
+    yield
+    translation.activate("fr")
 
 
 @pytest.fixture

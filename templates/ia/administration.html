@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Assistant IA" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Assistant IA" %}</h1>
+    <p class="page-subtitle">{% trans "Connexion à Gemini, utilisation, et réponses officielles sur lesquelles l'assistant s'appuie." %}</p>
+  </div>
+  <a href="{% url 'ia:ajouter_entree' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Ajouter une réponse" %}</a>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{% trans "Connexion à Gemini" %}</h2>
+      {% if not configure %}<span class="badge badge-neutral">{% trans "Non configuré" %}</span>
+      {% elif erreur %}<span class="badge badge-warning">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{% trans "Dernier appel en échec" %}</span>
+      {% elif dernier %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Opérationnel" %}</span>
+      {% else %}<span class="badge badge-neutral">{% trans "Pas encore utilisé" %}</span>{% endif %}</div>
+    <div class="card-body space-y-4 text-sm text-slate-700">
+      {% if configure %}
+        {% if erreur %}<div class="rounded-lg bg-amber-50 p-3 text-amber-900 ring-1 ring-amber-200"><p>{{ erreur }}</p>{% if erreur_detail %}<p class="mt-1 text-xs break-words text-amber-800">{{ erreur_detail }}</p>{% endif %}</div>{% endif %}
+        <div><p class="font-medium text-slate-900">{% trans "Modèles essayés dans l'ordre" %}</p>
+          <ol class="mt-1 list-decimal space-y-0.5 ps-5">{% for m in modeles %}<li class="font-mono text-xs leading-5">{{ m }}</li>{% endfor %}</ol></div>
+        {% if tests %}
+          <ul class="space-y-2" role="status">
+            {% for t in tests %}
+              <li class="rounded-lg p-3 ring-1 {% if t.reussi %}bg-emerald-50 text-emerald-800 ring-emerald-200{% else %}bg-red-50 text-red-800 ring-red-200{% endif %}">
+                <p class="font-mono text-xs">{{ t.modele }}</p><p class="mt-0.5">{{ t.message }}{% if t.reussi %} {% blocktrans with duree_ms=t.duree_ms %}({{ duree_ms }} ms){% endblocktrans %}{% endif %}</p>
+                {% if t.detail %}<p class="mt-1 text-xs break-words">{{ t.detail }}</p>{% endif %}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        <form method="post" action="{% url 'ia:tester' %}">{% csrf_token %}
+          <button class="btn btn-secondary btn-sm">{% icone "arrow-path" "h-4 w-4" %}{% trans "Tester la connexion" %}</button></form>
+      {% else %}
+        <p>{% trans "L'assistant répond déjà avec les réponses officielles et la situation de chaque utilisateur. Une clé Gemini gratuite lui permet de comprendre toutes les formulations et de rédiger ses réponses." %}</p>
+        <ol class="list-decimal space-y-1.5 ps-5">
+          <li>{% trans "Créez une clé :" %} <a class="link" dir="ltr" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a></li>
+          <li>{% trans "Ajoutez cette ligne au fichier .env du serveur :" %} <code class="rounded bg-slate-100 px-1 py-0.5 text-xs" dir="ltr">GEMINI_API_KEY=…</code></li>
+          <li>{% trans "Redémarrez le serveur, puis revenez tester la connexion ici." %}</li>
+        </ol>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card lg:col-span-2">
+    <div class="card-header"><div><h2 class="card-title">{% trans "Utilisation des sept derniers jours" %}</h2>
+      <p class="card-subtitle">{% trans "Appels à Gemini, avec leur durée moyenne. Le contenu des échanges n'est pas enregistré ici." %}</p></div></div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th scope="col">{% trans "Jour" %}</th><th scope="col" class="text-end">{% trans "Questions" %}</th><th scope="col" class="text-end">{% trans "Comptes" %}</th><th scope="col" class="text-end">{% trans "Appels" %}</th><th scope="col" class="text-end">{% trans "Échecs" %}</th><th scope="col" class="text-end">{% trans "Durée" %}</th></tr></thead>
+        <tbody>
+          {% for u in usage %}
+            <tr class="{% if not u.appels %}text-slate-400{% endif %}">
+              <td class="whitespace-nowrap">{% if forloop.first %}{% trans "Aujourd'hui" %}{% else %}{{ u.date|date:"l d/m"|capfirst }}{% endif %}</td>
+              <td class="text-end tabular-nums">{{ u.questions }}</td><td class="text-end tabular-nums">{{ u.comptes }}</td><td class="text-end tabular-nums">{{ u.appels }}</td>
+              <td class="text-end tabular-nums {% if u.echecs %}font-medium text-red-700{% endif %}">{{ u.echecs }}</td>
+              <td class="text-end whitespace-nowrap tabular-nums">{% if u.duree %}{% blocktrans with duree=u.duree|floatformat:0 %}{{ duree }} ms{% endblocktrans %}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="space-y-1 border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+      <p>{% blocktrans count n=quota %}Limite : {{ n }} question par utilisateur et par jour. Au-delà, l'assistant répond sans Gemini.{% plural %}Limite : {{ n }} questions par utilisateur et par jour. Au-delà, l'assistant répond sans Gemini.{% endblocktrans %}</p>
+      <p>{% if documents_externes %}{% trans "Rapports : leur texte est envoyé à Google pour être résumé, sans les noms de l'équipe." %}{% else %}{% trans "Rapports : résumés sur ce serveur, rien n'est envoyé à Google." %}{% endif %}
+        {% if perms_parametres %}<a class="link" href="{% url 'accounts:parametres' %}">{% trans "Modifier dans les paramètres" %}</a>{% endif %}</p>
+    </div>
+  </section>
+</div>
+
+<section class="card mt-6">
+  <div class="card-header"><div><h2 class="card-title">{% trans "Réponses officielles" %}</h2>
+    <p class="card-subtitle">{% trans "Règles et démarches. L'assistant les cite telles quelles sans Gemini, et s'en sert comme référence avec Gemini." %}</p></div></div>
+  <form method="get" class="flex flex-wrap items-end gap-3 border-b border-slate-100 p-4" role="search">
+    <div class="min-w-56 flex-1"><label for="f-q" class="label text-xs">{% trans "Recherche" %}</label>
+      <div class="relative mt-1"><span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">{% icone "magnifying-glass" "h-4 w-4" %}</span>
+        <input id="f-q" name="q" value="{{ q }}" placeholder="{% trans 'Question, réponse ou mot-clé' %}" class="input ps-9"></div></div>
+    <div><label for="f-categorie" class="label text-xs">{% trans "Catégorie" %}</label>
+      <select id="f-categorie" name="categorie" class="input mt-1"><option value="">{% trans "Toutes" %}</option>{% for v, l in categories %}<option value="{{ v }}" {% if v == categorie %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}{% trans "Filtrer" %}</button>
+    {% if q or categorie %}<a href="{% url 'ia:administration' %}" class="btn btn-ghost">{% icone "x-mark" "h-4 w-4" %}{% trans "Réinitialiser" %}</a>{% endif %}
+  </form>
+  {% if entrees %}
+    {% get_current_language as langue %}
+    <ul class="divide-y divide-slate-100">
+      {% for e in entrees %}
+        <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-4">
+          <div class="min-w-0 flex-1 basis-72">
+            <p class="font-medium {% if e.active %}text-slate-900{% else %}text-slate-500{% endif %}" dir="auto">{% if langue == "ar" and e.question_ar %}{{ e.question_ar }}{% else %}{{ e.question }}{% endif %}</p>
+            <p class="mt-1 line-clamp-2 text-sm text-slate-600" dir="auto">{% if langue == "ar" and e.reponse_ar %}{{ e.reponse_ar }}{% else %}{{ e.reponse }}{% endif %}</p>
+            <div class="mt-2 flex flex-wrap gap-1.5"><span class="badge badge-neutral">{{ e.get_categorie_display }}</span>
+              {% if not e.question_ar %}<span class="badge badge-warning">{% trans "Pas de version arabe" %}</span>{% endif %}
+              {% if not e.active %}<span class="badge badge-neutral">{% trans "Non utilisée" %}</span>{% endif %}</div>
+          </div>
+          <a href="{% url 'ia:modifier_entree' e.pk %}" class="btn btn-secondary btn-sm">{% icone "pencil" "h-4 w-4" %}{% trans "Modifier" %}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="sparkles" titre=_("Aucune réponse") texte=_("Aucune réponse ne correspond à ces critères.") %}
+  {% endif %}
+</section>
+{% endblock %}

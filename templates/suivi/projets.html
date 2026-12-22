@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n ui %}
 {% block title %}{{ titre }}{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -7,28 +7,28 @@
 </div>
 {% if not vue_encadrant %}
   <form method="get" class="mb-4 flex flex-wrap items-end gap-3">
-    <div><label for="statut" class="label">Statut</label>
-      <select id="statut" name="statut" class="input mt-1.5"><option value="">Tous</option>{% for v, l in statuts %}<option value="{{ v }}" {% if statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-    <div><label for="filiere" class="label">Filière</label>
-      <select id="filiere" name="filiere" class="input mt-1.5"><option value="">Toutes</option>{% for f in filieres %}<option value="{{ f.code }}" {% if filiere == f.code %}selected{% endif %}>{{ f.code }}</option>{% endfor %}</select></div>
-    <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}Filtrer</button>
+    <div><label for="statut" class="label">{% trans "Statut" %}</label>
+      <select id="statut" name="statut" class="input mt-1.5"><option value="">{% trans "Tous" %}</option>{% for v, l in statuts %}<option value="{{ v }}" {% if statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div><label for="filiere" class="label">{% trans "Filière" %}</label>
+      <select id="filiere" name="filiere" class="input mt-1.5"><option value="">{% trans "Toutes" %}</option>{% for f in filieres %}<option value="{{ f.code }}" {% if filiere == f.code %}selected{% endif %}>{{ f.code }}</option>{% endfor %}</select></div>
+    <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}{% trans "Filtrer" %}</button>
   </form>
 {% endif %}
 {% if dossiers %}
   <div class="card overflow-x-auto">
     <table class="table">
-      <thead><tr><th>Projet</th>{% if not vue_encadrant %}<th>Encadrant</th>{% endif %}<th class="w-48">Avancement</th><th>Statut</th><th>Risque de retard</th><th>Activité</th><th><span class="sr-only">Ouvrir</span></th></tr></thead>
+      <thead><tr><th>{% trans "Projet" %}</th>{% if not vue_encadrant %}<th>{% trans "Encadrant" %}</th>{% endif %}<th class="w-48">{% trans "Avancement" %}</th><th>{% trans "Statut" %}</th><th>{% trans "Risque de retard" %}</th><th>{% trans "Activité" %}</th><th><span class="sr-only">{% trans "Ouvrir" %}</span></th></tr></thead>
       <tbody>
         {% for d in dossiers %}
           {% with r=risques|get_item:d.pk %}
           <tr>
-            <td><p class="max-w-sm truncate font-medium text-slate-900">{{ d.titre }}</p><p class="text-xs text-slate-500">{{ d.binome.nom }} · {{ d.sujet.filiere.code }}{% if d.affectation.campagne.type == "STARTUP" %} · Startup{% endif %}</p></td>
+            <td><p class="max-w-sm truncate font-medium text-slate-900">{{ d.titre }}</p><p class="text-xs text-slate-500">{{ d.binome.nom }} · {{ d.sujet.filiere.code }}{% if d.affectation.campagne.type == "STARTUP" %} · {% trans "Startup" %}{% endif %}</p></td>
             {% if not vue_encadrant %}<td class="text-sm">{{ d.encadrant.nom_complet }}</td>{% endif %}
-            <td>{% include "suivi/partials/barre_avancement.html" with valeur=d.taux_avancement %}<p class="mt-1 text-xs text-slate-500">{{ d.nb_valides }}/{{ d.nb_livrables }} livrables validés</p></td>
+            <td>{% include "suivi/partials/barre_avancement.html" with valeur=d.taux_avancement %}<p class="mt-1 text-xs text-slate-500">{% blocktrans with nb_valides=d.nb_valides nb_livrables=d.nb_livrables %}{{ nb_valides }}/{{ nb_livrables }} livrables validés{% endblocktrans %}</p></td>
             <td>{% include "suivi/partials/badge_dossier.html" with statut=d.statut libelle=d.get_statut_display %}</td>
             <td>{% if r %}{% include "ia/partials/badge_risque.html" %}{% else %}<span class="text-xs text-slate-400">—</span>{% endif %}</td>
             <td class="whitespace-nowrap text-xs text-slate-600">{{ d.derniere_activite|timesince }}</td>
-            <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'suivi:dossier' d.pk %}">Ouvrir</a></td>
+            <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'suivi:dossier' d.pk %}">{% trans "Ouvrir" %}</a></td>
           </tr>
           {% endwith %}
         {% endfor %}
@@ -36,6 +36,6 @@
     </table>
   </div>
 {% else %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="folder-open" titre="Aucun projet" texte="Les dossiers s'ouvrent dès que les affectations sont confirmées." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="folder-open" titre=_("Aucun projet") texte=_("Les dossiers s'ouvrent dès que les affectations sont confirmées.") %}</div>
 {% endif %}
 {% endblock %}

@@ -1,10 +1,10 @@
-{% load ui %}
+{% load i18n ui %}
 <li class="flex flex-wrap items-center gap-4 px-5 py-3">
   <input type="checkbox" name="attestations" value="{{ a.pk }}" id="a{{ a.pk }}" class="checkbox" checked>
   <label for="a{{ a.pk }}" class="min-w-0 flex-1 cursor-pointer text-sm">
     <span class="block font-medium text-slate-900">{{ a.demande.etudiant.nom_complet }} <span class="font-normal text-slate-500">· {{ a.demande.etudiant.filiere.code }}</span></span>
-    <span class="block text-slate-500">{{ a.demande.entreprise }} · stage terminé le {{ a.date_fin|date:"d/m/Y" }}{% if a.mention %} · mention {{ a.mention }}{% endif %}</span>
+    <span class="block text-slate-500">{{ a.demande.entreprise }} · {% blocktrans with date_fin=a.date_fin|date:"d/m/Y" %}stage terminé le {{ date_fin }}{% endblocktrans %}{% if a.mention %} · {% blocktrans with mention=a.mention|traduire %}mention {{ mention }}{% endblocktrans %}{% endif %}</span>
   </label>
   <span class="font-mono text-xs text-slate-500">{{ a.reference }}</span>
-  <a class="btn btn-ghost btn-sm" href="{% url 'stages:document_demande' a.demande_id 'attestation' %}">{% icone "eye" "h-4 w-4" %}Lire</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'stages:document_demande' a.demande_id 'attestation' %}">{% icone "eye" "h-4 w-4" %}{% trans "Lire" %}</a>
 </li>

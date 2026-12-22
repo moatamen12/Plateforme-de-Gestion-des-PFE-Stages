@@ -6,6 +6,7 @@ from pathlib import Path
 
 from django.core.exceptions import ValidationError
 from django.http import FileResponse
+from django.utils.translation import gettext as _
 
 from .models import Document, ParametrePlateforme
 
@@ -24,12 +25,12 @@ def valider_fichier(fichier):
     extension = Path(fichier.name).suffix.lower()
     if extension not in EXTENSIONS_AUTORISEES:
         raise ValidationError(
-            "Format non accepté (%(ext)s). Formats autorisés : PDF, Word, PowerPoint, Excel, images.",
-            params={"ext": extension or "sans extension"},
+            _("Format non accepté (%(ext)s). Formats autorisés : PDF, Word, PowerPoint, Excel, images."),
+            params={"ext": extension or _("sans extension")},
         )
     maximum = taille_max_octets()
     if fichier.size > maximum:
-        raise ValidationError("Fichier trop volumineux (%(max)s Mo maximum).", params={"max": maximum // (1024 * 1024)})
+        raise ValidationError(_("Fichier trop volumineux (%(max)s Mo maximum)."), params={"max": maximum // (1024 * 1024)})
 
 
 def enregistrer_document(fichier, utilisateur):

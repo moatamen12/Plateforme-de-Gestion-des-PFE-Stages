@@ -1,8 +1,8 @@
 {% load i18n ui %}
 {# Fond du tiroir mobile : un clic ferme le menu #}
-<div id="sidebar-fond" data-fermer-menu class="fixed inset-0 z-40 hidden bg-slate-900/50" aria-hidden="true"></div>
+<div id="sidebar-fond" data-fermer-menu class="fixed inset-0 z-40 hidden bg-black/50" aria-hidden="true"></div>
 
-<aside id="sidebar" class="fixed inset-y-0 start-0 z-50 w-72 flex-col bg-brand-950 lg:flex" aria-label="{% trans 'Navigation principale' %}">
+<aside id="sidebar" class="zone-sombre fixed inset-y-0 start-0 z-50 w-72 flex-col bg-brand-950 lg:flex" aria-label="{% trans 'Navigation principale' %}">
   <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
     <a href="{% url 'dashboard:accueil' %}" class="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
       <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">{% icone "academic-cap" "h-5 w-5" %}</span>

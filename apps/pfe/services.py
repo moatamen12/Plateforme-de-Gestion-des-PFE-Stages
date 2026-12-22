@@ -11,9 +11,11 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.accounts.rbac import utilisateurs_avec_droit
 from apps.core.audit import journaliser
+from apps.core.textes import en_francais
 from apps.notifications.services import notifier
 
 from .models import (
@@ -74,26 +76,30 @@ def binome_annee(etudiant, annee_universitaire):
 def _verifier_sans_binome_cette_annee(etudiant, campagne, vous=True):
     existant = binome_annee(etudiant, campagne.annee_universitaire)
     if existant is not None:
-        sujet = "Vous faites" if vous else f"{etudiant.nom_complet} fait"
-        raise ValidationError(f"{sujet} déjà partie d'un binôme cette année ({existant.campagne.get_type_display()}). "
-                              f"Un étudiant ne suit qu'un seul parcours PFE par année universitaire.")
+        parcours = existant.campagne.get_type_display()
+        if vous:
+            constat = _("Vous faites déjà partie d'un binôme cette année (%(parcours)s).") % {"parcours": parcours}
+        else:
+            constat = _("%(nom)s fait déjà partie d'un binôme cette année (%(parcours)s).") % {
+                "nom": etudiant.nom_complet, "parcours": parcours}
+        regle = _("Un étudiant ne suit qu'un seul parcours PFE par année universitaire.")
+        raise ValidationError(f"{constat} {regle}")
 
 
 def _verifier_campagne_ouverte(campagne):
     if not campagne.est_ouverte():
-        raise ValidationError(f"La campagne « {campagne} » n'est pas ouverte (du {campagne.date_ouverture:%d/%m/%Y} "
-                              f"au {campagne.date_cloture:%d/%m/%Y}).")
+        raise ValidationError(_("La campagne « %(campagne)s » n'est pas ouverte (du %(date_ouverture)s au %(date_cloture)s).") % {"campagne": campagne, "date_ouverture": f"{campagne.date_ouverture:%d/%m/%Y}", "date_cloture": f"{campagne.date_cloture:%d/%m/%Y}"})
 
 
 def _verifier_composition_modifiable(binome):
     if binome.affectations.exists():
-        raise ValidationError("Le binôme a déjà un sujet affecté : sa composition ne peut plus changer.")
+        raise ValidationError(_("Le binôme a déjà un sujet affecté : sa composition ne peut plus changer."))
     if binome.a_des_candidatures_en_cours():
-        raise ValidationError("Retirez d'abord les candidatures en cours : la composition du binôme est verrouillée "
-                              "tant qu'une candidature est examinée.")
+        raise ValidationError(_("Retirez d'abord les candidatures en cours : la composition du binôme est verrouillée "
+                                 "tant qu'une candidature est examinée."))
     if (binome.campagne.type == TypeSujet.CLASSIQUE and not binome.campagne.est_ouverte()
             and binome.candidatures.filter(statut__in=STATUTS_ACTIFS).exists()):
-        raise ValidationError("La campagne est clôturée : la composition du binôme est figée jusqu'à l'affectation.")
+        raise ValidationError(_("La campagne est clôturée : la composition du binôme est figée jusqu'à l'affectation."))
 
 
 def composition_verrouillee(binome):
@@ -111,7 +117,7 @@ def creer_binome(etudiant, campagne):
     _verifier_sans_binome_cette_annee(etudiant, campagne)
     binome = Binome.objects.create(campagne=campagne)
     MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=campagne)
-    journaliser(etudiant, "BINOME_CREE", f"Binome#{binome.pk}", str(campagne))
+    journaliser(etudiant, "BINOME_CREE", f"Binome#{binome.pk}", en_francais(campagne.__str__))
     return binome
 
 
@@ -121,18 +127,18 @@ def inviter(binome, invite_par, invite):
     _verifier_campagne_ouverte(binome.campagne)
     _verifier_composition_modifiable(binome)
     if binome.membres.count() >= 2:
-        raise ValidationError("Le binôme est déjà complet.")
+        raise ValidationError(_("Le binôme est déjà complet."))
     if binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).exists():
-        raise ValidationError("Une invitation est déjà en attente de réponse.")
+        raise ValidationError(_("Une invitation est déjà en attente de réponse."))
     if invite.pk == invite_par.pk:
-        raise ValidationError("Vous ne pouvez pas vous inviter vous-même.")
+        raise ValidationError(_("Vous ne pouvez pas vous inviter vous-même."))
     if invite.filiere_id != invite_par.filiere_id:
-        raise ValidationError("Les deux membres d'un binôme doivent être de la même filière.")
+        raise ValidationError(_("Les deux membres d'un binôme doivent être de la même filière."))
     _verifier_sans_binome_cette_annee(invite, binome.campagne, vous=False)
     invitation = InvitationBinome.objects.create(binome=binome, invite=invite, invite_par=invite_par)
     journaliser(invite_par, "INVITATION_ENVOYEE", f"Binome#{binome.pk}", invite.email)
     notifier([invite], f"{invite_par.nom_complet} vous invite à former un binôme",
-             f"Campagne : {binome.campagne}. Acceptez ou refusez l'invitation depuis la page « Mon binôme ».",
+             f"Campagne : {en_francais(binome.campagne.__str__)}. Acceptez ou refusez l'invitation depuis la page « Mon binôme ».",
              reverse("pfe:binome"), icone="user-group")
     return invitation
 
@@ -141,7 +147,7 @@ def inviter(binome, invite_par, invite):
 def repondre_invitation(invitation, etudiant, accepter):
     invitation = InvitationBinome.objects.select_for_update().select_related("binome__campagne").get(pk=invitation.pk)
     if invitation.invite_id != etudiant.pk or invitation.statut != StatutInvitation.EN_ATTENTE:
-        raise ValidationError("Cette invitation n'est plus valable.")
+        raise ValidationError(_("Cette invitation n'est plus valable."))
     binome = Binome.objects.select_for_update().get(pk=invitation.binome_id)
     if not accepter:
         invitation.statut = StatutInvitation.REFUSEE
@@ -152,10 +158,10 @@ def repondre_invitation(invitation, etudiant, accepter):
         return None
     _verifier_campagne_ouverte(binome.campagne)
     if binome_annee(etudiant, binome.campagne.annee_universitaire):
-        raise ValidationError("Quittez d'abord votre binôme actuel pour accepter cette invitation.")
+        raise ValidationError(_("Quittez d'abord votre binôme actuel pour accepter cette invitation."))
     _verifier_composition_modifiable(binome)
     if binome.membres.count() >= 2:
-        raise ValidationError("Ce binôme est déjà complet.")
+        raise ValidationError(_("Ce binôme est déjà complet."))
     MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=binome.campagne)
     invitation.statut = StatutInvitation.ACCEPTEE
     invitation.save(update_fields=["statut"])
@@ -172,7 +178,7 @@ def repondre_invitation(invitation, etudiant, accepter):
 @transaction.atomic
 def annuler_invitation(invitation, etudiant):
     if invitation.invite_par_id != etudiant.pk or invitation.statut != StatutInvitation.EN_ATTENTE:
-        raise ValidationError("Cette invitation ne peut plus être annulée.")
+        raise ValidationError(_("Cette invitation ne peut plus être annulée."))
     invitation.statut = StatutInvitation.ANNULEE
     invitation.save(update_fields=["statut"])
 
@@ -183,7 +189,7 @@ def quitter_binome(binome, etudiant):
     _verifier_composition_modifiable(binome)
     membre = binome.membres.filter(etudiant=etudiant).first()
     if membre is None:
-        raise ValidationError("Vous ne faites pas partie de ce binôme.")
+        raise ValidationError(_("Vous ne faites pas partie de ce binôme."))
     membre.delete()
     binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).update(statut=StatutInvitation.ANNULEE)
     journaliser(etudiant, "BINOME_QUITTE", f"Binome#{binome.pk}")
@@ -203,9 +209,9 @@ def quitter_binome(binome, etudiant):
 def _verifier_peut_candidater(binome):
     _verifier_campagne_ouverte(binome.campagne)
     if binome.affectations.exists():
-        raise ValidationError("Votre binôme a déjà un sujet affecté.")
+        raise ValidationError(_("Votre binôme a déjà un sujet affecté."))
     if binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).exists():
-        raise ValidationError("Une invitation de binôme est en attente : attendez la réponse ou annulez-la avant de postuler.")
+        raise ValidationError(_("Une invitation de binôme est en attente : attendez la réponse ou annulez-la avant de postuler."))
 
 
 def _deciseurs_incubateur():
@@ -217,13 +223,13 @@ def postuler(binome, sujet, motivation, acteur):
     binome = Binome.objects.select_for_update().get(pk=binome.pk)
     _verifier_peut_candidater(binome)
     if sujet.campagne_id != binome.campagne_id:
-        raise ValidationError("Ce sujet n'appartient pas à la campagne de votre binôme.")
+        raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre binôme."))
     if sujet.filiere_id != binome.filiere.pk:
-        raise ValidationError("Ce sujet est destiné à une autre filière.")
+        raise ValidationError(_("Ce sujet est destiné à une autre filière."))
     if not SpecCapaciteDisponible().est_satisfaite_par(sujet):
         raise ValidationError(SpecCapaciteDisponible.message)
     if binome.candidatures.filter(sujet=sujet, statut__in=[*STATUTS_ACTIFS, StatutCandidature.ACCEPTEE]).exists():
-        raise ValidationError("Vous avez déjà postulé à ce sujet.")
+        raise ValidationError(_("Vous avez déjà postulé à ce sujet."))
     candidature = Candidature.objects.create(
         type_candidature=TypeCandidature.POSTULATION, binome=binome, sujet=sujet, motivation=motivation.strip()
     )
@@ -239,12 +245,12 @@ def proposer_idee(binome, donnees, encadrants, acteur, business_plan=None, bmc=N
     binome = Binome.objects.select_for_update().get(pk=binome.pk)
     _verifier_peut_candidater(binome)
     if binome.candidatures.filter(type_candidature=TypeCandidature.IDEE_STARTUP, statut__in=STATUTS_ACTIFS).exists():
-        raise ValidationError("Votre binôme a déjà une idée Startup en cours d'examen.")
+        raise ValidationError(_("Votre binôme a déjà une idée Startup en cours d'examen."))
     encadrants = [e for e in encadrants if e is not None]
     if not encadrants:
-        raise ValidationError("Choisissez au moins un encadrant.")
+        raise ValidationError(_("Choisissez au moins un encadrant."))
     if len({e.pk for e in encadrants}) != len(encadrants):
-        raise ValidationError("Choisissez des encadrants différents.")
+        raise ValidationError(_("Choisissez des encadrants différents."))
     idee = CandidatureStartup.objects.create(
         type_candidature=TypeCandidature.IDEE_STARTUP, binome=binome, encadrant_pressenti=encadrants[0],
         business_plan=business_plan, bmc=bmc, **donnees,
@@ -266,7 +272,7 @@ def resoumettre(candidature, acteur, donnees=None):
     """Après une demande de modifications : met à jour la fiche (ou la motivation) et la renvoie."""
     candidature = Candidature.objects.select_for_update().get(pk=candidature.pk)
     if candidature.statut != StatutCandidature.A_MODIFIER:
-        raise ValidationError("Seule une candidature à modifier peut être soumise à nouveau.")
+        raise ValidationError(_("Seule une candidature à modifier peut être soumise à nouveau."))
     cible = candidature.candidaturestartup if candidature.type_candidature == TypeCandidature.IDEE_STARTUP else candidature
     for champ, valeur in (donnees or {}).items():
         setattr(cible, champ, valeur)
@@ -282,7 +288,7 @@ def resoumettre(candidature, acteur, donnees=None):
 @transaction.atomic
 def mettre_a_jour_documents(idee, acteur, business_plan=None, bmc=None):
     if idee.statut in (StatutCandidature.ANNULEE, StatutCandidature.REFUSEE):
-        raise ValidationError("Cette idée n'est plus en cours.")
+        raise ValidationError(_("Cette idée n'est plus en cours."))
     champs = []
     if business_plan:
         idee.business_plan = business_plan
@@ -291,7 +297,7 @@ def mettre_a_jour_documents(idee, acteur, business_plan=None, bmc=None):
         idee.bmc = bmc
         champs.append("bmc")
     if not champs:
-        raise ValidationError("Ajoutez au moins un document.")
+        raise ValidationError(_("Ajoutez au moins un document."))
     idee.save(update_fields=champs)
     journaliser(acteur, "DOCUMENTS_MIS_A_JOUR", idee.cible_audit, ", ".join(champs))
     avis = idee.dernier_avis()
@@ -306,7 +312,7 @@ def mettre_a_jour_documents(idee, acteur, business_plan=None, bmc=None):
 def retirer(candidature, acteur):
     candidature = Candidature.objects.select_for_update().get(pk=candidature.pk)
     if not candidature.est_active:
-        raise ValidationError("Cette candidature n'est plus en cours.")
+        raise ValidationError(_("Cette candidature n'est plus en cours."))
     candidature.statut = StatutCandidature.ANNULEE
     candidature.motif_decision = "Retirée par le binôme."
     candidature.date_decision = timezone.now()
@@ -323,9 +329,9 @@ def retirer(candidature, acteur):
 
 def _verifier_decideur(candidature, enseignant):
     if candidature.decideur() is None or candidature.decideur().pk != enseignant.pk:
-        raise ValidationError("Cette candidature ne vous est pas adressée.")
+        raise ValidationError(_("Cette candidature ne vous est pas adressée."))
     if candidature.statut != StatutCandidature.DEPOSEE:
-        raise ValidationError("Cette candidature n'est pas en attente de décision.")
+        raise ValidationError(_("Cette candidature n'est pas en attente de décision."))
 
 
 def _charger(candidature_pk):
@@ -344,7 +350,7 @@ def accepter(candidature, enseignant):
     binome = Binome.objects.select_for_update().get(pk=candidature.binome_id)
     campagne = binome.campagne
     if binome.affectations.exists():
-        raise ValidationError("Ce binôme a déjà un sujet affecté.")
+        raise ValidationError(_("Ce binôme a déjà un sujet affecté."))
     charge = SpecChargeEncadrant(campagne.annee_universitaire)
     if not charge.est_satisfaite_par(enseignant):
         raise ValidationError(charge.message)
@@ -413,7 +419,7 @@ def _refuser_candidatures_sujet_complet(sujet, acteur):
 def refuser(candidature, enseignant, motif):
     motif = (motif or "").strip()
     if not motif:
-        raise ValidationError("Indiquez le motif du refus : il sera communiqué au binôme.")
+        raise ValidationError(_("Indiquez le motif du refus : il sera communiqué au binôme."))
     candidature = _charger(candidature.pk)
     _verifier_decideur(candidature, enseignant)
     etudiants = candidature.binome.etudiants
@@ -448,7 +454,7 @@ def refuser(candidature, enseignant, motif):
 def demander_modification(candidature, enseignant, motif):
     motif = (motif or "").strip()
     if not motif:
-        raise ValidationError("Précisez les modifications attendues.")
+        raise ValidationError(_("Précisez les modifications attendues."))
     candidature = _charger(candidature.pk)
     _verifier_decideur(candidature, enseignant)
     candidature.statut = StatutCandidature.A_MODIFIER
@@ -469,15 +475,16 @@ def demander_modification(candidature, enseignant, motif):
 def donner_avis(idee, representant, decision, remarques):
     remarques = (remarques or "").strip()
     if idee.statut in (StatutCandidature.ANNULEE, StatutCandidature.REFUSEE):
-        raise ValidationError("Cette idée n'est plus en cours d'examen.")
+        raise ValidationError(_("Cette idée n'est plus en cours d'examen."))
     if decision != DecisionAvis.FAVORABLE and not remarques:
-        raise ValidationError("Expliquez votre avis : les remarques sont obligatoires sauf avis favorable.")
+        raise ValidationError(_("Expliquez votre avis : les remarques sont obligatoires sauf avis favorable."))
     avis = AvisIncubateur.objects.create(candidature=idee, representant=representant,
                                          decision=decision, remarques=remarques)
-    journaliser(representant, "AVIS_INCUBATEUR", idee.cible_audit, f"{avis.get_decision_display()} — {remarques}")
-    destinataires = idee.binome.etudiants + [idee.encadrant_pressenti]
-    notifier(destinataires, f"Avis de l'incubateur : {avis.get_decision_display().lower()}",
-             f"Idée « {idee.titre_idee} ». {remarques}", _lien_candidature_etudiant(idee), icone="rocket-launch")
+    journaliser(representant, "AVIS_INCUBATEUR", idee.cible_audit, f"{en_francais(avis.get_decision_display)} — {remarques}")
+    for destinataires, lien in ((idee.binome.etudiants, _lien_candidature_etudiant(idee)),
+                                ([idee.encadrant_pressenti], _lien_candidature_enseignant(idee))):
+        notifier(destinataires, f"Avis de l'incubateur : {en_francais(avis.get_decision_display).lower()}",
+                 f"Idée « {idee.titre_idee} ». {remarques}", lien, icone="rocket-launch")
     return avis
 
 
@@ -516,8 +523,8 @@ def sujets_publies(campagne, filiere):
 def _verifier_quota(sujet):
     quota = QuotaFiliere.objects.filter(campagne=sujet.campagne_id, filiere=sujet.filiere_id).first()
     if quota and sujets_publies(sujet.campagne, sujet.filiere).count() >= quota.nb_sujets:
-        raise ValidationError(f"Quota atteint pour {sujet.filiere.code} : au plus {quota.nb_sujets} sujet(s) publié(s) "
-                              f"pour cette campagne (plan d'action du vice-doyen).")
+        raise ValidationError(_("Quota atteint pour %(filiere)s : au plus %(nb_sujets)s sujet(s) publié(s) pour cette "
+                                 "campagne (plan d'action du vice-doyen).") % {"filiere": sujet.filiere.code, "nb_sujets": quota.nb_sujets})
 
 
 TRANSITIONS_SUJET = {
@@ -532,10 +539,11 @@ def changer_statut_sujet(sujet, action, acteur, remarque=""):
     autorises, nouveau, code_audit, verbe = TRANSITIONS_SUJET[action]
     sujet = SujetPFE.objects.select_for_update().get(pk=sujet.pk)
     if sujet.statut not in autorises:
-        raise ValidationError(f"Ce sujet ne peut pas être {verbe} dans son état actuel ({sujet.get_statut_display()}).")
+        raise ValidationError(_("Action impossible dans l'état actuel du sujet (%(statut)s).") % {
+            "statut": sujet.get_statut_display()})
     remarque = (remarque or "").strip()
     if action == "refuser" and not remarque:
-        raise ValidationError("Indiquez le motif du refus : il sera communiqué à l'enseignant.")
+        raise ValidationError(_("Indiquez le motif du refus : il sera communiqué à l'enseignant."))
     if action == "publier":
         _verifier_quota(sujet)
     sujet.statut = nouveau
@@ -556,8 +564,9 @@ def diffuser_campagne(campagne):
     """Séquence 3 : le calendrier enregistré est notifié aux étudiants."""
     from apps.accounts.models import Etudiant
 
+    nom = en_francais(campagne.__str__)
     action = "classez vos vœux" if campagne.type == TypeSujet.CLASSIQUE else "postulez ou proposez votre idée"
-    notifier(list(Etudiant.objects.filter(is_active=True)), f"Campagne {campagne} : du "
+    notifier(list(Etudiant.objects.filter(is_active=True)), f"Campagne {nom} : du "
              f"{campagne.date_ouverture:%d/%m/%Y} au {campagne.date_cloture:%d/%m/%Y}",
              f"Formez votre binôme puis {action} avant la clôture.", reverse("pfe:binome"), icone="megaphone")
 
@@ -565,11 +574,11 @@ def diffuser_campagne(campagne):
 @transaction.atomic
 def cloturer_campagne(campagne, acteur):
     if campagne.etat != "OUVERTE":
-        raise ValidationError("Seule une campagne ouverte peut être clôturée.")
+        raise ValidationError(_("Seule une campagne ouverte peut être clôturée."))
     campagne.cloturer()
-    journaliser(acteur, "CAMPAGNE_CLOTUREE", f"Campagne#{campagne.pk}", str(campagne))
+    journaliser(acteur, "CAMPAGNE_CLOTUREE", f"Campagne#{campagne.pk}", en_francais(campagne.__str__))
     if campagne.type == TypeSujet.CLASSIQUE:
-        notifier(utilisateurs_avec_droit("affectation.lancer"), f"Vœux clôturés : {campagne}",
+        notifier(utilisateurs_avec_droit("affectation.lancer"), f"Vœux clôturés : {en_francais(campagne.__str__)}",
                  "Vous pouvez lancer l'affectation par mérite de vos filières.", reverse("pfe:affectation"),
                  icone="play")
     return campagne

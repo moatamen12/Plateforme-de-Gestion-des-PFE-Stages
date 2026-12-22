@@ -13,6 +13,7 @@ le modèle de la faculté (PDF généré) ou la convention propre de l'entrepris
 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .generateurs import GenerateurConvention
 from .models import ConventionStage, ModeleConvention, StatutDemande
@@ -46,13 +47,13 @@ class ConstructeurConvention:
     def construire(self, acteur):
         demande = self._demande
         if demande is None:
-            raise ValidationError("Aucune demande de stage fournie.")
+            raise ValidationError(_("Aucune demande de stage fournie."))
         if demande.statut != StatutDemande.VALIDEE:
-            raise ValidationError("La convention s'établit pour une demande acceptée par l'entreprise.")
+            raise ValidationError(_("La convention s'établit pour une demande acceptée par l'entreprise."))
         if demande.get_convention() is not None:
-            raise ValidationError("Cette demande a déjà une convention.")
+            raise ValidationError(_("Cette demande a déjà une convention."))
         if self._modele == ModeleConvention.ENTREPRISE and self._document is None:
-            raise ValidationError("Joignez la convention fournie par l'entreprise.")
+            raise ValidationError(_("Joignez la convention fournie par l'entreprise."))
 
         convention = ConventionStage(
             demande=demande, reference=prochaine_reference("FSEI/ST", ConventionStage), modele=self._modele,

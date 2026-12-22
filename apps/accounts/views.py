@@ -11,10 +11,12 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.core.audit import journaliser
 from apps.core.models import JournalAudit, ParametrePlateforme
+from apps.core.textes import en_francais, relire
 
 from . import rbac
 from .catalogue import PERMISSIONS
@@ -153,7 +155,7 @@ def creer_utilisateur(request, type_compte):
         raise Http404
     if type_compte not in types_creables(request.user):
         raise PermissionDenied
-    _, form_class, libelle = TYPES_COMPTE[type_compte]
+    _modele, form_class, libelle = TYPES_COMPTE[type_compte]
     form = form_class(request.POST or None, **_portee_formulaire(request.user))
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -163,13 +165,13 @@ def creer_utilisateur(request, type_compte):
             attribuer_role_de_base(compte)
             journaliser(request.user, "COMPTE_CREE", compte.email, f"type={compte.type_utilisateur}")
         envoyer_lien_activation(compte, request)
-        messages.success(request, f"Compte créé. Un lien d'activation a été envoyé à {compte.email}.")
+        messages.success(request, _("Compte créé. Un lien d'activation a été envoyé à %(email)s.") % {"email": compte.email})
         return redirect("accounts:fiche_utilisateur", pk=compte.pk)
     return render(request, "accounts/admin/form_simple.html", {
-        "titre": f"Nouveau compte — {libelle}",
+        "titre": _("Nouveau compte — %(libelle)s") % {"libelle": libelle},
         "form": form,
         "retour": "accounts:utilisateurs",
-        "bouton": "Créer le compte",
+        "bouton": _("Créer le compte"),
     })
 
 
@@ -214,7 +216,7 @@ def fiche_utilisateur(request, pk):
                 attribuer_role_de_base(profil)
                 journaliser(request.user, "COMPTE_MODIFIE", compte.email,
                             "champs=" + ",".join(form.changed_data))
-            messages.success(request, "Profil enregistré.")
+            messages.success(request, _("Profil enregistré."))
             return redirect("accounts:fiche_utilisateur", pk=compte.pk)
         return _rendre_fiche(request, compte, form=form)
     return _rendre_fiche(request, compte)
@@ -225,13 +227,13 @@ def fiche_utilisateur(request, pk):
 def basculer_actif(request, pk):
     compte = _compte_gerable(request, pk)
     if compte.pk == request.user.pk:
-        messages.error(request, "Vous ne pouvez pas désactiver votre propre compte.")
+        messages.error(request, _("Vous ne pouvez pas désactiver votre propre compte."))
     else:
         compte.is_active = not compte.is_active
         compte.save(update_fields=["is_active"])
         action = "COMPTE_ACTIVE" if compte.is_active else "COMPTE_DESACTIVE"
         journaliser(request.user, action, compte.email)
-        messages.success(request, "Compte activé." if compte.is_active else "Compte désactivé.")
+        messages.success(request, _("Compte activé.") if compte.is_active else _("Compte désactivé."))
     return redirect("accounts:fiche_utilisateur", pk=compte.pk)
 
 
@@ -241,7 +243,7 @@ def renvoyer_activation(request, pk):
     compte = _compte_gerable(request, pk)
     envoyer_lien_activation(compte, request)
     journaliser(request.user, "LIEN_ACTIVATION_ENVOYE", compte.email)
-    messages.success(request, f"Lien envoyé à {compte.email}.")
+    messages.success(request, _("Lien envoyé à %(email)s.") % {"email": compte.email})
     return redirect("accounts:fiche_utilisateur", pk=compte.pk)
 
 
@@ -255,10 +257,10 @@ def ajouter_attribution(request, pk):
     form = AttributionRoleForm(request.POST, instance=AttributionRole(utilisateur=compte))
     if form.is_valid():
         attribution = form.save()
-        journaliser(request.user, "ROLE_ATTRIBUE", compte.email, str(attribution))
-        messages.success(request, f"Rôle « {attribution.role} » attribué.")
+        journaliser(request.user, "ROLE_ATTRIBUE", compte.email, en_francais(attribution.__str__))
+        messages.success(request, _("Rôle « %(role)s » attribué.") % {"role": _(attribution.role.libelle)})
         return redirect("accounts:fiche_utilisateur", pk=compte.pk)
-    messages.error(request, "L'attribution n'a pas été enregistrée : corrigez le formulaire.")
+    messages.error(request, _("L'attribution n'a pas été enregistrée : corrigez le formulaire."))
     return _rendre_fiche(request, compte, form_attribution=form)
 
 
@@ -268,17 +270,17 @@ def retirer_attribution(request, pk):
     attribution = get_object_or_404(AttributionRole.objects.select_related("role", "utilisateur"), pk=pk)
     compte = attribution.utilisateur
     if compte.pk == request.user.pk and attribution.role.code == TypeRole.ADMINISTRATEUR:
-        messages.error(request, "Vous ne pouvez pas retirer votre propre rôle Administrateur.")
+        messages.error(request, _("Vous ne pouvez pas retirer votre propre rôle Administrateur."))
         return redirect("accounts:fiche_utilisateur", pk=compte.pk)
     aujourd_hui = timezone.localdate()
-    libelle = str(attribution)
+    libelle = en_francais(attribution.__str__)
     if attribution.date_debut >= aujourd_hui:
         attribution.delete()  # jamais entrée en vigueur : rien à historiser
     else:
         attribution.date_fin = aujourd_hui - datetime.timedelta(days=1)
         attribution.save(update_fields=["date_fin"])
     journaliser(request.user, "ROLE_RETIRE", compte.email, libelle)
-    messages.success(request, f"Rôle retiré : {libelle}.")
+    messages.success(request, _("Rôle retiré : %(libelle)s.") % {"libelle": relire(libelle)})
     return redirect("accounts:fiche_utilisateur", pk=compte.pk)
 
 
@@ -299,7 +301,7 @@ def matrice_roles(request):
                     changements.append(f"{role.code}: +{len(voulues - actuelles)} -{len(actuelles - voulues)}")
             if changements:
                 journaliser(request.user, "PERMISSIONS_MODIFIEES", "matrice des rôles", "; ".join(changements))
-        messages.success(request, "Permissions enregistrées." if changements else "Aucune modification.")
+        messages.success(request, _("Permissions enregistrées.") if changements else _("Aucune modification."))
         return redirect("accounts:matrice_roles")
     accordees = {(r.pk, p.pk) for r in roles for p in r.permissions.all()}
     lignes = [
@@ -340,10 +342,10 @@ def _formulaire_referentiel(request, form, titre, action, cible):
     if request.method == "POST" and form.is_valid():
         objet = form.save()
         journaliser(request.user, action, str(objet), cible)
-        messages.success(request, f"« {objet} » enregistré.")
+        messages.success(request, _("« %(objet)s » enregistré.") % {"objet": objet})
         return redirect("accounts:referentiels")
     return render(request, "accounts/admin/form_simple.html", {
-        "titre": titre, "form": form, "retour": "accounts:referentiels", "bouton": "Enregistrer",
+        "titre": titre, "form": form, "retour": "accounts:referentiels", "bouton": _("Enregistrer"),
     })
 
 
@@ -354,7 +356,7 @@ def editer_departement(request, pk=None):
     if not request.user.a_droit("referentiels.gerer", cible):
         raise PermissionDenied
     form = DepartementForm(request.POST or None, instance=departement)
-    titre = f"Modifier {departement}" if departement else "Nouveau département"
+    titre = _("Modifier %(departement)s") % {"departement": departement} if departement else _("Nouveau département")
     return _formulaire_referentiel(request, form, titre, "REFERENTIEL_MODIFIE", "departement")
 
 
@@ -369,7 +371,7 @@ def editer_filiere(request, pk=None):
     elif not departements.exists():
         raise PermissionDenied
     form = FiliereForm(request.POST or None, instance=filiere, departements=departements.distinct())
-    titre = f"Modifier {filiere}" if filiere else "Nouvelle filière"
+    titre = _("Modifier %(filiere)s") % {"filiere": filiere} if filiere else _("Nouvelle filière")
     return _formulaire_referentiel(request, form, titre, "REFERENTIEL_MODIFIE", "filiere")
 
 
@@ -396,8 +398,7 @@ def import_csv(request):
                     envoyer_lien_activation(compte, request)
             messages.success(
                 request,
-                f"Import terminé : {len(resultat.crees)} compte(s) créé(s), "
-                f"{len(resultat.mis_a_jour)} mis à jour.",
+                _("Import terminé : %(crees)s compte(s) créé(s), %(mis_a_jour)s mis à jour.") % {"crees": len(resultat.crees), "mis_a_jour": len(resultat.mis_a_jour)},
             )
     return render(request, "accounts/admin/import_csv.html", {
         "form": form, "resultat": resultat, "colonnes": COLONNES,
@@ -434,10 +435,10 @@ def parametres(request):
                 ancienne = parametre.valeur
                 parametre.modifier(form.cleaned_data[cle])
                 journaliser(request.user, "PARAMETRE_MODIFIE", cle, f"{ancienne} → {parametre.valeur}")
-        messages.success(request, "Paramètres enregistrés." if form.changed_data else "Aucune modification.")
+        messages.success(request, _("Paramètres enregistrés.") if form.changed_data else _("Aucune modification."))
         return redirect("accounts:parametres")
     return render(request, "accounts/admin/form_simple.html", {
-        "titre": "Paramètres de la plateforme", "form": form, "bouton": "Enregistrer",
+        "titre": _("Paramètres de la plateforme"), "form": form, "bouton": _("Enregistrer"),
     })
 
 
@@ -449,6 +450,10 @@ def _date_ou_none(texte):
         return parse_date(texte) if texte else None
     except ValueError:
         return None
+
+
+def _minuit(date):
+    return timezone.make_aware(datetime.datetime.combine(date, datetime.time.min))
 
 
 @permission_requise("audit.consulter")
@@ -463,10 +468,11 @@ def journal_audit(request):
         qs = qs.filter(Q(cible__icontains=q) | Q(utilisateur__email__icontains=q) | Q(details__icontains=q))
     date_du = _date_ou_none(du)
     date_au = _date_ou_none(au)
+    # Bornes calculées ici : « date__date » ne renvoie rien sur un MySQL sans tables de fuseaux horaires.
     if date_du:
-        qs = qs.filter(date__date__gte=date_du)
+        qs = qs.filter(date__gte=_minuit(date_du))
     if date_au:
-        qs = qs.filter(date__date__lte=date_au)
+        qs = qs.filter(date__lt=_minuit(date_au + datetime.timedelta(days=1)))
     page = Paginator(qs, 50).get_page(request.GET.get("page"))
     return render(request, "accounts/admin/journal_audit.html", {
         "page": page,

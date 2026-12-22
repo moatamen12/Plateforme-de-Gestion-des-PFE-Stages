@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Évaluer {{ d.binome.nom }}{% endblock %}
+{% load i18n ui %}
+{% block title %}{% blocktrans with nom=d.binome.nom %}Évaluer {{ nom }}{% endblocktrans %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
-  <a href="{% url 'soutenances:mes_soutenances' %}">Soutenances</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
-  <a href="{% url 'soutenances:soutenance' s.pk %}">{{ d.binome.nom }}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="text-slate-700">Évaluation</span>
+<nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}">
+  <a href="{% url 'soutenances:mes_soutenances' %}">{% trans "Soutenances" %}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}
+  <a href="{% url 'soutenances:soutenance' s.pk %}">{{ d.binome.nom }}</a>{% icone "chevron-right" "h-4 w-4 text-slate-400" %}<span class="text-slate-700">{% trans "Évaluation" %}</span>
 </nav>
 <div class="page-header">
-  <div class="min-w-0"><h1 class="page-title">Évaluer la soutenance</h1><p class="page-subtitle">{{ d.binome.nom }} — {{ d.titre }}</p></div>
-  <a href="{% url 'suivi:dossier' d.pk %}" class="btn btn-secondary" target="_blank">{% icone "folder-open" "h-4 w-4" %}Dossier du projet</a>
+  <div class="min-w-0"><h1 class="page-title">{% trans "Évaluer la soutenance" %}</h1><p class="page-subtitle">{{ d.binome.nom }} — {{ d.titre }}</p></div>
+  <a href="{% url 'suivi:dossier' d.pk %}" class="btn btn-secondary" target="_blank">{% icone "folder-open" "h-4 w-4" %}{% trans "Dossier du projet" %}</a>
 </div>
 <form method="post" data-grille class="grid gap-6 lg:grid-cols-3" novalidate>{% csrf_token %}
   <section class="card lg:col-span-2">
-    <div class="card-header"><div><h2 class="card-title">{{ grille.libelle }}</h2><p class="card-subtitle">Chaque critère est ramené à sa pondération ; la note finale est calculée sur 20.</p></div></div>
+    <div class="card-header"><div><h2 class="card-title">{{ grille.libelle }}</h2><p class="card-subtitle">{% trans "Chaque critère est ramené à sa pondération ; la note finale est calculée sur 20." %}</p></div></div>
     <div class="card-body space-y-4">
       {% if form.non_field_errors %}<div class="flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">{% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>{% endif %}
       {% for n in form.arbre %}{% include "soutenances/partials/noeud_evaluation.html" with racine=True %}{% endfor %}
@@ -22,13 +22,13 @@
   <aside class="space-y-6">
     <section class="card lg:sticky lg:top-20">
       <div class="card-body">
-        <p class="text-sm text-slate-500">Note provisoire</p>
+        <p class="text-sm text-slate-500">{% trans "Note provisoire" %}</p>
         <p class="mt-1 text-4xl font-semibold tabular-nums text-slate-900" aria-live="polite"><span data-note-provisoire>—</span><span class="text-lg font-normal text-slate-500"> /20</span></p>
-        <p class="mt-3 text-sm text-slate-500">Vous notez en tant que {{ participation.get_role_jury_display|lower }}. Les autres membres ne voient pas votre note avant la délibération, sauf le président une fois l'évaluation validée.</p>
+        <p class="mt-3 text-sm text-slate-500">{% blocktrans with get_role_jury_display=participation.get_role_jury_display|lower %}Vous notez en tant que {{ get_role_jury_display }}. Les autres membres ne voient pas votre note avant la délibération, sauf le président une fois l'évaluation validée.{% endblocktrans %}</p>
       </div>
       <div class="card-footer flex-wrap">
-        <button name="brouillon" value="1" class="btn btn-secondary">{% icone "archive-box" "h-4 w-4" %}Enregistrer le brouillon</button>
-        <button name="valider" value="1" class="btn btn-primary">{% icone "check" "h-4 w-4" %}Valider définitivement</button>
+        <button name="brouillon" value="1" class="btn btn-secondary">{% icone "archive-box" "h-4 w-4" %}{% trans "Enregistrer le brouillon" %}</button>
+        <button name="valider" value="1" class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Valider définitivement" %}</button>
       </div>
     </section>
   </aside>

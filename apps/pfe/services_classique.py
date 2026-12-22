@@ -16,11 +16,13 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
 from apps.accounts.rbac import utilisateurs_avec_droit
 from apps.core.audit import journaliser
 from apps.core.models import ParametrePlateforme
+from apps.core.textes import en_francais
 from apps.notifications.services import notifier
 
 from .models import (
@@ -79,20 +81,20 @@ def _binomes_filiere(campagne, filiere):
 
 def _verifier_voeux_modifiables(binome):
     if binome.campagne.type != TypeSujet.CLASSIQUE:
-        raise ValidationError("Les vœux concernent les campagnes de PFE classique.")
+        raise ValidationError(_("Les vœux concernent les campagnes de PFE classique."))
     _verifier_campagne_ouverte(binome.campagne)
     if binome.affectations.exists():
-        raise ValidationError("Votre binôme a déjà un sujet affecté.")
+        raise ValidationError(_("Votre binôme a déjà un sujet affecté."))
 
 
 def _verifier_sujet_eligible(binome, sujet):
     if sujet.campagne_id != binome.campagne_id:
-        raise ValidationError("Ce sujet n'appartient pas à la campagne de votre binôme.")
+        raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre binôme."))
     filiere = binome.filiere
     if filiere is None or sujet.filiere_id != filiere.pk:
-        raise ValidationError("Ce sujet est destiné à une autre filière.")
+        raise ValidationError(_("Ce sujet est destiné à une autre filière."))
     if sujet.statut != StatutSujet.PUBLIE:
-        raise ValidationError(f"Le sujet « {sujet.titre} » n'est pas ouvert aux vœux.")
+        raise ValidationError(_("Le sujet « %(sujet)s » n'est pas ouvert aux vœux.") % {"sujet": sujet.titre})
 
 
 @transaction.atomic
@@ -102,10 +104,10 @@ def classer_voeux(binome, sujets, acteur=None):
     _verifier_voeux_modifiables(binome)
     sujets = list(sujets)
     if len({s.pk for s in sujets}) != len(sujets):
-        raise ValidationError("Un sujet ne peut figurer qu'une fois dans vos vœux.")
+        raise ValidationError(_("Un sujet ne peut figurer qu'une fois dans vos vœux."))
     maximum = nb_max_voeux()
     if len(sujets) > maximum:
-        raise ValidationError(f"Vous pouvez classer au plus {maximum} vœux.")
+        raise ValidationError(_("Vous pouvez classer au plus %(maximum)s vœux.") % {"maximum": maximum})
     for sujet in sujets:
         _verifier_sujet_eligible(binome, sujet)
 
@@ -134,9 +136,9 @@ def ajouter_voeu(binome, sujet, acteur):
     Binome.objects.select_for_update().get(pk=binome.pk)
     ordre = _ordre_actuel(binome)
     if any(s.pk == sujet.pk for s in ordre):
-        raise ValidationError("Ce sujet figure déjà dans vos vœux.")
+        raise ValidationError(_("Ce sujet figure déjà dans vos vœux."))
     if len(ordre) >= nb_max_voeux():
-        raise ValidationError(f"Vous avez classé {len(ordre)} vœux, le maximum : retirez-en un pour en ajouter un autre.")
+        raise ValidationError(_("Vous avez classé %(ordre)s vœux, le maximum : retirez-en un pour en ajouter un autre.") % {"ordre": len(ordre)})
     voeux = classer_voeux(binome, ordre + [sujet], acteur)
     journaliser(acteur, "VOEU_AJOUTE", f"Binome#{binome.pk}", f"Vœu n°{len(voeux)} : {sujet.titre}")
     return voeux
@@ -149,7 +151,7 @@ def deplacer_voeu(binome, sujet, sens, acteur):
     ordre = _ordre_actuel(binome)
     index = next((i for i, s in enumerate(ordre) if s.pk == sujet.pk), None)
     if index is None:
-        raise ValidationError("Ce sujet ne figure pas dans vos vœux.")
+        raise ValidationError(_("Ce sujet ne figure pas dans vos vœux."))
     cible = index + sens
     if not 0 <= cible < len(ordre):
         return list(voeux_actifs(binome))
@@ -164,7 +166,7 @@ def retirer_voeu(binome, sujet, acteur):
     Binome.objects.select_for_update().get(pk=binome.pk)
     ordre = _ordre_actuel(binome)
     if not any(s.pk == sujet.pk for s in ordre):
-        raise ValidationError("Ce sujet ne figure pas dans vos vœux.")
+        raise ValidationError(_("Ce sujet ne figure pas dans vos vœux."))
     voeux = classer_voeux(binome, [s for s in ordre if s.pk != sujet.pk], acteur)
     journaliser(acteur, "VOEU_RETIRE", f"Binome#{binome.pk}", sujet.titre)
     return voeux
@@ -177,10 +179,10 @@ def retirer_voeu(binome, sujet, acteur):
 
 def _verifier_lancement_possible(campagne):
     if campagne.type != TypeSujet.CLASSIQUE:
-        raise ValidationError("L'affectation par mérite concerne les campagnes de PFE classique.")
+        raise ValidationError(_("L'affectation par mérite concerne les campagnes de PFE classique."))
     if campagne.etat != "CLOTUREE":
-        raise ValidationError(f"Les binômes classent leurs vœux jusqu'au {campagne.date_cloture:%d/%m/%Y} : "
-                              f"lancez l'affectation après la clôture.")
+        raise ValidationError(_("Les binômes classent leurs vœux jusqu'au %(date_cloture)s : lancez l'affectation après "
+                                 "la clôture.") % {"date_cloture": f"{campagne.date_cloture:%d/%m/%Y}"})
 
 
 def simuler_affectation(campagne, filiere):
@@ -217,7 +219,7 @@ def lancer_affectation(campagne, filiere, acteur):
     _verifier_lancement_possible(campagne)
     lancement = lancement_de(campagne, filiere)
     if lancement and lancement.est_publie:
-        raise ValidationError("Les résultats de cette filière sont déjà publiés.")
+        raise ValidationError(_("Les résultats de cette filière sont déjà publiés."))
 
     relance = lancement is not None
     if relance:  # on recalcule les affectations automatiques ; les manuelles sont conservées
@@ -243,9 +245,9 @@ def lancer_affectation(campagne, filiere, acteur):
 
 def _verifier_sujet_attribuable(sujet, campagne, filiere):
     if sujet.campagne_id != campagne.pk or sujet.filiere_id != filiere.pk:
-        raise ValidationError("Choisissez un sujet de la même campagne et de la même filière.")
+        raise ValidationError(_("Choisissez un sujet de la même campagne et de la même filière."))
     if not SpecCapaciteDisponible().est_satisfaite_par(sujet):
-        raise ValidationError(f"« {sujet.titre} » n'a plus de place disponible.")
+        raise ValidationError(_("« %(sujet)s » n'a plus de place disponible.") % {"sujet": sujet.titre})
     charge = SpecChargeEncadrant(campagne.annee_universitaire)
     if not charge.est_satisfaite_par(sujet.enseignant):
         raise ValidationError(charge.message)
@@ -258,9 +260,9 @@ def affecter_manuellement(binome, sujet, acteur):
     campagne, filiere = binome.campagne, binome.filiere
     lancement = lancement_de(campagne, filiere)
     if lancement is None:
-        raise ValidationError("Lancez d'abord l'affectation automatique de la filière.")
+        raise ValidationError(_("Lancez d'abord l'affectation automatique de la filière."))
     if binome.affectations.exists():
-        raise ValidationError("Ce binôme a déjà un sujet.")
+        raise ValidationError(_("Ce binôme a déjà un sujet."))
     sujet = SujetPFE.objects.select_for_update().select_related("enseignant").get(pk=sujet.pk)
     _verifier_sujet_attribuable(sujet, campagne, filiere)
     voeu = VoeuClassique.objects.filter(binome=binome, sujet=sujet).first()
@@ -286,9 +288,9 @@ def retirer_affectation(affectation, acteur):
     affectation = Affectation.objects.select_for_update().select_related("sujet", "binome", "campagne").get(
         pk=affectation.pk)
     if affectation.campagne.type != TypeSujet.CLASSIQUE:
-        raise ValidationError("Seules les affectations du PFE classique se modifient ici.")
+        raise ValidationError(_("Seules les affectations du PFE classique se modifient ici."))
     if affectation.confirmee:
-        raise ValidationError("Une affectation publiée ne peut être modifiée que par un recours.")
+        raise ValidationError(_("Une affectation publiée ne peut être modifiée que par un recours."))
     sujet, binome = affectation.sujet, affectation.binome
     affectation.delete()
     marquer_si_complet(sujet)
@@ -328,9 +330,9 @@ def publier_affectation(campagne, filiere, acteur):
     campagne = CampagneAffectation.objects.select_for_update().get(pk=campagne.pk)
     lancement = lancement_de(campagne, filiere)
     if lancement is None:
-        raise ValidationError("Lancez d'abord l'affectation de la filière.")
+        raise ValidationError(_("Lancez d'abord l'affectation de la filière."))
     if lancement.est_publie:
-        raise ValidationError("Les résultats de cette filière sont déjà publiés.")
+        raise ValidationError(_("Les résultats de cette filière sont déjà publiés."))
 
     binomes = list(binomes_par_merite(campagne, filiere))
     affectations = {a.binome_id: a for a in Affectation.objects.filter(
@@ -374,15 +376,15 @@ def deposer_recours(binome, motif, acteur):
     binome = Binome.objects.select_for_update().select_related("campagne").get(pk=binome.pk)
     motif = (motif or "").strip()
     if not motif:
-        raise ValidationError("Expliquez le motif de votre recours.")
+        raise ValidationError(_("Expliquez le motif de votre recours."))
     affectation = binome.affectations.filter(confirmee=True).select_related("sujet").first()
     if affectation is None or binome.campagne.type != TypeSujet.CLASSIQUE:
-        raise ValidationError("Un recours porte sur une affectation de PFE classique publiée.")
+        raise ValidationError(_("Un recours porte sur une affectation de PFE classique publiée."))
     lancement = lancement_de(binome.campagne, binome.filiere)
     if lancement is None or not lancement.recours_ouverts():
-        raise ValidationError("Le délai de recours est dépassé.")
+        raise ValidationError(_("Le délai de recours est dépassé."))
     if binome.recours.exists():
-        raise ValidationError("Votre binôme a déjà déposé un recours pour cette campagne.")
+        raise ValidationError(_("Votre binôme a déjà déposé un recours pour cette campagne."))
     recours = Recours.objects.create(binome=binome, affectation=affectation, sujet_conteste=affectation.sujet,
                                      motif=motif)
     journaliser(acteur, "RECOURS_DEPOSE", recours.cible_audit, f"Sujet contesté : {affectation.sujet.titre}")
@@ -396,23 +398,23 @@ def deposer_recours(binome, motif, acteur):
 def traiter_recours(recours, acteur, accepter, reponse, nouveau_sujet=None):
     recours = Recours.objects.select_for_update().select_related("binome__campagne").get(pk=recours.pk)
     if recours.traite:
-        raise ValidationError("Ce recours a déjà été traité.")
+        raise ValidationError(_("Ce recours a déjà été traité."))
     reponse = (reponse or "").strip()
     if not reponse:
-        raise ValidationError("Rédigez la réponse : elle est communiquée au binôme.")
+        raise ValidationError(_("Rédigez la réponse : elle est communiquée au binôme."))
     binome = recours.binome
     message = reponse
 
     if accepter:
         if nouveau_sujet is None:
-            raise ValidationError("Choisissez le nouveau sujet attribué au binôme.")
+            raise ValidationError(_("Choisissez le nouveau sujet attribué au binôme."))
         if recours.affectation_id is None:
-            raise ValidationError("L'affectation contestée n'existe plus.")
+            raise ValidationError(_("L'affectation contestée n'existe plus."))
         affectation = Affectation.objects.select_for_update().select_related("sujet__enseignant", "campagne").get(
             pk=recours.affectation_id)
         sujet = SujetPFE.objects.select_for_update().select_related("enseignant").get(pk=nouveau_sujet.pk)
         if sujet.pk == affectation.sujet_id:
-            raise ValidationError("Choisissez un sujet différent du sujet contesté.")
+            raise ValidationError(_("Choisissez un sujet différent du sujet contesté."))
         _verifier_sujet_attribuable(sujet, affectation.campagne, binome.filiere)
         ancien = affectation.sujet
         voeu = VoeuClassique.objects.filter(binome=binome, sujet=sujet).first()
@@ -465,8 +467,8 @@ def fixer_quotas(campagne, quotas, acteur):
             continue
         publies = sujets_publies(campagne, filiere).count()
         if nb < publies:
-            raise ValidationError(f"{filiere.code} : le quota ({nb}) ne peut pas être inférieur aux {publies} "
-                                  f"sujet(s) déjà publié(s).")
+            raise ValidationError(_("%(filiere)s : le quota (%(nb)s) ne peut pas être inférieur aux %(publies)s sujet(s) "
+                                     "déjà publié(s).") % {"filiere": filiere.code, "nb": nb, "publies": publies})
         if existant is None:
             QuotaFiliere.objects.create(campagne=campagne, filiere=filiere, nb_sujets=nb)
         elif existant.nb_sujets != nb:
@@ -481,7 +483,8 @@ def fixer_quotas(campagne, quotas, acteur):
             f"{f.code} : {nb if nb is not None else 'sans plafond'}" for f, nb in changements))
         for filiere, nb in changements:
             texte = f"au plus {nb} sujet(s) publié(s)" if nb is not None else "plus de plafond"
-            notifier(utilisateurs_avec_droit("sujet.valider", filiere), f"Plan d'action {campagne} : {filiere.code}",
+            notifier(utilisateurs_avec_droit("sujet.valider", filiere),
+                     f"Plan d'action {en_francais(campagne.__str__)} : {filiere.code}",
                      f"Quota de la filière : {texte}.", reverse("pfe:validation_sujets"),
                      icone="adjustments-horizontal")
     return changements

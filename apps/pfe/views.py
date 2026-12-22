@@ -21,8 +21,10 @@ from apps.accounts.permissions import permission_requise
 from apps.core.audit import journaliser
 from apps.core.documents import enregistrer_document, reponse_document
 from apps.core.models import JournalAudit, ParametrePlateforme
+from apps.core.textes import en_francais
 from apps.core.vues import executer as _executer
 from apps.core.vues import profil_requis  # noqa: F401  (utilisé aussi par views_classique)
+from apps.ia.facade import FacadeIA
 
 from . import services
 from .forms import (
@@ -416,14 +418,14 @@ def mes_sujets(request):
 def editer_sujet(request, pk=None):
     sujet = get_object_or_404(SujetPFE, pk=pk, enseignant=request.profil) if pk else None
     if sujet and sujet.statut not in (StatutSujet.PROPOSE, StatutSujet.ARCHIVE):
-        messages.error(request, "Un sujet validé ou publié ne peut plus être modifié.")
+        messages.error(request, _("Un sujet validé ou publié ne peut plus être modifié."))
         return redirect("pfe:mes_sujets")
     form = SujetForm(request.POST or None, instance=sujet, enseignant=request.profil)
     if request.method == "POST" and form.is_valid():
         if _executer(request, lambda: services.soumettre_sujet(form.save(commit=False), request.profil),
-                     "Sujet envoyé au responsable de filière pour validation."):
+                     _("Sujet envoyé au responsable de filière pour validation.")):
             return redirect("pfe:mes_sujets")
-    titre = "Modifier le sujet" if sujet else "Proposer un sujet"
+    titre = _("Modifier le sujet") if sujet else _("Proposer un sujet")
     return render(request, "pfe/enseignant/sujet_form.html", {"form": form, "sujet": sujet, "titre": titre})
 
 
@@ -433,11 +435,11 @@ def editer_sujet(request, pk=None):
 def supprimer_sujet(request, pk):
     sujet = get_object_or_404(SujetPFE, pk=pk, enseignant=request.profil)
     if sujet.statut != StatutSujet.PROPOSE or sujet.candidatures.exists():
-        messages.error(request, "Seul un sujet proposé, sans candidature, peut être supprimé.")
+        messages.error(request, _("Seul un sujet proposé, sans candidature, peut être supprimé."))
     else:
         journaliser(request.user, "SUJET_SUPPRIME", f"Sujet#{sujet.pk}", sujet.titre)
         sujet.delete()
-        messages.success(request, "Sujet supprimé.")
+        messages.success(request, _("Sujet supprimé."))
     return redirect("pfe:mes_sujets")
 
 
@@ -465,9 +467,16 @@ def candidatures_recues(request):
         qs = _candidatures_enseignant(request.profil).exclude(pk__in=a_traiter_par(request.profil))
     else:
         qs = a_traiter_par(request.profil).select_related("binome", "sujet", "candidaturestartup")
-    return render(request, "pfe/enseignant/candidatures.html", {
-        "candidatures": qs, "onglet": onglet, "nb_a_traiter": a_traiter_par(request.profil).count(),
-    })
+    contexte = {"candidatures": qs, "onglet": onglet, "nb_a_traiter": a_traiter_par(request.profil).count()}
+    if onglet != "traitees":
+        # Aide à la lecture seulement : le score ne décide de rien et l'enseignant peut revenir à l'ordre de dépôt.
+        contexte["tri"] = "date" if request.GET.get("tri") == "date" else "pertinence"
+        classees = FacadeIA().classer_candidatures(qs, request.profil)
+        if contexte["tri"] == "date":
+            classees.sort(key=lambda couple: couple[0].date_depot)
+        contexte["candidatures"] = [c for c, _resultat in classees]
+        contexte["pertinences"] = {c.pk: resultat for c, resultat in classees}
+    return render(request, "pfe/enseignant/candidatures.html", contexte)
 
 
 @permission_requise("sujet.proposer")
@@ -485,10 +494,10 @@ def decision(request, pk):
         if form.is_valid():
             action, motif = form.cleaned_data["action"], form.cleaned_data["motif"]
             operations = {
-                "accepter": (lambda: services.accepter(c, enseignant), "Candidature acceptée : le binôme est notifié."),
-                "refuser": (lambda: services.refuser(c, enseignant, motif), "Décision enregistrée et transmise au binôme."),
+                "accepter": (lambda: services.accepter(c, enseignant), _("Candidature acceptée : le binôme est notifié.")),
+                "refuser": (lambda: services.refuser(c, enseignant, motif), _("Décision enregistrée et transmise au binôme.")),
                 "modifier": (lambda: services.demander_modification(c, enseignant, motif),
-                             "Demande de modifications envoyée au binôme."),
+                             _("Demande de modifications envoyée au binôme.")),
             }
             operation, succes = operations[action]
             if _executer(request, operation, succes):
@@ -528,8 +537,12 @@ def validation_sujets(request):
         for q in QuotaFiliere.objects.filter(filiere__in=filieres, campagne__date_cloture__gte=timezone.localdate())
         .select_related("campagne", "filiere")
     ]
+    similaires = {}
+    if statut not in ("PUBLIE", "ARCHIVE"):
+        similaires = FacadeIA().doublons_de(qs)
     return render(request, "pfe/filiere/validation.html", {
         "sujets": qs, "statut": statut, "compteurs": compteurs, "form_remarque": RemarqueForm(), "quotas": quotas,
+        "similaires": similaires,
     })
 
 
@@ -541,8 +554,8 @@ def changer_statut_sujet(request, pk, action):
     sujet = get_object_or_404(SujetPFE, pk=pk)
     if not request.user.a_droit("sujet.valider", sujet.filiere):
         raise PermissionDenied
-    libelles = {"valider": "Sujet validé.", "publier": "Sujet publié : les étudiants peuvent postuler.",
-                "refuser": "Sujet refusé : l'enseignant est notifié."}
+    libelles = {"valider": _("Sujet validé."), "publier": _("Sujet publié : les étudiants peuvent postuler."),
+                "refuser": _("Sujet refusé : l'enseignant est notifié.")}
     _executer(request, lambda: services.changer_statut_sujet(sujet, action, request.user, request.POST.get("remarque", "")),
               libelles[action])
     retour = request.POST.get("retour", "")
@@ -562,7 +575,7 @@ def publier_valides(request):
             n += 1
         except ValidationError as e:
             refus.update(e.messages)  # ex. quota de la filière atteint
-    messages.success(request, f"{n} sujet(s) publié(s).")
+    messages.success(request, _("%(n)s sujet(s) publié(s).") % {"n": n})
     for m in sorted(refus):
         messages.warning(request, m)
     return redirect("pfe:validation_sujets")
@@ -597,17 +610,18 @@ def editer_campagne(request, pk=None):
             form.fields[nom].disabled = True
     if request.method == "POST" and form.is_valid():
         objet = form.save()
-        journaliser(request.user, "CAMPAGNE_MODIFIEE" if campagne else "CAMPAGNE_CREEE", f"Campagne#{objet.pk}", str(objet))
+        journaliser(request.user, "CAMPAGNE_MODIFIEE" if campagne else "CAMPAGNE_CREEE", f"Campagne#{objet.pk}",
+                    en_francais(objet.__str__))
         if campagne is None:
             services.diffuser_campagne(objet)
-            messages.success(request, f"Campagne « {objet} » créée : le calendrier est notifié aux étudiants.")
+            messages.success(request, _("Campagne « %(objet)s » créée : le calendrier est notifié aux étudiants.") % {"objet": objet})
         else:
-            messages.success(request, f"Campagne « {objet} » enregistrée.")
+            messages.success(request, _("Campagne « %(objet)s » enregistrée.") % {"objet": objet})
         return redirect("pfe:campagnes")
     return render(request, "accounts/admin/form_simple.html", {
-        "titre": f"Modifier {campagne}" if campagne else "Nouvelle campagne",
-        "sous_titre": "Les étudiants forment leurs binômes et postulent entre l'ouverture et la clôture.",
-        "form": form, "retour": "pfe:campagnes", "bouton": "Enregistrer",
+        "titre": _("Modifier %(campagne)s") % {"campagne": campagne} if campagne else _("Nouvelle campagne"),
+        "sous_titre": _("Les étudiants forment leurs binômes et postulent entre l'ouverture et la clôture."),
+        "form": form, "retour": "pfe:campagnes", "bouton": _("Enregistrer"),
     })
 
 
@@ -616,7 +630,7 @@ def editer_campagne(request, pk=None):
 def cloturer_campagne(request, pk):
     campagne = get_object_or_404(CampagneAffectation, pk=pk)
     _executer(request, lambda: services.cloturer_campagne(campagne, request.user),
-              f"Campagne « {campagne} » clôturée : les dépôts sont fermés.")
+              _("Campagne « %(campagne)s » clôturée : les dépôts sont fermés.") % {"campagne": campagne})
     return redirect("pfe:campagnes")
 
 
@@ -652,7 +666,7 @@ def incubateur_idee(request, pk):
         if form.is_valid():
             if _executer(request, lambda: services.donner_avis(
                     idee, representant, form.cleaned_data["decision"], form.cleaned_data["remarques"]),
-                    "Avis enregistré : le binôme et l'encadrant sont notifiés."):
+                    _("Avis enregistré : le binôme et l'encadrant sont notifiés.")):
                 return redirect("pfe:incubateur_idees")
     return render(request, "pfe/incubateur/idee.html", {
         "c": idee, "form": form, "peut_evaluer": representant is not None and idee.statut not in ("ANNULEE", "REFUSEE"),
@@ -694,7 +708,7 @@ def editer_formation(request, pk=None):
         objet.save()
         services.inscrire_participants(objet, list(participants.cleaned_data["binomes"]), request.user)
         journaliser(request.user, "FORMATION_MODIFIEE" if formation else "FORMATION_CREEE", f"Formation#{objet.pk}", objet.intitule)
-        messages.success(request, "Formation enregistrée ; les nouveaux participants sont notifiés.")
+        messages.success(request, _("Formation enregistrée ; les nouveaux participants sont notifiés."))
         return redirect("pfe:formations")
     return render(request, "pfe/incubateur/formation_form.html", {
         "form": form, "participants": participants, "formation": formation,
@@ -708,5 +722,5 @@ def cloturer_formation(request, pk):
     formation.cloturee = True
     formation.save(update_fields=["cloturee"])
     journaliser(request.user, "FORMATION_CLOTUREE", f"Formation#{formation.pk}", formation.intitule)
-    messages.success(request, "Formation clôturée.")
+    messages.success(request, _("Formation clôturée."))
     return redirect("pfe:formations")

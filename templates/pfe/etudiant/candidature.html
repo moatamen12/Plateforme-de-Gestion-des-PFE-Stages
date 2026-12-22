@@ -28,10 +28,10 @@
 {# --- Bandeau d'état : ce que l'étudiant doit savoir maintenant --------- #}
 {% if c.statut == "A_MODIFIER" %}
   <div class="mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">{% icone "pencil-square" "h-5 w-5 shrink-0 text-amber-600" %}
-    <div class="text-sm text-amber-900"><p class="font-semibold">{% trans "L'enseignant demande des modifications" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision }}</p></div></div>
+    <div class="text-sm text-amber-900"><p class="font-semibold">{% trans "L'enseignant demande des modifications" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision|relire }}</p></div></div>
 {% elif c.statut == "REFUSEE" or c.statut == "ANNULEE" %}
   <div class="mb-6 flex gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">{% icone "information-circle" "h-5 w-5 shrink-0 text-slate-500" %}
-    <div class="text-sm text-slate-700"><p class="font-semibold">{{ c.get_statut_display }}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision }}</p></div></div>
+    <div class="text-sm text-slate-700"><p class="font-semibold">{{ c.get_statut_display }}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision|relire }}</p></div></div>
 {% elif c.statut == "ACCEPTEE" %}
   <div class="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-4 ring-1 ring-emerald-200">{% icone "check-circle" "h-5 w-5 shrink-0 text-emerald-600" %}
     <p class="text-sm text-emerald-900"><span class="font-semibold">{% trans "Félicitations !" %}</span> {% blocktrans with nom=c.decideur.nom_complet %}{{ nom }} encadrera votre PFE.{% endblocktrans %}</p></div>

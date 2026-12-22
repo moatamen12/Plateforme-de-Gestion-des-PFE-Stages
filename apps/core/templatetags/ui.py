@@ -5,14 +5,18 @@ Outils d'interface pour les templates : {% load ui %}
     {% icone "users" "h-4 w-4 text-slate-400" %}
     {{ form.champ|tw }}                       widget stylé + attributs ARIA
     {{ user|initiales }}                      « Lina Haddad » → « LH »
+    {{ notification.titre|relire }}           texte enregistré en français → langue du lecteur
+    {{ role.libelle|traduire }}               libellé en base (catalogue) → langue du lecteur
 """
 
 from django import forms, template
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext
 
 from apps.core.audit import LIBELLES_ACTIONS
 from apps.core.icones import ICONES
+from apps.core.textes import relire as relire_texte
 
 register = template.Library()
 
@@ -86,3 +90,15 @@ def get_item(dictionnaire, cle):
 def libelle_action(code):
     """Code d'audit (ECHEC_CONNEXION) → libellé lisible (« Échec de connexion »)."""
     return LIBELLES_ACTIONS.get(code, code)
+
+
+@register.filter
+def relire(texte):
+    """Texte enregistré par la plateforme (notification, journal, motif), dans la langue du lecteur."""
+    return relire_texte(texte)
+
+
+@register.filter
+def traduire(libelle):
+    """Libellé français connu du code mais lu en base ; utile là où {% trans variable %} ne va pas."""
+    return gettext(str(libelle)) if libelle else ""

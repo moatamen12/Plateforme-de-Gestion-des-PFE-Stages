@@ -14,12 +14,14 @@ from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext_noop as N_
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from apps.accounts.models import AgentAdministratif
 from apps.accounts.rbac import utilisateurs_avec_role
 from apps.core.audit import journaliser
 from apps.core.models import ParametrePlateforme
+from apps.core.textes import en_francais
 from apps.notifications.services import notifier
 
 from .models import (
@@ -42,15 +44,15 @@ from .models import (
 # Livrables prévus à l'ouverture d'un dossier : (titre, type, échéance, rapport final)
 # Échéance : "debut+N" = N jours après l'ouverture ; "fin-N" = N jours avant la fin prévue.
 LIVRABLES_PAR_DEFAUT = [
-    (N_("Cahier des charges"), TypeLivrable.AUTRE, "debut+30", False),
-    (N_("Rapport d'avancement"), TypeLivrable.RAPPORT, "milieu", False),
-    (N_("Code source"), TypeLivrable.CODE, "fin-15", False),
-    (N_("Rapport final (mémoire)"), TypeLivrable.RAPPORT, "fin-15", True),
-    (N_("Présentation de soutenance"), TypeLivrable.PRESENTATION, "fin-5", False),
+    (gettext_noop("Cahier des charges"), TypeLivrable.AUTRE, "debut+30", False),
+    (gettext_noop("Rapport d'avancement"), TypeLivrable.RAPPORT, "milieu", False),
+    (gettext_noop("Code source"), TypeLivrable.CODE, "fin-15", False),
+    (gettext_noop("Rapport final (mémoire)"), TypeLivrable.RAPPORT, "fin-15", True),
+    (gettext_noop("Présentation de soutenance"), TypeLivrable.PRESENTATION, "fin-5", False),
 ]
 LIVRABLES_STARTUP = [
-    (N_("Business plan"), TypeLivrable.BP, "debut+60", False),
-    (N_("Business model canvas"), TypeLivrable.BMC, "debut+45", False),
+    (gettext_noop("Business plan"), TypeLivrable.BP, "debut+60", False),
+    (gettext_noop("Business model canvas"), TypeLivrable.BMC, "debut+45", False),
 ]
 
 
@@ -141,7 +143,7 @@ def _verifier_participant(dossier, user):
 
 def _verifier_actif(dossier):
     if dossier.statut == StatutDossier.SOUTENU:
-        raise ValidationError("Le projet est soutenu : le dossier est clos.")
+        raise ValidationError(_("Le projet est soutenu : le dossier est clos."))
 
 
 def _autres(dossier, user):
@@ -176,7 +178,7 @@ def enregistrer_livrable(livrable, acteur):
 def supprimer_livrable(livrable, acteur):
     _verifier_encadrant(livrable.dossier, acteur)
     if livrable.versions.exists():
-        raise ValidationError("Ce livrable a déjà des versions déposées : il ne peut plus être supprimé.")
+        raise ValidationError(_("Ce livrable a déjà des versions déposées : il ne peut plus être supprimé."))
     journaliser(acteur, "LIVRABLE_SUPPRIME", livrable.dossier.cible_audit, livrable.titre)
     livrable.delete()
 
@@ -189,7 +191,7 @@ def deposer_version(livrable, document, acteur, note=""):
     if not livrable.est_rapport_final:  # après la soutenance, seul le mémoire corrigé peut encore être déposé
         _verifier_actif(dossier)
     if not livrable.deposable:
-        raise ValidationError("Ce livrable est validé : il ne peut plus être modifié.")
+        raise ValidationError(_("Ce livrable est validé : il ne peut plus être modifié."))
     numero = (livrable.versions.order_by("-numero").values_list("numero", flat=True).first() or 0) + 1
     version = VersionLivrable.objects.create(livrable=livrable, numero=numero, document=document, depose_par=acteur,
                                              note=(note or "").strip()[:500])
@@ -208,7 +210,7 @@ def valider_livrable(livrable, acteur):
     livrable = Livrable.objects.select_for_update().select_related("dossier").get(pk=livrable.pk)
     _verifier_encadrant(livrable.dossier, acteur)
     if livrable.statut != StatutLivrable.DEPOSE:
-        raise ValidationError("Seul un livrable déposé peut être validé.")
+        raise ValidationError(_("Seul un livrable déposé peut être validé."))
     livrable.statut = StatutLivrable.VALIDE
     livrable.save(update_fields=["statut"])
     livrable.dossier.toucher()
@@ -224,9 +226,9 @@ def demander_correction(livrable, acteur, motif):
     _verifier_encadrant(livrable.dossier, acteur)
     motif = (motif or "").strip()
     if not motif:
-        raise ValidationError("Précisez les corrections attendues.")
+        raise ValidationError(_("Précisez les corrections attendues."))
     if livrable.statut != StatutLivrable.DEPOSE:
-        raise ValidationError("Seul un livrable déposé peut être renvoyé en correction.")
+        raise ValidationError(_("Seul un livrable déposé peut être renvoyé en correction."))
     livrable.statut = StatutLivrable.A_CORRIGER
     livrable.save(update_fields=["statut"])
     Commentaire.objects.create(livrable=livrable, version=livrable.derniere_version(), auteur=acteur, texte=motif)
@@ -243,7 +245,7 @@ def commenter(livrable, acteur, texte):
     _verifier_participant(dossier, acteur)
     texte = (texte or "").strip()
     if not texte:
-        raise ValidationError("Le commentaire est vide.")
+        raise ValidationError(_("Le commentaire est vide."))
     commentaire = Commentaire.objects.create(livrable=livrable, version=livrable.derniere_version(), auteur=acteur,
                                              texte=texte)
     dossier.toucher()
@@ -262,8 +264,8 @@ def ajouter_entree(dossier, acteur, date, taches, difficultes=""):
     _verifier_membre(dossier, acteur)
     _verifier_actif(dossier)
     if date > timezone.localdate():
-        raise ValidationError("Le journal de bord décrit le travail déjà réalisé : choisissez une date passée.")
-    journal, _ = JournalDeBord.objects.get_or_create(dossier=dossier)
+        raise ValidationError(_("Le journal de bord décrit le travail déjà réalisé : choisissez une date passée."))
+    journal, _cree = JournalDeBord.objects.get_or_create(dossier=dossier)
     entree = EntreeJournal.objects.create(journal=journal, date=date, taches=taches.strip(),
                                           difficultes=(difficultes or "").strip(), auteur=acteur)
     dossier.toucher()
@@ -281,7 +283,7 @@ def planifier_rencontre(dossier, acteur, donnees):
     _verifier_participant(dossier, acteur)
     _verifier_actif(dossier)
     if donnees["date"] < timezone.now():
-        raise ValidationError("Choisissez une date à venir.")
+        raise ValidationError(_("Choisissez une date à venir."))
     encadrant = dossier.est_encadrant(acteur)
     rencontre = Rencontre.objects.create(
         dossier=dossier, date=donnees["date"], duree=donnees.get("duree") or 60, mode=donnees["mode"],
@@ -295,7 +297,7 @@ def planifier_rencontre(dossier, acteur, donnees):
                 f"{quand:%d/%m/%Y %H:%M}")
     if encadrant:
         notifier(_autres(dossier, acteur), f"Rencontre planifiée le {quand:%d/%m/%Y à %H:%M}",
-                 f"{rencontre.get_mode_display()} — {rencontre.lieu_ou_lien}", lien_dossier(dossier, "rencontres"),
+                 f"{en_francais(rencontre.get_mode_display)} — {rencontre.lieu_ou_lien}", lien_dossier(dossier, "rencontres"),
                  icone="calendar-days")
     else:
         notifier(dossier.encadrants(), f"Demande de rencontre : {dossier.binome.nom}",
@@ -308,7 +310,7 @@ def planifier_rencontre(dossier, acteur, donnees):
 def confirmer_rencontre(rencontre, acteur):
     _verifier_encadrant(rencontre.dossier, acteur)
     if rencontre.statut != StatutRencontre.DEMANDEE:
-        raise ValidationError("Cette rencontre n'attend pas de confirmation.")
+        raise ValidationError(_("Cette rencontre n'attend pas de confirmation."))
     rencontre.statut = StatutRencontre.PLANIFIEE
     rencontre.save(update_fields=["statut"])
     quand = timezone.localtime(rencontre.date)
@@ -322,7 +324,7 @@ def confirmer_rencontre(rencontre, acteur):
 def annuler_rencontre(rencontre, acteur):
     _verifier_participant(rencontre.dossier, acteur)
     if rencontre.statut not in (StatutRencontre.DEMANDEE, StatutRencontre.PLANIFIEE):
-        raise ValidationError("Cette rencontre ne peut plus être annulée.")
+        raise ValidationError(_("Cette rencontre ne peut plus être annulée."))
     rencontre.statut = StatutRencontre.ANNULEE
     rencontre.save(update_fields=["statut"])
     quand = timezone.localtime(rencontre.date)
@@ -337,9 +339,9 @@ def rediger_compte_rendu(rencontre, acteur, compte_rendu):
     _verifier_encadrant(rencontre.dossier, acteur)
     compte_rendu = (compte_rendu or "").strip()
     if not compte_rendu:
-        raise ValidationError("Le compte rendu est vide.")
+        raise ValidationError(_("Le compte rendu est vide."))
     if rencontre.statut == StatutRencontre.ANNULEE:
-        raise ValidationError("Cette rencontre a été annulée.")
+        raise ValidationError(_("Cette rencontre a été annulée."))
     rencontre.statut, rencontre.compte_rendu = StatutRencontre.TENUE, compte_rendu
     rencontre.save(update_fields=["statut", "compte_rendu"])
     rencontre.dossier.toucher()
@@ -366,15 +368,15 @@ def envoyer_message(expediteur, contenu, dossier=None, destinataire=None):
     """Discussion de projet (dossier) ou conversation directe (destinataire)."""
     contenu = (contenu or "").strip()
     if not contenu:
-        raise ValidationError("Le message est vide.")
+        raise ValidationError(_("Le message est vide."))
     if len(contenu) > 5000:
-        raise ValidationError("Message trop long (5 000 caractères au maximum).")
+        raise ValidationError(_("Message trop long (5 000 caractères au maximum)."))
     if dossier is not None:
         _verifier_participant(dossier, expediteur)
         destinataires = _autres(dossier, expediteur)
     else:
         if destinataire is None or destinataire.pk == expediteur.pk or not destinataire.is_active:
-            raise ValidationError("Choisissez un destinataire.")
+            raise ValidationError(_("Choisissez un destinataire."))
         destinataires = [destinataire]
     message = Message.objects.create(contenu=contenu, expediteur=expediteur, dossier=dossier)
     MessageDestinataire.objects.bulk_create(MessageDestinataire(message=message, destinataire=d) for d in destinataires)
@@ -484,7 +486,7 @@ def verifier_format(document):
 
     problemes = []
     if not document.est_pdf:
-        return ["Le rapport final doit être déposé au format PDF."]
+        return [_("Le rapport final doit être déposé au format PDF.")]
     try:
         from pypdf import PdfReader
 
@@ -493,11 +495,11 @@ def verifier_format(document):
         nb_pages = len(lecteur.pages)
         texte = "".join((p.extract_text() or "") for p in lecteur.pages[:3])
     except Exception:  # fichier corrompu ou chiffré
-        return ["Le PDF est illisible ou protégé."]
+        return [_("Le PDF est illisible ou protégé.")]
     if not texte.strip():
-        problemes.append("Le PDF ne contient pas de texte (document scanné ?) : il ne pourra pas être indexé.")
+        problemes.append(_("Le PDF ne contient pas de texte (document scanné ?) : il ne pourra pas être indexé."))
     if nb_pages < 1:
-        problemes.append("Le PDF ne contient aucune page.")
+        problemes.append(_("Le PDF ne contient aucune page."))
     return problemes
 
 
@@ -525,17 +527,17 @@ def archiver_rapport(dossier, acteur, conforme, motif="", resume="", mots_cles="
         raise PermissionDenied
     agent = acteur.profil
     if not isinstance(agent, AgentAdministratif):
-        raise ValidationError("L'archivage est réalisé par un agent de la bibliothèque.")
+        raise ValidationError(_("L'archivage est réalisé par un agent de la bibliothèque."))
     dossier = DossierProjet.objects.select_for_update().get(pk=dossier.pk)
     if dossier.archives.filter(conforme=True).exists():
-        raise ValidationError("Le rapport de ce projet est déjà archivé.")
+        raise ValidationError(_("Le rapport de ce projet est déjà archivé."))
     rapport = dossier.rapport_final()
     version = rapport.derniere_version() if rapport else None
     if version is None or rapport.statut != StatutLivrable.VALIDE:
-        raise ValidationError("Le rapport final doit être déposé et validé par l'encadrant.")
+        raise ValidationError(_("Le rapport final doit être déposé et validé par l'encadrant."))
     motif = (motif or "").strip()
     if not conforme and not motif:
-        raise ValidationError("Indiquez le motif de non-conformité : il est transmis au binôme.")
+        raise ValidationError(_("Indiquez le motif de non-conformité : il est transmis au binôme."))
 
     archive = ArchiveRapport.objects.create(
         dossier=dossier, document=version.document, agent=agent, conforme=conforme,

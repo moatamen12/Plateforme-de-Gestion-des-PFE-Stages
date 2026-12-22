@@ -22,3 +22,6 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 import tempfile  # noqa: E402
 
 MEDIA_ROOT = tempfile.mkdtemp(prefix="pfe-tests-media-")
+
+# Les tests n'appellent jamais Gemini, même si .env contient une clé
+GEMINI_API_KEY = ""

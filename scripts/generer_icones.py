@@ -28,6 +28,7 @@ funnel check-circle exclamation-triangle x-circle information-circle eye eye-sla
 lock-closed key arrow-down-tray pencil no-symbol clock user-plus sparkles inbox arrow-path
 calendar paper-airplane trash arrow-uturn-left map squares-2x2 cloud-arrow-up check
 chevron-up arrow-up arrow-down trophy scale play flag numbered-list hand-raised lock-open chart-pie minus
+sun moon computer-desktop
 """.split()
 
 

@@ -14,6 +14,7 @@ journalise et notifie (unité de travail).
 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .models import EtatConvention as Code
 
@@ -28,13 +29,13 @@ class EtatConvention:
     actions = ()
 
     def _refuser(self, action):
-        raise TransitionInterdite(f"Action « {action} » impossible : la convention est « {self.libelle} ».")
+        raise TransitionInterdite(_("Action « %(action)s » impossible : la convention est « %(libelle)s ».") % {"action": action, "libelle": self.libelle})
 
     def valider(self, convention, acteur):
-        self._refuser("signer pour la faculté")
+        self._refuser(_("signer pour la faculté"))
 
     def signer(self, convention, acteur, document_signe=None):
-        self._refuser("signer pour l'entreprise")
+        self._refuser(_("signer pour l'entreprise"))
 
     def resilier(self, convention, acteur, motif):
         self._refuser("résilier")
@@ -43,7 +44,7 @@ class EtatConvention:
     def _resilier(convention, motif):
         motif = (motif or "").strip()
         if not motif:
-            raise ValidationError("Indiquez le motif de la résiliation.")
+            raise ValidationError(_("Indiquez le motif de la résiliation."))
         convention.etat = Code.RESILIEE
         convention.date_resiliation = timezone.now()
         convention.motif_resiliation = motif[:500]
@@ -51,7 +52,7 @@ class EtatConvention:
 
 class ConventionEnAttente(EtatConvention):
     code = Code.EN_ATTENTE
-    libelle = "en attente de signature de la faculté"
+    libelle = _("en attente de signature de la faculté")
     actions = ("valider", "resilier")
 
     def valider(self, convention, acteur):
@@ -65,7 +66,7 @@ class ConventionEnAttente(EtatConvention):
 
 class ConventionValidee(EtatConvention):
     code = Code.VALIDEE
-    libelle = "signée par la faculté"
+    libelle = _("signée par la faculté")
     actions = ("signer", "resilier")
 
     def signer(self, convention, acteur, document_signe=None):
@@ -81,12 +82,12 @@ class ConventionValidee(EtatConvention):
 
 class ConventionSignee(EtatConvention):
     code = Code.SIGNEE
-    libelle = "signée par les deux parties"
+    libelle = _("signée par les deux parties")
     actions = ("resilier",)
 
     def resilier(self, convention, acteur, motif):
         if convention.demande.get_attestation() is not None:
-            raise TransitionInterdite("Le stage est attesté : la convention ne peut plus être résiliée.")
+            raise TransitionInterdite(_("Le stage est attesté : la convention ne peut plus être résiliée."))
         self._resilier(convention, motif)
 
 

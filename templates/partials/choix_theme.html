@@ -1,0 +1,8 @@
+{% load i18n ui %}
+{# Choix du thème ; static/js/theme.js applique le choix et tient aria-pressed à jour #}
+<p class="mb-2 text-xs font-medium text-slate-500">{% trans "Thème" %}</p>
+<div class="segments" role="group" aria-label="{% trans 'Thème' %}">
+  <button type="button" data-theme-choix="clair" aria-pressed="false" class="segment flex flex-1 flex-col items-center gap-1">{% icone "sun" "h-4 w-4" %}{% trans "Clair" %}</button>
+  <button type="button" data-theme-choix="sombre" aria-pressed="false" class="segment flex flex-1 flex-col items-center gap-1">{% icone "moon" "h-4 w-4" %}{% trans "Sombre" %}</button>
+  <button type="button" data-theme-choix="systeme" aria-pressed="false" class="segment flex flex-1 flex-col items-center gap-1" title="{% trans "Suit le réglage de l'appareil" %}">{% icone "computer-desktop" "h-4 w-4" %}{% trans "Système" %}</button>
+</div>

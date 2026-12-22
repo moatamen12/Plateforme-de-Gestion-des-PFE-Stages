@@ -16,6 +16,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.utils.translation import gettext as _
 
 from apps.core.audit import journaliser
 
@@ -111,14 +112,14 @@ def _lire_csv(fichier):
         except UnicodeDecodeError:
             continue
     else:
-        raise ValidationError("Encodage du fichier non reconnu (utilisez UTF-8).")
+        raise ValidationError(_("Encodage du fichier non reconnu (utilisez UTF-8)."))
     try:
         dialecte = csv.Sniffer().sniff(texte.splitlines()[0] if texte else "", delimiters=",;\t")
     except csv.Error:
         dialecte = csv.excel
     lecteur = csv.DictReader(io.StringIO(texte), dialect=dialecte)
     if lecteur.fieldnames is None:
-        raise ValidationError("Le fichier est vide.")
+        raise ValidationError(_("Le fichier est vide."))
     lecteur.fieldnames = [c.strip().lower() for c in lecteur.fieldnames]
     return lecteur
 
@@ -129,9 +130,9 @@ def _decimal(valeur, minimum, maximum, nom):
     try:
         d = Decimal(valeur.replace(",", "."))
     except InvalidOperation:
-        raise ValueError(f"{nom} invalide : « {valeur} »")
+        raise ValueError(_("%(nom)s invalide : « %(valeur)s »") % {"nom": nom, "valeur": valeur})
     if not minimum <= d <= maximum:
-        raise ValueError(f"{nom} hors limites ({minimum}–{maximum}) : {valeur}")
+        raise ValueError(_("%(nom)s hors limites (%(minimum)s–%(maximum)s) : %(valeur)s") % {"nom": nom, "minimum": minimum, "maximum": maximum, "valeur": valeur})
     return d
 
 
@@ -139,7 +140,7 @@ def _entier(valeur, nom):
     if valeur in ("", None):
         return None
     if not valeur.isdigit():
-        raise ValueError(f"{nom} invalide : « {valeur} »")
+        raise ValueError(_("%(nom)s invalide : « %(valeur)s »") % {"nom": nom, "valeur": valeur})
     return int(valeur)
 
 
@@ -158,7 +159,7 @@ def importer_csv(fichier, type_import, acteur, filieres_autorisees, departements
 
     manquantes = set(COLONNES[type_import]) - set(lecteur.fieldnames)
     if manquantes:
-        resultat.erreurs.append((1, f"Colonnes manquantes : {', '.join(sorted(manquantes))}"))
+        resultat.erreurs.append((1, _("Colonnes manquantes : %(liste)s") % {"liste": ', '.join(sorted(manquantes))}))
         return resultat
 
     filieres = {f.code.upper(): f for f in filieres_autorisees}
@@ -173,25 +174,25 @@ def importer_csv(fichier, type_import, acteur, filieres_autorisees, departements
         try:
             for col in OBLIGATOIRES:
                 if not ligne[col]:
-                    raise ValueError(f"« {col} » est obligatoire")
+                    raise ValueError(_("« %(col)s » est obligatoire") % {"col": col})
             email = ligne["email"].lower()
             validate_email(email)
             if ligne["matricule"] in vus or email in vus:
-                raise ValueError("matricule ou email en double dans le fichier")
+                raise ValueError(_("matricule ou email en double dans le fichier"))
             vus.update({ligne["matricule"], email})
 
             existant = Utilisateur.objects.filter(matricule=ligne["matricule"]).first()
             if existant and existant.type_utilisateur != modele.TYPE:
-                raise ValueError(f"le matricule {ligne['matricule']} appartient à un autre type de compte")
+                raise ValueError(_("le matricule %(valeur)s appartient à un autre type de compte") % {"valeur": ligne['matricule']})
             autre = Utilisateur.objects.filter(email=email).exclude(pk=getattr(existant, "pk", None))
             if autre.exists():
-                raise ValueError(f"l'email {email} est déjà utilisé")
+                raise ValueError(_("l'email %(email)s est déjà utilisé") % {"email": email})
 
             valeurs = {"nom_complet": ligne["nom_complet"], "email": email}
             if modele is Etudiant:
                 filiere = filieres.get(ligne["filiere"].upper())
                 if filiere is None:
-                    raise ValueError(f"filière inconnue ou hors de votre portée : « {ligne['filiere']} »")
+                    raise ValueError(_("filière inconnue ou hors de votre portée : « %(valeur)s »") % {"valeur": ligne['filiere']})
                 valeurs.update(
                     filiere=filiere,
                     moyenne=_decimal(ligne["moyenne"], 0, 20, "moyenne"),
@@ -201,7 +202,7 @@ def importer_csv(fichier, type_import, acteur, filieres_autorisees, departements
                 departement = departements.get(ligne["departement"].upper())
                 if departement is None:
                     raise ValueError(
-                        f"département inconnu ou hors de votre portée : « {ligne['departement']} »"
+                        _("département inconnu ou hors de votre portée : « %(valeur)s »") % {"valeur": ligne['departement']}
                     )
                 valeurs.update(departement=departement, grade=ligne["grade"])
                 charge = _entier(ligne["charge_max"], "charge_max")
@@ -215,7 +216,7 @@ def importer_csv(fichier, type_import, acteur, filieres_autorisees, departements
     if resultat.erreurs:
         return resultat
     if not lignes:
-        resultat.erreurs.append((0, "Aucune ligne à importer."))
+        resultat.erreurs.append((0, _("Aucune ligne à importer.")))
         return resultat
 
     with transaction.atomic():

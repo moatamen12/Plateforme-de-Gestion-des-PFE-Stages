@@ -7,9 +7,11 @@ métier = un objet réutilisable et combinable.
         raise ValidationError(spec.message)
 """
 
+from django.utils.translation import gettext_lazy as _
+
 
 class Specification:
-    message = "Règle non respectée."
+    message = _("Règle non respectée.")
 
     def est_satisfaite_par(self, objet):
         raise NotImplementedError

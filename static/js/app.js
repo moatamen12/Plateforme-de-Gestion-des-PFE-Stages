@@ -216,6 +216,41 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // --- Sujets similaires pendant la rédaction (assistant) ----------------------
+  // <div data-sujets-similaires="url" data-ignorer="pk"> dans le formulaire du sujet.
+  document.querySelectorAll("[data-sujets-similaires]").forEach((zone) => {
+    const champs = zone.closest("form").elements;
+    let minuterie = null, derniere = 0;
+    const comparer = () => {
+      const corps = new FormData();
+      ["titre", "description", "technologies"].forEach((nom) => corps.append(nom, champs[nom].value));
+      corps.append("ignorer", zone.dataset.ignorer);
+      const numero = ++derniere; // une réponse dépassée par une saisie plus récente est ignorée
+      fetch(zone.dataset.sujetsSimilaires, {
+        method: "POST", body: corps, credentials: "same-origin", headers: { "X-CSRFToken": window.PFE.csrfToken() },
+      })
+        .then((r) => (r.ok ? r.json() : { sujets: [] }))
+        .then((d) => {
+          if (numero !== derniere) return;
+          zone.hidden = !d.sujets.length;
+          zone.querySelector("[data-explication]").textContent = d.explication || "";
+          zone.querySelector("[data-liste]").replaceChildren(...d.sujets.map((s) => {
+            const li = document.createElement("li"), detail = document.createElement("span");
+            detail.className = "block text-xs text-amber-800";
+            detail.textContent = `${s.origine} · ${s.precision} · ${s.ressemblance}`;
+            li.append(s.titre, detail);
+            return li;
+          }));
+        })
+        .catch(() => {});
+    };
+    ["titre", "description", "technologies"].forEach((nom) => champs[nom].addEventListener("input", () => {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(comparer, 600);
+    }));
+    if (champs.titre.value) comparer();
+  });
+
   // --- Grille d'évaluation : note provisoire ----------------------------------
   // <form data-grille> contenant des [data-element="poids"] imbriqués ; une feuille
   // porte aussi data-note-max et son <input>. Même calcul que CalculPondere (serveur).

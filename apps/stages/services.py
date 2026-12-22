@@ -12,12 +12,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext_noop as N_
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from apps.accounts.models import AgentAdministratif, ContactEntreprise
 from apps.accounts.rbac import utilisateurs_avec_role
 from apps.core.audit import journaliser
 from apps.core.models import ParametrePlateforme, Signature
+from apps.core.textes import en_francais
 from apps.notifications.services import notifier
 
 from .constructeur import ConstructeurConvention, prochaine_reference
@@ -130,7 +132,7 @@ def enregistrer_offre(offre, acteur):
 def publier_offre(offre, acteur):
     _verifier_pour_entreprise(acteur, offre.entreprise)
     if offre.date_limite and offre.date_limite < timezone.localdate():
-        raise ValidationError("La date limite de candidature est dépassée : modifiez-la avant de publier.")
+        raise ValidationError(_("La date limite de candidature est dépassée : modifiez-la avant de publier."))
     offre.publier()
     journaliser(acteur, "OFFRE_PUBLIEE", f"Offre#{offre.pk}", offre.titre)
     return offre
@@ -156,17 +158,17 @@ def deposer_demande(etudiant, donnees, annee_universitaire):
     debut, fin = donnees["periode_debut"], donnees["periode_fin"]
     if offre is not None:
         if offre.entreprise_id != entreprise.pk:
-            raise ValidationError("L'offre choisie n'appartient pas à cette entreprise.")
+            raise ValidationError(_("L'offre choisie n'appartient pas à cette entreprise."))
         if not offre.est_ouverte:
-            raise ValidationError("Cette offre n'accepte plus de candidatures.")
+            raise ValidationError(_("Cette offre n'accepte plus de candidatures."))
     if fin < debut:
-        raise ValidationError("La fin du stage doit suivre son début.")
+        raise ValidationError(_("La fin du stage doit suivre son début."))
     if debut < timezone.localdate():
-        raise ValidationError("Le stage ne peut pas commencer dans le passé.")
+        raise ValidationError(_("Le stage ne peut pas commencer dans le passé."))
     if (fin - debut).days + 1 > duree_max_semaines() * 7:
-        raise ValidationError(f"Un stage dure au plus {duree_max_semaines()} semaines.")
+        raise ValidationError(_("Un stage dure au plus %(duree_max_semaines)s semaines.") % {"duree_max_semaines": duree_max_semaines()})
     if etudiant.demandes_stage.actives().filter(entreprise=entreprise).exists():
-        raise ValidationError("Vous avez déjà une demande en cours auprès de cette entreprise.")
+        raise ValidationError(_("Vous avez déjà une demande en cours auprès de cette entreprise."))
 
     demande = DemandeStage.objects.create(
         etudiant=etudiant, entreprise=entreprise, offre=offre, sujet_stage=donnees["sujet_stage"].strip(),
@@ -192,7 +194,7 @@ def retirer_demande(demande, etudiant):
     if demande.etudiant_id != etudiant.pk:
         raise PermissionDenied
     if demande.statut not in (StatutDemande.DEPOSEE, StatutDemande.VALIDEE):
-        raise ValidationError("Une demande dont la convention est établie ne peut plus être retirée.")
+        raise ValidationError(_("Une demande dont la convention est établie ne peut plus être retirée."))
     demande.statut = StatutDemande.ANNULEE
     demande.motif_refus = "Retirée par l'étudiant."
     demande.save(update_fields=["statut", "motif_refus"])
@@ -207,7 +209,7 @@ def decider_demande(demande, acteur, accepter, motif=""):
     demande = _charger_demande(demande.pk)
     _verifier_pour_entreprise(acteur, demande.entreprise)
     if demande.statut != StatutDemande.DEPOSEE:
-        raise ValidationError("Cette demande a déjà reçu une réponse.")
+        raise ValidationError(_("Cette demande a déjà reçu une réponse."))
     motif = (motif or "").strip()
     demande.date_decision, demande.decide_par = timezone.now(), acteur
     if accepter:
@@ -215,7 +217,7 @@ def decider_demande(demande, acteur, accepter, motif=""):
         demande.motif_refus = ""
     else:
         if not motif:
-            raise ValidationError("Indiquez le motif du refus : il est communiqué à l'étudiant.")
+            raise ValidationError(_("Indiquez le motif du refus : il est communiqué à l'étudiant."))
         demande.statut, demande.motif_refus = StatutDemande.REFUSEE, motif
     demande.save(update_fields=["statut", "motif_refus", "date_decision", "decide_par"])
     journaliser(acteur, "DEMANDE_STAGE_ACCEPTEE" if accepter else "DEMANDE_STAGE_REFUSEE", demande.cible_audit,
@@ -248,7 +250,7 @@ def decider_demande(demande, acteur, accepter, motif=""):
 def etablir_convention(demande, acteur, encadrant, document_entreprise=None):
     demande = _charger_demande(demande.pk)
     if encadrant is None:
-        raise ValidationError("Désignez l'encadrant académique du stage.")
+        raise ValidationError(_("Désignez l'encadrant académique du stage."))
     modele = ModeleConvention.ENTREPRISE if demande.entreprise.convention_propre else ModeleConvention.STANDARD
     demande.encadrant = encadrant
     demande.save(update_fields=["encadrant"])
@@ -271,7 +273,7 @@ def etablir_convention(demande, acteur, encadrant, document_entreprise=None):
                  MOTIF_ANNULATION_AUTO, lien_gestion(autre), icone="no-symbol")
 
     journaliser(acteur, "CONVENTION_ETABLIE", convention.cible_audit,
-                f"{convention.reference} — {convention.get_modele_display()}")
+                f"{convention.reference} — {en_francais(convention.get_modele_display)}")
     notifier(utilisateurs_avec_role("VICE_DOYEN"), f"Convention à signer : {convention.reference}",
              f"Stage de {demande.etudiant.nom_complet} chez {demande.entreprise}.", reverse("stages:a_signer"),
              icone="pencil-square")
@@ -317,7 +319,7 @@ def signer_convention_entreprise(convention, acteur, document_signe=None):
     demande = convention.demande
     _verifier_pour_entreprise(acteur, demande.entreprise)
     if not contact_de(acteur, demande.entreprise) and document_signe is None:
-        raise ValidationError("Joignez le scan de l'exemplaire signé par l'entreprise.")
+        raise ValidationError(_("Joignez le scan de l'exemplaire signé par l'entreprise."))
     convention.signer(acteur, document_signe)
     convention.save()
     _signer(convention.document, acteur, _qualite_entreprise(acteur, demande.entreprise))
@@ -342,9 +344,11 @@ def resilier_convention(convention, acteur, motif):
     demande.statut, demande.motif_refus = StatutDemande.ANNULEE, f"Convention résiliée : {convention.motif_resiliation}"
     demande.save(update_fields=["statut", "motif_refus"])
     journaliser(acteur, "CONVENTION_RESILIEE", convention.cible_audit, convention.motif_resiliation)
-    notifier([demande.etudiant, *([demande.encadrant] if demande.encadrant else []), *_contacts(demande.entreprise)],
-             f"Convention résiliée : {convention.reference}", convention.motif_resiliation, lien_etudiant(demande),
-             icone="no-symbol")
+    for destinataires, lien in (([demande.etudiant], lien_etudiant(demande)),
+                                ([*([demande.encadrant] if demande.encadrant else []), *_contacts(demande.entreprise)],
+                                 lien_gestion(demande))):
+        notifier(destinataires, f"Convention résiliée : {convention.reference}", convention.motif_resiliation, lien,
+                 icone="no-symbol")
     return convention
 
 
@@ -356,7 +360,7 @@ def resilier_convention(convention, acteur, motif):
 def _verifier_convention_signee(demande):
     convention = demande.get_convention()
     if convention is None or convention.etat != EtatConvention.SIGNEE:
-        raise ValidationError("Disponible une fois la convention signée par les deux parties.")
+        raise ValidationError(_("Disponible une fois la convention signée par les deux parties."))
     return convention
 
 
@@ -367,10 +371,10 @@ def deposer_rapport(demande, document, etudiant):
         raise PermissionDenied
     _verifier_convention_signee(demande)
     if demande.get_attestation() is not None:
-        raise ValidationError("Le stage est attesté : le rapport ne peut plus être remplacé.")
+        raise ValidationError(_("Le stage est attesté : le rapport ne peut plus être remplacé."))
     rapport = demande.get_rapport()
     if rapport is not None and rapport.valide:
-        raise ValidationError("Votre rapport est déjà validé par l'encadrant.")
+        raise ValidationError(_("Votre rapport est déjà validé par l'encadrant."))
     if rapport is None:
         rapport = RapportStage(demande=demande)
     rapport.document, rapport.date_depot, rapport.valide, rapport.remarque = document, timezone.now(), False, ""
@@ -389,14 +393,14 @@ def statuer_rapport(rapport, enseignant, valider, remarque=""):
     if demande.encadrant_id != enseignant.pk:
         raise PermissionDenied
     if rapport.valide:
-        raise ValidationError("Ce rapport est déjà validé.")
+        raise ValidationError(_("Ce rapport est déjà validé."))
     remarque = (remarque or "").strip()
     if valider:
         rapport.valide, rapport.remarque = True, ""
         rapport.date_validation, rapport.valide_par = timezone.now(), enseignant
     else:
         if not remarque:
-            raise ValidationError("Précisez les corrections attendues.")
+            raise ValidationError(_("Précisez les corrections attendues."))
         rapport.remarque = remarque[:1000]
     rapport.save()
     journaliser(enseignant, "RAPPORT_STAGE_VALIDE" if valider else "RAPPORT_STAGE_A_CORRIGER",
@@ -418,7 +422,7 @@ def evaluer_stagiaire(demande, acteur, note, appreciation):
     _verifier_pour_entreprise(acteur, demande.entreprise)
     _verifier_convention_signee(demande)
     if demande.get_attestation() is not None:
-        raise ValidationError("L'attestation est établie : l'évaluation ne peut plus être modifiée.")
+        raise ValidationError(_("L'attestation est établie : l'évaluation ne peut plus être modifiée."))
     evaluation, creee = EvaluationStagiaire.objects.update_or_create(
         demande=demande, defaults={"note": note, "appreciation": appreciation.strip(), "redigee_par": acteur,
                                    "date": timezone.localdate()})
@@ -440,14 +444,14 @@ def etablir_attestation(demande, acteur, document_entreprise=None):
     demande = _charger_demande(demande.pk)
     _verifier_convention_signee(demande)
     if demande.get_attestation() is not None:
-        raise ValidationError("L'attestation de ce stage est déjà établie.")
+        raise ValidationError(_("L'attestation de ce stage est déjà établie."))
     rapport = demande.get_rapport()
     if rapport is None or not rapport.valide:
-        raise ValidationError("Le rapport de stage doit d'abord être validé par l'encadrant.")
+        raise ValidationError(_("Le rapport de stage doit d'abord être validé par l'encadrant."))
     evaluation = demande.get_evaluation()
     propre = demande.entreprise.convention_propre
     if propre and document_entreprise is None:
-        raise ValidationError(f"Joignez l'attestation délivrée par {demande.entreprise}.")
+        raise ValidationError(_("Joignez l'attestation délivrée par %(entreprise)s.") % {"entreprise": demande.entreprise})
 
     attestation = AttestationStage(
         demande=demande, reference=prochaine_reference("FSEI/AT", AttestationStage), date_fin=demande.periode_fin,
@@ -478,7 +482,7 @@ def _charger_attestation(pk):
 
 def _verifier_statut(attestation, attendu):
     if attestation.statut != attendu:
-        raise ValidationError(f"Cette attestation est « {attestation.get_statut_display().lower()} ».")
+        raise ValidationError(_("Cette attestation est « %(statut)s ».") % {"statut": attestation.get_statut_display().lower()})
 
 
 @transaction.atomic
@@ -488,7 +492,7 @@ def signer_attestation_entreprise(attestation, acteur, document_signe=None):
     _verifier_pour_entreprise(acteur, demande.entreprise)
     _verifier_statut(attestation, StatutAttestation.EN_ATTENTE_ENTREPRISE)
     if not contact_de(acteur, demande.entreprise) and document_signe is None:
-        raise ValidationError("Joignez le scan de l'attestation signée par l'entreprise.")
+        raise ValidationError(_("Joignez le scan de l'attestation signée par l'entreprise."))
     attestation.statut = StatutAttestation.EN_ATTENTE_VICE_DOYEN
     attestation.save(update_fields=["statut"])
     _signer(attestation.document, acteur, _qualite_entreprise(acteur, demande.entreprise))
@@ -546,7 +550,7 @@ def _cloturer_stage(demande, acteur):
 
 def _verifier_indemnisable(demande):
     if not demande.est_indemnisable:
-        raise ValidationError("L'indemnisation concerne les étudiants de L3 et de M2.")
+        raise ValidationError(_("L'indemnisation concerne les étudiants de L3 et de M2."))
     _verifier_convention_signee(demande)
 
 
@@ -558,11 +562,11 @@ def deposer_piece(demande, type_piece, document, etudiant):
     _verifier_indemnisable(demande)
     dossier = demande.get_indemnisation()
     if dossier is not None and dossier.statut not in (StatutIndemnisation.DEPOSE, StatutIndemnisation.REJETE):
-        raise ValidationError("Votre dossier est à la comptabilité : les pièces ne peuvent plus être modifiées.")
+        raise ValidationError(_("Votre dossier est à la comptabilité : les pièces ne peuvent plus être modifiées."))
     if demande.pieces.filter(type=type_piece, valide=True).exists() and type_piece != TypePiece.AUTRE:
-        raise ValidationError("Cette pièce a déjà été contrôlée et acceptée.")
+        raise ValidationError(_("Cette pièce a déjà été contrôlée et acceptée."))
     piece = PieceJustificative.objects.create(demande=demande, type=type_piece, document=document)
-    journaliser(etudiant, "PIECE_DEPOSEE", demande.cible_audit, piece.get_type_display())
+    journaliser(etudiant, "PIECE_DEPOSEE", demande.cible_audit, en_francais(piece.get_type_display))
     return piece
 
 
@@ -573,13 +577,13 @@ def controler_piece(piece, acteur, valide, remarque=""):
     piece = PieceJustificative.objects.select_for_update().select_related("demande__etudiant").get(pk=piece.pk)
     remarque = (remarque or "").strip()
     if not valide and not remarque:
-        raise ValidationError("Indiquez pourquoi la pièce est refusée.")
+        raise ValidationError(_("Indiquez pourquoi la pièce est refusée."))
     piece.valide, piece.remarque, piece.controlee_par = valide, ("" if valide else remarque[:500]), acteur
     piece.save(update_fields=["valide", "remarque", "controlee_par"])
     journaliser(acteur, "PIECE_CONTROLEE", piece.demande.cible_audit,
-                f"{piece.get_type_display()} : {'acceptée' if valide else 'refusée — ' + remarque}")
+                f"{en_francais(piece.get_type_display)} : {'acceptée' if valide else 'refusée — ' + remarque}")
     if not valide:
-        notifier([piece.demande.etudiant], f"Pièce refusée : {piece.get_type_display()}", remarque,
+        notifier([piece.demande.etudiant], f"Pièce refusée : {en_francais(piece.get_type_display)}", remarque,
                  lien_etudiant(piece.demande), icone="x-circle")
     return piece
 
@@ -593,7 +597,7 @@ def deposer_indemnisation(demande, etudiant):
     deposees = set(demande.pieces.exclude(remarque__gt="", valide=False).values_list("type", flat=True))
     manquantes = [TypePiece(t).label for t in PIECES_REQUISES if t not in deposees]
     if manquantes:
-        raise ValidationError(f"Pièces à joindre d'abord : {', '.join(str(m) for m in manquantes)}.")
+        raise ValidationError(_("Pièces à joindre d'abord : %(liste)s.") % {"liste": ', '.join(str(m) for m in manquantes)})
     dossier = demande.get_indemnisation()
     if dossier is None:
         dossier = DossierIndemnisation.objects.create(demande=demande)
@@ -601,7 +605,7 @@ def deposer_indemnisation(demande, etudiant):
         dossier.statut, dossier.motif_rejet, dossier.date_depot = StatutIndemnisation.DEPOSE, "", timezone.now()
         dossier.save(update_fields=["statut", "motif_rejet", "date_depot"])
     else:
-        raise ValidationError("Votre dossier d'indemnisation est déjà déposé.")
+        raise ValidationError(_("Votre dossier d'indemnisation est déjà déposé."))
     journaliser(etudiant, "INDEMNISATION_DEPOSEE", dossier.cible_audit, str(demande.entreprise))
     notifier(responsables_stages(), f"Dossier d'indemnisation à vérifier : {etudiant.nom_complet}",
              "Contrôlez les pièces puis transmettez le dossier à la comptabilité.", lien_gestion(demande),
@@ -619,10 +623,10 @@ def transmettre_indemnisation(dossier, acteur):
         raise PermissionDenied
     dossier = _charger_dossier(dossier.pk)
     if dossier.statut != StatutIndemnisation.DEPOSE:
-        raise ValidationError("Seul un dossier déposé peut être transmis.")
+        raise ValidationError(_("Seul un dossier déposé peut être transmis."))
     if not dossier.verifier_pieces():
         manquantes = ", ".join(str(TypePiece(t).label) for t in dossier.pieces_manquantes())
-        raise ValidationError(f"Pièces non contrôlées ou manquantes : {manquantes}.")
+        raise ValidationError(_("Pièces non contrôlées ou manquantes : %(manquantes)s.") % {"manquantes": manquantes})
     dossier.statut = StatutIndemnisation.PIECES_VERIFIEES
     dossier.date_transmission, dossier.transmis_par = timezone.now(), acteur
     dossier.montant = montant_propose(dossier.demande)
@@ -648,9 +652,9 @@ def valider_indemnisation(dossier, acteur, montant):
         raise PermissionDenied
     dossier = _charger_dossier(dossier.pk)
     if dossier.statut != StatutIndemnisation.PIECES_VERIFIEES:
-        raise ValidationError("Seul un dossier transmis par le responsable des stages peut être validé.")
+        raise ValidationError(_("Seul un dossier transmis par le responsable des stages peut être validé."))
     if montant is None or montant < 0:
-        raise ValidationError("Indiquez le montant à verser.")
+        raise ValidationError(_("Indiquez le montant à verser."))
     dossier.statut, dossier.montant = StatutIndemnisation.VALIDE, montant
     dossier.agent, dossier.date_validation = _agent(acteur), timezone.now()
     dossier.save(update_fields=["statut", "montant", "agent", "date_validation"])
@@ -667,10 +671,10 @@ def payer_indemnisation(dossier, acteur, reference):
         raise PermissionDenied
     dossier = _charger_dossier(dossier.pk)
     if dossier.statut != StatutIndemnisation.VALIDE:
-        raise ValidationError("Validez d'abord le dossier.")
+        raise ValidationError(_("Validez d'abord le dossier."))
     reference = (reference or "").strip()
     if not reference:
-        raise ValidationError("Indiquez la référence du virement.")
+        raise ValidationError(_("Indiquez la référence du virement."))
     dossier.statut, dossier.date_paiement, dossier.reference_paiement = StatutIndemnisation.PAYE, timezone.now(), reference[:50]
     dossier.agent = dossier.agent or _agent(acteur)
     dossier.save(update_fields=["statut", "date_paiement", "reference_paiement", "agent"])
@@ -692,7 +696,7 @@ def rejeter_indemnisation(dossier, acteur, motif):
         raise PermissionDenied
     motif = (motif or "").strip()
     if not motif:
-        raise ValidationError("Précisez ce que l'étudiant doit compléter.")
+        raise ValidationError(_("Précisez ce que l'étudiant doit compléter."))
     dossier.statut, dossier.motif_rejet = StatutIndemnisation.REJETE, motif[:1000]
     dossier.save(update_fields=["statut", "motif_rejet"])
     journaliser(acteur, "INDEMNISATION_REJETEE", dossier.cible_audit, motif)
@@ -713,17 +717,17 @@ def etapes(demande):
     attestation = demande.get_attestation()
     refus = demande.statut in (StatutDemande.REFUSEE, StatutDemande.ANNULEE)
     liste = [
-        (N_("Demande déposée"), "fait"),
-        (N_("Accord de l'entreprise"), "echec" if demande.statut == StatutDemande.REFUSEE
+        (gettext_noop("Demande déposée"), "fait"),
+        (gettext_noop("Accord de l'entreprise"), "echec" if demande.statut == StatutDemande.REFUSEE
          else "fait" if demande.statut != StatutDemande.DEPOSEE else "courant"),
-        (N_("Convention établie"), "fait" if convention else "a_venir"),
-        (N_("Signée par la faculté"), "fait" if convention and convention.date_validation else "a_venir"),
-        (N_("Signée par l'entreprise"), "fait" if convention and convention.date_signature else "a_venir"),
-        (N_("Rapport validé"), "fait" if rapport and rapport.valide else "a_venir"),
-        (N_("Attestation délivrée"), "fait" if attestation and attestation.est_delivree else "a_venir"),
+        (gettext_noop("Convention établie"), "fait" if convention else "a_venir"),
+        (gettext_noop("Signée par la faculté"), "fait" if convention and convention.date_validation else "a_venir"),
+        (gettext_noop("Signée par l'entreprise"), "fait" if convention and convention.date_signature else "a_venir"),
+        (gettext_noop("Rapport validé"), "fait" if rapport and rapport.valide else "a_venir"),
+        (gettext_noop("Attestation délivrée"), "fait" if attestation and attestation.est_delivree else "a_venir"),
     ]
     if convention and convention.etat == EtatConvention.RESILIEE:
-        liste.append((N_("Convention résiliée"), "echec"))
+        liste.append((gettext_noop("Convention résiliée"), "echec"))
     if not refus:  # première étape non faite = étape courante
         for i, (libelle, etat) in enumerate(liste):
             if etat == "a_venir":

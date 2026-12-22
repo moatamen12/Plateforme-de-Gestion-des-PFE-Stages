@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n ui %}
 {% block title %}{{ compte.nom_complet }}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div class="min-w-0">
-    <nav class="breadcrumb" aria-label="Fil d'Ariane">
-      <a href="{% url 'accounts:utilisateurs' %}">Utilisateurs</a>
+    <nav class="breadcrumb" aria-label="{% trans "Fil d'Ariane" %}">
+      <a href="{% url 'accounts:utilisateurs' %}">{% trans "Utilisateurs" %}</a>
       <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
       <span class="truncate text-slate-700">{{ compte.nom_complet }}</span>
     </nav>
@@ -14,27 +14,27 @@
       <div class="min-w-0">
         <h1 class="page-title truncate">{{ compte.nom_complet }}</h1>
         <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-          <span class="badge badge-neutral">{{ compte.get_type_utilisateur_display|default:"Compte technique" }}</span>
+          <span class="badge badge-neutral">{{ compte.get_type_utilisateur_display|default:_("Compte technique") }}</span>
           {% include "partials/badge_actif.html" with actif=compte.is_active %}
-          <span class="inline-flex items-center gap-1">{% icone "clock" "h-4 w-4" %}Dernière connexion : {{ compte.last_login|date:"d/m/Y H:i"|default:"jamais" }}</span>
+          <span class="inline-flex items-center gap-1">{% icone "clock" "h-4 w-4" %}{% blocktrans with last_login=compte.last_login|date:"d/m/Y H:i"|default:_("jamais") %}Dernière connexion : {{ last_login }}{% endblocktrans %}</span>
         </div>
       </div>
     </div>
   </div>
   <div class="flex flex-wrap gap-2">
     <form method="post" action="{% url 'accounts:renvoyer_activation' compte.pk %}">{% csrf_token %}
-      <button class="btn btn-secondary">{% icone "envelope" "h-4 w-4" %}Envoyer un lien de mot de passe</button>
+      <button class="btn btn-secondary">{% icone "envelope" "h-4 w-4" %}{% trans "Envoyer un lien de mot de passe" %}</button>
     </form>
     {% if compte.pk != user.pk %}
       {% if compte.is_active %}
         <form method="post" action="{% url 'accounts:basculer_actif' compte.pk %}"
-              data-confirmer="{{ compte.nom_complet }} ne pourra plus se connecter. Vous pourrez réactiver le compte à tout moment."
-              data-confirmer-bouton="Désactiver le compte">{% csrf_token %}
-          <button class="btn btn-danger-soft">{% icone "no-symbol" "h-4 w-4" %}Désactiver</button>
+              data-confirmer="{% blocktrans with nom_complet=compte.nom_complet %}{{ nom_complet }} ne pourra plus se connecter. Vous pourrez réactiver le compte à tout moment.{% endblocktrans %}"
+              data-confirmer-bouton="{% trans 'Désactiver le compte' %}">{% csrf_token %}
+          <button class="btn btn-danger-soft">{% icone "no-symbol" "h-4 w-4" %}{% trans "Désactiver" %}</button>
         </form>
       {% else %}
         <form method="post" action="{% url 'accounts:basculer_actif' compte.pk %}">{% csrf_token %}
-          <button class="btn btn-success">{% icone "check-circle" "h-4 w-4" %}Réactiver</button>
+          <button class="btn btn-success">{% icone "check-circle" "h-4 w-4" %}{% trans "Réactiver" %}</button>
         </form>
       {% endif %}
     {% endif %}
@@ -47,16 +47,16 @@
     {% if form %}
       <form method="post" class="card" novalidate>{% csrf_token %}
         <div class="card-header">
-          <div><h2 class="card-title">Profil</h2><p class="card-subtitle">Identité et rattachement du compte.</p></div>
+          <div><h2 class="card-title">{% trans "Profil" %}</h2><p class="card-subtitle">{% trans "Identité et rattachement du compte." %}</p></div>
         </div>
         <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
         <div class="card-footer">
-          <button type="submit" class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer les modifications</button>
+          <button type="submit" class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer les modifications" %}</button>
         </div>
       </form>
     {% else %}
       <div class="card">
-        {% include "partials/etat_vide.html" with icone="cog-6-tooth" titre="Compte technique" texte="Ce compte n'a pas de profil métier. Gérez-le depuis le back-office Django (/admin/)." %}
+        {% include "partials/etat_vide.html" with icone="cog-6-tooth" titre=_("Compte technique") texte=_("Ce compte n'a pas de profil métier. Gérez-le depuis le back-office Django (/admin/).") %}
       </div>
     {% endif %}
   </section>
@@ -64,26 +64,26 @@
   {# --- Rôles et activité ---------------------------------------------- #}
   <aside class="space-y-6">
     <section class="card">
-      <div class="card-header"><h2 class="card-title">Rôles</h2></div>
+      <div class="card-header"><h2 class="card-title">{% trans "Rôles" %}</h2></div>
       <ul class="divide-y divide-slate-100">
         {% for a, active in attributions %}
           <li class="flex items-start gap-3 px-5 py-3.5">
             <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {% if active %}bg-brand-50 text-brand-700{% else %}bg-slate-100 text-slate-400{% endif %}">{% icone "shield-check" "h-4 w-4" %}</span>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium {% if active %}text-slate-900{% else %}text-slate-500{% endif %}">{{ a.role }}</p>
-              <p class="text-xs text-slate-500">{{ a.libelle_portee }} · depuis le {{ a.date_debut|date:"d/m/Y" }}{% if a.date_fin %} · jusqu'au {{ a.date_fin|date:"d/m/Y" }}{% endif %}</p>
-              {% if not active %}<span class="badge badge-neutral mt-1">Inactif</span>{% endif %}
+              <p class="text-xs text-slate-500">{{ a.libelle_portee }} · {% blocktrans with date_debut=a.date_debut|date:"d/m/Y" %}depuis le {{ date_debut }}{% endblocktrans %}{% if a.date_fin %} · {% blocktrans with date_fin=a.date_fin|date:"d/m/Y" %}jusqu'au {{ date_fin }}{% endblocktrans %}{% endif %}</p>
+              {% if not active %}<span class="badge badge-neutral mt-1">{% trans "Inactif" %}</span>{% endif %}
             </div>
             {% if peut_attribuer and active %}
               <form method="post" action="{% url 'accounts:retirer_attribution' a.pk %}"
-                    data-confirmer="Retirer le rôle « {{ a.role }} » ({{ a.libelle_portee }}) à {{ compte.nom_complet }} ?"
-                    data-confirmer-bouton="Retirer le rôle">{% csrf_token %}
-                <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="Retirer le rôle {{ a.role }}">{% icone "trash" "h-4 w-4" %}</button>
+                    data-confirmer="{% blocktrans with role=a.role libelle_portee=a.libelle_portee nom_complet=compte.nom_complet %}Retirer le rôle « {{ role }} » ({{ libelle_portee }}) à {{ nom_complet }} ?{% endblocktrans %}"
+                    data-confirmer-bouton="{% trans 'Retirer le rôle' %}">{% csrf_token %}
+                <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="{% blocktrans with role=a.role %}Retirer le rôle {{ role }}{% endblocktrans %}">{% icone "trash" "h-4 w-4" %}</button>
               </form>
             {% endif %}
           </li>
         {% empty %}
-          <li>{% include "partials/etat_vide.html" with icone="shield-check" titre="Aucun rôle" texte="Ce compte n'a encore aucune habilitation." %}</li>
+          <li>{% include "partials/etat_vide.html" with icone="shield-check" titre=_("Aucun rôle") texte=_("Ce compte n'a encore aucune habilitation.") %}</li>
         {% endfor %}
       </ul>
     </section>
@@ -91,18 +91,18 @@
     {% if form_attribution %}
       <section class="card">
         <div class="card-header">
-          <div><h2 class="card-title">Attribuer un rôle</h2><p class="card-subtitle">La portée limite le rôle à un département ou une filière.</p></div>
+          <div><h2 class="card-title">{% trans "Attribuer un rôle" %}</h2><p class="card-subtitle">{% trans "La portée limite le rôle à un département ou une filière." %}</p></div>
         </div>
         <form method="post" action="{% url 'accounts:ajouter_attribution' compte.pk %}" novalidate>{% csrf_token %}
           <div class="card-body">{% include "partials/form_fields.html" with form=form_attribution %}</div>
-          <div class="card-footer"><button class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Attribuer</button></div>
+          <div class="card-footer"><button class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Attribuer" %}</button></div>
         </form>
       </section>
     {% endif %}
 
     {% if audit is not None %}
       <section class="card">
-        <div class="card-header"><h2 class="card-title">Activité récente</h2></div>
+        <div class="card-header"><h2 class="card-title">{% trans "Activité récente" %}</h2></div>
         <ol class="space-y-4 p-5">
           {% for e in audit %}
             <li class="relative flex gap-3">
@@ -110,12 +110,12 @@
               <span class="relative mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full ring-4 ring-white {% if e.action == 'ECHEC_CONNEXION' %}bg-amber-400{% elif e.action == 'CONNEXION' %}bg-emerald-400{% else %}bg-brand-400{% endif %}"></span>
               <div class="min-w-0 text-sm">
                 <p class="text-sm font-medium text-slate-800">{{ e.action|libelle_action }}</p>
-                {% if e.details %}<p class="truncate text-xs text-slate-500">{{ e.details }}</p>{% endif %}
+                {% if e.details %}<p class="truncate text-xs text-slate-500 rtl:text-right" dir="auto">{{ e.details|relire }}</p>{% endif %}
                 <p class="text-xs text-slate-400">{{ e.date|date:"d/m/Y H:i" }}</p>
               </div>
             </li>
           {% empty %}
-            <li class="text-center text-sm text-slate-500">Aucune activité enregistrée.</li>
+            <li class="text-center text-sm text-slate-500">{% trans "Aucune activité enregistrée." %}</li>
           {% endfor %}
         </ol>
       </section>

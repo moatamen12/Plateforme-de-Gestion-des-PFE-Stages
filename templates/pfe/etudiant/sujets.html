@@ -42,7 +42,7 @@
     {% for s in sujets %}
       <article class="card flex flex-col p-5">
         <div class="flex items-start justify-between gap-3">
-          <span class="badge badge-violet">{% icone "rocket-launch" "h-3.5 w-3.5" %}Startup</span>
+          <span class="badge badge-violet">{% icone "rocket-launch" "h-3.5 w-3.5" %}{% trans "Startup" %}</span>
           {% if s.places_restantes > 0 %}
             <span class="text-xs font-medium text-emerald-700">{% blocktrans count n=s.places_restantes %}{{ n }} place restante{% plural %}{{ n }} places restantes{% endblocktrans %}</span>
           {% else %}<span class="text-xs font-medium text-slate-500">{% trans "Complet" %}</span>{% endif %}

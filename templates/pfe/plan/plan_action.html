@@ -1,47 +1,47 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block title %}Plan d'action des PFE{% endblock %}
+{% load i18n ui %}
+{% block title %}{% trans "Plan d'action des PFE" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Plan d'action des PFE</h1>
-    <p class="page-subtitle">Fixez, pour chaque filière, le nombre maximal de sujets publiés dans la campagne. Le responsable de filière ne pourra pas publier au-delà.</p>
+    <h1 class="page-title">{% trans "Plan d'action des PFE" %}</h1>
+    <p class="page-subtitle">{% trans "Fixez, pour chaque filière, le nombre maximal de sujets publiés dans la campagne. Le responsable de filière ne pourra pas publier au-delà." %}</p>
   </div>
   {% if campagne %}
     <form method="get" class="flex items-end gap-2">
-      <div><label for="f-campagne" class="label">Campagne</label>
+      <div><label for="f-campagne" class="label">{% trans "Campagne" %}</label>
         <select id="f-campagne" name="campagne" class="input">{% for c in campagnes %}<option value="{{ c.pk }}" {% if c.pk == campagne.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
-      <button class="btn btn-secondary">Afficher</button>
+      <button class="btn btn-secondary">{% trans "Afficher" %}</button>
     </form>
   {% endif %}
 </div>
 
 {% if not campagne %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="megaphone" titre="Aucune campagne" texte="Le chef de département crée d'abord la campagne de l'année." %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="megaphone" titre=_("Aucune campagne") texte=_("Le chef de département crée d'abord la campagne de l'année.") %}</div>
 {% else %}
   <section class="card mb-6">
     <dl class="grid grid-cols-2 gap-4 p-5 text-sm sm:grid-cols-4">
-      <div><dt class="text-xs text-slate-500">Campagne</dt><dd class="mt-0.5 font-medium text-slate-900">{{ campagne }}</dd></div>
-      <div><dt class="text-xs text-slate-500">Période</dt><dd class="mt-0.5 font-medium text-slate-900">{{ campagne.date_ouverture|date:"d/m" }} → {{ campagne.date_cloture|date:"d/m/Y" }}</dd></div>
-      <div><dt class="text-xs text-slate-500">Capacité par sujet</dt><dd class="mt-0.5 font-medium text-slate-900">{{ campagne.capacite_max_sujet }} binôme{{ campagne.capacite_max_sujet|pluralize }}
-        {% if peut_capacite %}<a href="{% url 'pfe:modifier_campagne' campagne.pk %}" class="link ms-1 text-xs">modifier</a>{% endif %}</dd></div>
-      <div><dt class="text-xs text-slate-500">État</dt><dd class="mt-0.5">{% if campagne.etat == "OUVERTE" %}<span class="badge badge-success">Ouverte</span>{% elif campagne.etat == "A_VENIR" %}<span class="badge badge-brand">À venir</span>{% else %}<span class="badge badge-neutral">Clôturée</span>{% endif %}</dd></div>
+      <div><dt class="text-xs text-slate-500">{% trans "Campagne" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{{ campagne }}</dd></div>
+      <div><dt class="text-xs text-slate-500">{% trans "Période" %}</dt><dd class="mt-0.5 font-medium text-slate-900"><bdi dir="ltr">{{ campagne.date_ouverture|date:"d/m" }} → {{ campagne.date_cloture|date:"d/m/Y" }}</bdi></dd></div>
+      <div><dt class="text-xs text-slate-500">{% trans "Capacité par sujet" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{% blocktrans count n=campagne.capacite_max_sujet %}{{ n }} binôme{% plural %}{{ n }} binômes{% endblocktrans %}
+        {% if peut_capacite %}<a href="{% url 'pfe:modifier_campagne' campagne.pk %}" class="link ms-1 text-xs">{% trans "modifier" %}</a>{% endif %}</dd></div>
+      <div><dt class="text-xs text-slate-500">{% trans "État" %}</dt><dd class="mt-0.5">{% if campagne.etat == "OUVERTE" %}<span class="badge badge-success">{% trans "Ouverte" %}</span>{% elif campagne.etat == "A_VENIR" %}<span class="badge badge-brand">{% trans "À venir" %}</span>{% else %}<span class="badge badge-neutral">{% trans "Clôturée" %}</span>{% endif %}</dd></div>
     </dl>
   </section>
 
   <form method="post" class="card overflow-hidden" novalidate>{% csrf_token %}
     <input type="hidden" name="campagne" value="{{ campagne.pk }}">
     <div class="card-header">
-      <div><h2 class="card-title">Quotas de sujets par filière</h2>
-        <p class="card-subtitle">Couverture : les places publiées suffisent-elles pour les binômes formés ?</p></div>
+      <div><h2 class="card-title">{% trans "Quotas de sujets par filière" %}</h2>
+        <p class="card-subtitle">{% trans "Couverture : les places publiées suffisent-elles pour les binômes formés ?" %}</p></div>
     </div>
     {% if form.non_field_errors %}<div class="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-800" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     <div class="overflow-x-auto">
       <table class="table">
         <thead><tr>
-          <th scope="col">Filière</th><th scope="col" class="text-end">Étudiants</th><th scope="col" class="text-end">Binômes</th>
-          <th scope="col" class="text-end">Sujets proposés</th><th scope="col" class="text-end">Publiés</th><th scope="col" class="text-end">Places</th>
-          <th scope="col">Couverture</th><th scope="col" class="w-32">Quota</th>
+          <th scope="col">{% trans "Filière" %}</th><th scope="col" class="text-end">{% trans "Étudiants" %}</th><th scope="col" class="text-end">{% trans "Binômes" %}</th>
+          <th scope="col" class="text-end">{% trans "Sujets proposés" %}</th><th scope="col" class="text-end">{% trans "Publiés" %}</th><th scope="col" class="text-end">{% trans "Places" %}</th>
+          <th scope="col">{% trans "Couverture" %}</th><th scope="col" class="w-32">{% trans "Quota" %}</th>
         </tr></thead>
         <tbody>
           {% for l in lignes %}
@@ -53,23 +53,23 @@
               <td class="text-end tabular-nums">{{ l.publies }}</td>
               <td class="text-end tabular-nums">{{ l.places }}</td>
               <td>{% if l.couverture is None %}<span class="text-slate-400">—</span>
-                {% elif l.couverture %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}Suffisante</span>
-                {% else %}<span class="badge badge-warning">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}Insuffisante</span>{% endif %}</td>
+                {% elif l.couverture %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Suffisante" %}</span>
+                {% else %}<span class="badge badge-warning">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{% trans "Insuffisante" %}</span>{% endif %}</td>
               <td>
-                <label for="{{ l.champ.id_for_label }}" class="sr-only">Quota de sujets pour {{ l.filiere.code }}</label>
+                <label for="{{ l.champ.id_for_label }}" class="sr-only">{% blocktrans with code=l.filiere.code %}Quota de sujets pour {{ code }}{% endblocktrans %}</label>
                 {{ l.champ|tw }}
                 {% if l.champ.errors %}<p class="error-text">{{ l.champ.errors|join:" " }}</p>{% endif %}
               </td>
             </tr>
           {% empty %}
-            <tr><td colspan="8" class="py-8 text-center text-slate-500">Aucune filière dans votre périmètre.</td></tr>
+            <tr><td colspan="8" class="py-8 text-center text-slate-500">{% trans "Aucune filière dans votre périmètre." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     <div class="card-footer justify-between">
-      <p class="text-xs text-slate-500">Laissez un quota vide pour ne pas plafonner la filière. Les responsables de filière sont notifiés des changements.</p>
-      <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer le plan</button>
+      <p class="text-xs text-slate-500">{% trans "Laissez un quota vide pour ne pas plafonner la filière. Les responsables de filière sont notifiés des changements." %}</p>
+      <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer le plan" %}</button>
     </div>
   </form>
 {% endif %}
