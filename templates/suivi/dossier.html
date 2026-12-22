@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ d.titre }}{% endblock %}
+{% block content %}
+{% if not membre %}
+<nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+  {% if encadrant %}<a href="{% url 'suivi:projets' %}">{% trans "Projets encadrés" %}</a>{% else %}<a href="{% url 'suivi:projets_filiere' %}">{% trans "Suivi des projets" %}</a>{% endif %}
+  <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+  <span class="truncate text-slate-700" dir="auto">{{ d.binome.nom }}</span>
+</nav>
+{% endif %}
+
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "suivi/partials/badge_dossier.html" with statut=d.statut libelle=d.get_statut_display %}
+      {% if d.affectation.campagne.type == "STARTUP" %}<span class="badge badge-violet">{% icone "rocket-launch" "h-3.5 w-3.5" %}{% trans "PFE Startup" %}</span>{% else %}<span class="badge badge-neutral">{% icone "academic-cap" "h-3.5 w-3.5" %}{% trans "PFE classique" %}</span>{% endif %}
+      {% if role == "consultation" or role == "jury" %}<span class="badge badge-neutral">{% icone "eye" "h-3.5 w-3.5" %}{% trans "Consultation" %}</span>{% endif %}
+    </div>
+    <h1 class="page-title mt-2"><span dir="auto">{{ d.titre }}</span></h1>
+    <p class="page-subtitle">{% trans "Binôme" %} <span dir="auto">{{ d.binome.nom }}</span> · {% trans "Encadrant" %} : <span dir="auto">{{ d.encadrant.nom_complet }}</span>{% if d.co_encadrant %} · {% trans "Co-encadrant" %} : <span dir="auto">{{ d.co_encadrant.nom_complet }}</span>{% endif %}</p>
+  </div>
+  {% if membre or encadrant %}
+    <a href="{% url 'suivi:discussion_dossier' d.pk %}" class="btn btn-secondary">{% icone "chat-bubble-left-right" "h-4 w-4" %}{% trans "Discussion" %}</a>
+  {% endif %}
+</div>
+
+{# --- Indicateurs ---------------------------------------------------------- #}
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">{% trans "Avancement" %}</p><div class="mt-2">{% include "suivi/partials/barre_avancement.html" with valeur=avancement %}</div></div>
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">{% trans "Fin prévue" %}</p><p class="mt-1 text-lg font-semibold text-slate-900">{{ d.date_fin_prevue|date:"d/m/Y" }}</p></div>
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">{% trans "Livrables en retard" %}</p><p class="mt-1 text-lg font-semibold {% if nb_retard %}text-red-700{% else %}text-slate-900{% endif %}">{{ nb_retard }}</p></div>
+  <div class="card p-4"><p class="text-xs font-medium text-slate-500">{% trans "Dernière activité" %}</p><p class="mt-1 text-lg font-semibold text-slate-900">{{ d.derniere_activite|date:"d/m/Y" }}</p></div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="min-w-0 lg:col-span-2">
+    <nav class="mb-4 flex gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 text-sm font-medium" aria-label="{% trans 'Sections du projet' %}">
+      <a href="?onglet=livrables" class="flex items-center gap-2 rounded-md px-3 py-1.5 whitespace-nowrap {% if onglet == 'livrables' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}" {% if onglet == 'livrables' %}aria-current="page"{% endif %}>{% icone "document-text" "h-4 w-4" %}{% trans "Livrables" %}</a>
+      <a href="?onglet=journal" class="flex items-center gap-2 rounded-md px-3 py-1.5 whitespace-nowrap {% if onglet == 'journal' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}" {% if onglet == 'journal' %}aria-current="page"{% endif %}>{% icone "pencil-square" "h-4 w-4" %}{% trans "Journal de bord" %}</a>
+      <a href="?onglet=rencontres" class="flex items-center gap-2 rounded-md px-3 py-1.5 whitespace-nowrap {% if onglet == 'rencontres' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}" {% if onglet == 'rencontres' %}aria-current="page"{% endif %}>{% icone "calendar-days" "h-4 w-4" %}{% trans "Rencontres" %}</a>
+    </nav>
+
+    {% if onglet == "journal" %}
+      {% include "suivi/_journal.html" %}
+    {% elif onglet == "rencontres" %}
+      {% include "suivi/_rencontres.html" %}
+    {% else %}
+      <section class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">{% trans "Livrables" %}</h2><p class="card-subtitle">{% if membre %}{% trans "Déposez chaque livrable avant son échéance ; votre encadrant le valide ou demande des corrections." %}{% else %}{% trans "Les livrables attendus du binôme et leur état." %}{% endif %}</p></div>
+          {% if encadrant and actif %}<a href="{% url 'suivi:creer_livrable' d.pk %}" class="btn btn-secondary btn-sm">{% icone "plus" "h-4 w-4" %}{% trans "Ajouter" %}</a>{% endif %}
+        </div>
+        <ul class="divide-y divide-slate-100">
+          {% for l in livrables %}
+            <li>
+              <a href="{% url 'suivi:livrable' l.pk %}" class="group flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-slate-50">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {% if l.statut == 'VALIDE' %}bg-emerald-50 text-emerald-600{% elif l.est_en_retard %}bg-red-50 text-red-600{% else %}bg-slate-100 text-slate-500{% endif %}">
+                  {% if l.type == "CODE" %}{% icone "squares-2x2" "h-5 w-5" %}{% elif l.type == "PRESENTATION" %}{% icone "presentation-chart-line" "h-5 w-5" %}{% else %}{% icone "document-text" "h-5 w-5" %}{% endif %}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-medium text-slate-900 group-hover:text-brand-700"><span dir="auto">{% trans l.titre %}</span>{% if l.est_rapport_final %} <span class="ms-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{% trans "mémoire" %}</span>{% endif %}</p>
+                  <p class="text-xs text-slate-500">{{ l.get_type_display }}{% if l.date_limite %} · {% trans "échéance" %} {{ l.date_limite|date:"d/m/Y" }}{% if l.est_en_retard %} <span class="font-semibold text-red-700">({% trans "dépassée" %})</span>{% elif l.statut != "VALIDE" and l.jours_restants is not None and l.jours_restants <= 7 %} <span class="font-semibold text-amber-700">({% blocktrans count n=l.jours_restants %}dans {{ n }} jour{% plural %}dans {{ n }} jours{% endblocktrans %})</span>{% endif %}{% endif %}
+                    {% with n=l.versions.all|length %}{% if n %} · {% blocktrans count n=n %}{{ n }} version{% plural %}{{ n }} versions{% endblocktrans %}{% endif %}{% endwith %}</p>
+                </div>
+                {% include "suivi/partials/badge_livrable.html" with statut=l.statut libelle=l.get_statut_display %}
+                <span class="text-slate-300 group-hover:text-brand-500 rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span>
+              </a>
+            </li>
+          {% empty %}
+            <li class="px-5 py-8 text-center text-sm text-slate-500">{% trans "Aucun livrable." %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    {% if risque %}
+      <section class="card overflow-hidden">
+        <div class="card-header"><div><h2 class="card-title flex items-center gap-2">{% icone "sparkles" "h-4 w-4 text-violet-600" %}{% trans "Risque de retard" %}</h2><p class="card-subtitle">{% trans "Estimation de l'assistant, d'après l'activité du projet." %}</p></div></div>
+        <div class="card-body">
+          {% include "ia/partials/jauge_risque.html" with r=risque %}
+        </div>
+      </section>
+    {% endif %}
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Équipe" %}</h2></div>
+      <ul class="divide-y divide-slate-100">
+        {% for e in membres %}
+          <li class="flex items-center gap-3 px-5 py-3"><span class="avatar h-8 w-8 text-xs">{{ e|initiales }}</span>
+            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900" dir="auto">{{ e.nom_complet }}</p><p class="text-slate-500">{% trans "Étudiant" %} · {{ e.filiere.code }}</p></div></li>
+        {% endfor %}
+        {% for e in d.encadrants %}
+          <li class="flex items-center gap-3 px-5 py-3"><span class="avatar h-8 w-8 bg-violet-100 text-xs text-violet-700">{{ e|initiales }}</span>
+            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900" dir="auto">{{ e.nom_complet }}</p><p class="text-slate-500">{% if forloop.first %}{% trans "Encadrant" %}{% else %}{% trans "Co-encadrant" %}{% endif %}{% if e.grade %} · {{ e.grade }}{% endif %}</p></div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% if form_dossier %}
+      <form method="post" action="{% url 'suivi:modifier_dossier' d.pk %}" class="card" novalidate>{% csrf_token %}
+        <div class="card-header"><h2 class="card-title">{% trans "Paramètres du dossier" %}</h2></div>
+        <div class="card-body">{% include "partials/form_fields.html" with form=form_dossier %}</div>
+        <div class="card-footer"><button class="btn btn-secondary btn-sm">{% trans "Enregistrer" %}</button></div>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

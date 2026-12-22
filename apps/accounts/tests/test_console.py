@@ -127,12 +127,11 @@ def test_matrice_garde_les_permissions_verrouillees(client, admin_plateforme):
 
 
 def test_parametres_modifies_et_journalises(client, admin_plateforme):
+    from apps.core.models import PARAMETRES_PAR_DEFAUT, ParametrePlateforme
+
     connecter(client, admin_plateforme)
-    client.post(reverse("accounts:parametres"), {
-        "annee_universitaire": "2027-2028", "taille_max_fichier_mo": "20",
-        "nom_faculte": "Faculté des Sciences Exactes et de l'Informatique",
-    })
-    from apps.core.models import ParametrePlateforme
+    donnees = {cle: valeur for cle, (valeur, _) in PARAMETRES_PAR_DEFAUT.items()}
+    client.post(reverse("accounts:parametres"), {**donnees, "annee_universitaire": "2027-2028"})
     assert ParametrePlateforme.lire("annee_universitaire") == "2027-2028"
     assert JournalAudit.objects.filter(action="PARAMETRE_MODIFIE", cible="annee_universitaire").exists()
 

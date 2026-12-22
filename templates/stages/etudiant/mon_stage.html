@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Mon stage" %}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+  <a href="{% url 'stages:mes_stages' %}">{% trans "Mes stages" %}</a>
+  <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+  <span class="truncate text-slate-700" dir="auto">{{ demande.entreprise }}</span>
+</nav>
+<div class="page-header">
+  <div class="min-w-0">
+    {% include "stages/partials/badge_demande.html" with statut=demande.statut libelle=demande.get_statut_display %}
+    <h1 class="page-title mt-2"><span dir="auto">{{ demande.sujet_stage }}</span></h1>
+    <p class="page-subtitle"><span dir="auto">{{ demande.entreprise }}</span> · {% blocktrans with debut=demande.periode_debut|date:"d/m/Y" fin=demande.periode_fin|date:"d/m/Y" %}du {{ debut }} au {{ fin }}{% endblocktrans %}</p>
+  </div>
+  {% if peut_retirer %}
+    <form method="post" action="{% url 'stages:retirer_demande' demande.pk %}" data-confirmer="{% trans 'Retirer cette demande ? L’entreprise en sera informée.' %}" data-confirmer-bouton="{% trans 'Retirer' %}">{% csrf_token %}
+      <button class="btn btn-danger-soft">{% icone "trash" "h-4 w-4" %}{% trans "Retirer la demande" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+<section class="card mb-6 p-5">{% include "stages/partials/etapes.html" %}</section>
+
+{% if demande.statut == "REFUSEE" or demande.statut == "ANNULEE" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-red-50 p-5 text-sm text-red-900 ring-1 ring-red-200">
+    {% icone "x-circle" "h-5 w-5 shrink-0 text-red-600" %}
+    <div><p class="font-semibold">{% if demande.statut == "REFUSEE" %}{% trans "L'entreprise n'a pas retenu votre demande" %}{% else %}{% trans "Demande annulée" %}{% endif %}</p>
+      {% if demande.motif_refus %}<p class="mt-1 whitespace-pre-line" dir="auto">{{ demande.motif_refus }}</p>{% endif %}</div>
+  </div>
+{% elif demande.statut == "DEPOSEE" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-5 text-sm text-brand-900 ring-1 ring-brand-100">
+    {% icone "clock" "h-5 w-5 shrink-0 text-brand-600" %}
+    <p>{% trans "Votre demande attend la réponse de l'entreprise. Vous serez notifié dès qu'elle aura répondu." %}</p>
+  </div>
+{% elif demande.statut == "VALIDEE" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-5 text-sm text-emerald-900 ring-1 ring-emerald-200">
+    {% icone "check-circle" "h-5 w-5 shrink-0 text-emerald-600" %}
+    <p>{% trans "L'entreprise a accepté votre stage. Le responsable des stages prépare votre convention." %}</p>
+  </div>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+
+    {# --- Convention ------------------------------------------------------- #}
+    <section class="card" id="convention">
+      <div class="card-header">
+        <div><h2 class="card-title">{% trans "Convention de stage" %}</h2>
+          {% if convention %}<p class="card-subtitle" dir="ltr">{{ convention.reference }}</p>{% endif %}</div>
+        {% if convention %}{% include "stages/partials/badge_etat.html" with etat=convention.etat libelle=convention.get_etat_display %}{% endif %}
+      </div>
+      <div class="card-body">
+        {% if convention %}
+          <ul class="space-y-3 text-sm">
+            <li class="flex items-center gap-3">{% if convention.date_validation %}<span class="text-emerald-600">{% icone "check-circle" %}</span>{% else %}<span class="text-slate-300">{% icone "clock" %}</span>{% endif %}
+              <span>{% trans "Signature de la faculté (vice-doyen)" %}{% if convention.date_validation %} · <span class="text-slate-500">{{ convention.date_validation|date:"d/m/Y" }}</span>{% endif %}</span></li>
+            <li class="flex items-center gap-3">{% if convention.date_signature %}<span class="text-emerald-600">{% icone "check-circle" %}</span>{% else %}<span class="text-slate-300">{% icone "clock" %}</span>{% endif %}
+              <span>{% trans "Signature de l'entreprise" %}{% if convention.date_signature %} · <span class="text-slate-500">{{ convention.date_signature|date:"d/m/Y" }}</span>{% endif %}</span></li>
+          </ul>
+          {% if convention.etat == "RESILIEE" %}<p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800" dir="auto">{{ convention.motif_resiliation }}</p>{% endif %}
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href="{% url 'stages:document_demande' demande.pk 'convention' %}" class="btn btn-secondary btn-sm">{% icone "arrow-down-tray" "h-4 w-4" %}{% trans "Télécharger la convention" %}</a>
+            {% if convention.document_signe %}<a href="{% url 'stages:document_demande' demande.pk 'convention_signee' %}" class="btn btn-ghost btn-sm">{% icone "document-check" "h-4 w-4" %}{% trans "Exemplaire signé" %}</a>{% endif %}
+          </div>
+        {% else %}
+          <p class="text-sm text-slate-500">{% trans "La convention est établie par le responsable des stages après l'accord de l'entreprise." %}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# --- Rapport ------------------------------------------------------------ #}
+    <section class="card" id="rapport">
+      <div class="card-header">
+        <div><h2 class="card-title">{% trans "Rapport de stage" %}</h2>
+          <p class="card-subtitle">{% trans "Validé par votre encadrant académique." %}</p></div>
+        {% if rapport %}{% if rapport.valide %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Validé" %}</span>{% elif rapport.remarque %}<span class="badge badge-warning">{% icone "pencil-square" "h-3.5 w-3.5" %}{% trans "À corriger" %}</span>{% else %}<span class="badge badge-brand">{% icone "clock" "h-3.5 w-3.5" %}{% trans "En relecture" %}</span>{% endif %}{% endif %}
+      </div>
+      <div class="card-body space-y-4">
+        {% if rapport %}
+          <p class="text-sm text-slate-600">{% blocktrans with date=rapport.date_depot|date:"d/m/Y H:i" %}Déposé le {{ date }}{% endblocktrans %} ·
+            <a class="link" href="{% url 'stages:document_demande' demande.pk 'rapport' %}">{{ rapport.document.nom }}</a></p>
+          {% if rapport.remarque %}<div class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200"><p class="font-medium">{% trans "Corrections demandées" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ rapport.remarque }}</p></div>{% endif %}
+        {% elif not convention_signee %}
+          <p class="text-sm text-slate-500">{% trans "Vous pourrez déposer votre rapport une fois la convention signée par les deux parties." %}</p>
+        {% endif %}
+        {% if peut_deposer_rapport %}
+          <form method="post" action="{% url 'stages:deposer_rapport' demande.pk %}" enctype="multipart/form-data" class="space-y-3">{% csrf_token %}
+            {% include "partials/zone_depot.html" with field=form_rapport.fichier %}
+            <button class="btn btn-primary">{% icone "arrow-up-tray" "h-4 w-4" %}{% if rapport %}{% trans "Déposer la nouvelle version" %}{% else %}{% trans "Déposer le rapport" %}{% endif %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+
+    {# --- Attestation -------------------------------------------------------- #}
+    <section class="card" id="attestation">
+      <div class="card-header">
+        <div><h2 class="card-title">{% trans "Attestation de stage" %}</h2>
+          {% if attestation %}<p class="card-subtitle" dir="ltr">{{ attestation.reference }}</p>{% endif %}</div>
+        {% if attestation %}{% include "stages/partials/badge_etat.html" with etat=attestation.statut libelle=attestation.get_statut_display %}{% endif %}
+      </div>
+      <div class="card-body">
+        {% if attestation.est_delivree %}
+          <div class="flex flex-wrap items-center gap-4">
+            <p class="flex-1 text-sm text-slate-600">{% blocktrans with date=attestation.date_signature_finale|date:"d/m/Y" %}Délivrée le {{ date }}.{% endblocktrans %}{% if attestation.mention %} {% trans "Mention" %} : <strong>{{ attestation.mention }}</strong>{% endif %}</p>
+            <a href="{% url 'stages:document_demande' demande.pk 'attestation' %}" class="btn btn-primary btn-sm">{% icone "arrow-down-tray" "h-4 w-4" %}{% trans "Télécharger l'attestation" %}</a>
+          </div>
+        {% elif attestation %}
+          <p class="text-sm text-slate-600">{% trans "Votre attestation est établie : elle est en cours de signature (entreprise, vice-doyen puis doyen)." %}</p>
+        {% else %}
+          <p class="text-sm text-slate-500">{% trans "Le responsable des stages établit l'attestation une fois votre rapport validé." %}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# --- Indemnisation (L3, M2) ---------------------------------------------- #}
+    {% if demande.est_indemnisable %}
+      <section class="card" id="indemnisation">
+        <div class="card-header">
+          <div><h2 class="card-title">{% trans "Indemnisation de stage" %}</h2>
+            <p class="card-subtitle">{% trans "Réservée aux étudiants de L3 et de M2." %}</p></div>
+          {% if dossier %}{% include "stages/partials/badge_etat.html" with etat=dossier.statut libelle=dossier.get_statut_display %}{% endif %}
+        </div>
+        <div class="card-body space-y-5">
+          {% if not convention_signee and not dossier %}
+            <p class="text-sm text-slate-500">{% trans "Le dossier se constitue une fois la convention signée." %}</p>
+          {% else %}
+            {% if dossier.statut == "REJETE" %}<div class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200"><p class="font-medium">{% trans "Dossier à compléter" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ dossier.motif_rejet }}</p></div>{% endif %}
+            {% if dossier.montant and dossier.statut != "DEPOSE" %}
+              <p class="text-sm text-slate-700">{% trans "Montant" %} : <strong dir="ltr">{{ dossier.montant }} DA</strong>{% if dossier.statut == "PAYE" %} · {% blocktrans with date=dossier.date_paiement|date:"d/m/Y" ref=dossier.reference_paiement %}versé le {{ date }} (virement {{ ref }}){% endblocktrans %}{% endif %}</p>
+            {% endif %}
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">{% trans "Pièces justificatives" %}</h3>
+              <p class="mt-0.5 text-xs text-slate-500">{% trans "Exigées" %} : {% for t in pieces_requises %}{{ t.label }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+              <ul class="mt-3 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
+                {% for p in pieces %}
+                  <li class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                    {% icone "document-text" "h-5 w-5 text-slate-400" %}
+                    <div class="min-w-0 flex-1"><p class="font-medium text-slate-800">{{ p.get_type_display }}</p>
+                      <a class="link text-xs" href="{% url 'stages:piece' p.pk %}">{{ p.document.nom }}</a>
+                      {% if p.remarque %}<p class="mt-1 text-xs text-red-700" dir="auto">{{ p.remarque }}</p>{% endif %}</div>
+                    {% if p.statut == "VALIDE" %}<span class="badge badge-success">{% trans "Acceptée" %}</span>{% elif p.statut == "REFUSEE" %}<span class="badge badge-danger">{% trans "Refusée" %}</span>{% else %}<span class="badge badge-neutral">{% trans "À contrôler" %}</span>{% endif %}
+                  </li>
+                {% empty %}
+                  <li class="px-4 py-4 text-sm text-slate-500">{% trans "Aucune pièce déposée." %}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% if pieces_modifiables %}
+              <form method="post" action="{% url 'stages:deposer_piece' demande.pk %}" enctype="multipart/form-data" class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">{% csrf_token %}
+                <div><label for="{{ form_piece.type.id_for_label }}" class="label">{{ form_piece.type.label }}</label><div class="mt-1.5">{{ form_piece.type|tw }}</div></div>
+                <div><span class="label">{{ form_piece.fichier.label }}</span><div class="mt-1.5">{% include "partials/zone_depot.html" with field=form_piece.fichier compact=True %}</div></div>
+                <button class="btn btn-secondary">{% icone "arrow-up-tray" "h-4 w-4" %}{% trans "Ajouter" %}</button>
+              </form>
+            {% endif %}
+            {% if peut_deposer_dossier %}
+              <form method="post" action="{% url 'stages:deposer_indemnisation' demande.pk %}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-4">{% csrf_token %}
+                <p class="text-sm text-slate-600">{% trans "Pièces prêtes ? Déposez votre dossier : le responsable des stages le vérifie puis le transmet à la comptabilité." %}</p>
+                <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% if dossier %}{% trans "Renvoyer le dossier" %}{% else %}{% trans "Déposer le dossier" %}{% endif %}</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Détails" %}</h2></div>
+      <dl class="divide-y divide-slate-100 text-sm">
+        <div class="px-5 py-3"><dt class="text-xs text-slate-500">{% trans "Entreprise" %}</dt><dd class="mt-0.5 font-medium text-slate-900" dir="auto">{{ demande.entreprise }}</dd>
+          {% if demande.entreprise.adresse %}<dd class="text-slate-500" dir="auto">{{ demande.entreprise.adresse }}</dd>{% endif %}</div>
+        {% if demande.offre %}<div class="px-5 py-3"><dt class="text-xs text-slate-500">{% trans "Offre" %}</dt><dd class="mt-0.5 text-slate-800" dir="auto">{{ demande.offre.titre }}</dd></div>{% endif %}
+        <div class="px-5 py-3"><dt class="text-xs text-slate-500">{% trans "Durée" %}</dt><dd class="mt-0.5 text-slate-800">{% blocktrans count n=demande.duree_jours %}{{ n }} jour{% plural %}{{ n }} jours{% endblocktrans %}</dd></div>
+        <div class="px-5 py-3"><dt class="text-xs text-slate-500">{% trans "Encadrant académique" %}</dt><dd class="mt-0.5 text-slate-800">{% if demande.encadrant %}<span dir="auto">{{ demande.encadrant.nom_complet }}</span>{% else %}<span class="text-slate-400">{% trans "désigné avec la convention" %}</span>{% endif %}</dd></div>
+        <div class="px-5 py-3"><dt class="text-xs text-slate-500">{% trans "Déposée le" %}</dt><dd class="mt-0.5 text-slate-800">{{ demande.date_depot|date:"d/m/Y" }}</dd></div>
+      </dl>
+    </section>
+    {% if demande.motivation %}
+      <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Motivation" %}</h2></div>
+        <p class="card-body whitespace-pre-line text-sm text-slate-700" dir="auto">{{ demande.motivation }}</p></section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load i18n ui %}
+{# Frise chronologique d'une candidature (lue dans le journal d'audit) #}
+<ol class="space-y-5">
+  {% for e in historique %}
+    <li class="relative flex gap-3">
+      {% if not forloop.last %}<span class="absolute start-[15px] top-8 h-[calc(100%-0.5rem)] w-px bg-slate-200" aria-hidden="true"></span>{% endif %}
+      <span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white
+        {% if e.action == 'CANDIDATURE_ACCEPTEE' or e.action == 'AVIS_INCUBATEUR' and 'Favorable' in e.details %}bg-emerald-100 text-emerald-700
+        {% elif e.action == 'CANDIDATURE_REFUSEE' %}bg-red-100 text-red-700
+        {% elif e.action == 'MODIFICATION_DEMANDEE' or e.action == 'CANDIDATURE_TRANSMISE' %}bg-amber-100 text-amber-700
+        {% elif e.action == 'CANDIDATURE_ANNULEE' or e.action == 'CANDIDATURE_RETIREE' %}bg-slate-100 text-slate-500
+        {% else %}bg-brand-100 text-brand-700{% endif %}">
+        {% if e.action == 'CANDIDATURE_ACCEPTEE' %}{% icone "check" "h-4 w-4" %}
+        {% elif e.action == 'CANDIDATURE_REFUSEE' %}{% icone "x-mark" "h-4 w-4" %}
+        {% elif e.action == 'MODIFICATION_DEMANDEE' or e.action == 'CANDIDATURE_RESOUMISE' %}{% icone "pencil-square" "h-4 w-4" %}
+        {% elif e.action == 'CANDIDATURE_TRANSMISE' %}{% icone "arrows-right-left" "h-4 w-4" %}
+        {% elif e.action == 'AVIS_INCUBATEUR' %}{% icone "rocket-launch" "h-4 w-4" %}
+        {% elif e.action == 'DOCUMENTS_MIS_A_JOUR' %}{% icone "document-text" "h-4 w-4" %}
+        {% else %}{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% endif %}
+      </span>
+      <div class="min-w-0 pt-1">
+        <p class="text-sm font-medium text-slate-900">{{ e.action|libelle_action }}</p>
+        {% if e.details %}<p class="mt-0.5 text-sm text-slate-600" dir="auto">{{ e.details }}</p>{% endif %}
+        <p class="mt-0.5 text-xs text-slate-400">{{ e.date|date:"d/m/Y H:i" }}{% if e.utilisateur %} · <span dir="auto">{{ e.utilisateur.nom_complet }}</span>{% endif %}</p>
+      </div>
+    </li>
+  {% empty %}
+    <li class="text-sm text-slate-500">{% trans "Aucun événement." %}</li>
+  {% endfor %}
+</ol>

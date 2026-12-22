@@ -1,0 +1,15 @@
+{% load i18n ui %}
+<a href="{% url 'stages:mon_stage' d.pk %}" class="card group block p-5 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-600">
+  <div class="flex flex-wrap items-start gap-4">
+    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">{% icone "building-office-2" "h-5 w-5" %}</span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        {% include "stages/partials/badge_demande.html" with statut=d.statut libelle=d.get_statut_display %}
+        {% if d.convention %}<span class="text-xs text-slate-500" dir="ltr">{{ d.convention.reference }}</span>{% endif %}
+      </div>
+      <h3 class="mt-1.5 font-semibold text-slate-900 group-hover:text-brand-700"><span dir="auto">{{ d.sujet_stage }}</span></h3>
+      <p class="text-sm text-slate-500"><span dir="auto">{{ d.entreprise }}</span> · {% blocktrans with debut=d.periode_debut|date:"d/m/Y" fin=d.periode_fin|date:"d/m/Y" %}du {{ debut }} au {{ fin }}{% endblocktrans %}</p>
+    </div>
+    <span class="hidden self-center text-slate-300 group-hover:text-brand-500 sm:inline-flex rtl:rotate-180">{% icone "chevron-right" %}</span>
+  </div>
+</a>

@@ -1,1 +1,449 @@
-from django.db import models  # noqa: F401
+"""
+Paquetage ⑤ du diagramme de classes : soutenances et évaluation.
+
+  SessionSoutenance (racine d'agrégat) ◆— Soutenance —→ Salle, Jury, DossierProjet
+  Jury ◆— ParticipationJury [2..*] —→ Utilisateur
+  GrilleEvaluation ◆— ElementGrille (patron Composite : Critere | GroupeCriteres)
+  Evaluation (une par membre du jury) ◆— NoteCritere ; note calculée par une
+  StrategieCalculNote (CalculPondere, voir calcul.py)
+  ProcesVerbal et ResultatFinal (publié par le chef de département)
+"""
+
+import datetime
+from decimal import Decimal
+
+from django.conf import settings
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.db.models import F, Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+# --- Énumérations -----------------------------------------------------------
+
+
+class RoleJury(models.TextChoices):
+    PRESIDENT = "PRESIDENT", _("Président")
+    RAPPORTEUR = "RAPPORTEUR", _("Rapporteur")
+    EXAMINATEUR = "EXAMINATEUR", _("Examinateur")
+    INVITE = "INVITE", _("Invité")
+
+
+class StatutSoutenance(models.TextChoices):
+    PLANIFIEE = "PLANIFIEE", _("Planifiée")
+    REPORTEE = "REPORTEE", _("Reportée")
+    TENUE = "TENUE", _("Tenue")
+    ANNULEE = "ANNULEE", _("Annulée")
+
+
+STATUTS_SOUTENANCE_A_VENIR = (StatutSoutenance.PLANIFIEE, StatutSoutenance.REPORTEE)
+
+
+class TypeElement(models.TextChoices):
+    CRITERE = "CRITERE", _("Critère")
+    GROUPE = "GROUPE", _("Groupe de critères")
+
+
+# --- Organisation -----------------------------------------------------------------
+
+
+class Salle(models.Model):
+    code = models.CharField(max_length=30, unique=True)
+    batiment = models.CharField("bâtiment", max_length=100, blank=True)
+    capacite = models.PositiveIntegerField("capacité", validators=[MinValueValidator(1)])
+
+    class Meta:
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code}{f' ({self.batiment})' if self.batiment else ''}"
+
+    def est_libre(self, date, heure, duree, sauf=None):
+        from .specifications import SpecConflitSalle
+
+        return SpecConflitSalle().est_satisfaite_par(Soutenance(salle=self, date=date, heure_debut=heure, duree=duree,
+                                                                pk=getattr(sauf, "pk", None)))
+
+
+class SessionSoutenance(models.Model):
+    filiere = models.ForeignKey("accounts.Filiere", on_delete=models.PROTECT, related_name="sessions_soutenance",
+                                verbose_name="filière")
+    intitule = models.CharField("intitulé", max_length=150, help_text="ex. Session de juin 2027")
+    annee_universitaire = models.CharField(max_length=9)
+    date_debut = models.DateField("début")
+    date_fin = models.DateField("fin")
+    planning_publie = models.BooleanField("planning publié", default=False)
+    date_publication = models.DateTimeField(null=True, blank=True)
+    cloturee = models.BooleanField("clôturée", default=False)
+
+    class Meta:
+        ordering = ["-date_debut"]
+        verbose_name = "session de soutenance"
+        verbose_name_plural = "sessions de soutenance"
+        constraints = [
+            models.CheckConstraint(name="ck_ss_dates", condition=Q(date_fin__gte=F("date_debut"))),
+        ]
+
+    def __str__(self):
+        return f"{self.intitule} — {self.filiere.code}"
+
+    @property
+    def cible_audit(self):
+        return f"Session#{self.pk}"
+
+    def jours(self):
+        n = (self.date_fin - self.date_debut).days
+        return [self.date_debut + datetime.timedelta(days=i) for i in range(n + 1)]
+
+
+class Jury(models.Model):
+    session = models.ForeignKey(SessionSoutenance, on_delete=models.CASCADE, related_name="jurys")
+    designation = models.CharField("désignation", max_length=150)
+    approuve = models.BooleanField("approuvé", default=False)
+    approuve_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name="+")
+    date_approbation = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["designation"]
+        verbose_name = "jury"
+
+    def __str__(self):
+        return self.designation
+
+    @property
+    def cible_audit(self):
+        return f"Jury#{self.pk}"
+
+    def membres(self):
+        return self.participations.select_related("utilisateur").order_by("role_jury", "utilisateur__nom_complet")
+
+    def president(self):
+        p = self.participations.filter(role_jury=RoleJury.PRESIDENT).select_related("utilisateur").first()
+        return p.utilisateur if p else None
+
+    def est_complet(self):
+        """Au moins `taille_min_jury` membres (multiplicité [2..*]) et un seul président."""
+        from apps.core.models import ParametrePlateforme
+
+        minimum = ParametrePlateforme.lire_entier("taille_min_jury", 2)
+        votants = self.participations.exclude(role_jury=RoleJury.INVITE)
+        return (votants.count() >= minimum
+                and self.participations.filter(role_jury=RoleJury.PRESIDENT).count() == 1)
+
+
+class ParticipationJury(models.Model):
+    jury = models.ForeignKey(Jury, on_delete=models.CASCADE, related_name="participations")
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="participations_jury",
+                                    verbose_name="membre")
+    role_jury = models.CharField("rôle", max_length=12, choices=RoleJury.choices)
+
+    class Meta:
+        ordering = ["role_jury"]
+        verbose_name = "membre du jury"
+        verbose_name_plural = "membres du jury"
+        constraints = [models.UniqueConstraint(fields=["jury", "utilisateur"], name="uk_participation")]
+
+    def __str__(self):
+        return f"{self.utilisateur.nom_complet} ({self.get_role_jury_display()})"
+
+    @property
+    def vote(self):
+        """Les invités assistent sans noter."""
+        return self.role_jury != RoleJury.INVITE
+
+
+class SoutenanceQuerySet(models.QuerySet):
+    def a_venir(self):
+        return self.filter(statut__in=STATUTS_SOUTENANCE_A_VENIR)
+
+    def du_membre(self, user):
+        return self.filter(jury__participations__utilisateur=user)
+
+
+class Soutenance(models.Model):
+    session = models.ForeignKey(SessionSoutenance, on_delete=models.CASCADE, related_name="soutenances")
+    dossier = models.OneToOneField("suivi.DossierProjet", on_delete=models.PROTECT, related_name="soutenance")
+    salle = models.ForeignKey(Salle, on_delete=models.PROTECT, related_name="soutenances")
+    jury = models.ForeignKey(Jury, on_delete=models.PROTECT, related_name="soutenances")
+    date = models.DateField()
+    heure_debut = models.TimeField("heure")
+    duree = models.PositiveSmallIntegerField("durée (minutes)", default=45, validators=[MinValueValidator(15)])
+    statut = models.CharField(max_length=10, choices=StatutSoutenance.choices, default=StatutSoutenance.PLANIFIEE)
+
+    objects = SoutenanceQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["date", "heure_debut"]
+        verbose_name = "soutenance"
+        indexes = [
+            models.Index(fields=["salle", "date", "heure_debut"], name="idx_sout_salle_creneau"),
+            models.Index(fields=["jury", "date", "heure_debut"], name="idx_sout_jury_creneau"),
+        ]
+
+    def __str__(self):
+        return f"Soutenance {self.dossier.binome.nom} — {self.date:%d/%m/%Y} {self.heure_debut:%H:%M}"
+
+    @property
+    def cible_audit(self):
+        return f"Soutenance#{self.pk}"
+
+    @property
+    def debut(self):
+        return datetime.datetime.combine(self.date, self.heure_debut)
+
+    @property
+    def fin(self):
+        return self.debut + datetime.timedelta(minutes=self.duree)
+
+    @property
+    def heure_fin(self):
+        return self.fin.time()
+
+    def chevauche(self, autre):
+        return self.date == autre.date and self.debut < autre.fin and autre.debut < self.fin
+
+    @property
+    def est_a_venir(self):
+        return self.statut in STATUTS_SOUTENANCE_A_VENIR
+
+    @property
+    def peut_etre_tenue(self):
+        """Marquée « tenue » le jour même ou après."""
+        return self.est_a_venir and self.date <= timezone.localdate()
+
+    def proces_verbal_ou_none(self):
+        try:
+            return self.proces_verbal
+        except models.ObjectDoesNotExist:
+            return None
+
+
+# --- Grille d'évaluation (patron Composite) ------------------------------------------
+
+
+class GrilleEvaluation(models.Model):
+    libelle = models.CharField("libellé", max_length=150)
+    annee = models.CharField("année universitaire", max_length=9)
+    type = models.CharField(max_length=10, choices=[("CLASSIQUE", _("PFE classique")), ("STARTUP", _("PFE Startup"))])
+    validee = models.BooleanField("validée", default=False)
+
+    class Meta:
+        ordering = ["-annee", "type"]
+        verbose_name = "grille d'évaluation"
+        verbose_name_plural = "grilles d'évaluation"
+
+    def __str__(self):
+        return f"{self.libelle} ({self.annee})"
+
+    @property
+    def cible_audit(self):
+        return f"Grille#{self.pk}"
+
+    def racines(self):
+        return self.elements.filter(parent__isnull=True).order_by("ordre", "pk")
+
+    def criteres(self):
+        """Toutes les feuilles de l'arbre, dans l'ordre d'affichage."""
+        resultat = []
+
+        def parcourir(elements):
+            for e in elements:
+                if e.type_element == TypeElement.CRITERE:
+                    resultat.append(e)
+                else:
+                    parcourir(e.enfants.order_by("ordre", "pk"))
+
+        parcourir(self.racines())
+        return resultat
+
+    def total_ponderations(self):
+        return sum((e.ponderation for e in self.racines()), Decimal(0))
+
+    def anomalies(self):
+        """Contrôles avant validation : chaque niveau pèse 100 %, chaque groupe a au moins un élément."""
+        erreurs = []
+        racines = list(self.racines())
+        if not racines:
+            return ["La grille est vide."]
+        if sum(e.ponderation for e in racines) != 100:
+            erreurs.append(f"Les éléments de premier niveau pèsent {sum(e.ponderation for e in racines)} % au lieu de 100 %.")
+
+        def controler(groupe):
+            enfants = list(groupe.enfants.all())
+            if not enfants:
+                erreurs.append(f"Le groupe « {groupe.libelle} » ne contient aucun critère.")
+                return
+            total = sum(e.ponderation for e in enfants)
+            if total != 100:
+                erreurs.append(f"Les éléments du groupe « {groupe.libelle} » pèsent {total} % au lieu de 100 %.")
+            for e in enfants:
+                if e.type_element == TypeElement.GROUPE:
+                    controler(e)
+
+        for e in racines:
+            if e.type_element == TypeElement.GROUPE:
+                controler(e)
+        return erreurs
+
+
+class ElementGrille(models.Model):
+    """
+    Composant du Composite. Une racine appartient à la grille (`grille`), un
+    sous-élément à son groupe parent (`parent`) — {xor} du diagramme.
+    La pondération est un pourcentage de son niveau (les frères totalisent 100).
+    """
+
+    type_element = models.CharField("type", max_length=8, choices=TypeElement.choices)
+    libelle = models.CharField("libellé", max_length=200)
+    ponderation = models.DecimalField("pondération (%)", max_digits=5, decimal_places=2,
+                                      validators=[MinValueValidator(Decimal("0.01"))])
+    note_max = models.DecimalField("note maximale", max_digits=5, decimal_places=2, null=True, blank=True)
+    grille = models.ForeignKey(GrilleEvaluation, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    grille_racine = models.ForeignKey(GrilleEvaluation, on_delete=models.CASCADE, related_name="elements",
+                                      help_text="Grille d'appartenance (tous niveaux), pour les requêtes.")
+    parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="enfants")
+    ordre = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "pk"]
+        verbose_name = "élément de grille"
+        verbose_name_plural = "éléments de grille"
+        constraints = [
+            models.CheckConstraint(name="ck_eg_xor", condition=(Q(grille__isnull=False, parent__isnull=True)
+                                                                | Q(grille__isnull=True, parent__isnull=False))),
+            models.CheckConstraint(name="ck_eg_type", condition=(Q(type_element="CRITERE", note_max__gt=0)
+                                                                 | Q(type_element="GROUPE", note_max__isnull=True))),
+            models.CheckConstraint(name="ck_eg_ponderation", condition=Q(ponderation__gt=0)),
+        ]
+
+    def __str__(self):
+        return self.libelle
+
+    def en_composant(self):
+        """Instance typée du Composite : Critere (feuille) ou GroupeCriteres."""
+        self.__class__ = Critere if self.type_element == TypeElement.CRITERE else GroupeCriteres
+        return self
+
+    def calculer_note(self, notes):
+        """Note normalisée entre 0 et 1 ; `notes` : {id du critère: valeur}. None si une note manque."""
+        return self.en_composant().calculer_note(notes)
+
+
+class Critere(ElementGrille):
+    """Feuille du Composite : la note saisie rapportée à la note maximale."""
+
+    class Meta:
+        proxy = True
+
+    def calculer_note(self, notes):
+        valeur = notes.get(self.pk)
+        if valeur is None:
+            return None
+        return Decimal(valeur) / self.note_max
+
+
+class GroupeCriteres(ElementGrille):
+    """Composite : moyenne pondérée de ses éléments (critères ou sous-groupes)."""
+
+    class Meta:
+        proxy = True
+
+    def ajouter(self, element):
+        element.parent, element.grille, element.grille_racine_id = self, None, self.grille_racine_id
+        element.save()
+        return element
+
+    def calculer_note(self, notes):
+        total = Decimal(0)
+        poids = Decimal(0)
+        for enfant in self.enfants.all():
+            note = enfant.en_composant().calculer_note(notes)
+            if note is None:
+                return None
+            total += note * enfant.ponderation
+            poids += enfant.ponderation
+        return total / poids if poids else None
+
+
+# --- Évaluation et résultats ------------------------------------------------------------
+
+
+class Evaluation(models.Model):
+    soutenance = models.ForeignKey(Soutenance, on_delete=models.CASCADE, related_name="evaluations")
+    grille = models.ForeignKey(GrilleEvaluation, on_delete=models.PROTECT, related_name="evaluations")
+    evaluateur = models.ForeignKey(ParticipationJury, on_delete=models.PROTECT, related_name="evaluations")
+    appreciation = models.TextField("appréciation", blank=True)
+    date_evaluation = models.DateTimeField(default=timezone.now)
+    validee = models.BooleanField("validée", default=False)
+
+    class Meta:
+        ordering = ["evaluateur__role_jury"]
+        verbose_name = "évaluation"
+        constraints = [models.UniqueConstraint(fields=["soutenance", "evaluateur"], name="uk_eval")]
+
+    def notes_par_critere(self):
+        return {n.critere_id: n.valeur for n in self.notes.all()}
+
+    def calculer_note_finale(self, strategie=None):
+        from .calcul import CalculPondere
+
+        return (strategie or CalculPondere()).calculer(self)
+
+    @property
+    def note_finale(self):
+        return self.calculer_note_finale()
+
+
+class NoteCritere(models.Model):
+    evaluation = models.ForeignKey(Evaluation, on_delete=models.CASCADE, related_name="notes")
+    critere = models.ForeignKey(ElementGrille, on_delete=models.PROTECT, related_name="+")
+    valeur = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0)])
+    commentaire = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["evaluation", "critere"], name="uk_note"),
+            models.CheckConstraint(name="ck_note_positive", condition=Q(valeur__gte=0)),
+        ]
+
+
+class ProcesVerbal(models.Model):
+    soutenance = models.OneToOneField(Soutenance, on_delete=models.PROTECT, related_name="proces_verbal")
+    reference = models.CharField("référence", max_length=50, unique=True)
+    date = models.DateTimeField(default=timezone.now)
+    decisions = models.TextField("décisions du jury", blank=True)
+    note_jury = models.DecimalField(max_digits=4, decimal_places=2)
+    document = models.ForeignKey("core.Document", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    redige_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["-date"]
+        verbose_name = "procès-verbal"
+        verbose_name_plural = "procès-verbaux"
+
+    def __str__(self):
+        return self.reference
+
+
+class ResultatFinal(models.Model):
+    soutenance = models.ForeignKey(Soutenance, on_delete=models.CASCADE, related_name="resultats")
+    etudiant = models.ForeignKey("accounts.Etudiant", on_delete=models.PROTECT, related_name="resultats_pfe")
+    note_finale = models.DecimalField(max_digits=4, decimal_places=2)
+    mention = models.CharField(max_length=30, blank=True)
+    publie = models.BooleanField("publié", default=False)
+    date_publication = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["etudiant__nom_complet"]
+        verbose_name = "résultat final"
+        verbose_name_plural = "résultats finaux"
+        constraints = [
+            models.UniqueConstraint(fields=["soutenance", "etudiant"], name="uk_resultat"),
+            models.CheckConstraint(name="ck_rf_note", condition=Q(note_finale__gte=0, note_finale__lte=20)),
+            models.CheckConstraint(name="ck_rf_publication",
+                                   condition=Q(publie=False) | Q(date_publication__isnull=False)),
+        ]
+
+    def __str__(self):
+        return f"{self.etudiant.nom_complet} : {self.note_finale}/20"

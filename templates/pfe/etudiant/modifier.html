@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Modifier la candidature" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+    <a href="{% url 'pfe:candidature' c.pk %}" dir="auto">{{ c.titre }}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+    <span class="text-slate-700">{% trans "Modifier" %}</span>
+  </nav>
+  <h1 class="page-title mb-4">{% trans "Modifier et renvoyer" %}</h1>
+  <div class="mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">{% icone "pencil-square" "h-5 w-5 shrink-0 text-amber-600" %}
+    <div class="text-sm text-amber-900"><p class="font-semibold">{% trans "Modifications demandées" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision }}</p></div></div>
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">{% include "partials/form_fields.html" %}</div>
+    <div class="card-footer">
+      <a href="{% url 'pfe:candidature' c.pk %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Renvoyer à l'enseignant" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

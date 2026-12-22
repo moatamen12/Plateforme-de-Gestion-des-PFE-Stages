@@ -1,0 +1,22 @@
+{% extends "pdf/base.html" %}
+{% block titre %}Journal de bord — {{ d.titre }}{% endblock %}
+{% block service %}Suivi des projets de fin d'études{% endblock %}
+{% block reference %}Dossier n° <b>{{ d.pk }}</b>{% endblock %}
+{% block pied %}Journal de bord — {{ d.binome.nom }}{% endblock %}
+{% block contenu %}
+<h1>Journal de bord</h1>
+<p class="sous-titre">{{ d.titre }}</p>
+<table class="infos">
+  <tr><td class="cle">Binôme</td><td>{% for e in d.etudiants %}{{ e.nom_complet }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+  <tr><td class="cle">Encadrant</td><td>{{ d.encadrant.nom_complet }}{% if d.co_encadrant %} — co-encadrant : {{ d.co_encadrant.nom_complet }}{% endif %}</td></tr>
+  <tr><td class="cle">Fin prévue</td><td>{{ d.date_fin_prevue|date:"d/m/Y" }}</td></tr>
+</table>
+<h2>Entrées</h2>
+{% for e in entrees %}
+  <p class="article"><b>{{ e.date|date:"d/m/Y" }}</b> — {{ e.taches|linebreaksbr }}{% if e.difficultes %}<br><i>Difficultés : {{ e.difficultes|linebreaksbr }}</i>{% endif %}</p>
+{% empty %}<p>Aucune entrée.</p>{% endfor %}
+{% if rencontres %}
+<h2>Rencontres avec l'encadrant</h2>
+{% for r in rencontres %}<p class="article"><b>{{ r.date|date:"d/m/Y H:i" }}</b> ({{ r.get_mode_display }}) — {{ r.compte_rendu|linebreaksbr }}</p>{% endfor %}
+{% endif %}
+{% endblock %}

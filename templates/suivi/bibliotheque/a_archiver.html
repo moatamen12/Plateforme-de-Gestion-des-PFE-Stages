@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Rapports à archiver{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Rapports à archiver</h1>
+    <p class="page-subtitle">Mémoires finaux validés par l'encadrant après la soutenance : contrôlez le format, puis archivez ou demandez une nouvelle soumission.</p></div>
+  <a href="{% url 'suivi:archives' %}" class="btn btn-secondary">{% icone "building-library" "h-4 w-4" %}Bibliothèque</a>
+</div>
+<div class="card">
+  {% if dossiers %}
+    <ul class="divide-y divide-slate-100">
+      {% for d in dossiers %}
+        <li class="flex flex-wrap items-center gap-4 px-5 py-4">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{% icone "document-text" "h-5 w-5" %}</span>
+          <div class="min-w-0 flex-1"><p class="font-medium text-slate-900">{{ d.titre }}</p>
+            <p class="text-sm text-slate-500">{{ d.binome.nom }} · {{ d.sujet.filiere.code }} · {{ d.affectation.campagne.annee_universitaire }} · encadrant {{ d.encadrant.nom_complet }}</p></div>
+          {% include "suivi/partials/badge_dossier.html" with statut=d.statut libelle=d.get_statut_display %}
+          <a href="{% url 'suivi:archiver' d.pk %}" class="btn btn-primary btn-sm">Contrôler</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="archive-box" titre="Aucun rapport en attente" texte="Les mémoires apparaissent ici dès qu'ils sont validés pour un projet soutenu." %}
+  {% endif %}
+</div>
+{% if controles %}
+  <section class="card mt-6">
+    <div class="card-header"><h2 class="card-title">Derniers contrôles</h2></div>
+    <ul class="divide-y divide-slate-100">
+      {% for a in controles %}
+        <li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+          {% if a.conforme %}<span class="badge badge-success">Archivé · {{ a.reference }}</span>{% else %}<span class="badge badge-warning">Nouvelle soumission demandée</span>{% endif %}
+          <span class="min-w-0 flex-1 truncate">{{ a.dossier.affectation.sujet.titre }}</span>
+          <span class="text-xs text-slate-400">{{ a.date_archivage|date:"d/m/Y" }} · {{ a.agent.nom_complet }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

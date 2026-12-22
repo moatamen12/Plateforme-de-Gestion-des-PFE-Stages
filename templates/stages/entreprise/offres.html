@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Mes offres{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Offres de stage</h1>
+    <p class="page-subtitle">{{ entreprise }} · les offres publiées sont visibles par les étudiants de la faculté.</p>
+  </div>
+  <a href="{% url 'stages:creer_offre' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Nouvelle offre</a>
+</div>
+{% if offres %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for o in offres %}
+      <article class="card flex flex-col">
+        <div class="card-body flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            {% if o.cloturee %}<span class="badge badge-neutral">{% icone "lock-closed" "h-3.5 w-3.5" %}Clôturée</span>
+            {% elif o.est_ouverte %}<span class="badge badge-success">{% icone "megaphone" "h-3.5 w-3.5" %}Publiée</span>
+            {% elif o.publiee %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}Date limite dépassée</span>
+            {% else %}<span class="badge badge-neutral">{% icone "pencil-square" "h-3.5 w-3.5" %}Brouillon</span>{% endif %}
+            <span class="text-xs text-slate-500">{{ o.duree }} semaines · {{ o.nb_places }} place{{ o.nb_places|pluralize }}{% if o.date_limite %} · jusqu'au {{ o.date_limite|date:"d/m/Y" }}{% endif %}</span>
+          </div>
+          <h2 class="mt-2 font-semibold text-slate-900">{{ o.titre }}</h2>
+          <p class="mt-1 line-clamp-3 text-sm text-slate-600">{{ o.description }}</p>
+        </div>
+        <div class="card-footer justify-between">
+          <a href="{% url 'stages:demandes_recues' %}" class="text-xs text-slate-600 hover:text-brand-700">{{ o.nb_demandes }} demande{{ o.nb_demandes|pluralize }} · {{ o.nb_acceptees }} acceptée{{ o.nb_acceptees|pluralize }}</a>
+          <div class="flex gap-2">
+            <a href="{% url 'stages:modifier_offre' o.pk %}" class="btn btn-secondary btn-sm">Modifier</a>
+            {% if o.est_ouverte %}
+              <form method="post" action="{% url 'stages:basculer_offre' o.pk 'cloturer' %}" data-confirmer="Clôturer cette offre ? Les étudiants ne pourront plus y postuler." data-confirmer-bouton="Clôturer">{% csrf_token %}<button class="btn btn-ghost btn-sm">Clôturer</button></form>
+            {% else %}
+              <form method="post" action="{% url 'stages:basculer_offre' o.pk 'publier' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">{% if o.cloturee %}Rouvrir{% else %}Publier{% endif %}</button></form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">{% url 'stages:creer_offre' as lien %}{% include "partials/etat_vide.html" with icone="clipboard-document-list" titre="Aucune offre" texte="Publiez une offre pour recevoir des candidatures d'étudiants." lien_url=lien lien_texte="Nouvelle offre" %}</div>
+{% endif %}
+{% endblock %}

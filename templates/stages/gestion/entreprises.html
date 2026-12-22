@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Entreprises{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Entreprises d'accueil</h1>
+    <p class="page-subtitle">Organismes partenaires. Une entreprise sans compte est représentée par le responsable des stages, qui saisit ses réponses et signatures.</p>
+  </div>
+  <a href="{% url 'stages:creer_entreprise' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Ajouter une entreprise</a>
+</div>
+<div class="card">
+  <form method="get" class="flex gap-2 border-b border-slate-100 p-4" role="search">
+    <label for="q" class="sr-only">Rechercher</label>
+    <input id="q" name="q" value="{{ q }}" class="input max-w-sm" placeholder="Raison sociale, secteur, ville…">
+    <button class="btn btn-secondary">{% icone "magnifying-glass" "h-4 w-4" %}Rechercher</button>
+  </form>
+  {% if entreprises %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Entreprise</th><th>Secteur</th><th>Comptes</th><th>Offres ouvertes</th><th>Stages</th><th><span class="sr-only">Modifier</span></th></tr></thead>
+        <tbody>
+          {% for e in entreprises %}
+            <tr>
+              <td><p class="font-medium text-slate-900">{{ e.raison_sociale }}</p><p class="text-xs text-slate-500">{{ e.adresse }}</p>
+                {% if e.convention_propre %}<span class="badge badge-violet mt-1">Convention propre</span>{% endif %}</td>
+              <td>{{ e.secteur|default:"—" }}</td>
+              <td>{% if e.nb_contacts %}<span class="badge badge-success">{{ e.nb_contacts }} compte{{ e.nb_contacts|pluralize }}</span>{% else %}<span class="badge badge-neutral">Sans compte</span>{% endif %}</td>
+              <td>{{ e.nb_offres }}</td>
+              <td>{{ e.nb_stages }}</td>
+              <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'stages:modifier_entreprise' e.pk %}">Modifier</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="building-office-2" titre="Aucune entreprise" texte="Ajoutez les organismes d'accueil." %}
+  {% endif %}
+</div>
+{% endblock %}

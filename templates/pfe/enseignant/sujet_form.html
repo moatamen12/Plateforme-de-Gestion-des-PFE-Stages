@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'pfe:mes_sujets' %}">Mes sujets</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{{ titre }}</span></nav>
+  <h1 class="page-title mb-6">{{ titre }}</h1>
+  {% if sujet.statut == "ARCHIVE" and sujet.remarque %}
+    <div class="mb-6 flex gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-200">{% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}
+      <div><p class="font-semibold">Motif du refus</p><p class="mt-1">{{ sujet.remarque }}</p><p class="mt-1 text-red-700">Corrigez le sujet puis renvoyez-le : il repassera en validation.</p></div></div>
+  {% endif %}
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">
+      <p class="mb-5 text-xs text-slate-500"><span class="text-red-500">*</span> Champ obligatoire</p>
+      {% include "partials/form_fields.html" %}
+    </div>
+    <div class="card-footer">
+      <a href="{% url 'pfe:mes_sujets' %}" class="btn btn-secondary">Annuler</a>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4" %}Envoyer pour validation</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

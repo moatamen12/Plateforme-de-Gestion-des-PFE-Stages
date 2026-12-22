@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Mes stages" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Mes stages" %}</h1>
+    <p class="page-subtitle">{% trans "Vos demandes, conventions, rapports et attestations de stage." %}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'stages:offres' %}" class="btn btn-secondary">{% icone "magnifying-glass" "h-4 w-4" %}{% trans "Voir les offres" %}</a>
+    <a href="{% url 'stages:nouvelle_demande' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Nouvelle demande" %}</a>
+  </div>
+</div>
+
+{% if not demandes %}
+  <div class="card">{% trans "Aucune demande de stage" as t %}{% trans "Consultez les offres des entreprises partenaires ou envoyez une demande spontanée." as tx %}{% url 'stages:offres' as lien %}{% trans "Voir les offres" as lt %}
+    {% include "partials/etat_vide.html" with icone="briefcase" titre=t texte=tx lien_url=lien lien_texte=lt %}</div>
+{% else %}
+  {% if en_cours %}
+    <h2 class="mb-3 text-sm font-semibold text-slate-900">{% trans "En cours" %}</h2>
+    <div class="mb-8 grid gap-4">
+      {% for d in en_cours %}{% include "stages/etudiant/_carte_demande.html" %}{% endfor %}
+    </div>
+  {% endif %}
+  {% if autres %}
+    <h2 class="mb-3 text-sm font-semibold text-slate-900">{% trans "Historique" %}</h2>
+    <div class="grid gap-4">
+      {% for d in autres %}{% include "stages/etudiant/_carte_demande.html" %}{% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

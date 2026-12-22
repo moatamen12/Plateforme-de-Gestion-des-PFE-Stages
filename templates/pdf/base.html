@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{% block titre %}{% endblock %}</title>
+<style>
+  @page { size: A4; margin: 1.8cm 1.8cm 2.2cm 1.8cm;
+          @frame pied { -pdf-frame-content: pied; bottom: 0.8cm; margin-left: 1.8cm; margin-right: 1.8cm; height: 1cm; } }
+  body { font-family: Helvetica; font-size: 10.5pt; color: #1e293b; line-height: 1.45; }
+  .entete td { vertical-align: top; }
+  .etab { font-size: 9pt; color: #475569; }
+  .etab b { color: #1e2a5a; font-size: 10pt; }
+  .ref { text-align: right; font-size: 9pt; color: #475569; }
+  h1 { font-size: 17pt; color: #1e2a5a; text-align: center; margin: 22pt 0 4pt 0; }
+  .sous-titre { text-align: center; color: #475569; font-size: 10pt; margin-bottom: 14pt; }
+  h2 { font-size: 11pt; color: #1e2a5a; border-bottom: 1px solid #c7d2fe; padding-bottom: 2pt; margin: 14pt 0 6pt 0; }
+  table.infos { width: 100%; }
+  table.infos td { padding: 3pt 4pt; vertical-align: top; }
+  table.infos td.cle { width: 32%; color: #475569; }
+  p { margin: 0 0 6pt 0; text-align: justify; }
+  .article { margin-bottom: 6pt; }
+  .article b { color: #1e2a5a; }
+  table.signatures { width: 100%; margin-top: 18pt; }
+  table.signatures td { width: 33%; vertical-align: top; padding: 6pt; border: 1px solid #cbd5e1; height: 70pt; font-size: 9pt; }
+  .signe { color: #047857; font-weight: bold; }
+  .attente { color: #94a3b8; }
+  #pied { font-size: 8pt; color: #64748b; text-align: center; }
+</style>
+</head>
+<body>
+<table class="entete"><tr>
+  <td class="etab"><b>{{ universite }}</b><br>{{ faculte }}<br>{% block service %}{% endblock %}</td>
+  <td class="ref">{% block reference %}{% endblock %}<br>Édité le {{ date_edition|date:"d/m/Y" }}</td>
+</tr></table>
+{% block contenu %}{% endblock %}
+<div id="pied">Document généré par PFE-Connect · signatures électroniques horodatées et journalisées · {% block pied %}{% endblock %}</div>
+</body>
+</html>

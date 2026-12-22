@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ c.titre }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+  <a href="{% url 'pfe:mes_candidatures' %}">{% trans "Mes candidatures" %}</a>
+  <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+  <span class="truncate text-slate-700" dir="auto">{{ c.titre }}</span>
+</nav>
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="badge {% if est_idee %}badge-violet{% else %}badge-neutral{% endif %}">{{ c.get_type_candidature_display }}</span>
+      {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
+    </div>
+    <h1 class="page-title mt-2" dir="auto">{{ c.titre }}</h1>
+    <p class="page-subtitle">{% blocktrans with date=c.date_depot|date:"d/m/Y" %}Déposée le {{ date }}{% endblocktrans %} · {% trans "binôme" %} <span dir="auto">{{ c.binome.nom }}</span></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% if c.statut == "A_MODIFIER" %}<a href="{% url 'pfe:modifier_candidature' c.pk %}" class="btn btn-primary">{% icone "pencil-square" "h-4 w-4" %}{% trans "Modifier et renvoyer" %}</a>{% endif %}
+    {% if c.est_active %}
+      <form method="post" action="{% url 'pfe:retirer_candidature' c.pk %}" data-confirmer="{% trans 'Retirer cette candidature ? Cette action est définitive.' %}" data-confirmer-bouton="{% trans 'Retirer' %}">{% csrf_token %}
+        <button class="btn btn-danger-soft">{% icone "arrow-uturn-left" "h-4 w-4" %}{% trans "Retirer" %}</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{# --- Bandeau d'état : ce que l'étudiant doit savoir maintenant --------- #}
+{% if c.statut == "A_MODIFIER" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">{% icone "pencil-square" "h-5 w-5 shrink-0 text-amber-600" %}
+    <div class="text-sm text-amber-900"><p class="font-semibold">{% trans "L'enseignant demande des modifications" %}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision }}</p></div></div>
+{% elif c.statut == "REFUSEE" or c.statut == "ANNULEE" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">{% icone "information-circle" "h-5 w-5 shrink-0 text-slate-500" %}
+    <div class="text-sm text-slate-700"><p class="font-semibold">{{ c.get_statut_display }}</p><p class="mt-1 whitespace-pre-line" dir="auto">{{ c.motif_decision }}</p></div></div>
+{% elif c.statut == "ACCEPTEE" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-4 ring-1 ring-emerald-200">{% icone "check-circle" "h-5 w-5 shrink-0 text-emerald-600" %}
+    <p class="text-sm text-emerald-900"><span class="font-semibold">{% trans "Félicitations !" %}</span> {% blocktrans with nom=c.decideur.nom_complet %}{{ nom }} encadrera votre PFE.{% endblocktrans %}</p></div>
+{% else %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-100">{% icone "clock" "h-5 w-5 shrink-0 text-brand-600" %}
+    <p class="text-sm text-brand-900">{% blocktrans with nom=c.decideur.nom_complet %}En attente de la décision de {{ nom }}.{% endblocktrans %}</p></div>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% if est_idee %}{% trans "Fiche de l'idée" %}{% else %}{% trans "Votre candidature" %}{% endif %}</h2></div>
+      <div class="card-body">
+        {% if est_idee %}{% include "pfe/partials/fiche_idee.html" %}
+        {% else %}
+          <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{% trans "Motivation" %}</p>
+          <p class="mt-1 whitespace-pre-line text-sm text-slate-800" dir="auto">{{ c.motivation|default:"—" }}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if est_idee %}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">{% trans "Encadrants sollicités" %}</h2></div>
+        <ol class="divide-y divide-slate-100">
+          {% for choix in c.choix_ordonnes %}
+            <li class="flex items-center gap-3 px-5 py-3">
+              <span class="flex h-7 w-7 items-center justify-center rounded-full {% if choix.enseignant_id == c.encadrant_pressenti_id %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %} text-xs font-bold">{{ choix.rang }}</span>
+              <span class="flex-1 text-sm font-medium text-slate-800" dir="auto">{{ choix.enseignant.nom_complet }}</span>
+              {% if choix.enseignant_id == c.encadrant_pressenti_id and c.est_active %}<span class="badge badge-brand">{% trans "examine votre fiche" %}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">{% trans "Avis de l'incubateur" %}</h2></div>
+        <ul class="divide-y divide-slate-100">
+          {% for a in avis %}
+            <li class="px-5 py-4">
+              <div class="flex flex-wrap items-center gap-2">{% include "pfe/partials/badge_avis.html" with decision=a.decision libelle=a.get_decision_display %}<span class="text-xs text-slate-500">{{ a.date|date:"d/m/Y" }} · <span dir="auto">{{ a.representant.nom_complet }}</span></span></div>
+              {% if a.remarques %}<p class="mt-2 whitespace-pre-line text-sm text-slate-700" dir="auto">{{ a.remarques }}</p>{% endif %}
+            </li>
+          {% empty %}
+            <li class="px-5 py-6 text-center text-sm text-slate-500">{% trans "L'incubateur n'a pas encore examiné votre BP et votre BMC." %}</li>
+          {% endfor %}
+        </ul>
+        {% if form_documents %}
+          <form method="post" action="{% url 'pfe:deposer_documents' c.pk %}" enctype="multipart/form-data" class="border-t border-slate-100 p-5" novalidate>{% csrf_token %}
+            <p class="mb-3 text-sm font-medium text-slate-800">{% trans "Ajouter ou remplacer vos documents" %}</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {% for field in form_documents %}
+                <label data-zone-depot for="{{ field.id_for_label }}" class="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-slate-300 px-4 py-3 hover:border-brand-400 hover:bg-brand-50/40">
+                  {% icone "cloud-arrow-up" "h-5 w-5 shrink-0 text-brand-600" %}
+                  <span class="min-w-0 text-sm"><span class="block font-medium text-slate-700">{{ field.label }}</span><span data-nom-fichier class="block truncate text-xs text-brand-700"></span></span>
+                  {{ field|tw }}
+                </label>
+              {% endfor %}
+            </div>
+            <div class="mt-4 flex justify-end"><button class="btn btn-secondary btn-sm">{% icone "arrow-up-tray" "h-4 w-4" %}{% trans "Déposer" %}</button></div>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+
+  <aside>
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Historique" %}</h2></div>
+      <div class="p-5">{% include "pfe/partials/historique.html" %}</div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

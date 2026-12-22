@@ -1,0 +1,11 @@
+{% load i18n ui %}
+{# Zone de dépôt d'un fichier : include avec field=<champ FileField> [compact=True] #}
+<label data-zone-depot for="{{ field.id_for_label }}" class="flex cursor-pointer {% if compact %}items-center gap-3 px-4 py-3{% else %}flex-col items-center px-4 py-6 text-center{% endif %} rounded-xl border-2 border-dashed {% if field.errors %}border-red-300 bg-red-50/40{% else %}border-slate-300{% endif %} hover:border-brand-400 hover:bg-brand-50/40">
+  {% icone "cloud-arrow-up" "h-6 w-6 shrink-0 text-brand-600" %}
+  <span class="{% if not compact %}mt-2 {% endif %}min-w-0 text-sm">
+    <span class="block font-medium text-slate-700">{% trans "Choisir un fichier" %} <span class="font-normal text-slate-500">{% trans "ou le glisser ici" %}</span></span>
+    <span data-nom-fichier class="block truncate text-xs text-brand-700">{% if field.help_text %}<span class="text-slate-500">{{ field.help_text }}</span>{% endif %}</span>
+  </span>
+  {{ field|tw }}
+</label>
+{% if field.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ field.errors|join:" " }}</p>{% endif %}

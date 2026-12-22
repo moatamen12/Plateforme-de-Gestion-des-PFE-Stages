@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Mes vœux" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Mes vœux" %}</h1>
+    <p class="page-subtitle">{% trans "PFE classique : classez les sujets par ordre de préférence. Les sujets sont attribués par ordre de mérite." %}</p>
+  </div>
+  {% if campagne %}
+    <span class="badge max-w-full whitespace-normal {% if campagne.est_ouverte %}badge-success{% else %}badge-neutral{% endif %}">
+      {% icone "calendar" "h-3.5 w-3.5" %}{{ campagne }} ·
+      {% if campagne.est_ouverte %}{% blocktrans with fin=campagne.date_cloture|date:"d/m/Y" %}vœux ouverts jusqu'au {{ fin }}{% endblocktrans %}{% else %}{% trans "vœux clôturés" %}{% endif %}
+    </span>
+  {% endif %}
+</div>
+
+{% if not campagne %}
+  <div class="card">{% trans "Aucune campagne de PFE classique pour le moment" as t %}{% trans "Vous serez notifié dès l'ouverture des vœux." as tx %}
+    {% include "partials/etat_vide.html" with icone="calendar-days" titre=t texte=tx %}</div>
+
+{% elif autre_parcours %}
+  <div class="card flex flex-wrap items-center gap-4 p-6">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700">{% icone "rocket-launch" "h-6 w-6" %}</span>
+    <div class="min-w-0 flex-1">
+      <h2 class="font-semibold text-slate-900">{% trans "Vous suivez le parcours PFE Startup cette année" %}</h2>
+      <p class="mt-1 text-sm text-slate-500">{% trans "Un étudiant ne suit qu'un seul parcours PFE par année universitaire : les vœux classiques ne vous concernent pas." %}</p>
+    </div>
+    <a href="{% url 'pfe:mes_candidatures' %}" class="btn btn-secondary">{% trans "Mes candidatures" %}</a>
+  </div>
+
+{% elif not binome %}
+  <div class="card">
+    <div class="flex flex-col items-center px-6 py-14 text-center">
+      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">{% icone "user-group" "h-7 w-7" %}</span>
+      <h2 class="mt-4 text-lg font-semibold text-slate-900">{% trans "Formez d'abord votre binôme" %}</h2>
+      <p class="mt-1 max-w-md text-sm text-slate-500">{% trans "Créez votre binôme pour le PFE classique (seul ou à deux), puis revenez classer vos vœux." %}</p>
+      <a href="{% url 'pfe:binome' %}" class="btn btn-primary mt-6">{% icone "user-group" "h-4 w-4" %}{% trans "Mon binôme" %}</a>
+    </div>
+  </div>
+
+{% else %}
+
+{# --- Résultat de l'affectation ---------------------------------------- #}
+{% if publie and affectation %}
+  <section class="mb-6 overflow-hidden rounded-xl bg-gradient-to-br from-emerald-50 to-white ring-1 ring-emerald-200">
+    <div class="flex flex-wrap items-center gap-4 p-6">
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">{% icone "check-badge" "h-6 w-6" %}</span>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium text-emerald-700">{% trans "Sujet affecté" %}{% if affectation.rang_voeu_obtenu %} · {% blocktrans with n=affectation.rang_voeu_obtenu %}votre vœu n°{{ n }}{% endblocktrans %}{% endif %}</p>
+        <h2 class="text-lg font-bold text-slate-900"><span dir="auto">{{ affectation.sujet.titre }}</span></h2>
+        <p class="text-sm text-slate-600">{% trans "Encadrant" %} : <span dir="auto">{{ affectation.sujet.enseignant.nom_complet }}</span>{% if not affectation.rang_voeu_obtenu %} · {% trans "attribué par le responsable de filière" %}{% endif %}</p>
+      </div>
+    </div>
+    {% if recours %}
+      <div class="flex flex-wrap items-start gap-3 border-t border-emerald-100 bg-white/70 px-6 py-4 text-sm">
+        {% icone "hand-raised" "h-5 w-5 shrink-0 text-slate-400" %}
+        <div class="min-w-0 flex-1">
+          <p class="font-medium text-slate-800">{% blocktrans with date=recours.date_depot|date:"d/m/Y" %}Recours déposé le {{ date }}{% endblocktrans %}</p>
+          {% if recours.decision %}<p class="mt-1 whitespace-pre-line text-slate-600" dir="auto">{{ recours.decision }}</p>{% endif %}
+        </div>
+        {% include "pfe/partials/badge_recours.html" with statut=recours.statut libelle=recours.get_statut_display %}
+      </div>
+    {% elif peut_recourir %}
+      <div class="flex flex-wrap items-center gap-3 border-t border-emerald-100 bg-white/70 px-6 py-4 text-sm">
+        <p class="flex-1 text-slate-600">{% blocktrans with date=lancement.date_limite_recours|date:"d/m/Y" %}Vous contestez cette affectation ? Vous pouvez déposer un recours jusqu'au {{ date }}.{% endblocktrans %}</p>
+        <a href="{% url 'pfe:deposer_recours' %}" class="btn btn-secondary btn-sm">{% icone "hand-raised" "h-4 w-4" %}{% trans "Déposer un recours" %}</a>
+      </div>
+    {% endif %}
+  </section>
+{% elif publie %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-amber-50 p-5 text-sm text-amber-900 ring-1 ring-amber-200">
+    {% icone "exclamation-triangle" "h-5 w-5 shrink-0 text-amber-600" %}
+    <div><p class="font-semibold">{% trans "Aucun de vos vœux n'était encore disponible à votre rang de mérite" %}</p>
+      <p class="mt-1">{% trans "Le responsable de filière va vous attribuer un sujet parmi les places restantes. Vous serez notifié dès que ce sera fait." %}</p></div>
+  </div>
+{% elif not modifiable %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-5 text-sm text-brand-900 ring-1 ring-brand-100">
+    {% icone "clock" "h-5 w-5 shrink-0 text-brand-600" %}
+    <div><p class="font-semibold">{% trans "Les vœux sont clôturés" %}</p>
+      <p class="mt-1">{% trans "L'affectation par mérite est en cours de préparation. Vous serez notifié dès la publication des résultats." %}</p></div>
+  </div>
+{% endif %}
+
+<div class="grid items-start gap-6 lg:grid-cols-5">
+  {# --- Catalogue des sujets (vœux ouverts) ------------------------------- #}
+  {% if modifiable %}
+    <section class="order-2 lg:order-1 lg:col-span-3" aria-labelledby="titre-catalogue">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titre-catalogue" class="text-base font-semibold text-slate-900">{% trans "Sujets publiés pour votre filière" %}</h2>
+        <form method="get" role="search" class="w-full sm:w-72">
+          <label for="f-q" class="sr-only">{% trans "Rechercher" %}</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">{% icone "magnifying-glass" "h-4 w-4" %}</span>
+            <input id="f-q" name="q" value="{{ q }}" placeholder="{% trans 'Titre, technologie, enseignant…' %}" class="input ps-9">
+          </div>
+        </form>
+      </div>
+      {% if sujets %}
+        <ul class="space-y-3">
+          {% for s, rang in sujets %}
+            <li id="sujet-{{ s.pk }}" class="card scroll-mt-24 p-5 {% if rang %}ring-2 ring-brand-200{% endif %}">
+              <div class="flex flex-wrap items-start gap-4">
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-semibold text-slate-900"><span dir="auto">{{ s.titre }}</span></h3>
+                  <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
+                    <span dir="auto">{{ s.enseignant.nom_complet }}</span><span aria-hidden="true">·</span>
+                    <span>{% blocktrans count n=s.capacite_max %}{{ n }} binôme{% plural %}{{ n }} binômes{% endblocktrans %}</span>
+                  </p>
+                  <details class="mt-2 text-sm"><summary class="link cursor-pointer">{% trans "Lire la description" %}</summary>
+                    <p class="mt-2 whitespace-pre-line text-slate-700" dir="auto">{{ s.description }}</p>
+                  </details>
+                  {% if s.liste_technologies %}<div class="mt-3 flex flex-wrap gap-1.5">{% for t in s.liste_technologies %}<span class="badge badge-neutral" dir="auto">{{ t }}</span>{% endfor %}</div>{% endif %}
+                </div>
+                <div class="shrink-0">
+                  {% if rang %}
+                    <span class="badge badge-brand">{% icone "check" "h-3.5 w-3.5" %}{% blocktrans with n=rang %}Vœu n°{{ n }}{% endblocktrans %}</span>
+                  {% elif complet %}
+                    <span class="text-xs text-slate-500">{% trans "Maximum de vœux atteint" %}</span>
+                  {% else %}
+                    <form method="post" action="{% url 'pfe:modifier_voeux' 'ajouter' s.pk %}">{% csrf_token %}
+                      <button class="btn btn-secondary btn-sm">{% icone "plus" "h-4 w-4" %}{% trans "Ajouter à mes vœux" %}</button></form>
+                  {% endif %}
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card">{% trans "Aucun sujet" as t %}{% if q %}{% trans "Aucun sujet ne correspond à votre recherche." as tx %}{% else %}{% trans "Aucun sujet classique n'est encore publié pour votre filière." as tx %}{% endif %}
+          {% include "partials/etat_vide.html" with icone="academic-cap" titre=t texte=tx %}</div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# --- Mon classement ------------------------------------------------------ #}
+  <aside id="mes-voeux" class="scroll-mt-24 {% if modifiable %}order-1 lg:sticky lg:top-20 lg:order-2 lg:col-span-2{% else %}lg:col-span-3{% endif %}">
+    <section class="card">
+      <div class="card-header">
+        <div><h2 class="card-title">{% trans "Mon classement" %}</h2>
+          <p class="card-subtitle">{% if modifiable %}{% trans "Le 1er vœu est votre sujet préféré." %}{% else %}{{ binome.nom }}{% endif %}</p></div>
+        <span class="badge {% if voeux|length >= nb_max %}badge-brand{% else %}badge-neutral{% endif %}">{{ voeux|length }} / {{ nb_max }}</span>
+      </div>
+      {% if voeux %}
+        <ol class="divide-y divide-slate-100">
+          {% for v in voeux %}
+            <li class="flex items-start gap-3 px-4 py-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if forloop.first %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-700{% endif %}" aria-hidden="true">{{ v.rang }}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium text-slate-900"><span class="sr-only">{% blocktrans with n=v.rang %}Vœu n°{{ n }} :{% endblocktrans %} </span><span dir="auto">{{ v.sujet.titre }}</span></p>
+                <p class="truncate text-xs text-slate-500"><span dir="auto">{{ v.sujet.enseignant.nom_complet }}</span></p>
+                {% if publie %}
+                  <div class="mt-1.5">{% include "pfe/partials/badge_candidature.html" with statut=v.statut libelle=v.get_statut_display %}</div>
+                  {% if v.motif_decision %}<p class="mt-1 text-xs text-slate-500">{% trans v.motif_decision %}</p>{% endif %}
+                {% endif %}
+              </div>
+              {% if modifiable %}
+                <div class="flex shrink-0 items-center">
+                  <form method="post" action="{% url 'pfe:modifier_voeux' 'monter' v.sujet_id %}">{% csrf_token %}
+                    <button class="btn-icon h-8 w-8 disabled:opacity-30" {% if forloop.first %}disabled{% endif %} aria-label="{% blocktrans with titre=v.sujet.titre %}Monter « {{ titre }} »{% endblocktrans %}" title="{% trans 'Monter' %}">{% icone "arrow-up" "h-4 w-4" %}</button></form>
+                  <form method="post" action="{% url 'pfe:modifier_voeux' 'descendre' v.sujet_id %}">{% csrf_token %}
+                    <button class="btn-icon h-8 w-8 disabled:opacity-30" {% if forloop.last %}disabled{% endif %} aria-label="{% blocktrans with titre=v.sujet.titre %}Descendre « {{ titre }} »{% endblocktrans %}" title="{% trans 'Descendre' %}">{% icone "arrow-down" "h-4 w-4" %}</button></form>
+                  <form method="post" action="{% url 'pfe:modifier_voeux' 'retirer' v.sujet_id %}">{% csrf_token %}
+                    <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="{% blocktrans with titre=v.sujet.titre %}Retirer « {{ titre }} »{% endblocktrans %}" title="{% trans 'Retirer' %}">{% icone "x-mark" "h-4 w-4" %}</button></form>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="px-5 py-8 text-center text-sm text-slate-500">{% if modifiable %}{% trans "Aucun vœu pour l'instant : ajoutez des sujets depuis la liste." %}{% else %}{% trans "Votre binôme n'a classé aucun vœu." %}{% endif %}</p>
+      {% endif %}
+      {% if modifiable %}
+        <p class="flex gap-2 rounded-b-xl border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs text-slate-500">{% icone "check-circle" "h-4 w-4 shrink-0 text-emerald-600" %}
+          {% blocktrans with fin=campagne.date_cloture|date:"d/m/Y" %}Chaque modification est enregistrée immédiatement. Vos vœux restent modifiables jusqu'au {{ fin }}.{% endblocktrans %}</p>
+      {% endif %}
+    </section>
+  </aside>
+
+  {% if not modifiable %}
+    <aside class="lg:col-span-2">
+      <section class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
+        <p class="mb-2 font-semibold text-slate-800">{% trans "Comment ça marche ?" %}</p>
+        <ol class="list-decimal space-y-1.5 ps-5">
+          <li>{% trans "À la clôture, les binômes sont classés par moyenne (du meilleur au moins bon)." %}</li>
+          <li>{% trans "Chaque binôme reçoit le premier de ses vœux qui a encore une place." %}</li>
+          <li>{% trans "Les binômes sans sujet sont affectés par le responsable de filière." %}</li>
+          <li>{% trans "Après la publication, un recours est possible pendant quelques jours." %}</li>
+        </ol>
+      </section>
+    </aside>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

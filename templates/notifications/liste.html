@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n ui humanize %}
+{% block title %}{% trans "Notifications" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="page-header">
+    <div><h1 class="page-title">{% trans "Notifications" %}</h1>
+      <p class="page-subtitle">{% blocktrans count n=nb_non_lues %}{{ n }} non lue{% plural %}{{ n }} non lues{% endblocktrans %}</p></div>
+    {% if nb_non_lues %}
+      <form method="post" action="{% url 'notifications:tout_marquer_lu' %}">{% csrf_token %}
+        <button class="btn btn-secondary">{% icone "check" "h-4 w-4" %}{% trans "Tout marquer comme lu" %}</button></form>
+    {% endif %}
+  </div>
+  <div class="mb-4 flex gap-1 border-b border-slate-200">
+    <a href="?" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if filtre != 'non_lues' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Toutes" %}</a>
+    <a href="?filtre=non_lues" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if filtre == 'non_lues' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">{% trans "Non lues" %}</a>
+  </div>
+  <div class="card overflow-hidden">
+    {% if page.object_list %}
+      <ul class="divide-y divide-slate-100">
+        {% for n in page %}
+          <li>
+            <a href="{% url 'notifications:ouvrir' n.pk %}" class="flex gap-4 px-5 py-4 hover:bg-slate-50 {% if not n.lu %}bg-brand-50/40{% endif %}">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {% if n.lu %}bg-slate-100 text-slate-400{% else %}bg-brand-100 text-brand-700{% endif %}">{% icone n.icone %}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm {% if n.lu %}text-slate-700{% else %}font-semibold text-slate-900{% endif %}" dir="auto">{{ n.titre }}</p>
+                {% if n.message %}<p class="mt-0.5 line-clamp-2 text-sm text-slate-500" dir="auto">{{ n.message }}</p>{% endif %}
+                <p class="mt-1 text-xs text-slate-400">{{ n.date_creation|naturaltime }}</p>
+              </div>
+              {% if not n.lu %}<span class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" aria-label="{% trans 'Non lue' %}"></span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% include "partials/pagination.html" %}
+    {% else %}
+      {% trans "Aucune notification" as t %}{% trans "Vous serez prévenu ici des décisions et des échéances." as tx %}
+      {% include "partials/etat_vide.html" with icone="bell" titre=t texte=tx %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

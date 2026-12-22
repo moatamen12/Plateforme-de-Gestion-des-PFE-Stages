@@ -125,3 +125,29 @@ def synchroniser_rbac():
             for code_role in ROLES_PAR_DEFAUT.get(code, []):
                 roles[code_role].permissions.add(permission)
 
+
+
+def utilisateurs_avec_role(*codes_roles):
+    """Utilisateurs actifs détenant l'un de ces rôles (ex. destinataires « responsable des stages »)."""
+    from .models import Utilisateur
+
+    ids = (AttributionRole.objects.actives().filter(role__code__in=codes_roles, utilisateur__is_active=True)
+           .values_list("utilisateur_id", flat=True))
+    return list(Utilisateur.objects.filter(pk__in=list(ids)))
+
+
+def utilisateurs_avec_droit(code_permission, cible=None):
+    """Utilisateurs actifs détenant la permission sur la cible (destinataires de notifications)."""
+    from .models import Utilisateur
+
+    attributions = (
+        AttributionRole.objects.actives()
+        .filter(role__permissions__code=code_permission, utilisateur__is_active=True)
+        .select_related("utilisateur")
+    )
+    ids = set()
+    for a in attributions:
+        droit = _Droits("", a.portee, a.departement_id, a.filiere_id, frozenset())
+        if _couvre(droit, cible):
+            ids.add(a.utilisateur_id)
+    return list(Utilisateur.objects.filter(pk__in=ids))

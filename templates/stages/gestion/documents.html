@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Conventions & attestations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Conventions & attestations</h1>
+    <p class="page-subtitle">Suivi des signatures : faculté puis entreprise pour les conventions ; entreprise, vice-doyen puis doyen pour les attestations.</p>
+  </div>
+</div>
+<div class="card">
+  <div class="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
+    <nav class="flex gap-1 rounded-lg bg-slate-100 p-1 text-sm font-medium" aria-label="Type de document">
+      <a href="?onglet=conventions" class="rounded-md px-3 py-1.5 {% if onglet == 'conventions' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-600{% endif %}">Conventions</a>
+      <a href="?onglet=attestations" class="rounded-md px-3 py-1.5 {% if onglet == 'attestations' %}bg-white text-slate-900 shadow-xs{% else %}text-slate-600{% endif %}">Attestations</a>
+    </nav>
+    <div class="flex flex-wrap gap-1.5 text-xs">
+      <a href="?onglet={{ onglet }}" class="badge {% if not etat %}badge-brand{% else %}badge-neutral{% endif %}">Tous</a>
+      {% for valeur, libelle in etats %}
+        {% with compteur=compteurs|get_item:onglet %}
+        <a href="?onglet={{ onglet }}&etat={{ valeur }}" class="badge {% if etat == valeur %}badge-brand{% else %}badge-neutral{% endif %}">{{ libelle }} · {{ compteur|get_item:valeur|default:0 }}</a>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+  {% if page.object_list %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Référence</th><th>Étudiant</th><th>Entreprise</th><th>{% if onglet == "conventions" %}Établie le{% else %}Fin du stage{% endif %}</th><th>État</th><th><span class="sr-only">Ouvrir</span></th></tr></thead>
+        <tbody>
+          {% for o in page.object_list %}
+            <tr>
+              <td class="font-mono text-xs">{{ o.reference }}</td>
+              <td class="font-medium text-slate-900">{{ o.demande.etudiant.nom_complet }}</td>
+              <td>{{ o.demande.entreprise }}</td>
+              <td class="text-sm text-slate-600">{% if onglet == "conventions" %}{{ o.date_generation|date:"d/m/Y" }}{% else %}{{ o.date_fin|date:"d/m/Y" }}{% endif %}</td>
+              <td>{% if onglet == "conventions" %}{% include "stages/partials/badge_etat.html" with etat=o.etat libelle=o.get_etat_display %}{% else %}{% include "stages/partials/badge_etat.html" with etat=o.statut libelle=o.get_statut_display %}{% endif %}</td>
+              <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'stages:demande' o.demande_id %}">Ouvrir</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="document-duplicate" titre="Aucun document" texte="Rien à afficher pour ce filtre." %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -75,6 +75,14 @@ def initiales(utilisateur):
 
 
 @register.filter
+def get_item(dictionnaire, cle):
+    """{{ compteurs|get_item:code }} — lecture d'un dictionnaire par clé variable."""
+    if not hasattr(dictionnaire, "get"):
+        return None
+    return dictionnaire.get(cle)
+
+
+@register.filter
 def libelle_action(code):
     """Code d'audit (ECHEC_CONNEXION) → libellé lisible (« Échec de connexion »)."""
     return LIBELLES_ACTIONS.get(code, code)

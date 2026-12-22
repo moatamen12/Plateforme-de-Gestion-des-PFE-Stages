@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Postuler" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+    <a href="{% url 'pfe:sujets' %}">{% trans "Sujets Startup" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+    <span class="text-slate-700">{% trans "Postuler" %}</span>
+  </nav>
+  <h1 class="page-title mb-6">{% trans "Postuler au sujet" %}</h1>
+
+  <section class="card mb-6 p-5">
+    <h2 class="font-semibold text-slate-900" dir="auto">{{ sujet.titre }}</h2>
+    <p class="mt-1 text-sm text-slate-500" dir="auto">{{ sujet.enseignant.nom_complet }}</p>
+    <p class="mt-3 whitespace-pre-line text-sm text-slate-700" dir="auto">{{ sujet.description }}</p>
+  </section>
+
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-header">
+      <div><h2 class="card-title">{% trans "Votre candidature" %}</h2>
+        <p class="card-subtitle">{% blocktrans with nom=binome.nom %}Envoyée au nom du binôme {{ nom }}.{% endblocktrans %}</p></div>
+    </div>
+    <div class="card-body">{% include "partials/form_fields.html" %}</div>
+    <div class="card-footer">
+      <a href="{% url 'pfe:sujets' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Envoyer ma candidature" %}</button>
+    </div>
+  </form>
+  <p class="mt-4 flex items-start gap-2 text-xs text-slate-500">{% icone "information-circle" "h-4 w-4 shrink-0" %}{% trans "Si une de vos candidatures est acceptée, les autres sont annulées automatiquement." %}</p>
+</div>
+{% endblock %}

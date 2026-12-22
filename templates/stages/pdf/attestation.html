@@ -1,0 +1,27 @@
+{% extends "pdf/base.html" %}
+{% block titre %}Attestation de stage {{ attestation.reference }}{% endblock %}
+{% block service %}Service des stages{% endblock %}
+{% block reference %}Attestation n° <b>{{ attestation.reference }}</b>{% endblock %}
+{% block pied %}Attestation {{ attestation.reference }}{% endblock %}
+{% block contenu %}
+<h1>Attestation de stage</h1>
+<p class="sous-titre">Année universitaire {{ demande.annee_universitaire }}</p>
+
+<p style="margin-top: 16pt">Le doyen de la {{ faculte }} atteste que :</p>
+<table class="infos" style="margin: 8pt 0 12pt 0">
+  <tr><td class="cle">Étudiant(e)</td><td><b>{{ etudiant.nom_complet }}</b> — matricule {{ etudiant.matricule|default:"—" }}</td></tr>
+  <tr><td class="cle">Formation</td><td>{{ etudiant.filiere.nom }} ({{ etudiant.filiere.code }})</td></tr>
+</table>
+<p>a effectué un stage au sein de <b>{{ entreprise.raison_sociale }}</b>{% if entreprise.adresse %} ({{ entreprise.adresse }}){% endif %}, du <b>{{ demande.periode_debut|date:"d/m/Y" }}</b> au <b>{{ attestation.date_fin|date:"d/m/Y" }}</b>, sur le sujet :</p>
+<p style="text-align:center; margin: 8pt 0"><i>« {{ demande.sujet_stage }} »</i></p>
+<p>sous l'encadrement académique de {{ demande.encadrant.nom_complet|default:"—" }}, en exécution de la convention n° {{ demande.convention.reference }}.</p>
+{% if attestation.mention %}<p>Appréciation de l'organisme d'accueil : mention <b>{{ attestation.mention }}</b>{% if evaluation %} ({{ evaluation.note }}/20){% endif %}.</p>{% endif %}
+<p>La présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.</p>
+
+<table class="signatures"><tr>
+  <td><b>L'organisme d'accueil</b><br>{% include "stages/pdf/_signature.html" with s=sig_entreprise %}</td>
+  <td><b>Visa du vice-doyen</b><br>{% include "stages/pdf/_signature.html" with s=sig_vice_doyen %}</td>
+  <td><b>Le doyen</b><br>{% include "stages/pdf/_signature.html" with s=sig_doyen %}</td>
+</tr></table>
+{% if attestation.statut != "SIGNEE" %}<p style="margin-top:10pt; color:#b45309; font-size:9pt; text-align:center">Document en cours de signature — non valable avant la signature du doyen.</p>{% endif %}
+{% endblock %}

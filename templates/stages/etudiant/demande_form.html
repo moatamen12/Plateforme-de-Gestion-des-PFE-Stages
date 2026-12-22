@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Demande de stage" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+    <a href="{% url 'stages:mes_stages' %}">{% trans "Mes stages" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+    <span class="text-slate-700">{% trans "Nouvelle demande" %}</span>
+  </nav>
+  <h1 class="page-title mb-2">{% trans "Demande de stage" %}</h1>
+  <p class="page-subtitle mb-6">{% trans "L'entreprise reçoit votre demande et y répond sur la plateforme. Si elle n'a pas de compte, le responsable des stages saisit sa réponse." %}</p>
+
+  {% if offre %}
+    <section class="card mb-6 flex items-start gap-3 p-5">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{% icone "clipboard-document-list" "h-5 w-5" %}</span>
+      <div class="min-w-0">
+        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "En réponse à l'offre" %}</p>
+        <h2 class="font-semibold text-slate-900"><span dir="auto">{{ offre.titre }}</span></h2>
+        <p class="text-sm text-slate-500"><span dir="auto">{{ offre.entreprise }}</span> · {% blocktrans count n=offre.duree %}{{ n }} semaine{% plural %}{{ n }} semaines{% endblocktrans %}</p>
+      </div>
+    </section>
+  {% endif %}
+
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
+    <div class="card-footer">
+      <a href="{% if offre %}{% url 'stages:offres' %}{% else %}{% url 'stages:mes_stages' %}{% endif %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Envoyer la demande" %}</button>
+    </div>
+  </form>
+  <p class="mt-4 flex items-start gap-2 text-xs text-slate-500">{% icone "information-circle" "h-4 w-4 shrink-0" %}{% trans "Quand une convention est établie pour l'un de vos stages, vos autres demandes sur la même période sont annulées automatiquement." %}</p>
+</div>
+{% endblock %}

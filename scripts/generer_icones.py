@@ -27,6 +27,7 @@ arrow-right-start-on-rectangle bars-3 x-mark chevron-down chevron-right magnifyi
 funnel check-circle exclamation-triangle x-circle information-circle eye eye-slash envelope
 lock-closed key arrow-down-tray pencil no-symbol clock user-plus sparkles inbox arrow-path
 calendar paper-airplane trash arrow-uturn-left map squares-2x2 cloud-arrow-up check
+chevron-up arrow-up arrow-down trophy scale play flag numbered-list hand-raised lock-open chart-pie minus
 """.split()
 
 

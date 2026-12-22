@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Formations Startup{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Formations Startup</h1>
+    <p class="page-subtitle">Ateliers entrepreneuriaux (BP, BMC, pitch…) proposés aux binômes Startup.</p></div>
+  <a href="{% url 'pfe:creer_formation' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Planifier une formation</a>
+</div>
+<section class="mb-8">
+  <h2 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">À venir</h2>
+  {% if a_venir %}
+    <div class="grid gap-4 md:grid-cols-2">{% for f in a_venir %}{% include "pfe/incubateur/_carte_formation.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="card">{% url 'pfe:creer_formation' as lien %}{% include "partials/etat_vide.html" with icone="calendar-days" titre="Aucune formation planifiée" texte="Planifiez un atelier et inscrivez les binômes concernés." lien_url=lien lien_texte="Planifier une formation" %}</div>
+  {% endif %}
+</section>
+{% if passees %}
+  <section>
+    <h2 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">Terminées</h2>
+    <div class="grid gap-4 md:grid-cols-2">{% for f in passees %}{% include "pfe/incubateur/_carte_formation.html" %}{% endfor %}</div>
+  </section>
+{% endif %}
+{% endblock %}

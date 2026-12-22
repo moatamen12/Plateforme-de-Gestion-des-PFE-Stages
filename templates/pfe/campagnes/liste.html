@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Campagnes PFE{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Campagnes PFE</h1>
+    <p class="page-subtitle">Calendrier des vœux et des candidatures, capacité maximale des sujets. La création d'une campagne est notifiée aux étudiants.</p>
+  </div>
+  {% if peut_creer %}<a href="{% url 'pfe:creer_campagne' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Nouvelle campagne</a>{% endif %}
+</div>
+{% if campagnes %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for c in campagnes %}
+      <article class="card">
+        <div class="card-header">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg {% if c.type == 'STARTUP' %}bg-violet-50 text-violet-700{% else %}bg-brand-50 text-brand-700{% endif %}">{% if c.type == 'STARTUP' %}{% icone "rocket-launch" %}{% else %}{% icone "academic-cap" %}{% endif %}</span>
+            <div><h2 class="card-title">{{ c.get_type_display }}</h2><p class="card-subtitle">{{ c.annee_universitaire }}</p></div>
+          </div>
+          {% if c.etat == "OUVERTE" %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}Ouverte</span>
+          {% elif c.etat == "A_VENIR" %}<span class="badge badge-brand">{% icone "clock" "h-3.5 w-3.5" %}À venir</span>
+          {% else %}<span class="badge badge-neutral">{% icone "lock-closed" "h-3.5 w-3.5" %}Clôturée</span>{% endif %}
+        </div>
+        <dl class="grid grid-cols-2 gap-4 p-5 text-sm sm:grid-cols-4">
+          <div><dt class="text-xs text-slate-500">Période</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.date_ouverture|date:"d/m" }} → {{ c.date_cloture|date:"d/m/Y" }}</dd></div>
+          <div><dt class="text-xs text-slate-500">Capacité / sujet</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.capacite_max_sujet }} binôme{{ c.capacite_max_sujet|pluralize }}</dd></div>
+          <div><dt class="text-xs text-slate-500">Sujets · binômes</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.nb_sujets }} · {{ c.nb_binomes }}</dd></div>
+          <div><dt class="text-xs text-slate-500">Affectations</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.nb_affectations }}</dd></div>
+        </dl>
+        <div class="card-footer">
+          {% if c.type == "CLASSIQUE" and peut_affecter %}<a href="{% url 'pfe:affectation' %}?campagne={{ c.pk }}" class="btn btn-ghost btn-sm me-auto">{% icone "arrows-right-left" "h-4 w-4" %}Affectation</a>{% endif %}
+          {% if c.etat == "OUVERTE" and peut_creer %}
+            <form method="post" action="{% url 'pfe:cloturer_campagne' c.pk %}" data-confirmer="Clôturer « {{ c }} » dès maintenant ? Les binômes ne pourront plus déposer de vœux ni de candidatures." data-confirmer-bouton="Clôturer">{% csrf_token %}
+              <button class="btn btn-secondary btn-sm">{% icone "lock-closed" "h-4 w-4" %}Clôturer maintenant</button></form>
+          {% endif %}
+          <a href="{% url 'pfe:modifier_campagne' c.pk %}" class="btn btn-secondary btn-sm">{% icone "pencil" "h-4 w-4" %}Modifier</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">{% url 'pfe:creer_campagne' as lien %}{% include "partials/etat_vide.html" with icone="megaphone" titre="Aucune campagne" texte="Créez la campagne de l'année pour ouvrir les candidatures." lien_url=lien lien_texte="Nouvelle campagne" %}</div>
+{% endif %}
+{% endblock %}

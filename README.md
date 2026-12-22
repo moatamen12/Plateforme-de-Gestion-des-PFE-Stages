@@ -43,7 +43,8 @@ python manage.py runserver        # http://127.0.0.1:8000
 | chef.mi@pfe.local | Chef du département MI |
 | resp.isi@pfe.local | Responsable de la filière M2-ISI |
 | enseignant1@pfe.local · enseignant2@pfe.local | Enseignants |
-| etudiant1@pfe.local … etudiant4@pfe.local | Étudiants M2-ISI (moyennes et rangs remplis) |
+| etudiant1@pfe.local … etudiant4@pfe.local | Étudiants M2-ISI — parcours Startup (etudiant4 : sans binôme) |
+| etudiant5@pfe.local … etudiant10@pfe.local | Étudiants M2-ISI — parcours PFE classique (vœux déjà classés) |
 | stages@ · biblio@ · compta@ · scolarite@ · incubateur@ · entreprise@pfe.local | Services, incubateur, SONATRACH |
 
 Sans données de démo : `python manage.py createsuperuser` crée un compte technique avec tous les droits.
@@ -109,6 +110,49 @@ Pour traduire un nouvel écran :
 Utiliser les classes Tailwind logiques pour que le RTL fonctionne : `ms-/me-`, `ps-/pe-`,
 `text-start/text-end`, `border-s/border-e` (et non `ml-/mr-/pl-/pr-/text-left/text-right`).
 
+## Circuit PFE classique (phase 2)
+
+| Acteur | Ce qu'il fait |
+|---|---|
+| Vice-doyen | Établit le **plan d'action** : quota de sujets publiés par filière — *Plan d'action & quotas* |
+| Chef de département | Crée la campagne classique (période des vœux), peut la **clôturer** plus tôt |
+| Enseignant | Propose ses sujets ; voit combien de binômes les ont classés ; *Binômes encadrés* |
+| Responsable de filière | Publie les sujets (dans la limite du quota), **lance l'affectation par mérite**, ajuste, **publie**, traite les **recours** |
+| Étudiant | Choisit son parcours (un seul par an : classique **ou** Startup), classe jusqu'à 5 vœux, consulte le résultat, dépose un recours |
+
+L'algorithme (patron Stratégie, [apps/pfe/strategies.py](apps/pfe/strategies.py)) : les binômes sont
+classés par **moyenne** (départage : meilleur rang individuel, puis ancienneté du binôme) ; chacun,
+du premier au dernier, reçoit **le premier de ses vœux encore disponible** (capacité du sujet et
+charge de l'encadrant, patron Spécification). Tant que les vœux sont ouverts, l'écran *Affectation*
+affiche une **simulation** (calcul exécuté puis annulé). Après la clôture, le calcul crée des
+affectations **provisoires**, invisibles pour les étudiants : le responsable affecte à la main les
+binômes restés sans sujet, peut recalculer (les affectations manuelles sont conservées), puis
+**publie** — vœux statués, binômes et encadrants notifiés. Un recours est possible pendant
+`delai_recours_jours` (7 par défaut) ; le nombre de vœux est réglé par `nb_max_voeux`
+(*Administration → Paramètres*). Services : [apps/pfe/services_classique.py](apps/pfe/services_classique.py).
+
+**Scénario de démonstration** : `etudiant5@pfe.local` (Yasmine) modifie ses vœux ;
+`resp.isi@pfe.local` voit la simulation (*Affectation*) ; `chef.mi@pfe.local` clôture la campagne
+classique (*Campagnes PFE*) ; `resp.isi` lance, affecte Bilal à la main, publie ;
+`etudiant6@pfe.local` (Anis, 2ᵉ vœu) dépose un recours que `resp.isi` traite (*Recours*).
+
+## Circuit PFE Startup (phase 3)
+
+| Acteur | Ce qu'il fait |
+|---|---|
+| Chef de département | Crée la campagne (dates d'ouverture/clôture) — *Campagnes PFE* |
+| Vice-doyen | Fixe la capacité maximale des sujets (binômes par sujet) |
+| Enseignant | Propose des sujets Startup ; accepte, refuse (motif) ou demande des modifications |
+| Responsable de filière | Valide, publie ou refuse (motif) les sujets de sa filière |
+| Étudiant | Forme son binôme (seul ou à deux), postule à un sujet ou propose son idée à 1–3 encadrants classés |
+| Incubateur | Donne son avis sur le BP/BMC (favorable / à corriger / défavorable), planifie les formations |
+
+Règles appliquées dans [apps/pfe/services.py](apps/pfe/services.py) : une candidature acceptée crée
+l'affectation, marque le sujet « affecté » quand il est complet, annule les autres candidatures du
+binôme et notifie tout le monde ; une idée refusée passe automatiquement à l'encadrant suivant ;
+capacité du sujet et charge maximale de l'encadrant vérifiées (patron Spécification). Les documents
+(BP, BMC) ne sont téléchargeables que par les personnes concernées.
+
 ## Tests
 
 ```bash
@@ -139,8 +183,8 @@ templates/  static/  database/ (schéma SQL de référence)
 |---|---|---|
 | 0 | Socle : settings, apps, Tailwind, layout, tests | ✅ |
 | 1 | Comptes et RBAC | ✅ |
-| 2 | Circuit PFE classique (sujets, binômes, vœux, affectation par mérite) | ⏳ |
-| 3 | Circuit Startup (idée, encadrant, incubateur) | |
+| 2 | Circuit classique (plan d'action, vœux, affectation par mérite, publication, recours) | ✅ |
+| 3 | Circuit Startup (binômes, sujets, idées, décisions, incubateur, formations, notifications) | ✅ |
 | 4 | Stages (demande, convention, indemnisation, attestation) | |
 | 5 | Suivi, messagerie, archivage, notifications | |
 | 6 | Soutenances et évaluation | |

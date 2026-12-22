@@ -102,12 +102,19 @@ class Command(BaseCommand):
                roles=[("RESPONSABLE_FILIERE", P, filieres["M2-ISI"])])
         compte(Enseignant, "enseignant1", "Yacine Larbi", departement=mi, grade="MCB", matricule="P0005")
         compte(Enseignant, "enseignant2", "Amina Cherifi", departement=mi, grade="MAA", matricule="P0006", charge_max=3)
-        for i, (nom, moyenne, rang) in enumerate([
-            ("Lina Haddad", "15.40", 1), ("Omar Saidi", "14.85", 2),
-            ("Meriem Kaci", "13.10", 3), ("Walid Ferhat", "12.75", 4),
+        for i, (nom, moyenne) in enumerate([
+            ("Lina Haddad", "15.40"), ("Omar Saidi", "14.85"), ("Meriem Kaci", "13.10"), ("Walid Ferhat", "12.75"),
+            # Parcours PFE classique (phase 2)
+            ("Yasmine Belaid", "16.20"), ("Anis Mebarki", "14.30"), ("Sarah Djebbar", "13.60"),
+            ("Karim Ziani", "12.40"), ("Ines Boudiaf", "11.90"), ("Bilal Hamdi", "11.20"),
         ], start=1):
             compte(Etudiant, f"etudiant{i}", nom, filiere=filieres["M2-ISI"],
-                   moyenne=Decimal(moyenne), rang=rang, matricule=f"E202600{i}")
+                   moyenne=Decimal(moyenne), matricule=f"E2026{i:03d}")
+        # Rang de classement de la promotion, recalculé d'après les moyennes
+        for rang, e in enumerate(Etudiant.objects.filter(filiere=filieres["M2-ISI"]).order_by("-moyenne", "pk"), 1):
+            if e.rang != rang:
+                e.rang = rang
+                e.save(update_fields=["rang"])
         compte(AgentAdministratif, "stages", "Hakim Brahimi", service=Service.STAGES, matricule="A0002",
                fonction="Responsable des stages", roles=[("RESPONSABLE_STAGES", F, None)])
         compte(AgentAdministratif, "biblio", "Fatima Zerrouki", service=Service.BIBLIOTHEQUE, matricule="A0003",
@@ -118,8 +125,279 @@ class Command(BaseCommand):
                fonction="Agent de scolarité", roles=[("AGENT_SCOLARITE", F, None)])
         compte(RepresentantIncubateur, "incubateur", "Sofiane Rahmani", organisme="Incubateur UMAB")
         compte(ContactEntreprise, "entreprise", "Djamel Ouali", entreprise=sonatrach, poste="Chargé des stages")
+        numidia = Entreprise.objects.get(raison_sociale="Numidia Soft")
+        compte(ContactEntreprise, "numidia", "Leila Saadi", entreprise=numidia, poste="Responsable RH")
+        Entreprise.objects.get_or_create(raison_sociale="Atelier Web Bensalem",
+                                         defaults={"secteur": "Agence web", "adresse": "Oran"})
+        # Phase 4 — stagiaires (L3 et M2 : indemnisés)
+        for i, nom, code, moyenne in [(11, "Amine Kherbouche", "L3-INFO", "13.40"), (12, "Kenza Mokhtari", "M2-RSD", "14.90"),
+                                      (13, "Yanis Belkacem", "L3-INFO", "12.10")]:
+            compte(Etudiant, f"etudiant{i}", nom, filiere=filieres[code], moyenne=Decimal(moyenne),
+                   matricule=f"E2026{i:03d}")
 
+        self._circuit_startup()
+        self._circuit_classique()
+        self._stages()
         self.stdout.write(self.style.SUCCESS(f"Données de démo prêtes — mot de passe : {MOT_DE_PASSE}"))
         largeur = max(len(e) for e, _ in comptes)
         for email, roles in comptes:
             self.stdout.write(f"  {email.ljust(largeur)}  {roles}")
+
+    def _circuit_startup(self):
+        """Campagne Startup ouverte avec sujets, binômes, candidatures, avis et formation."""
+        import datetime
+
+        from django.utils import timezone
+
+        from apps.pfe import services
+        from apps.pfe.models import CampagneAffectation, DecisionAvis, FormationStartup, StatutSujet, SujetPFE, TypeSujet
+
+        aujourd_hui = timezone.localdate()
+        campagne, creee = CampagneAffectation.objects.get_or_create(
+            annee_universitaire="2026-2027", type=TypeSujet.STARTUP,
+            defaults={"date_ouverture": aujourd_hui - datetime.timedelta(days=7),
+                      "date_cloture": aujourd_hui + datetime.timedelta(days=30), "capacite_max_sujet": 2},
+        )
+        if not creee:
+            return  # scénario déjà en place
+        u = {e.split("@")[0]: Utilisateur.objects.get(email=e).profil for e in [
+            f"{n}@{DOMAINE}" for n in ("enseignant1", "enseignant2", "chef.mi", "resp.isi", "incubateur",
+                                       "etudiant1", "etudiant2", "etudiant3")]}
+        isi = Filiere.objects.get(code="M2-ISI")
+
+        def sujet(titre, description, technologies, enseignant, capacite, statut):
+            return SujetPFE.objects.create(
+                titre=titre, description=description, technologies=technologies, type=TypeSujet.STARTUP,
+                capacite_max=capacite, statut=statut, annee_universitaire=campagne.annee_universitaire,
+                enseignant=enseignant, filiere=isi, campagne=campagne,
+            )
+
+        covoiturage = sujet(
+            "Application de covoiturage pour étudiants",
+            "Concevoir une application mobile qui met en relation les étudiants de l'UMAB pour partager leurs trajets "
+            "quotidiens, avec un système de réputation et un modèle économique viable.",
+            "Flutter, Django REST, PostgreSQL", u["enseignant1"], 1, StatutSujet.PUBLIE)
+        sujet("Marketplace de l'artisanat local",
+              "Plateforme e-commerce permettant aux artisans de Mostaganem de vendre en ligne, avec paiement à la "
+              "livraison et tableau de bord des ventes.", "React, Django, Stripe", u["enseignant1"], 2, StatutSujet.PUBLIE)
+        sujet("Plateforme de tutorat entre pairs",
+              "Mettre en relation des étudiants tuteurs et tutorés, planifier les séances et mesurer la progression.",
+              "Vue.js, Django", u["enseignant2"], 1, StatutSujet.PROPOSE)
+
+        # Binôme Lina + Omar : candidature en attente sur le covoiturage
+        b1 = services.creer_binome(u["etudiant1"], campagne)
+        services.repondre_invitation(services.inviter(b1, u["etudiant1"], u["etudiant2"]), u["etudiant2"], True)
+        services.postuler(b1, covoiturage, "Nous utilisons le covoiturage chaque jour et avons déjà réalisé une "
+                                           "application Flutter en M1. Nous souhaitons en faire une vraie startup.",
+                          u["etudiant1"])
+
+        # Meriem (seule) : idée refusée par son 1er choix, transmise au 2e, BMC à corriger
+        b2 = services.creer_binome(u["etudiant3"], campagne)
+        idee = services.proposer_idee(b2, {
+            "titre_idee": "AgriSense — irrigation intelligente",
+            "description": "Capteurs d'humidité connectés et application qui déclenche l'irrigation au bon moment.",
+            "objectifs": "Réduire de 30 % la consommation d'eau des exploitations maraîchères de la région.",
+            "technologies": "IoT, ESP32, Django, React",
+        }, [u["enseignant1"], u["enseignant2"]], u["etudiant3"])
+        services.refuser(idee, u["enseignant1"], "Ma charge d'encadrement est complète sur l'IoT cette année.")
+        services.donner_avis(idee, u["incubateur"], DecisionAvis.A_CORRIGER,
+                             "Le BMC doit préciser les segments de clientèle et la structure des coûts.")
+
+        debut = timezone.now().replace(hour=10, minute=0, second=0, microsecond=0) + datetime.timedelta(days=7)
+        formation = FormationStartup.objects.create(
+            intitule="Atelier Business Model Canvas", description="Construire et tester son BMC en équipe.",
+            date_debut=debut, date_fin=debut + datetime.timedelta(hours=3), lieu="Incubateur UMAB, salle 2",
+            representant=u["incubateur"],
+        )
+        services.inscrire_participants(formation, [b2], u["incubateur"])
+
+    def _circuit_classique(self):
+        """
+        Campagne classique ouverte : sujets publiés, quota de la filière, quatre
+        binômes avec leurs vœux. Walid (etudiant4) n'a pas de binôme : il peut en
+        créer un et classer ses vœux. Le chef de département peut clôturer la
+        campagne, puis le responsable de filière lancer et publier l'affectation.
+        """
+        import datetime
+
+        from django.utils import timezone
+
+        from apps.pfe import services
+        from apps.pfe.models import CampagneAffectation, QuotaFiliere, StatutSujet, SujetPFE, TypeSujet
+        from apps.pfe.services_classique import classer_voeux
+
+        aujourd_hui = timezone.localdate()
+        campagne, creee = CampagneAffectation.objects.get_or_create(
+            annee_universitaire="2026-2027", type=TypeSujet.CLASSIQUE,
+            defaults={"date_ouverture": aujourd_hui - datetime.timedelta(days=10),
+                      "date_cloture": aujourd_hui + datetime.timedelta(days=7), "capacite_max_sujet": 2},
+        )
+        if not creee:
+            return  # scénario déjà en place
+        u = {n: Utilisateur.objects.get(email=f"{n}@{DOMAINE}").profil for n in (
+            "enseignant1", "enseignant2", "chef.mi", "resp.isi",
+            "etudiant5", "etudiant6", "etudiant7", "etudiant8", "etudiant9", "etudiant10")}
+        isi = Filiere.objects.get(code="M2-ISI")
+        QuotaFiliere.objects.create(campagne=campagne, filiere=isi, nb_sujets=6)
+
+        def sujet(titre, description, technologies, enseignant, capacite=1, statut=StatutSujet.PUBLIE):
+            return SujetPFE.objects.create(
+                titre=titre, description=description, technologies=technologies, type=TypeSujet.CLASSIQUE,
+                capacite_max=capacite, statut=statut, annee_universitaire=campagne.annee_universitaire,
+                enseignant=enseignant, filiere=isi, campagne=campagne,
+            )
+
+        fraude = sujet("Détection de fraude bancaire par apprentissage automatique",
+                       "Comparer plusieurs modèles (forêts aléatoires, XGBoost, réseaux de neurones) sur des "
+                       "transactions anonymisées et proposer un tableau de bord d'alertes.",
+                       "Python, scikit-learn, XGBoost", u["enseignant1"])
+        chatbot = sujet("Chatbot d'orientation pour les nouveaux bacheliers",
+                        "Assistant conversationnel qui répond aux questions sur les filières de la faculté à partir "
+                        "des documents officiels (RAG).", "Python, LangChain, Django", u["enseignant2"])
+        bi = sujet("Tableau de bord décisionnel pour la scolarité",
+                   "Entrepôt de données des inscriptions et des résultats, indicateurs de réussite par filière.",
+                   "PostgreSQL, Power BI, ETL", u["resp.isi"], capacite=2)
+        stocks = sujet("Application de gestion des stocks pour PME",
+                       "Application web de gestion des entrées, sorties et inventaires avec alertes de seuil.",
+                       "Laravel, Vue.js, MySQL", u["chef.mi"])
+        sujet("Plateforme d'e-learning adaptative",
+              "Parcours d'apprentissage qui s'adaptent aux résultats des quiz de chaque étudiant.",
+              "Django, React", u["enseignant1"])
+        sujet("Système de recommandation de cours",
+              "Recommander des ressources pédagogiques à partir de l'historique de consultation.",
+              "Python, Surprise, FastAPI", u["enseignant2"], statut=StatutSujet.VALIDE)
+
+        def binome(membres, voeux):
+            b = services.creer_binome(membres[0], campagne)
+            if len(membres) > 1:
+                services.repondre_invitation(services.inviter(b, membres[0], membres[1]), membres[1], True)
+            classer_voeux(b, voeux, membres[0])
+
+        binome([u["etudiant5"], u["etudiant9"]], [fraude, chatbot, bi])      # Yasmine + Ines : 14,05
+        binome([u["etudiant6"], u["etudiant8"]], [fraude, chatbot, stocks])  # Anis + Karim : 13,35
+        binome([u["etudiant7"]], [fraude, bi, stocks])                        # Sarah : 13,60
+        binome([u["etudiant10"]], [fraude, chatbot])                          # Bilal : 11,20 → sans sujet
+
+    # ------------------------------------------------------------------------
+    # Phase 4 — stages
+    # ------------------------------------------------------------------------
+
+    @staticmethod
+    def _document(nom, titre, paragraphes, auteur=None):
+        """Petit PDF de démonstration (rapport, scan, pièce) enregistré comme Document."""
+        import hashlib
+        from io import BytesIO
+
+        from django.core.files.base import ContentFile
+        from django.utils.html import escape
+        from xhtml2pdf import pisa
+
+        from apps.core.models import Document
+
+        html = (f"<html><body style='font-family:Helvetica;font-size:11pt'><h1>{escape(titre)}</h1>"
+                + "".join(f"<p>{escape(p)}</p>" for p in paragraphes) + "</body></html>")
+        tampon = BytesIO()
+        pisa.CreatePDF(html, dest=tampon, encoding="utf-8")
+        octets = tampon.getvalue()
+        return Document.objects.create(fichier=ContentFile(octets, name=nom), nom=nom, type_mime="application/pdf",
+                                       taille=len(octets), empreinte=hashlib.sha256(octets).hexdigest(),
+                                       depose_par=auteur)
+
+    def _stages(self):
+        """
+        Offres publiées, et un stage à chaque étape pour que chaque rôle ait une action à mener :
+        Walid → SONATRACH (réponse attendue de l'entreprise) ; Amine → Numidia (convention à signer par
+        le vice-doyen) ; Yanis → SONATRACH (rapport à valider par enseignant1) ; Kenza → Atelier Web
+        Bensalem, sans compte (attestation à signer par le doyen, indemnisation à la comptabilité).
+        """
+        import datetime
+
+        from django.utils import timezone
+
+        from apps.stages import services
+        from apps.stages.models import DemandeStage, Entreprise, OffreStage, StatutDemande, TypePiece
+
+        if DemandeStage.objects.exists():
+            return  # scénario déjà en place
+        u = {n: Utilisateur.objects.get(email=f"{n}@{DOMAINE}").profil for n in (
+            "etudiant4", "etudiant11", "etudiant12", "etudiant13", "enseignant1", "enseignant2", "stages",
+            "vicedoyen", "doyen", "entreprise", "numidia")}
+        sonatrach = Entreprise.objects.get(raison_sociale="SONATRACH")
+        numidia = Entreprise.objects.get(raison_sociale="Numidia Soft")
+        atelier = Entreprise.objects.get(raison_sociale="Atelier Web Bensalem")
+        aujourd_hui = timezone.localdate()
+        jours = datetime.timedelta
+
+        def offre(entreprise, titre, description, competences, duree, places, lieu, publiee=True):
+            return OffreStage.objects.create(entreprise=entreprise, titre=titre, description=description,
+                                             competences=competences, duree=duree, nb_places=places, lieu=lieu,
+                                             publiee=publiee, date_limite=aujourd_hui + jours(45))
+
+        securite = offre(sonatrach, "Sécurité des systèmes industriels (SCADA)",
+                         "Audit de la segmentation réseau d'un site de production et rédaction de recommandations "
+                         "de durcissement des automates.", "Réseaux, Linux, sécurité", 12, 2, "Arzew, Oran")
+        offre(sonatrach, "Analyse de données de production",
+              "Tableaux de bord de suivi de la production et détection d'anomalies sur les capteurs.",
+              "Python, SQL, Power BI", 8, 1, "Hassi Messaoud")
+        web = offre(numidia, "Développeur web Django", "Participer au développement d'un ERP pour PME : modules "
+                    "de facturation et de gestion des stocks.", "Python, Django, JavaScript", 8, 2, "Mostaganem")
+        offre(numidia, "Stage UX design", "Refonte de l'interface d'une application mobile.", "Figma, UX", 6, 1,
+              "Mostaganem", publiee=False)
+
+        # Walid → SONATRACH : en attente de la réponse de l'entreprise (compte entreprise@pfe.local)
+        services.deposer_demande(u["etudiant4"], {
+            "entreprise": sonatrach, "offre": securite, "sujet_stage": securite.titre,
+            "motivation": "Passionné de sécurité, j'ai réalisé un audit de réseau dans le cadre de mon M1.",
+            "periode_debut": aujourd_hui + jours(40), "periode_fin": aujourd_hui + jours(40 + 83)}, "2026-2027")
+
+        # Amine → Numidia : convention établie, à signer par le vice-doyen
+        d = services.deposer_demande(u["etudiant11"], {
+            "entreprise": numidia, "offre": web, "sujet_stage": "Module de facturation d'un ERP pour PME",
+            "motivation": "", "periode_debut": aujourd_hui + jours(20), "periode_fin": aujourd_hui + jours(20 + 55)},
+            "2026-2027")
+        services.decider_demande(d, u["numidia"], True)
+        services.etablir_convention(d, u["stages"], u["enseignant2"])
+
+        def stage_passe(etudiant, entreprise, sujet, debut, duree):
+            return DemandeStage.objects.create(
+                etudiant=etudiant, entreprise=entreprise, sujet_stage=sujet, periode_debut=debut,
+                periode_fin=debut + jours(duree - 1), annee_universitaire="2026-2027")
+
+        # Yanis → SONATRACH (convention propre) : stage terminé, rapport à valider par enseignant1
+        d = stage_passe(u["etudiant13"], sonatrach, "Inventaire automatisé du parc informatique",
+                        aujourd_hui - jours(70), 56)
+        services.decider_demande(d, u["entreprise"], True)
+        c = services.etablir_convention(d, u["stages"], u["enseignant1"], self._document(
+            "convention-sonatrach-belkacem.pdf", "Convention de stage SONATRACH",
+            ["Convention établie selon le modèle propre à SONATRACH."]))
+        services.signer_convention_faculte(c, u["vicedoyen"])
+        services.signer_convention_entreprise(c, u["entreprise"])
+        services.deposer_rapport(d, self._document("rapport-stage-belkacem.pdf", "Rapport de stage", [
+            "Ce rapport présente l'automatisation de l'inventaire du parc informatique de la direction régionale.",
+            "Un agent léger collecte la configuration des postes et l'envoie à une application web Django.",
+            "Le tableau de bord signale les postes obsolètes et prépare les plans de renouvellement."]),
+            u["etudiant13"])
+
+        # Kenza → Atelier Web Bensalem (sans compte) : attestation à signer par le doyen ; indemnisation transmise
+        d = stage_passe(u["etudiant12"], atelier, "Supervision réseau d'une agence web", aujourd_hui - jours(90), 60)
+        services.decider_demande(d, u["stages"], True)
+        c = services.etablir_convention(d, u["stages"], u["enseignant2"])
+        services.signer_convention_faculte(c, u["vicedoyen"])
+        services.signer_convention_entreprise(c, u["stages"], self._document(
+            "convention-signee-mokhtari.pdf", "Convention signée (scan)", ["Exemplaire signé par l'entreprise."]))
+        services.deposer_rapport(d, self._document("rapport-stage-mokhtari.pdf", "Rapport de stage", [
+            "Mise en place d'une supervision Zabbix des serveurs et des liaisons de l'agence."]), u["etudiant12"])
+        services.statuer_rapport(d.rapport, u["enseignant2"], True)
+        services.evaluer_stagiaire(d, u["stages"], Decimal("15.50"), "Stagiaire sérieuse, autonome et force de "
+                                                                     "proposition.")
+        a = services.etablir_attestation(d, u["stages"])
+        services.signer_attestation_entreprise(a, u["stages"], self._document(
+            "attestation-signee-mokhtari.pdf", "Attestation signée (scan)", ["Signée par l'entreprise."]))
+        services.viser_attestation(a, u["vicedoyen"])
+        for type_piece, nom in [(TypePiece.RIB, "rib-mokhtari.pdf"), (TypePiece.ATTESTATION_ENTREPRISE,
+                                                                       "presence-mokhtari.pdf")]:
+            piece = services.deposer_piece(d, type_piece, self._document(nom, str(TypePiece(type_piece).label),
+                                                                         ["Pièce justificative."]), u["etudiant12"])
+            services.controler_piece(piece, u["stages"], True)
+        services.transmettre_indemnisation(services.deposer_indemnisation(d, u["etudiant12"]), u["stages"])
+        assert DemandeStage.objects.get(pk=d.pk).statut == StatutDemande.CONVENTION_GENEREE

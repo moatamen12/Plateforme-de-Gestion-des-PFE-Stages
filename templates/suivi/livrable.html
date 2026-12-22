@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans l.titre %}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+  <a href="{% url 'suivi:dossier' d.pk %}" dir="auto">{{ d.titre|truncatechars:60 }}</a>
+  <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+  <span class="truncate text-slate-700" dir="auto">{% trans l.titre %}</span>
+</nav>
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      {% include "suivi/partials/badge_livrable.html" with statut=l.statut libelle=l.get_statut_display %}
+      <span class="badge badge-neutral">{{ l.get_type_display }}</span>
+      {% if l.date_limite %}<span class="badge {% if l.est_en_retard %}badge-danger{% else %}badge-neutral{% endif %}">{% icone "calendar" "h-3.5 w-3.5" %}{% blocktrans with date=l.date_limite|date:"d/m/Y" %}échéance {{ date }}{% endblocktrans %}</span>{% endif %}
+    </div>
+    <h1 class="page-title mt-2"><span dir="auto">{% trans l.titre %}</span></h1>
+    {% if l.description %}<p class="page-subtitle whitespace-pre-line" dir="auto">{{ l.description }}</p>{% endif %}
+  </div>
+  {% if role == "encadrant" %}
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'suivi:modifier_livrable' l.pk %}" class="btn btn-secondary btn-sm">{% icone "pencil" "h-4 w-4" %}{% trans "Modifier" %}</a>
+      {% if not versions %}<form method="post" action="{% url 'suivi:supprimer_livrable' l.pk %}" data-confirmer="{% trans 'Supprimer ce livrable ?' %}" data-confirmer-bouton="{% trans 'Supprimer' %}">{% csrf_token %}<button class="btn btn-danger-soft btn-sm">{% icone "trash" "h-4 w-4" %}{% trans "Supprimer" %}</button></form>{% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    {% if role == "encadrant" and l.statut == "DEPOSE" %}
+      <section class="card ring-brand-200">
+        <div class="card-header"><div><h2 class="card-title">{% trans "Votre décision" %}</h2><p class="card-subtitle">{% trans "Sur la dernière version déposée." %}</p></div></div>
+        <div class="card-body space-y-4">
+          <form method="post" action="{% url 'suivi:valider_livrable' l.pk %}">{% csrf_token %}<button class="btn btn-success">{% icone "check-circle" "h-4 w-4" %}{% trans "Valider le livrable" %}</button></form>
+          <form method="post" action="{% url 'suivi:corriger_livrable' l.pk %}" class="space-y-2" novalidate>{% csrf_token %}
+            <label for="id_motif" class="label">{{ form_correction.motif.label }}</label>
+            {{ form_correction.motif|tw }}
+            <button class="btn btn-secondary btn-sm">{% icone "pencil-square" "h-4 w-4" %}{% trans "Demander des corrections" %}</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if form_version %}
+      <form method="post" action="{% url 'suivi:deposer_version' l.pk %}" enctype="multipart/form-data" class="card" novalidate>{% csrf_token %}
+        <div class="card-header"><div><h2 class="card-title">{% if versions %}{% trans "Déposer une nouvelle version" %}{% else %}{% trans "Déposer le livrable" %}{% endif %}</h2>
+          <p class="card-subtitle">{% trans "Votre encadrant et votre binôme sont notifiés." %}</p></div></div>
+        <div class="card-body space-y-4">
+          {% include "partials/zone_depot.html" with field=form_version.fichier %}
+          <div><label for="{{ form_version.note.id_for_label }}" class="label">{{ form_version.note.label }}</label><div class="mt-1.5">{{ form_version.note|tw }}</div><p class="help">{{ form_version.note.help_text }}</p></div>
+        </div>
+        <div class="card-footer"><button class="btn btn-primary">{% icone "arrow-up-tray" "h-4 w-4" %}{% trans "Déposer" %}</button></div>
+      </form>
+    {% endif %}
+
+    <section class="card" id="commentaires">
+      <div class="card-header"><h2 class="card-title">{% trans "Commentaires" %}</h2></div>
+      <ol class="space-y-4 p-5">
+        {% for c in commentaires %}
+          <li class="flex gap-3">
+            <span class="avatar h-8 w-8 shrink-0 text-xs {% if c.auteur_id == d.encadrant_id %}bg-violet-100 text-violet-700{% endif %}">{{ c.auteur|initiales }}</span>
+            <div class="min-w-0 flex-1 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
+              <p class="text-xs text-slate-500"><span class="font-semibold text-slate-800" dir="auto">{{ c.auteur.nom_complet }}</span> · {{ c.date|date:"d/m/Y H:i" }}{% if c.version %} · v{{ c.version.numero }}{% endif %}</p>
+              <p class="mt-1 whitespace-pre-line text-sm text-slate-700" dir="auto">{{ c.texte }}</p>
+            </div>
+          </li>
+        {% empty %}
+          <li class="text-sm text-slate-500">{% trans "Aucun commentaire." %}</li>
+        {% endfor %}
+      </ol>
+      {% if form_commentaire %}
+        <form method="post" action="{% url 'suivi:commenter' l.pk %}" class="flex items-end gap-3 border-t border-slate-100 p-5" novalidate>{% csrf_token %}
+          <div class="flex-1"><label for="{{ form_commentaire.texte.id_for_label }}" class="sr-only">{% trans "Commentaire" %}</label>{{ form_commentaire.texte|tw }}</div>
+          <button class="btn btn-secondary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}<span class="sr-only sm:not-sr-only">{% trans "Envoyer" %}</span></button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside>
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Versions" %}</h2></div>
+      <ol class="divide-y divide-slate-100">
+        {% for v in versions %}
+          <li class="px-5 py-3 text-sm">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {% if forloop.first %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-600{% endif %} text-xs font-bold">v{{ v.numero }}</span>
+              <div class="min-w-0 flex-1"><a href="{% url 'suivi:document_version' v.pk %}" class="link block truncate">{{ v.document.nom }}</a>
+                <p class="text-xs text-slate-500">{{ v.date_depot|date:"d/m/Y H:i" }} · <span dir="auto">{{ v.depose_par.nom_complet }}</span> · {{ v.document.taille_lisible }}</p></div>
+            </div>
+            {% if v.note %}<p class="mt-1.5 ps-11 text-xs text-slate-600" dir="auto">{{ v.note }}</p>{% endif %}
+            {% if v.document.est_pdf %}
+              <div class="mt-2 ps-11">
+                <button type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-violet-700 hover:text-violet-900" data-resumer="{% url 'suivi:resumer_version' v.pk %}" data-cible="resume-{{ v.pk }}" data-attente="{% trans 'Analyse du document…' %}" data-erreur="{% trans 'Résumé indisponible.' %}">{% icone "sparkles" "h-3.5 w-3.5" %}{% trans "Résumer avec l'assistant" %}</button>
+                <div id="resume-{{ v.pk }}" class="mt-2 rounded-lg bg-violet-50 p-3 text-xs text-slate-700" hidden></div>
+              </div>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="px-5 py-6 text-center text-sm text-slate-500">{% trans "Pas encore de version déposée." %}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Déposer un recours" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+    <a href="{% url 'pfe:voeux' %}">{% trans "Mes vœux" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+    <span class="text-slate-700">{% trans "Recours" %}</span>
+  </nav>
+  <h1 class="page-title mb-2">{% trans "Déposer un recours" %}</h1>
+  <p class="page-subtitle mb-6">{% blocktrans with date=limite|date:"d/m/Y" %}Le responsable de filière examinera votre demande. Délai : jusqu'au {{ date }} ; un seul recours par binôme.{% endblocktrans %}</p>
+
+  <section class="card mb-6 p-5">
+    <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Affectation contestée" %}</p>
+    <h2 class="mt-1 font-semibold text-slate-900"><span dir="auto">{{ affectation.sujet.titre }}</span></h2>
+    <p class="mt-1 text-sm text-slate-500">{% trans "Encadrant" %} : <span dir="auto">{{ affectation.sujet.enseignant.nom_complet }}</span>{% if affectation.rang_voeu_obtenu %} · {% blocktrans with n=affectation.rang_voeu_obtenu %}votre vœu n°{{ n }}{% endblocktrans %}{% endif %}</p>
+  </section>
+
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">{% include "partials/form_fields.html" %}</div>
+    <div class="card-footer">
+      <a href="{% url 'pfe:voeux' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Envoyer le recours" %}</button>
+    </div>
+  </form>
+  <p class="mt-4 flex items-start gap-2 text-xs text-slate-500">{% icone "information-circle" "h-4 w-4 shrink-0" %}{% trans "Si votre recours est accepté, un autre sujet ayant encore une place vous sera attribué." %}</p>
+</div>
+{% endblock %}

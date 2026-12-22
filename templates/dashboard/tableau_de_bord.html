@@ -23,6 +23,24 @@
   {% endif %}
 </div>
 
+{# --- À faire : actions en attente pour ce rôle ------------------------ #}
+{% if taches %}
+  <section aria-labelledby="titre-taches" class="mb-8">
+    <h2 id="titre-taches" class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">{% trans "À faire" %}</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {% for t in taches %}
+        <li>
+          <a href="{{ t.url }}" class="group flex items-center gap-3 rounded-xl bg-white p-4 shadow-xs ring-1 transition hover:shadow-md {% if t.ton == 'warning' %}ring-amber-200{% else %}ring-brand-200{% endif %}">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {% if t.ton == 'warning' %}bg-amber-50 text-amber-700{% else %}bg-brand-50 text-brand-700{% endif %}">{% icone t.icone %}</span>
+            <span class="flex-1 text-sm font-medium text-slate-800">{{ t.texte }}</span>
+            <span class="inline-flex text-slate-300 group-hover:text-brand-600 rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
 {# --- Indicateurs (gestion des comptes) --------------------------------- #}
 {% if stats %}
   <section aria-label="{% trans 'Indicateurs' %}" class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">

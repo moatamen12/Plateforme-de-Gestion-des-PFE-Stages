@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Recours — {{ r.binome.nom }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d’Ariane">
+  <a href="{% url 'pfe:recours' %}">Recours</a>
+  <span class="inline-flex">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+  <span class="text-slate-700">Binôme {{ r.binome.nom }}</span>
+</nav>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Recours du binôme {{ r.binome.nom }}</h1>
+    <p class="page-subtitle">Déposé le {{ r.date_depot|date:"d/m/Y à H:i" }} · {{ r.binome.campagne }}</p>
+  </div>
+  {% include "pfe/partials/badge_recours.html" with statut=r.statut libelle=r.get_statut_display %}
+</div>
+
+<div class="grid items-start gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card">
+      <div class="card-header"><div><h2 class="card-title">Motif du recours</h2>
+        <p class="card-subtitle">Sujet contesté : « {{ r.sujet_conteste.titre }} » ({{ r.sujet_conteste.enseignant.nom_complet }})</p></div></div>
+      <p class="card-body whitespace-pre-line text-sm text-slate-700" dir="auto">{{ r.motif }}</p>
+    </section>
+
+    {% if r.traite %}
+      <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Réponse</h2>
+          <p class="card-subtitle">{% if r.traite_par %}{{ r.traite_par.nom_complet }} · {% endif %}{{ r.date_traitement|date:"d/m/Y à H:i" }}</p></div></div>
+        <div class="card-body space-y-2 text-sm">
+          <p class="whitespace-pre-line text-slate-700">{{ r.decision }}</p>
+          {% if r.nouveau_sujet %}<p class="font-medium text-emerald-700">Nouveau sujet : « {{ r.nouveau_sujet.titre }} »</p>{% endif %}
+        </div>
+      </section>
+    {% else %}
+      <form method="post" class="card" novalidate>{% csrf_token %}
+        <div class="card-header"><div><h2 class="card-title">Décision</h2>
+          <p class="card-subtitle">La réponse est envoyée au binôme ; en cas d'acceptation, les encadrants concernés sont notifiés.</p></div></div>
+        <div class="card-body space-y-5">
+          <fieldset>
+            <legend class="label">Décision</legend>
+            <div class="mt-1.5 grid gap-2 sm:grid-cols-2">
+              {% for valeur, libelle in form.fields.decision.choices %}
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
+                  <input type="radio" name="decision" value="{{ valeur }}" class="mt-0.5 accent-brand-600" {% if form.decision.value == valeur %}checked{% endif %} required>
+                  <span class="text-sm"><span class="block font-medium text-slate-900">{{ libelle }}</span>
+                    <span class="block text-xs text-slate-500">{% if valeur == "accepter" %}Le binôme change de sujet ; l'ancien et le nouvel encadrant sont notifiés.{% else %}L'affectation est maintenue ; le binôme reçoit votre réponse.{% endif %}</span></span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.decision.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ form.decision.errors|join:" " }}</p>{% endif %}
+          </fieldset>
+          <div>
+            <label for="{{ form.nouveau_sujet.id_for_label }}" class="label">{{ form.nouveau_sujet.label }} <span class="font-normal text-slate-500">(si vous acceptez)</span></label>
+            <div class="mt-1.5">{{ form.nouveau_sujet|tw }}</div>
+            <p id="{{ form.nouveau_sujet.auto_id }}_aide" class="help">{{ form.nouveau_sujet.help_text }}</p>
+            {% if form.nouveau_sujet.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ form.nouveau_sujet.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ form.reponse.id_for_label }}" class="label">{{ form.reponse.label }}<span class="text-red-500" aria-hidden="true"> *</span></label>
+            <div class="mt-1.5">{{ form.reponse|tw }}</div>
+            {% if form.reponse.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ form.reponse.errors|join:" " }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="{% url 'pfe:recours' %}" class="btn btn-secondary">Annuler</a>
+          <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer la décision</button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Binôme</h2>
+        {% if rang_merite %}<span class="badge badge-neutral">Rang {{ rang_merite }} / {{ nb_binomes }}</span>{% endif %}</div>
+      <ul class="divide-y divide-slate-100">
+        {% for e in membres %}
+          <li class="flex items-center gap-3 px-5 py-3">
+            <span class="avatar h-9 w-9 text-xs">{{ e|initiales }}</span>
+            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900">{{ e.nom_complet }}</p><p class="text-slate-500">moyenne {{ e.moyenne|default:"—" }}{% if e.rang %} · rang {{ e.rang }}{% endif %}</p></div>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if moyenne %}<p class="card-footer justify-start text-sm text-slate-600">Moyenne du binôme : <span class="font-semibold text-slate-900">{{ moyenne|floatformat:2 }}</span></p>{% endif %}
+    </section>
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Vœux classés</h2></div>
+      <ol class="divide-y divide-slate-100">
+        {% for v in voeux %}
+          <li class="flex items-start gap-3 px-5 py-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">{{ v.rang }}</span>
+            <div class="min-w-0 flex-1 text-sm"><p class="font-medium text-slate-900">{{ v.sujet.titre }}</p>
+              <div class="mt-1">{% include "pfe/partials/badge_candidature.html" with statut=v.statut libelle=v.get_statut_display %}</div></div>
+          </li>
+        {% empty %}
+          <li class="px-5 py-6 text-center text-sm text-slate-500">Aucun vœu.</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </aside>
+</div>
+{% endblock %}

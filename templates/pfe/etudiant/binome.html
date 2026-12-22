@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Mon binôme" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Mon binôme" %}</h1>
+    <p class="page-subtitle">{% trans "Travaillez à deux (même filière) ou seul. Le binôme dépose ensemble ses candidatures." %}</p>
+  </div>
+  {% if campagne %}
+    <span class="badge max-w-full whitespace-normal {% if campagne.est_ouverte %}badge-success{% else %}badge-neutral{% endif %}">
+      {% icone "calendar" "h-3.5 w-3.5" %}{{ campagne }} ·
+      {% if campagne.est_ouverte %}{% blocktrans with fin=campagne.date_cloture|date:"d/m/Y" %}ouverte jusqu'au {{ fin }}{% endblocktrans %}{% else %}{% trans "fermée" %}{% endif %}
+    </span>
+  {% endif %}
+</div>
+
+{# --- Invitations reçues -------------------------------------------- #}
+{% for inv in invitations %}
+  <div class="card mb-6 flex flex-wrap items-center gap-4 p-5 ring-brand-200">
+    <span class="avatar h-11 w-11">{{ inv.invite_par|initiales }}</span>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold text-slate-900" dir="auto">{% blocktrans with nom=inv.invite_par.nom_complet %}{{ nom }} vous invite à former un binôme{% endblocktrans %}</p>
+      <p class="text-sm text-slate-500">{% blocktrans with date=inv.date|date:"d/m/Y" %}Invitation reçue le {{ date }}{% endblocktrans %} · {{ inv.binome.campagne }}</p>
+    </div>
+    <div class="flex gap-2">
+      <form method="post" action="{% url 'pfe:repondre_invitation' inv.pk 'refuser' %}">{% csrf_token %}<button class="btn btn-secondary">{% trans "Décliner" %}</button></form>
+      <form method="post" action="{% url 'pfe:repondre_invitation' inv.pk 'accepter' %}">{% csrf_token %}<button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Accepter" %}</button></form>
+    </div>
+  </div>
+{% endfor %}
+
+{% if not binome %}
+  {# --- Pas encore de binôme : choix du parcours ---------------------------- #}
+  {% if parcours %}
+    <div class="mb-4">
+      <h2 class="text-base font-semibold text-slate-900">{% trans "Choisissez votre parcours" %}</h2>
+      <p class="mt-1 text-sm text-slate-500">{% blocktrans %}Un seul parcours par année universitaire ({{ annee }}) : votre binôme y déposera ses vœux ou ses candidatures.{% endblocktrans %}</p>
+    </div>
+    <div class="grid gap-5 md:grid-cols-2">
+      {% for c in parcours %}
+        <article class="card flex flex-col p-6">
+          <div class="flex items-start justify-between gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg {% if c.type == 'STARTUP' %}bg-violet-50 text-violet-700{% else %}bg-brand-50 text-brand-700{% endif %}">{% if c.type == 'STARTUP' %}{% icone "rocket-launch" %}{% else %}{% icone "academic-cap" %}{% endif %}</span>
+            {% if c.est_ouverte %}<span class="badge badge-success">{% blocktrans with fin=c.date_cloture|date:"d/m/Y" %}Ouverte jusqu'au {{ fin }}{% endblocktrans %}</span>
+            {% elif c.etat == "A_VENIR" %}<span class="badge badge-brand">{% blocktrans with debut=c.date_ouverture|date:"d/m/Y" %}Ouvre le {{ debut }}{% endblocktrans %}</span>
+            {% else %}<span class="badge badge-neutral">{% trans "Clôturée" %}</span>{% endif %}
+          </div>
+          <h3 class="mt-4 font-semibold text-slate-900">{{ c.get_type_display }}</h3>
+          <p class="mt-1 flex-1 text-sm text-slate-500">{% if c.type == 'STARTUP' %}{% trans "Postulez à un sujet Startup ou proposez votre propre idée ; l'incubateur vous accompagne." %}{% else %}{% trans "Classez les sujets publiés par ordre de préférence ; l'affectation se fait par ordre de mérite." %}{% endif %}</p>
+          {% if c.est_ouverte %}
+            <form method="post" action="{% url 'pfe:creer_binome' %}" class="mt-5">{% csrf_token %}
+              <input type="hidden" name="campagne" value="{{ c.pk }}">
+              <button class="btn btn-primary w-full">{% icone "plus" "h-4 w-4" %}{% trans "Créer mon binôme" %}</button>
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">{% trans "Aucune campagne PFE pour le moment" as t %}{% trans "Vous serez notifié dès l'ouverture." as tx %}
+      {% include "partials/etat_vide.html" with icone="calendar-days" titre=t texte=tx %}</div>
+  {% endif %}
+{% else %}
+  <div class="grid gap-6 lg:grid-cols-3">
+    <section class="card lg:col-span-2">
+      <div class="card-header">
+        <div><h2 class="card-title">{% trans "Membres" %}</h2>
+          <p class="card-subtitle">{% if binome.est_complet %}{% trans "Binôme complet." %}{% else %}{% trans "Vous êtes seul pour l'instant." %}{% endif %}</p></div>
+        {% if binome.moyenne %}<span class="badge badge-neutral">{% trans "Moyenne du binôme" %} : {{ binome.moyenne|floatformat:2 }}</span>{% endif %}
+      </div>
+      <ul class="divide-y divide-slate-100">
+        {% for e in binome.etudiants %}
+          <li class="flex items-center gap-4 px-5 py-4">
+            <span class="avatar h-10 w-10 text-sm">{{ e|initiales }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-slate-900" dir="auto">{{ e.nom_complet }}{% if e.pk == user.pk %} <span class="text-sm font-normal text-slate-500">({% trans "vous" %})</span>{% endif %}</p>
+              <p class="text-sm text-slate-500">{{ e.filiere.code }} · {% trans "moyenne" %} {{ e.moyenne|default:"—" }}</p>
+            </div>
+          </li>
+        {% endfor %}
+        {% if invitation_envoyee %}
+          <li class="flex items-center gap-4 bg-slate-50/60 px-5 py-4">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-slate-400">{% icone "clock" "h-5 w-5" %}</span>
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-slate-700" dir="auto">{{ invitation_envoyee.invite.nom_complet }}</p>
+              <p class="text-sm text-amber-700">{% trans "Invitation en attente de réponse" %}</p>
+            </div>
+            <form method="post" action="{% url 'pfe:annuler_invitation' invitation_envoyee.pk %}">{% csrf_token %}
+              <button class="btn btn-ghost btn-sm">{% trans "Annuler l'invitation" %}</button></form>
+          </li>
+        {% endif %}
+      </ul>
+      {% if form and not invitation_envoyee and not verrouille and campagne.est_ouverte %}
+        <form method="post" action="{% url 'pfe:inviter' %}" class="card-footer justify-start">{% csrf_token %}
+          <div class="min-w-64 flex-1">
+            <label for="{{ form.etudiant.id_for_label }}" class="sr-only">{{ form.etudiant.label }}</label>
+            {{ form.etudiant|tw }}
+          </div>
+          <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Inviter" %}</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <aside class="space-y-6">
+      {% if verrouille %}
+        <div class="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+          {% icone "lock-closed" "h-5 w-5 shrink-0 text-amber-600" %}
+          <p>{% trans "La composition est verrouillée : un sujet est affecté, une candidature est en cours d'examen ou les vœux sont clôturés." %}</p>
+        </div>
+      {% endif %}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">{% trans "Étapes suivantes" %}</h2></div>
+        <div class="space-y-2 p-4">
+          {% if campagne.type == "CLASSIQUE" %}
+            <a href="{% url 'pfe:voeux' %}" class="flex items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 hover:bg-slate-50">{% icone "queue-list" "h-5 w-5 text-brand-600" %}<span class="text-sm font-medium">{% trans "Classer mes vœux" %}</span></a>
+          {% else %}
+            <a href="{% url 'pfe:sujets' %}" class="flex items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 hover:bg-slate-50">{% icone "academic-cap" "h-5 w-5 text-brand-600" %}<span class="text-sm font-medium">{% trans "Postuler à un sujet Startup" %}</span></a>
+            <a href="{% url 'pfe:proposer_idee' %}" class="flex items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 hover:bg-slate-50">{% icone "light-bulb" "h-5 w-5 text-brand-600" %}<span class="text-sm font-medium">{% trans "Proposer votre propre idée" %}</span></a>
+          {% endif %}
+        </div>
+      </section>
+      {% if not verrouille and campagne.est_ouverte %}
+        <form method="post" action="{% url 'pfe:quitter_binome' %}" data-confirmer="{% trans 'Quitter ce binôme ? Vous pourrez en former un autre.' %}" data-confirmer-bouton="{% trans 'Quitter' %}">{% csrf_token %}
+          <button class="btn btn-ghost w-full text-red-700 hover:bg-red-50 hover:text-red-800">{% trans "Quitter le binôme" %}</button>
+        </form>
+      {% endif %}
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

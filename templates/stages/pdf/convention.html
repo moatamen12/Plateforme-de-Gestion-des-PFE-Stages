@@ -1,0 +1,36 @@
+{% extends "pdf/base.html" %}
+{% block titre %}Convention de stage {{ convention.reference }}{% endblock %}
+{% block service %}Service des stages{% endblock %}
+{% block reference %}Convention n° <b>{{ convention.reference }}</b>{% endblock %}
+{% block pied %}Convention {{ convention.reference }}{% endblock %}
+{% block contenu %}
+<h1>Convention de stage</h1>
+<p class="sous-titre">Année universitaire {{ demande.annee_universitaire }}</p>
+
+<h2>Entre les parties</h2>
+<table class="infos">
+  <tr><td class="cle">L'établissement</td><td><b>{{ faculte }}</b>, {{ universite }}, représentée par le vice-doyen chargé de la pédagogie.</td></tr>
+  <tr><td class="cle">L'organisme d'accueil</td><td><b>{{ entreprise.raison_sociale }}</b>{% if entreprise.adresse %}, {{ entreprise.adresse }}{% endif %}{% if entreprise.secteur %} ({{ entreprise.secteur }}){% endif %}.</td></tr>
+  <tr><td class="cle">Le stagiaire</td><td><b>{{ etudiant.nom_complet }}</b>, matricule {{ etudiant.matricule|default:"—" }}, inscrit(e) en {{ etudiant.filiere.nom }} ({{ etudiant.filiere.code }}).</td></tr>
+</table>
+
+<h2>Objet et modalités du stage</h2>
+<table class="infos">
+  <tr><td class="cle">Sujet</td><td>{{ demande.sujet_stage }}</td></tr>
+  <tr><td class="cle">Période</td><td>du {{ demande.periode_debut|date:"d/m/Y" }} au {{ demande.periode_fin|date:"d/m/Y" }} ({{ demande.duree_jours }} jours)</td></tr>
+  <tr><td class="cle">Encadrant académique</td><td>{{ encadrant.nom_complet|default:"—" }}{% if encadrant.grade %} ({{ encadrant.grade }}){% endif %}</td></tr>
+</table>
+
+<h2>Engagements</h2>
+<p class="article"><b>Article 1.</b> La présente convention règle les rapports entre l'organisme d'accueil, l'établissement et le stagiaire pendant la durée du stage, qui s'inscrit dans le cursus de formation de l'étudiant.</p>
+<p class="article"><b>Article 2.</b> Le stagiaire reste étudiant de l'établissement pendant toute la durée du stage. Il est tenu de respecter le règlement intérieur de l'organisme d'accueil, notamment ses règles d'hygiène, de sécurité et de confidentialité.</p>
+<p class="article"><b>Article 3.</b> L'organisme d'accueil désigne un tuteur chargé d'accompagner le stagiaire et s'engage à lui confier des missions en rapport avec sa formation. À l'issue du stage, il remet une évaluation du stagiaire et signe son attestation de stage.</p>
+<p class="article"><b>Article 4.</b> Le stagiaire rédige un rapport de stage soumis à la validation de son encadrant académique.</p>
+<p class="article"><b>Article 5.</b> La convention peut être résiliée par l'une des parties en cas de manquement grave ; la résiliation est notifiée aux autres parties.</p>
+
+<table class="signatures"><tr>
+  <td><b>Pour l'établissement</b><br>{% include "stages/pdf/_signature.html" with s=sig_vice_doyen %}</td>
+  <td><b>Pour l'organisme d'accueil</b><br>{% include "stages/pdf/_signature.html" with s=sig_entreprise %}</td>
+  <td><b>Le stagiaire</b><br>{{ etudiant.nom_complet }}<br><span class="attente">Lu et approuvé</span></td>
+</tr></table>
+{% endblock %}

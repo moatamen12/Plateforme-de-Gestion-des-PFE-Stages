@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ titre }} · {% trans "Messagerie" %}{% endblock %}
+{% block content %}
+<nav class="breadcrumb md:hidden" aria-label="{% trans 'Fil d’Ariane' %}"><a href="{% url 'suivi:messagerie' %}">{% trans "Messagerie" %}</a></nav>
+<div class="card grid overflow-hidden md:grid-cols-[22rem_1fr]">
+  <div class="hidden max-h-[75vh] flex-col md:flex md:border-e md:border-slate-100">{% include "suivi/_fils.html" %}</div>
+  <div class="flex max-h-[75vh] min-h-[28rem] flex-col">
+    <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-3">
+      {% if d %}<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700">{% icone "folder-open" "h-4 w-4" %}</span>
+      {% else %}<span class="avatar h-9 w-9 text-xs">{{ autre|initiales }}</span>{% endif %}
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-semibold text-slate-900" dir="auto">{{ titre }}</p>
+        <p class="truncate text-xs text-slate-500">{% if d %}{% for p in participants %}<span dir="auto">{{ p.nom_complet }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{{ autre.get_type_utilisateur_display|default:autre.email }}{% endif %}</p>
+      </div>
+      {% if d %}<a href="{% url 'suivi:dossier' d.pk %}" class="btn btn-ghost btn-sm">{% icone "folder-open" "h-4 w-4" %}<span class="hidden sm:inline">{% trans "Projet" %}</span></a>{% endif %}
+    </div>
+    <ol class="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 px-5 py-4" aria-live="polite">
+      {% for m in fil %}
+        {% ifchanged m.date_envoi.date %}<li class="py-1 text-center text-[11px] font-medium text-slate-400">{{ m.date_envoi|date:"l j F Y" }}</li>{% endifchanged %}
+        <li class="flex {% if m.expediteur_id == user.pk %}justify-end{% endif %}">
+          <div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-xs {% if m.expediteur_id == user.pk %}rounded-ee-sm bg-brand-600 text-white{% else %}rounded-es-sm bg-white text-slate-800 ring-1 ring-slate-200{% endif %}">
+            {% if m.expediteur_id != user.pk and d %}<p class="mb-0.5 text-xs font-semibold text-brand-700" dir="auto">{{ m.expediteur.nom_complet }}</p>{% endif %}
+            <p class="whitespace-pre-line break-words" dir="auto">{{ m.contenu }}</p>
+            <p class="mt-1 text-end text-[10px] {% if m.expediteur_id == user.pk %}text-brand-100{% else %}text-slate-400{% endif %}">{{ m.date_envoi|time:"H:i" }}</p>
+          </div>
+        </li>
+      {% empty %}
+        <li class="py-12 text-center text-sm text-slate-500">{% trans "Aucun message pour l'instant : écrivez le premier." %}</li>
+      {% endfor %}
+      <li id="fin"></li>
+    </ol>
+    <form method="post" class="flex items-end gap-3 border-t border-slate-100 p-4" novalidate>{% csrf_token %}
+      <label for="{{ form.contenu.id_for_label }}" class="sr-only">{% trans "Message" %}</label>
+      <div class="flex-1">{{ form.contenu|tw }}</div>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}<span class="sr-only sm:not-sr-only">{% trans "Envoyer" %}</span></button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>(() => { const fil = document.getElementById("fin")?.parentElement; if (fil) fil.scrollTop = fil.scrollHeight; })();</script>{% endblock %}

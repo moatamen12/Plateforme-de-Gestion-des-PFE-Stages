@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ c.titre }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  <a href="{% url 'pfe:candidatures_recues' %}">Candidatures reçues</a>
+  <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+  <span class="truncate text-slate-700">{{ c.titre }}</span>
+</nav>
+<div class="page-header">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="badge {% if est_idee %}badge-violet{% else %}badge-neutral{% endif %}">{{ c.get_type_candidature_display }}</span>
+      {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
+    </div>
+    <h1 class="page-title mt-2">{{ c.titre }}</h1>
+    <p class="page-subtitle">Déposée le {{ c.date_depot|date:"d/m/Y à H:i" }}{% if not est_idee %} · sujet : {{ c.sujet.titre }}{% endif %}</p>
+  </div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Binôme</h2>
+        {% if c.binome.moyenne %}<span class="badge badge-neutral">Moyenne : {{ c.binome.moyenne|floatformat:2 }}</span>{% endif %}</div>
+      <ul class="grid gap-3 p-5 sm:grid-cols-2">
+        {% for e in membres %}
+          <li class="flex items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200">
+            <span class="avatar h-10 w-10 text-sm">{{ e|initiales }}</span>
+            <div class="min-w-0 text-sm"><p class="truncate font-medium text-slate-900">{{ e.nom_complet }}</p>
+              <p class="text-slate-500">{{ e.filiere.code }} · moyenne {{ e.moyenne|default:"—" }}{% if e.rang %} · rang {{ e.rang }}{% endif %}</p></div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% if est_idee %}Fiche de l'idée{% else %}Motivation{% endif %}</h2></div>
+      <div class="card-body">
+        {% if est_idee %}{% include "pfe/partials/fiche_idee.html" %}
+        {% else %}<p class="whitespace-pre-line text-sm text-slate-800">{{ c.motivation|default:"—" }}</p>{% endif %}
+      </div>
+    </section>
+
+    {% if est_idee %}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Avis de l'incubateur</h2></div>
+        <ul class="divide-y divide-slate-100">
+          {% for a in avis %}
+            <li class="px-5 py-4"><div class="flex flex-wrap items-center gap-2">{% include "pfe/partials/badge_avis.html" with decision=a.decision libelle=a.get_decision_display %}<span class="text-xs text-slate-500">{{ a.date|date:"d/m/Y" }} · {{ a.representant.nom_complet }}</span></div>
+              {% if a.remarques %}<p class="mt-2 whitespace-pre-line text-sm text-slate-700">{{ a.remarques }}</p>{% endif %}</li>
+          {% empty %}<li class="px-5 py-6 text-center text-sm text-slate-500">Pas encore d'avis de l'incubateur.</li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    {% if peut_decider %}
+      <form method="post" class="card ring-brand-200" novalidate>{% csrf_token %}
+        <div class="card-header"><div><h2 class="card-title">Votre décision</h2><p class="card-subtitle">Le binôme est notifié immédiatement.</p></div></div>
+        <div class="card-body space-y-4">
+          <fieldset>
+            <legend class="sr-only">Décision</legend>
+            <div class="space-y-2">
+              {% for valeur, libelle in form.fields.action.choices %}
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
+                  <input type="radio" name="action" value="{{ valeur }}" class="mt-0.5 accent-brand-600" {% if form.action.value == valeur %}checked{% endif %} required>
+                  <span class="text-sm"><span class="block font-medium text-slate-900">{{ libelle }}</span>
+                    <span class="block text-xs text-slate-500">{% if valeur == "accepter" %}Vous encadrerez ce binôme ; ses autres candidatures seront annulées.{% elif valeur == "modifier" %}Le binôme corrige puis vous renvoie sa candidature.{% elif est_idee %}La fiche passe à l'encadrant suivant de son classement, s'il y en a un.{% else %}Le binôme reçoit votre motif.{% endif %}</span></span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.action.errors %}<p class="error-text">{{ form.action.errors|join:" " }}</p>{% endif %}
+          </fieldset>
+          <div>
+            <label for="{{ form.motif.id_for_label }}" class="label">{{ form.motif.label }}</label>
+            <div class="mt-1.5">{{ form.motif|tw }}</div>
+            <p id="{{ form.motif.auto_id }}_aide" class="help">{{ form.motif.help_text }}</p>
+            {% if form.motif.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ form.motif.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+            <span class="flex items-center gap-2">{% icone "user-group" "h-4 w-4" %}Charge d'encadrement {{ c.binome.campagne.annee_universitaire }}</span>
+            <span class="font-semibold whitespace-nowrap {% if charge_actuelle >= charge_max %}text-red-700{% else %}text-slate-900{% endif %}">{{ charge_actuelle }} / {{ charge_max }}{% if charge_actuelle >= charge_max %} · complète{% endif %}</span>
+          </div>
+        </div>
+        <div class="card-footer"><button class="btn btn-primary w-full">{% icone "check" "h-4 w-4" %}Enregistrer la décision</button></div>
+      </form>
+    {% elif c.statut == "DEPOSEE" %}
+      <div class="flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">{% icone "information-circle" "h-5 w-5 shrink-0 text-slate-500" %}
+        <p>Cette fiche est actuellement examinée par {{ c.decideur.nom_complet }}.</p></div>
+    {% endif %}
+
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Historique</h2></div>
+      <div class="p-5">{% include "pfe/partials/historique.html" %}</div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

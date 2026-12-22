@@ -120,6 +120,102 @@ document.addEventListener("DOMContentLoaded", function () {
     appliquer();
   });
 
+  // --- Compteurs de la barre supérieure (notifications, messages) --------
+  // Relus toutes les 60 s quand l'onglet est visible ; aucune requête sinon.
+  const sourceCompteurs = document.querySelector("[data-compteurs-url]");
+  if (sourceCompteurs) {
+    const majCompteur = (nom, valeur) => {
+      document.querySelectorAll(`[data-compteur="${nom}"]`).forEach((b) => {
+        b.textContent = valeur > 99 ? "99+" : String(valeur);
+        b.classList.toggle("hidden", !valeur);
+        b.classList.toggle("flex", !!valeur);
+      });
+    };
+    const relire = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch(sourceCompteurs.dataset.compteursUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d) { majCompteur("notifications", d.notifications); majCompteur("messages", d.messages); } })
+        .catch(() => {});
+    };
+    setInterval(relire, 60000);
+    document.addEventListener("visibilitychange", relire);
+  }
+
+  // --- Recherche de contacts (messagerie) ----------------------------------
+  // <input data-recherche-contacts="url"> + <ul data-resultats-contacts>
+  document.querySelectorAll("[data-recherche-contacts]").forEach((champ) => {
+    const liste = document.querySelector("[data-resultats-contacts]");
+    let minuterie = null;
+    champ.addEventListener("input", () => {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(() => {
+        const q = champ.value.trim();
+        if (q.length < 2) { liste.replaceChildren(); return; }
+        fetch(`${champ.dataset.rechercheContacts}?q=${encodeURIComponent(q)}`, { credentials: "same-origin" })
+          .then((r) => r.json())
+          .then((d) => {
+            liste.replaceChildren(...d.resultats.map((u) => {
+              const li = document.createElement("li");
+              const a = document.createElement("a");
+              a.href = u.url;
+              a.className = "flex flex-col rounded-lg px-3 py-2 hover:bg-slate-100";
+              const nom = document.createElement("span");
+              nom.className = "text-sm font-medium text-slate-900";
+              nom.textContent = u.nom;
+              const detail = document.createElement("span");
+              detail.className = "text-xs text-slate-500";
+              detail.textContent = u.detail;
+              a.append(nom, detail);
+              li.append(a);
+              return li;
+            }));
+            if (!d.resultats.length) {
+              const li = document.createElement("li");
+              li.className = "px-3 py-2 text-sm text-slate-500";
+              li.textContent = champ.dataset.aucunResultat || "—";
+              liste.append(li);
+            }
+          })
+          .catch(() => {});
+      }, 250);
+    });
+  });
+
+  // --- Résumé d'un document à la demande (assistant) -------------------------
+  // <button data-resumer="url" data-cible="id-du-conteneur">
+  document.querySelectorAll("[data-resumer]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const cible = document.getElementById(b.dataset.cible);
+      if (!cible) return;
+      b.disabled = true;
+      cible.hidden = false;
+      cible.textContent = b.dataset.attente || "…";
+      fetch(b.dataset.resumer, { credentials: "same-origin" })
+        .then((r) => r.json())
+        .then((d) => {
+          cible.replaceChildren();
+          const p = document.createElement("p");
+          p.className = "whitespace-pre-line";
+          p.textContent = d.resume;
+          cible.append(p);
+          if (d.mots_cles && d.mots_cles.length) {
+            const ul = document.createElement("ul");
+            ul.className = "mt-2 flex flex-wrap gap-1.5";
+            d.mots_cles.forEach((m) => {
+              const li = document.createElement("li");
+              li.className = "rounded-md bg-white px-2 py-0.5 text-xs text-slate-700 ring-1 ring-slate-200";
+              li.textContent = m;
+              ul.append(li);
+            });
+            cible.append(ul);
+          }
+        })
+        .catch(() => { cible.textContent = b.dataset.erreur || "Erreur"; })
+        .finally(() => { b.disabled = false; });
+    });
+  });
+
   // --- Bouton « Retour » : page précédente du site, sinon l'accueil -------
   const retour = document.getElementById("btn-retour");
   if (retour) {

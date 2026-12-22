@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Proposer une idée Startup" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+    <a href="{% url 'pfe:mes_candidatures' %}">{% trans "Mes candidatures" %}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+    <span class="text-slate-700">{% trans "Nouvelle idée" %}</span>
+  </nav>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{% trans "Proposer une idée Startup" %}</h1>
+      <p class="page-subtitle">{% blocktrans with nom=binome.nom %}Fiche déposée au nom du binôme {{ nom }}. L'encadrant choisi l'accepte, la refuse ou demande des modifications.{% endblocktrans %}</p>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate class="space-y-6">{% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">{% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
+    {% endif %}
+
+    <section class="card">
+      <div class="card-header"><div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">1</span><h2 class="card-title">{% trans "Votre idée" %}</h2></div></div>
+      <div class="card-body space-y-5">
+        {% for field in form %}{% if field.name in "titre_idee description objectifs technologies" %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="label">{{ field.label }} <span class="text-red-500" aria-hidden="true">*</span></label>
+            <div class="mt-1.5">{{ field|tw }}</div>
+            {% if field.help_text %}<p id="{{ field.auto_id }}_aide" class="help">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p id="{{ field.auto_id }}_erreur" class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ field.errors|join:" " }}</p>{% endif %}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">2</span>
+        <div><h2 class="card-title">{% trans "Encadrants souhaités" %}</h2><p class="card-subtitle">{% trans "Classez jusqu'à 3 enseignants : en cas de refus, la fiche passe automatiquement au suivant." %}</p></div></div></div>
+      <div class="card-body grid gap-5 sm:grid-cols-3">
+        {% for field in form %}{% if "encadrant_" in field.name %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="label">{{ field.label }}{% if field.field.required %} <span class="text-red-500" aria-hidden="true">*</span>{% endif %}</label>
+            <div class="mt-1.5">{{ field|tw }}</div>
+            {% if field.errors %}<p id="{{ field.auto_id }}_erreur" class="error-text">{{ field.errors|join:" " }}</p>{% endif %}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">3</span>
+        <div><h2 class="card-title">{% trans "Documents pour l'incubateur" %}</h2><p class="card-subtitle">{% trans "Facultatifs maintenant : vous pourrez les ajouter ou les remplacer plus tard." %}</p></div></div></div>
+      <div class="card-body grid gap-5 sm:grid-cols-2">
+        {% for field in form %}{% if field.name == "business_plan" or field.name == "bmc" %}
+          <div>
+            <span class="label">{{ field.label }}</span>
+            <label data-zone-depot for="{{ field.id_for_label }}" class="mt-1.5 flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed {% if field.errors %}border-red-300{% else %}border-slate-300{% endif %} px-4 py-6 text-center hover:border-brand-400 hover:bg-brand-50/40">
+              {% icone "cloud-arrow-up" "h-6 w-6 text-brand-600" %}
+              <span class="mt-2 text-sm font-medium text-slate-700">{% trans "Choisir un fichier" %}</span>
+              <span class="text-xs text-slate-500">{{ field.help_text }}</span>
+              <span data-nom-fichier class="mt-2 text-sm font-medium text-brand-700"></span>
+              {{ field|tw }}
+            </label>
+            {% if field.errors %}<p class="error-text">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ field.errors|join:" " }}</p>{% endif %}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+    </section>
+
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <a href="{% url 'pfe:mes_candidatures' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>
+      <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Envoyer ma fiche" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

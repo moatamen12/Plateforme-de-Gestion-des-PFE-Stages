@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Binômes encadrés{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Binômes encadrés</h1>
+    <p class="page-subtitle">Binômes affectés à vos sujets (PFE classique et Startup), après publication des résultats.</p>
+  </div>
+  <span class="badge {% if charge_actuelle >= charge_max %}badge-warning{% else %}badge-neutral{% endif %}">{% icone "user-group" "h-3.5 w-3.5" %}Charge {{ annee }} : {{ charge_actuelle }} / {{ charge_max }}</span>
+</div>
+{% if affectations %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for a in affectations %}
+      <article class="card flex flex-col">
+        <div class="card-header">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              {% if a.campagne.type == "STARTUP" %}<span class="badge badge-violet">{% icone "rocket-launch" "h-3.5 w-3.5" %}Startup</span>{% else %}<span class="badge badge-brand">{% icone "academic-cap" "h-3.5 w-3.5" %}Classique</span>{% endif %}
+              {% if a.rang_voeu_obtenu %}<span class="badge badge-neutral">Vœu n°{{ a.rang_voeu_obtenu }}</span>{% elif a.manuelle %}<span class="badge badge-neutral">Affectation manuelle</span>{% endif %}
+            </div>
+            <h2 class="card-title mt-2">{{ a.sujet.titre }}</h2>
+            <p class="card-subtitle">{{ a.campagne.annee_universitaire }} · depuis le {{ a.date_affectation|date:"d/m/Y" }}</p>
+          </div>
+        </div>
+        <ul class="flex-1 divide-y divide-slate-100">
+          {% for m in a.binome.membres.all %}
+            <li class="flex items-center gap-3 px-5 py-3">
+              <span class="avatar h-9 w-9 text-xs">{{ m.etudiant|initiales }}</span>
+              <div class="min-w-0 flex-1 text-sm">
+                <p class="font-medium text-slate-900">{{ m.etudiant.nom_complet }}</p>
+                <p class="text-slate-500">{{ m.etudiant.filiere.code }}{% if m.etudiant.moyenne %} · moyenne {{ m.etudiant.moyenne }}{% endif %}</p>
+              </div>
+              <a href="mailto:{{ m.etudiant.email }}" class="btn-icon h-8 w-8" aria-label="Écrire à {{ m.etudiant.nom_complet }}" title="{{ m.etudiant.email }}">{% icone "envelope" "h-4 w-4" %}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">{% include "partials/etat_vide.html" with icone="user-group" titre="Aucun binôme encadré" texte="Les binômes apparaissent ici dès que leur affectation à l'un de vos sujets est publiée." %}</div>
+{% endif %}
+{% endblock %}

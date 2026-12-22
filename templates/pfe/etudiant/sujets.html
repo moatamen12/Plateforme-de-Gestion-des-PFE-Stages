@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Sujets Startup" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Sujets Startup" %}</h1>
+    <p class="page-subtitle">{% trans "Sujets proposés par les enseignants pour votre filière. Vous pouvez aussi proposer votre propre idée." %}</p>
+  </div>
+  <a href="{% url 'pfe:proposer_idee' %}" class="btn btn-secondary">{% icone "light-bulb" "h-4 w-4" %}{% trans "Proposer mon idée" %}</a>
+</div>
+
+{% if autre_parcours %}
+  <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">
+    {% icone "information-circle" "h-5 w-5 shrink-0 text-slate-500" %}
+    <p class="flex-1">{% trans "Votre binôme suit le parcours PFE classique cette année : ces sujets Startup sont affichés à titre d'information." %}</p>
+    <a href="{% url 'pfe:voeux' %}" class="btn btn-secondary btn-sm">{% trans "Mes vœux" %}</a>
+  </div>
+{% elif affecte %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
+    {% icone "check-circle" "h-5 w-5 shrink-0 text-emerald-600" %}
+    <p>{% trans "Votre binôme a déjà un sujet affecté." %} <a href="{% url 'pfe:mes_candidatures' %}" class="font-semibold underline">{% trans "Voir mon affectation" %}</a></p>
+  </div>
+{% elif campagne and not binome %}
+  <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900 ring-1 ring-brand-100">
+    {% icone "information-circle" "h-5 w-5 shrink-0 text-brand-600" %}
+    <p class="flex-1">{% trans "Pour postuler, créez d'abord votre binôme (seul ou à deux)." %}</p>
+    <a href="{% url 'pfe:binome' %}" class="btn btn-primary btn-sm">{% trans "Créer mon binôme" %}</a>
+  </div>
+{% endif %}
+
+<form method="get" class="mb-6" role="search">
+  <label for="f-q" class="sr-only">{% trans "Rechercher" %}</label>
+  <div class="relative max-w-xl">
+    <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">{% icone "magnifying-glass" "h-4 w-4" %}</span>
+    <input id="f-q" name="q" value="{{ q }}" placeholder="{% trans 'Titre, technologie, enseignant…' %}" class="input ps-9">
+  </div>
+</form>
+
+{% if sujets %}
+  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {% for s in sujets %}
+      <article class="card flex flex-col p-5">
+        <div class="flex items-start justify-between gap-3">
+          <span class="badge badge-violet">{% icone "rocket-launch" "h-3.5 w-3.5" %}Startup</span>
+          {% if s.places_restantes > 0 %}
+            <span class="text-xs font-medium text-emerald-700">{% blocktrans count n=s.places_restantes %}{{ n }} place restante{% plural %}{{ n }} places restantes{% endblocktrans %}</span>
+          {% else %}<span class="text-xs font-medium text-slate-500">{% trans "Complet" %}</span>{% endif %}
+        </div>
+        <h2 class="mt-3 font-semibold text-slate-900" dir="auto">{{ s.titre }}</h2>
+        <p class="mt-2 line-clamp-4 flex-1 text-sm text-slate-600" dir="auto">{{ s.description }}</p>
+        {% if s.liste_technologies %}<div class="mt-3 flex flex-wrap gap-1.5">{% for t in s.liste_technologies %}<span class="badge badge-neutral" dir="auto">{{ t }}</span>{% endfor %}</div>{% endif %}
+        <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <span class="flex min-w-0 items-center gap-2 text-sm text-slate-600"><span class="avatar h-7 w-7 text-[10px]">{{ s.enseignant|initiales }}</span><span class="truncate" dir="auto">{{ s.enseignant.nom_complet }}</span></span>
+          {% if s.deja_candidat %}
+            <span class="badge badge-brand">{% icone "check" "h-3.5 w-3.5" %}{% trans "Candidature envoyée" %}</span>
+          {% elif binome and not affecte and s.places_restantes > 0 and campagne.est_ouverte %}
+            <a href="{% url 'pfe:postuler' s.pk %}" class="btn btn-primary btn-sm">{% trans "Postuler" %}</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    {% trans "Aucun sujet pour le moment" as t %}{% trans "Aucun sujet Startup n'est publié pour votre filière. Proposez votre propre idée !" as tx %}{% url 'pfe:proposer_idee' as lien %}{% trans "Proposer mon idée" as lt %}
+    {% include "partials/etat_vide.html" with icone="academic-cap" titre=t texte=tx lien_url=lien lien_texte=lt %}
+  </div>
+{% endif %}
+{% endblock %}

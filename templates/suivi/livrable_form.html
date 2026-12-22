@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% if livrable.pk %}{% trans "Modifier le livrable" %}{% else %}{% trans "Nouveau livrable" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
+    <a href="{% url 'suivi:dossier' d.pk %}" dir="auto">{{ d.titre|truncatechars:60 }}</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
+    <span class="text-slate-700">{% if livrable.pk %}{% trans "Modifier le livrable" %}{% else %}{% trans "Nouveau livrable" %}{% endif %}</span>
+  </nav>
+  <h1 class="page-title mb-6">{% if livrable.pk %}{% trans "Modifier le livrable" %}{% else %}{% trans "Nouveau livrable" %}{% endif %}</h1>
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
+    <div class="card-footer"><a href="{% url 'suivi:dossier' d.pk %}" class="btn btn-secondary">{% trans "Annuler" %}</a><button class="btn btn-primary">{% trans "Enregistrer" %}</button></div>
+  </form>
+</div>
+{% endblock %}

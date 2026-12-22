@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Mes candidatures" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Mes candidatures" %}</h1>
+    <p class="page-subtitle">{% trans "Suivez vos candidatures et votre idée Startup, étape par étape." %}</p>
+  </div>
+  {% if binome and not affectation and not idee_en_cours and campagne.est_ouverte %}
+    <a href="{% url 'pfe:proposer_idee' %}" class="btn btn-primary">{% icone "light-bulb" "h-4 w-4" %}{% trans "Proposer une idée Startup" %}</a>
+  {% endif %}
+</div>
+
+{% if autre_parcours %}
+  <div class="card flex flex-wrap items-center gap-4 p-6">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">{% icone "queue-list" "h-6 w-6" %}</span>
+    <div class="min-w-0 flex-1">
+      <h2 class="font-semibold text-slate-900">{% trans "Vous suivez le parcours PFE classique cette année" %}</h2>
+      <p class="mt-1 text-sm text-slate-500">{% trans "Votre binôme classe ses vœux ; les sujets sont attribués par ordre de mérite." %}</p>
+    </div>
+    <a href="{% url 'pfe:voeux' %}" class="btn btn-primary">{% trans "Mes vœux" %}</a>
+  </div>
+{% elif not binome %}
+  <div class="card">{% trans "Pas encore de binôme" as t %}{% trans "Créez votre binôme pour postuler à un sujet ou proposer une idée." as tx %}{% url 'pfe:binome' as lien %}{% trans "Créer mon binôme" as lt %}
+    {% include "partials/etat_vide.html" with icone="user-group" titre=t texte=tx lien_url=lien lien_texte=lt %}</div>
+{% else %}
+
+{% if affectation %}
+  <section class="mb-6 overflow-hidden rounded-xl bg-gradient-to-br from-emerald-50 to-white ring-1 ring-emerald-200">
+    <div class="flex flex-wrap items-center gap-4 p-6">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white">{% icone "check-badge" "h-6 w-6" %}</span>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium text-emerald-700">{% trans "Sujet affecté" %}</p>
+        <h2 class="text-lg font-bold text-slate-900" dir="auto">{{ affectation.sujet.titre }}</h2>
+        <p class="text-sm text-slate-600">{% trans "Encadrant" %} : <span dir="auto">{{ affectation.sujet.enseignant.nom_complet }}</span> · {% blocktrans with date=affectation.date_affectation|date:"d/m/Y" %}depuis le {{ date }}{% endblocktrans %}</p>
+      </div>
+      {% if affectation.candidature %}<a href="{% url 'pfe:candidature' affectation.candidature.pk %}" class="btn btn-secondary">{% trans "Détails" %}</a>{% endif %}
+    </div>
+  </section>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="card-header"><h2 class="card-title">{% trans "Candidatures du binôme" %}</h2></div>
+    {% if candidatures %}
+      <ul class="divide-y divide-slate-100">
+        {% for c in candidatures %}
+          <li>
+            <a href="{% url 'pfe:candidature' c.pk %}" class="group flex items-center gap-4 px-5 py-4 hover:bg-slate-50">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {% if c.type_candidature == 'IDEE_STARTUP' %}bg-violet-50 text-violet-700{% else %}bg-brand-50 text-brand-700{% endif %}">
+                {% if c.type_candidature == 'IDEE_STARTUP' %}{% icone "light-bulb" %}{% else %}{% icone "document-text" %}{% endif %}</span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-medium text-slate-900 group-hover:text-brand-700" dir="auto">{{ c.titre }}</p>
+                <p class="truncate text-sm text-slate-500">{{ c.get_type_candidature_display }} · <span dir="auto">{% if c.type_candidature == 'IDEE_STARTUP' %}{{ c.candidaturestartup.encadrant_pressenti.nom_complet }}{% else %}{{ c.sujet.enseignant.nom_complet }}{% endif %}</span> · {{ c.date_depot|date:"d/m/Y" }}</p>
+              </div>
+              {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
+              <span class="hidden text-slate-300 sm:inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% trans "Aucune candidature" as t %}{% trans "Postulez à un sujet Startup ou proposez votre propre idée à l'encadrant de votre choix." as tx %}{% url 'pfe:sujets' as lien %}{% trans "Voir les sujets" as lt %}
+      {% include "partials/etat_vide.html" with icone="inbox" titre=t texte=tx lien_url=lien lien_texte=lt %}
+    {% endif %}
+  </section>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% trans "Mes formations Startup" %}</h2></div>
+      <ul class="divide-y divide-slate-100">
+        {% for f in formations %}
+          <li class="flex gap-3 px-5 py-3.5">
+            <span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <span class="text-sm leading-none font-bold">{{ f.date_debut|date:"d" }}</span><span class="text-[10px] uppercase">{{ f.date_debut|date:"M" }}</span></span>
+            <div class="min-w-0 text-sm">
+              <p class="font-medium text-slate-900" dir="auto">{{ f.intitule }}</p>
+              <p class="text-slate-500">{{ f.date_debut|date:"H:i" }} · <span dir="auto">{{ f.lieu }}</span>{% if f.cloturee %} · {% trans "terminée" %}{% endif %}</p>
+            </div>
+          </li>
+        {% empty %}
+          <li class="px-5 py-6 text-center text-sm text-slate-500">{% trans "L'incubateur vous inscrira aux formations entrepreneuriales." %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
+      <p class="mb-2 font-semibold text-slate-800">{% trans "Comment ça marche ?" %}</p>
+      <ol class="list-decimal space-y-1.5 ps-5">
+        <li>{% trans "Votre idée est envoyée à votre 1er choix d'encadrant." %}</li>
+        <li>{% trans "S'il refuse, elle passe automatiquement au choix suivant." %}</li>
+        <li>{% trans "L'incubateur donne son avis sur votre BP et votre BMC." %}</li>
+        <li>{% trans "Dès qu'une candidature est acceptée, les autres sont annulées." %}</li>
+      </ol>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

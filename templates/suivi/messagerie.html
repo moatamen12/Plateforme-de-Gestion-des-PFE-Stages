@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Messagerie" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% trans "Messagerie" %}</h1>
+  <p class="page-subtitle">{% trans "La discussion de votre projet avec votre binôme et vos encadrants, et vos conversations directes." %}</p></div></div>
+<div class="card grid overflow-hidden md:grid-cols-[22rem_1fr]">
+  <div class="flex max-h-[70vh] flex-col md:border-e md:border-slate-100">{% include "suivi/_fils.html" %}</div>
+  <div class="hidden flex-col items-center justify-center px-6 py-20 text-center md:flex">
+    <span class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">{% icone "chat-bubble-left-right" "h-7 w-7" %}</span>
+    <p class="mt-4 text-sm font-semibold text-slate-900">{% trans "Choisissez une conversation" %}</p>
+    <p class="mt-1 max-w-xs text-sm text-slate-500">{% trans "ou cherchez un destinataire pour en commencer une." %}</p>
+  </div>
+</div>
+{% endblock %}

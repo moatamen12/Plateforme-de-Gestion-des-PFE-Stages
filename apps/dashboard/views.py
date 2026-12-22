@@ -8,6 +8,9 @@ from django.utils.translation import gettext_lazy as _
 from apps.accounts.models import TypeUtilisateur, Utilisateur
 from apps.accounts.rbac import a_un_droit, attributions_actives
 from apps.core.models import JournalAudit
+from apps.pfe.taches import taches_pour
+from apps.stages.taches import taches_stages
+from apps.suivi.taches import taches_suivi
 
 # Contenu de la page d'accueil publique : (icône, titre, texte)
 PARCOURS = [
@@ -65,5 +68,6 @@ def accueil(request):
         "activite": JournalAudit.objects.select_related("utilisateur")[:6]
         if a_un_droit(user, ("audit.consulter",)) else None,
         "mes_connexions": JournalAudit.objects.filter(utilisateur=user, action="CONNEXION")[:3],
+        "taches": taches_pour(user) + taches_stages(user) + taches_suivi(user),
     }
     return render(request, "dashboard/tableau_de_bord.html", contexte)

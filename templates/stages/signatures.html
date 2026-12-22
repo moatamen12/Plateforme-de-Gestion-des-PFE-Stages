@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Documents à signer{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Documents à signer</h1>
+    <p class="page-subtitle">Consultez chaque document puis signez la sélection. La signature électronique est horodatée, journalisée et reproduite sur le PDF.</p>
+  </div>
+</div>
+
+{% if conventions or attestations_visa or attestations_finales %}
+<form method="post" class="space-y-6">{% csrf_token %}
+  {% if conventions %}
+    <section class="card">
+      <div class="card-header"><div><h2 class="card-title">Conventions de stage</h2><p class="card-subtitle">Signature de la faculté (vice-doyen chargé de la pédagogie).</p></div><span class="badge badge-warning">{{ conventions|length }}</span></div>
+      <ul class="divide-y divide-slate-100">
+        {% for c in conventions %}
+          <li class="flex flex-wrap items-center gap-4 px-5 py-3">
+            <input type="checkbox" name="conventions" value="{{ c.pk }}" id="c{{ c.pk }}" class="checkbox" checked>
+            <label for="c{{ c.pk }}" class="min-w-0 flex-1 cursor-pointer text-sm">
+              <span class="block font-medium text-slate-900">{{ c.demande.etudiant.nom_complet }} <span class="font-normal text-slate-500">· {{ c.demande.etudiant.filiere.code }}</span></span>
+              <span class="block text-slate-500">{{ c.demande.entreprise }} · {{ c.demande.periode_debut|date:"d/m/Y" }} → {{ c.demande.periode_fin|date:"d/m/Y" }} · encadrant {{ c.demande.encadrant.nom_complet|default:"—" }}</span>
+            </label>
+            <span class="font-mono text-xs text-slate-500">{{ c.reference }}</span>
+            <a class="btn btn-ghost btn-sm" href="{% url 'stages:document_demande' c.demande_id 'convention' %}">{% icone "eye" "h-4 w-4" %}Lire</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% if attestations_visa %}
+    <section class="card">
+      <div class="card-header"><div><h2 class="card-title">Attestations à viser</h2><p class="card-subtitle">Déjà signées par l'entreprise ; transmises ensuite au doyen.</p></div><span class="badge badge-warning">{{ attestations_visa|length }}</span></div>
+      <ul class="divide-y divide-slate-100">
+        {% for a in attestations_visa %}{% include "stages/partials/ligne_attestation.html" %}{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% if attestations_finales %}
+    <section class="card">
+      <div class="card-header"><div><h2 class="card-title">Attestations à signer</h2><p class="card-subtitle">Signature finale du doyen : l'attestation est ensuite délivrée à l'étudiant.</p></div><span class="badge badge-warning">{{ attestations_finales|length }}</span></div>
+      <ul class="divide-y divide-slate-100">
+        {% for a in attestations_finales %}{% include "stages/partials/ligne_attestation.html" %}{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  <div class="sticky bottom-4 flex justify-end">
+    <button class="btn btn-primary shadow-lg">{% icone "pencil-square" "h-4 w-4" %}Signer la sélection</button>
+  </div>
+</form>
+{% else %}
+  <div class="card">{% include "partials/etat_vide.html" with icone="check-badge" titre="Aucun document en attente" texte="Vous serez notifié dès qu'un document attendra votre signature." %}</div>
+{% endif %}
+
+{% if signees_recemment %}
+  <section class="card mt-6">
+    <div class="card-header"><h2 class="card-title">Signés récemment</h2></div>
+    <ul class="divide-y divide-slate-100">
+      {% for e in signees_recemment %}<li class="flex items-center gap-3 px-5 py-2.5 text-sm"><span class="text-emerald-600">{% icone "check-circle" "h-4 w-4" %}</span><span class="flex-1">{{ e.action|libelle_action }} · {{ e.details }}</span><span class="text-xs text-slate-400">{{ e.date|date:"d/m/Y H:i" }}</span></li>{% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

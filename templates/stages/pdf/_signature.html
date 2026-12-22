@@ -1,0 +1,1 @@
+{% if s %}<span class="signe">Signé électroniquement</span><br>{{ s.signataire.nom_complet }}<br>{{ s.qualite }}<br>le {{ s.date_signature|date:"d/m/Y à H:i" }}{% else %}<span class="attente">En attente de signature</span>{% endif %}

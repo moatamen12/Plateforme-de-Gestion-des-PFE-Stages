@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Candidatures reçues{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Candidatures reçues</h1>
+    <p class="page-subtitle">Candidatures sur vos sujets Startup et idées d'étudiants qui vous sont adressées. La décision vous appartient.</p>
+  </div>
+</div>
+<div class="mb-4 flex gap-1 border-b border-slate-200" role="tablist">
+  <a href="?onglet=a_traiter" role="tab" aria-selected="{% if onglet != 'traitees' %}true{% else %}false{% endif %}" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet != 'traitees' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">
+    À traiter <span class="ms-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">{{ nb_a_traiter }}</span></a>
+  <a href="?onglet=traitees" role="tab" aria-selected="{% if onglet == 'traitees' %}true{% else %}false{% endif %}" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium {% if onglet == 'traitees' %}border-brand-600 text-brand-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Historique</a>
+</div>
+<div class="card overflow-hidden">
+  {% if candidatures %}
+    <ul class="divide-y divide-slate-100">
+      {% for c in candidatures %}
+        <li>
+          <a href="{% url 'pfe:decision' c.pk %}" class="group flex items-center gap-4 px-5 py-4 hover:bg-slate-50">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {% if c.type_candidature == 'IDEE_STARTUP' %}bg-violet-50 text-violet-700{% else %}bg-brand-50 text-brand-700{% endif %}">
+              {% if c.type_candidature == 'IDEE_STARTUP' %}{% icone "light-bulb" %}{% else %}{% icone "document-text" %}{% endif %}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium text-slate-900 group-hover:text-brand-700">{{ c.titre }}</p>
+              <p class="truncate text-sm text-slate-500">{{ c.get_type_candidature_display }} · binôme {{ c.binome.nom }} · {{ c.date_depot|date:"d/m/Y" }}</p>
+            </div>
+            {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
+            <span class="hidden text-slate-300 sm:inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4" %}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif onglet == "traitees" %}
+    {% include "partials/etat_vide.html" with icone="inbox" titre="Aucun historique" texte="Les candidatures que vous avez traitées apparaîtront ici." %}
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="check-circle" titre="Tout est à jour" texte="Aucune candidature n'attend votre décision." %}
+  {% endif %}
+</div>
+{% endblock %}

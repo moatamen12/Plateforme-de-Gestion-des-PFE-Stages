@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% if formation %}{{ formation.intitule }}{% else %}Planifier une formation{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="{% url 'pfe:formations' %}">Formations Startup</a>
+    <span class="inline-flex rtl:rotate-180">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span><span class="text-slate-700">{% if formation %}{{ formation.intitule }}{% else %}Nouvelle formation{% endif %}</span></nav>
+  <h1 class="page-title mb-6">{% if formation %}Modifier la formation{% else %}Planifier une formation{% endif %}</h1>
+  <form method="post" class="space-y-6" novalidate>{% csrf_token %}
+    <section class="card"><div class="card-header"><h2 class="card-title">Informations</h2></div>
+      <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div></section>
+    <section class="card"><div class="card-header"><div><h2 class="card-title">Participants</h2><p class="card-subtitle">Binômes Startup ayant une idée en cours ou un sujet affecté. Les nouveaux inscrits sont notifiés.</p></div></div>
+      <div class="card-body">
+        {% if participants.fields.binomes.queryset %}
+          <div class="grid gap-2 sm:grid-cols-2">
+            {% for choix in participants.binomes %}
+              <label class="flex cursor-pointer items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-400">{{ choix.tag }}<span class="text-sm font-medium text-slate-800">{{ choix.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        {% else %}<p class="text-sm text-slate-500">Aucun binôme Startup pour le moment.</p>{% endif %}
+      </div></section>
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <a href="{% url 'pfe:formations' %}" class="btn btn-secondary">Annuler</a>
+      <button class="btn btn-primary">{% icone "check" "h-4 w-4" %}Enregistrer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

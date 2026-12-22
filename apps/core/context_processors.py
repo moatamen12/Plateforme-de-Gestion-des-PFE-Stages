@@ -19,8 +19,22 @@ COMPTES_DEMO = [
     ("resp.isi@pfe.local", _("Responsable de filière")),
     ("enseignant1@pfe.local", _("Enseignant")),
     ("etudiant1@pfe.local", _("Étudiant")),
+    ("etudiant5@pfe.local", _("Étudiant (PFE classique)")),
+    ("vicedoyen@pfe.local", _("Vice-doyen chargé de la pédagogie")),
     ("stages@pfe.local", _("Responsable des stages")),
 ]
+
+
+def _non_lues(user):
+    return user.notifications.non_lues().count() if user.is_authenticated else 0
+
+
+def _messages_non_lus(user):
+    if not user.is_authenticated:
+        return 0
+    from apps.suivi.services import nb_messages_non_lus
+
+    return nb_messages_non_lus(user)
 
 
 def plateforme(request):
@@ -34,6 +48,8 @@ def plateforme(request):
         "MODE_DEMO": settings.DEBUG,
         "comptes_demo": [(e, gettext(l)) for e, l in COMPTES_DEMO] if settings.DEBUG else [],
         "menu": menu_pour(getattr(request, "user", None)),
+        "NB_NOTIFICATIONS": SimpleLazyObject(lambda: _non_lues(request.user)) if hasattr(request, "user") else 0,
+        "NB_MESSAGES": SimpleLazyObject(lambda: _messages_non_lus(request.user)) if hasattr(request, "user") else 0,
     }
 
 

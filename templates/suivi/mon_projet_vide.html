@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Mon projet" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% trans "Mon projet" %}</h1>
+  <p class="page-subtitle">{% trans "Livrables, journal de bord, rencontres et échanges avec votre encadrant." %}</p></div></div>
+<div class="card">
+  <div class="flex flex-col items-center px-6 py-14 text-center">
+    <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">{% icone "folder-open" "h-7 w-7" %}</span>
+    <h2 class="mt-4 text-lg font-semibold text-slate-900">{% trans "Votre espace projet s'ouvrira avec votre affectation" %}</h2>
+    <p class="mt-1 max-w-md text-sm text-slate-500">{% trans "Dès qu'un sujet de PFE est attribué à votre binôme (vœux classiques ou candidature Startup acceptée), vous retrouverez ici vos livrables et le suivi de votre encadrant." %}</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+      <a href="{% url 'pfe:voeux' %}" class="btn btn-secondary">{% icone "queue-list" "h-4 w-4" %}{% trans "Mes vœux" %}</a>
+      <a href="{% url 'pfe:mes_candidatures' %}" class="btn btn-secondary">{% icone "light-bulb" "h-4 w-4" %}{% trans "Mes candidatures" %}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

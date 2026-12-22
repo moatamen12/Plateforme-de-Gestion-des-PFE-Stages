@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Offres de stage" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Offres de stage" %}</h1>
+    <p class="page-subtitle">{% trans "Offres publiées par les entreprises partenaires. Vous pouvez aussi demander un stage dans une entreprise de votre choix." %}</p>
+  </div>
+  <a href="{% url 'stages:nouvelle_demande' %}" class="btn btn-secondary">{% icone "plus" "h-4 w-4" %}{% trans "Demande spontanée" %}</a>
+</div>
+
+<form method="get" class="mb-6 flex gap-2" role="search">
+  <label for="q" class="sr-only">{% trans "Rechercher une offre" %}</label>
+  <div class="relative flex-1">
+    <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-slate-400">{% icone "magnifying-glass" "h-4 w-4" %}</span>
+    <input id="q" name="q" value="{{ q }}" class="input ps-9" placeholder="{% trans 'Titre, compétence, entreprise, ville…' %}">
+  </div>
+  <button class="btn btn-secondary">{% trans "Rechercher" %}</button>
+</form>
+
+{% if offres %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for o in offres %}
+      <article class="card flex flex-col">
+        <div class="card-body flex-1">
+          <div class="flex items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{% icone "building-office-2" "h-5 w-5" %}</span>
+            <div class="min-w-0">
+              <h2 class="font-semibold text-slate-900"><span dir="auto">{{ o.titre }}</span></h2>
+              <p class="text-sm text-slate-500"><span dir="auto">{{ o.entreprise.raison_sociale }}</span>{% if o.lieu %} · <span dir="auto">{{ o.lieu }}</span>{% endif %}</p>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="badge badge-neutral">{% icone "clock" "h-3.5 w-3.5" %}{% blocktrans count n=o.duree %}{{ n }} semaine{% plural %}{{ n }} semaines{% endblocktrans %}</span>
+            <span class="badge badge-neutral">{% icone "user-group" "h-3.5 w-3.5" %}{% blocktrans count n=o.nb_places %}{{ n }} place{% plural %}{{ n }} places{% endblocktrans %}</span>
+            {% if o.date_limite %}<span class="badge badge-warning">{% icone "calendar" "h-3.5 w-3.5" %}{% blocktrans with date=o.date_limite|date:"d/m/Y" %}jusqu'au {{ date }}{% endblocktrans %}</span>{% endif %}
+          </div>
+          <p class="mt-3 line-clamp-4 whitespace-pre-line text-sm text-slate-600" dir="auto">{{ o.description }}</p>
+          {% if o.liste_competences %}
+            <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="{% trans 'Compétences recherchées' %}">
+              {% for c in o.liste_competences %}<li class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700" dir="auto">{{ c }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+        <div class="card-footer justify-between">
+          <span class="text-xs text-slate-500">{% blocktrans count n=o.nb_demandes %}{{ n }} candidature{% plural %}{{ n }} candidatures{% endblocktrans %}</span>
+          {% if o.pk in deja %}
+            <span class="badge badge-success">{% icone "check" "h-3.5 w-3.5" %}{% trans "Demande envoyée" %}</span>
+          {% else %}
+            <a href="{% url 'stages:nouvelle_demande' %}?offre={{ o.pk }}" class="btn btn-primary btn-sm">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Postuler" %}</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">{% trans "Aucune offre ouverte" as t %}{% if q %}{% trans "Aucune offre ne correspond à votre recherche." as tx %}{% else %}{% trans "Vous pouvez demander un stage dans l'entreprise de votre choix." as tx %}{% endif %}{% url 'stages:nouvelle_demande' as lien %}{% trans "Demande spontanée" as lt %}
+    {% include "partials/etat_vide.html" with icone="briefcase" titre=t texte=tx lien_url=lien lien_texte=lt %}</div>
+{% endif %}
+{% endblock %}

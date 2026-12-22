@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui humanize %}
+{% block title %}Indemnisations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Indemnisations de stage</h1>
+    <p class="page-subtitle">{% if gestion %}Vérifiez les pièces des dossiers déposés puis transmettez-les à la comptabilité.{% else %}Dossiers transmis par le responsable des stages : validation du montant puis paiement.{% endif %}</p>
+  </div>
+  <div class="rounded-xl bg-white px-4 py-3 text-end ring-1 ring-slate-200"><p class="text-xs text-slate-500">Total versé</p><p class="text-lg font-bold text-slate-900">{{ total_paye|floatformat:2|intcomma }} DA</p></div>
+</div>
+<div class="card">
+  <div class="flex flex-wrap gap-1.5 border-b border-slate-100 p-4 text-xs">
+    <a href="?" class="badge {% if not statut %}badge-brand{% else %}badge-neutral{% endif %}">Tous</a>
+    {% for valeur, libelle, n in statuts %}<a href="?statut={{ valeur }}" class="badge {% if statut == valeur %}badge-brand{% else %}badge-neutral{% endif %}">{{ libelle }} · {{ n }}</a>{% endfor %}
+  </div>
+  {% if dossiers %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Étudiant</th><th>Stage</th><th>Durée</th><th>Montant</th><th>Statut</th><th><span class="sr-only">Ouvrir</span></th></tr></thead>
+        <tbody>
+          {% for dossier in dossiers %}
+            <tr>
+              <td><p class="font-medium text-slate-900">{{ dossier.demande.etudiant.nom_complet }}</p><p class="text-xs text-slate-500">{{ dossier.demande.etudiant.filiere.code }}</p></td>
+              <td><p>{{ dossier.demande.entreprise }}</p><p class="text-xs text-slate-500">{{ dossier.demande.periode_debut|date:"d/m/Y" }} → {{ dossier.demande.periode_fin|date:"d/m/Y" }}</p></td>
+              <td>{{ dossier.demande.duree_jours }} j</td>
+              <td class="whitespace-nowrap">{% if dossier.montant is not None %}{{ dossier.montant|floatformat:2|intcomma }} DA{% else %}—{% endif %}</td>
+              <td>{% include "stages/partials/badge_etat.html" with etat=dossier.statut libelle=dossier.get_statut_display %}</td>
+              <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'stages:demande' dossier.demande_id %}#indemnisation">Traiter</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="banknotes" titre="Aucun dossier" texte="Rien à traiter pour ce filtre." %}
+  {% endif %}
+</div>
+{% endblock %}

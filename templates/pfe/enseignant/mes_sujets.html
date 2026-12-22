@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Mes sujets{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Mes sujets</h1>
+    <p class="page-subtitle">Proposez des sujets : le responsable de filière les valide et les publie. En PFE classique, les binômes les classent en vœux ; en Startup, ils y postulent.</p>
+  </div>
+  <a href="{% url 'pfe:creer_sujet' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}Proposer un sujet</a>
+</div>
+<div class="card overflow-hidden">
+  {% if sujets %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th scope="col">Sujet</th><th scope="col">Filière</th><th scope="col">État</th><th scope="col">Places</th><th scope="col">Candidatures / vœux</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {% for s in sujets %}
+            <tr>
+              <td class="max-w-md">
+                <p class="font-medium text-slate-900">{{ s.titre }}</p>
+                <p class="text-xs text-slate-500">{{ s.get_type_display }}{% if s.origine == "ETUDIANT" %} · idée d'étudiants{% endif %} · {{ s.campagne }}</p>
+                {% if s.statut == "ARCHIVE" and s.remarque %}<p class="mt-1 flex items-start gap-1 text-xs text-red-700">{% icone "x-circle" "h-3.5 w-3.5 shrink-0" %}Refusé : {{ s.remarque }}</p>{% endif %}
+              </td>
+              <td><span class="font-mono text-xs">{{ s.filiere.code }}</span></td>
+              <td>{% include "pfe/partials/badge_sujet.html" with statut=s.statut libelle=s.get_statut_display %}</td>
+              <td>{{ s.nb_affectes }} / {{ s.capacite_max }}</td>
+              <td>{% if s.nb_candidatures %}<a href="{% url 'pfe:candidatures_recues' %}" class="badge badge-brand">{{ s.nb_candidatures }} à examiner</a>{% elif s.nb_voeux %}<span class="badge badge-neutral" title="Binômes ayant classé ce sujet dans leurs vœux">{{ s.nb_voeux }} vœu{{ s.nb_voeux|pluralize }}</span>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+              <td class="text-end whitespace-nowrap">
+                {% if s.statut == "PROPOSE" or s.statut == "ARCHIVE" and s.origine == "ENSEIGNANT" %}
+                  <a href="{% url 'pfe:modifier_sujet' s.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}{% if s.statut == "ARCHIVE" %}Revoir{% else %}Modifier{% endif %}</a>
+                {% endif %}
+                {% if s.statut == "PROPOSE" %}
+                  <form method="post" action="{% url 'pfe:supprimer_sujet' s.pk %}" class="inline" data-confirmer="Supprimer le sujet « {{ s.titre }} » ?" data-confirmer-bouton="Supprimer">{% csrf_token %}
+                    <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="Supprimer {{ s.titre }}">{% icone "trash" "h-4 w-4" %}</button></form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% url 'pfe:creer_sujet' as lien %}
+    {% include "partials/etat_vide.html" with icone="document-text" titre="Aucun sujet proposé" texte="Proposez un premier sujet pour la campagne en cours." lien_url=lien lien_texte="Proposer un sujet" %}
+  {% endif %}
+</div>
+{% endblock %}

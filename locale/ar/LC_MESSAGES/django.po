@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PFE-Connect\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 01:13+0100\n"
+"POT-Creation-Date: 2026-12-22 05:59+0100\n"
 "PO-Revision-Date: 2026-12-22 01:30+0100\n"
 "Last-Translator: Equipe PFE-Connect\n"
 "Language-Team: Arabic\n"
@@ -17,70 +17,74 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: .\apps\accounts\models.py:23 .\apps\accounts\models.py:32 .\apps\core\context_processors.py:21 .\apps\core\navigation.py:90
+#: .\apps\accounts\models.py:23 .\apps\accounts\models.py:32
+#: .\apps\core\context_processors.py:21 .\apps\core\navigation.py:98
 msgid "Étudiant"
 msgstr "طالب"
 
-#: .\apps\accounts\models.py:24 .\apps\accounts\models.py:31 .\apps\core\context_processors.py:20 .\apps\core\navigation.py:90
+#: .\apps\accounts\models.py:24 .\apps\accounts\models.py:31
+#: .\apps\core\context_processors.py:20 .\apps\core\navigation.py:98
 msgid "Enseignant"
 msgstr "أستاذ"
 
 #: .\apps\accounts\models.py:25
-#| msgid "Administration"
 msgid "Agent administratif"
 msgstr "عون إداري"
 
 #: .\apps\accounts\models.py:26
-#| msgid "Entreprise"
 msgid "Contact entreprise"
 msgstr "ممثل المؤسسة"
 
 #: .\apps\accounts\models.py:27
-#| msgid "Entreprises & incubateur"
 msgid "Représentant incubateur"
 msgstr "ممثل الحاضنة"
 
-#: .\apps\accounts\models.py:33 .\apps\core\context_processors.py:18 .\apps\core\navigation.py:90
+#: .\apps\accounts\models.py:33 .\apps\core\context_processors.py:18
+#: .\apps\core\navigation.py:98
 msgid "Chef de département"
 msgstr "رئيس القسم"
 
-#: .\apps\accounts\models.py:34 .\apps\core\context_processors.py:19 .\apps\core\navigation.py:90
+#: .\apps\accounts\models.py:34 .\apps\core\context_processors.py:19
+#: .\apps\core\navigation.py:98
 msgid "Responsable de filière"
 msgstr "مسؤول الشعبة"
 
-#: .\apps\accounts\models.py:35 .\apps\core\navigation.py:91
+#: .\apps\accounts\models.py:35 .\apps\core\context_processors.py:23
+#: .\apps\core\navigation.py:99
 msgid "Vice-doyen chargé de la pédagogie"
 msgstr "نائب العميد المكلف بالبيداغوجيا"
 
-#: .\apps\accounts\models.py:36 .\apps\core\navigation.py:91
+#: .\apps\accounts\models.py:36 .\apps\core\navigation.py:99
 msgid "Doyen"
 msgstr "العميد"
 
-#: .\apps\accounts\models.py:37 .\apps\core\context_processors.py:22 .\apps\core\navigation.py:91
+#: .\apps\accounts\models.py:37 .\apps\core\context_processors.py:24
+#: .\apps\core\navigation.py:99
 msgid "Responsable des stages"
 msgstr "مسؤول التربّصات"
 
-#: .\apps\accounts\models.py:38 .\apps\core\navigation.py:92
+#: .\apps\accounts\models.py:38 .\apps\core\navigation.py:100
 msgid "Responsable de la bibliothèque"
 msgstr "مسؤول المكتبة"
 
-#: .\apps\accounts\models.py:39 .\apps\core\navigation.py:92
+#: .\apps\accounts\models.py:39 .\apps\core\navigation.py:100
 msgid "Responsable de l'incubateur"
 msgstr "مسؤول الحاضنة"
 
-#: .\apps\accounts\models.py:40 .\apps\core\navigation.py:92
+#: .\apps\accounts\models.py:40 .\apps\core\navigation.py:100
 msgid "Agent de scolarité"
 msgstr "عون مصلحة التمدرس"
 
-#: .\apps\accounts\models.py:41 .\apps\core\navigation.py:93
+#: .\apps\accounts\models.py:41 .\apps\core\navigation.py:101
 msgid "Agent de comptabilité"
 msgstr "عون المحاسبة"
 
-#: .\apps\accounts\models.py:42 .\apps\core\context_processors.py:17 .\apps\core\navigation.py:93
+#: .\apps\accounts\models.py:42 .\apps\core\context_processors.py:17
+#: .\apps\core\navigation.py:101
 msgid "Administrateur"
 msgstr "المدير"
 
-#: .\apps\accounts\models.py:43 .\apps\core\navigation.py:93
+#: .\apps\accounts\models.py:43 .\apps\core\navigation.py:101
 msgid "Entreprise d'accueil"
 msgstr "المؤسسة المستقبِلة"
 
@@ -88,21 +92,21 @@ msgstr "المؤسسة المستقبِلة"
 msgid "Faculté"
 msgstr "الكلية"
 
-#: .\apps\accounts\models.py:48 .\templates\accounts\mon_compte.html:36 .\templates\dashboard\tableau_de_bord.html:98
+#: .\apps\accounts\models.py:48 .\templates\accounts\mon_compte.html:36
+#: .\templates\dashboard\tableau_de_bord.html:116
 msgid "Département"
 msgstr "القسم"
 
-#: .\apps\accounts\models.py:49 .\templates\accounts\mon_compte.html:32 .\templates\dashboard\tableau_de_bord.html:97
+#: .\apps\accounts\models.py:49 .\templates\accounts\mon_compte.html:32
+#: .\templates\dashboard\tableau_de_bord.html:115
 msgid "Filière"
 msgstr "الشعبة"
 
 #: .\apps\accounts\models.py:53
-#| msgid "Sécurité"
 msgid "Scolarité"
 msgstr "التمدرس"
 
 #: .\apps\accounts\models.py:54
-#| msgid "Agent de comptabilité"
 msgid "Comptabilité"
 msgstr "المحاسبة"
 
@@ -110,7 +114,7 @@ msgstr "المحاسبة"
 msgid "Bibliothèque"
 msgstr "المكتبة"
 
-#: .\apps\accounts\models.py:56 .\apps\dashboard\views.py:22
+#: .\apps\accounts\models.py:56 .\apps\dashboard\views.py:23
 msgid "Stages"
 msgstr "التربّصات"
 
@@ -120,27 +124,25 @@ msgstr "النظام"
 
 #: .\apps\accounts\models.py:340
 #, python-format
-#| msgid "Département"
 msgid "Département %(code)s"
 msgstr "قسم %(code)s"
 
 #: .\apps\accounts\models.py:342
 #, python-format
-#| msgid "Filière"
 msgid "Filière %(code)s"
 msgstr "شعبة %(code)s"
 
-#: .\apps\core\audit.py:9 .\templates\partials\topbar.html:59 .\templates\registration\login.html:3 .\templates\registration\login.html:30
+#: .\apps\core\audit.py:9 .\templates\partials\topbar.html:63
+#: .\templates\registration\login.html:3
+#: .\templates\registration\login.html:30
 msgid "Connexion"
 msgstr "تسجيل الدخول"
 
-#: .\apps\core\audit.py:10 .\templates\partials\topbar.html:53
+#: .\apps\core\audit.py:10 .\templates\partials\topbar.html:57
 msgid "Déconnexion"
 msgstr "تسجيل الخروج"
 
 #: .\apps\core\audit.py:11
-#| msgid "%(n)s échec de connexion"
-#| msgid_plural "%(n)s échecs de connexion"
 msgid "Échec de connexion"
 msgstr "محاولة دخول فاشلة"
 
@@ -149,22 +151,18 @@ msgid "Compte créé"
 msgstr "إنشاء حساب"
 
 #: .\apps\core\audit.py:13
-#| msgid "Mot de passe modifié"
 msgid "Compte modifié"
 msgstr "تعديل حساب"
 
 #: .\apps\core\audit.py:14
-#| msgid "Comptes actifs"
 msgid "Compte réactivé"
 msgstr "إعادة تفعيل حساب"
 
 #: .\apps\core\audit.py:15
-#| msgid "Comptes actifs"
 msgid "Compte désactivé"
 msgstr "تعطيل حساب"
 
 #: .\apps\core\audit.py:16
-#| msgid "Afficher le mot de passe"
 msgid "Lien de mot de passe envoyé"
 msgstr "إرسال رابط كلمة المرور"
 
@@ -181,11 +179,10 @@ msgid "Permissions modifiées"
 msgstr "تعديل الصلاحيات"
 
 #: .\apps\core\audit.py:20
-#| msgid "Paramètres"
 msgid "Paramètre modifié"
 msgstr "تعديل إعداد"
 
-#: .\apps\core\audit.py:21 .\apps\core\navigation.py:80
+#: .\apps\core\audit.py:21 .\apps\core\navigation.py:88
 msgid "Import CSV"
 msgstr "استيراد CSV"
 
@@ -193,7 +190,172 @@ msgstr "استيراد CSV"
 msgid "Référentiel modifié"
 msgstr "تعديل المرجعيات"
 
-#: .\apps\core\context_processors.py:41
+#: .\apps\core\audit.py:24
+msgid "Binôme créé"
+msgstr "إنشاء ثنائي"
+
+#: .\apps\core\audit.py:25
+msgid "Binôme quitté"
+msgstr "مغادرة الثنائي"
+
+#: .\apps\core\audit.py:26
+msgid "Invitation de binôme envoyée"
+msgstr "إرسال دعوة ثنائي"
+
+#: .\apps\core\audit.py:27
+msgid "Invitation de binôme acceptée"
+msgstr "قبول دعوة ثنائي"
+
+#: .\apps\core\audit.py:28
+msgid "Invitation de binôme déclinée"
+msgstr "رفض دعوة ثنائي"
+
+#: .\apps\core\audit.py:29
+msgid "Candidature déposée"
+msgstr "إيداع الترشح"
+
+#: .\apps\core\audit.py:30
+msgid "Candidature modifiée et renvoyée"
+msgstr "تعديل الترشح وإعادة إرساله"
+
+#: .\apps\core\audit.py:31
+msgid "Candidature acceptée"
+msgstr "قبول الترشح"
+
+#: .\apps\core\audit.py:32
+msgid "Candidature refusée"
+msgstr "رفض الترشح"
+
+#: .\apps\core\audit.py:33
+msgid "Transmise à l'encadrant suivant"
+msgstr "تحويل إلى المؤطر التالي"
+
+#: .\apps\core\audit.py:34
+msgid "Candidature annulée"
+msgstr "إلغاء الترشح"
+
+#: .\apps\core\audit.py:35
+msgid "Candidature retirée"
+msgstr "سحب الترشح"
+
+#: .\apps\core\audit.py:36 .\apps\pfe\models.py:42
+#: .\templates\pfe\etudiant\modifier.html:13
+msgid "Modifications demandées"
+msgstr "طلب تعديلات"
+
+#: .\apps\core\audit.py:37
+msgid "Documents mis à jour"
+msgstr "تحديث الوثائق"
+
+#: .\apps\core\audit.py:38 .\templates\pfe\etudiant\candidature.html:71
+msgid "Avis de l'incubateur"
+msgstr "رأي الحاضنة"
+
+#: .\apps\core\audit.py:39
+msgid "Sujet proposé"
+msgstr "اقتراح موضوع"
+
+#: .\apps\core\audit.py:40
+msgid "Sujet modifié"
+msgstr "تعديل موضوع"
+
+#: .\apps\core\audit.py:41
+msgid "Sujet validé"
+msgstr "المصادقة على موضوع"
+
+#: .\apps\core\audit.py:42
+msgid "Sujet publié"
+msgstr "نشر موضوع"
+
+#: .\apps\core\audit.py:43
+msgid "Sujet refusé"
+msgstr "رفض موضوع"
+
+#: .\apps\core\audit.py:44
+msgid "Sujet supprimé"
+msgstr "حذف موضوع"
+
+#: .\apps\core\audit.py:45
+msgid "Campagne créée"
+msgstr "إنشاء حملة"
+
+#: .\apps\core\audit.py:46
+msgid "Campagne modifiée"
+msgstr "تعديل حملة"
+
+#: .\apps\core\audit.py:47
+msgid "Campagne clôturée"
+msgstr "حملة مُغلقة"
+
+#: .\apps\core\audit.py:48
+msgid "Plan d'action : quotas fixés"
+msgstr "خطة العمل: تحديد الحصص"
+
+#: .\apps\core\audit.py:49
+msgid "Vœu ajouté"
+msgstr "إضافة رغبة"
+
+#: .\apps\core\audit.py:50
+msgid "Vœu retiré"
+msgstr "سحب رغبة"
+
+#: .\apps\core\audit.py:51
+msgid "Vœux reclassés"
+msgstr "إعادة ترتيب الرغبات"
+
+#: .\apps\core\audit.py:52
+msgid "Affectation par mérite lancée"
+msgstr "إطلاق التوزيع حسب الاستحقاق"
+
+#: .\apps\core\audit.py:53
+msgid "Affectation par mérite relancée"
+msgstr "إعادة حساب التوزيع حسب الاستحقاق"
+
+#: .\apps\core\audit.py:54
+msgid "Affectation manuelle"
+msgstr "إسناد يدوي"
+
+#: .\apps\core\audit.py:55
+msgid "Affectation provisoire retirée"
+msgstr "سحب إسناد مؤقت"
+
+#: .\apps\core\audit.py:56
+msgid "Résultats d'affectation publiés"
+msgstr "نشر نتائج التوزيع"
+
+#: .\apps\core\audit.py:57
+msgid "Recours déposé"
+msgstr "إيداع طعن"
+
+#: .\apps\core\audit.py:58
+msgid "Recours accepté"
+msgstr "قبول الطعن"
+
+#: .\apps\core\audit.py:59
+msgid "Recours rejeté"
+msgstr "رفض الطعن"
+
+#: .\apps\core\audit.py:60
+msgid "Formation créée"
+msgstr "إنشاء تكوين"
+
+#: .\apps\core\audit.py:61
+msgid "Formation modifiée"
+msgstr "تعديل تكوين"
+
+#: .\apps\core\audit.py:62
+msgid "Participants de formation mis à jour"
+msgstr "تحديث المشاركين في التكوين"
+
+#: .\apps\core\audit.py:63
+msgid "Formation clôturée"
+msgstr "اختتام تكوين"
+
+#: .\apps\core\context_processors.py:22
+msgid "Étudiant (PFE classique)"
+msgstr "طالب (مشروع تخرج كلاسيكي)"
+
+#: .\apps\core\context_processors.py:48
 msgid "Faculté des Sciences Exactes et de l'Informatique — UMAB"
 msgstr "كلية العلوم الدقيقة والإعلام الآلي — جامعة مستغانم"
 
@@ -201,11 +363,13 @@ msgstr "كلية العلوم الدقيقة والإعلام الآلي — ج�
 msgid "Tableau de bord"
 msgstr "لوحة القيادة"
 
-#: .\apps\core\navigation.py:30 .\templates\accounts\mon_compte.html:3 .\templates\partials\topbar.html:49
+#: .\apps\core\navigation.py:30 .\templates\accounts\mon_compte.html:3
+#: .\templates\partials\topbar.html:53
 msgid "Mon compte"
 msgstr "حسابي"
 
-#: .\apps\core\navigation.py:31
+#: .\apps\core\navigation.py:31 .\templates\notifications\liste.html:3
+#: .\templates\notifications\liste.html:7
 msgid "Notifications"
 msgstr "الإشعارات"
 
@@ -213,257 +377,687 @@ msgstr "الإشعارات"
 msgid "Messagerie"
 msgstr "المراسلة"
 
-#: .\apps\core\navigation.py:37
-msgid "Sujets PFE"
-msgstr "مواضيع مشاريع التخرج"
-
-#: .\apps\core\navigation.py:37
+#: .\apps\core\navigation.py:37 .\templates\pfe\etudiant\binome.html:3
+#: .\templates\pfe\etudiant\binome.html:7
+#: .\templates\pfe\etudiant\voeux.html:38
 msgid "Mon binôme"
 msgstr "ثنائيّي"
 
-#: .\apps\core\navigation.py:38
+#: .\apps\core\navigation.py:38 .\templates\pfe\etudiant\candidatures.html:22
+#: .\templates\pfe\etudiant\recours.html:7
+#: .\templates\pfe\etudiant\sujets.html:17
+#: .\templates\pfe\etudiant\voeux.html:3 .\templates\pfe\etudiant\voeux.html:7
 msgid "Mes vœux"
 msgstr "رغباتي"
 
-#: .\apps\core\navigation.py:38
-msgid "Idée Startup"
-msgstr "فكرة مؤسسة ناشئة"
+#: .\apps\core\navigation.py:39 .\templates\pfe\etudiant\postuler.html:7
+#: .\templates\pfe\etudiant\sujets.html:3
+#: .\templates\pfe\etudiant\sujets.html:7
+msgid "Sujets Startup"
+msgstr "مواضيع المؤسسات الناشئة"
 
-#: .\apps\core\navigation.py:39
+#: .\apps\core\navigation.py:40 .\templates\pfe\etudiant\candidature.html:6
+#: .\templates\pfe\etudiant\candidatures.html:3
+#: .\templates\pfe\etudiant\candidatures.html:7
+#: .\templates\pfe\etudiant\idee_form.html:7
+#: .\templates\pfe\etudiant\voeux.html:29
+msgid "Mes candidatures"
+msgstr "ترشحاتي"
+
+#: .\apps\core\navigation.py:41
 msgid "Mes stages"
 msgstr "تربّصاتي"
 
-#: .\apps\core\navigation.py:39
+#: .\apps\core\navigation.py:41
 msgid "Mon projet"
 msgstr "مشروعي"
 
-#: .\apps\core\navigation.py:42
+#: .\apps\core\navigation.py:44
 msgid "Mes sujets"
 msgstr "مواضيعي"
 
-#: .\apps\core\navigation.py:42
-msgid "Candidatures Startup"
-msgstr "ترشّحات المؤسسات الناشئة"
+#: .\apps\core\navigation.py:45
+msgid "Candidatures reçues"
+msgstr "الترشحات المستلمة"
 
-#: .\apps\core\navigation.py:43
+#: .\apps\core\navigation.py:46
 msgid "Binômes encadrés"
 msgstr "الثنائيات المؤطَّرة"
 
-#: .\apps\core\navigation.py:43 .\apps\dashboard\views.py:24
+#: .\apps\core\navigation.py:47 .\apps\dashboard\views.py:25
 msgid "Soutenances"
 msgstr "المناقشات"
 
-#: .\apps\core\navigation.py:46
+#: .\apps\core\navigation.py:50
 msgid "Validation des sujets"
 msgstr "المصادقة على المواضيع"
 
-#: .\apps\core\navigation.py:46
+#: .\apps\core\navigation.py:51 .\apps\core\navigation.py:58
 msgid "Affectation"
 msgstr "التوزيع"
 
-#: .\apps\core\navigation.py:47
+#: .\apps\core\navigation.py:52 .\templates\pfe\etudiant\recours.html:9
+msgid "Recours"
+msgstr "الطعون"
+
+#: .\apps\core\navigation.py:53
 msgid "Planning des soutenances"
 msgstr "برنامج المناقشات"
 
-#: .\apps\core\navigation.py:48
+#: .\apps\core\navigation.py:54
 msgid "Statistiques de filière"
 msgstr "إحصائيات الشعبة"
 
-#: .\apps\core\navigation.py:51
+#: .\apps\core\navigation.py:57 .\apps\core\navigation.py:63
 msgid "Campagnes PFE"
 msgstr "حملات مشاريع التخرج"
 
-#: .\apps\core\navigation.py:52
+#: .\apps\core\navigation.py:59
 msgid "Publication des notes"
 msgstr "نشر النقاط"
 
-#: .\apps\core\navigation.py:55
+#: .\apps\core\navigation.py:62
 msgid "Plan d'action & quotas"
 msgstr "خطة العمل والحصص"
 
-#: .\apps\core\navigation.py:56
+#: .\apps\core\navigation.py:64
 msgid "Documents à signer"
 msgstr "وثائق في انتظار التوقيع"
 
-#: .\apps\core\navigation.py:56
+#: .\apps\core\navigation.py:64
 msgid "Statistiques"
 msgstr "الإحصائيات"
 
-#: .\apps\core\navigation.py:59
+#: .\apps\core\navigation.py:67
 msgid "Attestations à signer"
 msgstr "شهادات في انتظار التوقيع"
 
-#: .\apps\core\navigation.py:60
+#: .\apps\core\navigation.py:68
 msgid "Statistiques de la faculté"
 msgstr "إحصائيات الكلية"
 
-#: .\apps\core\navigation.py:63
+#: .\apps\core\navigation.py:71
 msgid "Demandes de stage"
 msgstr "طلبات التربّص"
 
-#: .\apps\core\navigation.py:63
+#: .\apps\core\navigation.py:71
 msgid "Conventions"
 msgstr "الاتفاقيات"
 
-#: .\apps\core\navigation.py:64
+#: .\apps\core\navigation.py:72
 msgid "Attestations"
 msgstr "الشهادات"
 
-#: .\apps\core\navigation.py:67
+#: .\apps\core\navigation.py:75
 msgid "Idées Startup"
 msgstr "أفكار المؤسسات الناشئة"
 
-#: .\apps\core\navigation.py:67
+#: .\apps\core\navigation.py:75
 msgid "Formations"
 msgstr "التكوينات"
 
-#: .\apps\core\navigation.py:69
+#: .\apps\core\navigation.py:77
 msgid "Rapports à archiver"
 msgstr "تقارير للأرشفة"
 
-#: .\apps\core\navigation.py:70
+#: .\apps\core\navigation.py:78
 msgid "Indemnisations"
 msgstr "التعويضات"
 
-#: .\apps\core\navigation.py:71
+#: .\apps\core\navigation.py:79
 msgid "Dossiers étudiants"
 msgstr "ملفات الطلبة"
 
-#: .\apps\core\navigation.py:73
+#: .\apps\core\navigation.py:81
 msgid "Mes offres"
 msgstr "عروضي"
 
-#: .\apps\core\navigation.py:73
+#: .\apps\core\navigation.py:81
 msgid "Demandes reçues"
 msgstr "الطلبات المستلمة"
 
-#: .\apps\core\navigation.py:74
+#: .\apps\core\navigation.py:82
 msgid "Stagiaires"
 msgstr "المتربّصون"
 
-#: .\apps\core\navigation.py:79
+#: .\apps\core\navigation.py:87
 msgid "Utilisateurs"
 msgstr "المستخدمون"
 
-#: .\apps\core\navigation.py:81
+#: .\apps\core\navigation.py:89
 msgid "Départements & filières"
 msgstr "الأقسام والشعب"
 
-#: .\apps\core\navigation.py:82
+#: .\apps\core\navigation.py:90
 msgid "Rôles & permissions"
 msgstr "الأدوار والصلاحيات"
 
-#: .\apps\core\navigation.py:83
+#: .\apps\core\navigation.py:91
 msgid "Paramètres"
 msgstr "الإعدادات"
 
-#: .\apps\core\navigation.py:84
+#: .\apps\core\navigation.py:92
 msgid "Journal d'audit"
 msgstr "سجل التدقيق"
 
-#: .\apps\core\navigation.py:93 .\apps\core\navigation.py:111 .\apps\dashboard\views.py:30
+#: .\apps\core\navigation.py:101 .\apps\core\navigation.py:121
+#: .\apps\dashboard\views.py:31
 msgid "Administration"
 msgstr "الإدارة"
 
-#: .\apps\dashboard\views.py:14
+#: .\apps\dashboard\views.py:15
 msgid "Proposition des sujets"
 msgstr "اقتراح المواضيع"
 
-#: .\apps\dashboard\views.py:14
-msgid "Les enseignants déposent leurs sujets, validés puis publiés par la filière."
+#: .\apps\dashboard\views.py:15
+msgid ""
+"Les enseignants déposent leurs sujets, validés puis publiés par la filière."
 msgstr "يودع الأساتذة مواضيعهم، فتصادق عليها الشعبة ثم تنشرها."
 
-#: .\apps\dashboard\views.py:15
+#: .\apps\dashboard\views.py:16
 msgid "Vœux et affectation"
 msgstr "الرغبات والتوزيع"
 
-#: .\apps\dashboard\views.py:15
-msgid "Les binômes classent leurs vœux ; l'affectation suit le mérite et les capacités."
-msgstr "ترتّب الثنائيات رغباتها؛ ويتم التوزيع حسب الاستحقاق والطاقة الاستيعابية."
-
 #: .\apps\dashboard\views.py:16
+msgid ""
+"Les binômes classent leurs vœux ; l'affectation suit le mérite et les "
+"capacités."
+msgstr ""
+"ترتّب الثنائيات رغباتها؛ ويتم التوزيع حسب الاستحقاق والطاقة الاستيعابية."
+
+#: .\apps\dashboard\views.py:17
 msgid "Suivi du projet"
 msgstr "متابعة المشروع"
 
-#: .\apps\dashboard\views.py:16
+#: .\apps\dashboard\views.py:17
 msgid "Livrables, journal de bord, rencontres et remarques de l'encadrant."
 msgstr "المخرجات، سجل المتابعة، اللقاءات وملاحظات المؤطر."
 
-#: .\apps\dashboard\views.py:17
+#: .\apps\dashboard\views.py:18
 msgid "Soutenance"
 msgstr "المناقشة"
 
-#: .\apps\dashboard\views.py:17
+#: .\apps\dashboard\views.py:18
 msgid "Planning, jurys, grilles d'évaluation et procès-verbal."
 msgstr "البرمجة، اللجان، شبكات التقييم والمحضر."
 
-#: .\apps\dashboard\views.py:20
+#: .\apps\dashboard\views.py:21
 msgid "PFE classiques"
 msgstr "مشاريع التخرج الكلاسيكية"
 
-#: .\apps\dashboard\views.py:20
-msgid "Dépôt et validation des sujets, constitution des binômes, vœux classés et affectation par ordre de mérite."
-msgstr "إيداع المواضيع والمصادقة عليها، تكوين الثنائيات، ترتيب الرغبات والتوزيع حسب الاستحقاق."
-
 #: .\apps\dashboard\views.py:21
+msgid ""
+"Dépôt et validation des sujets, constitution des binômes, vœux classés et "
+"affectation par ordre de mérite."
+msgstr ""
+"إيداع المواضيع والمصادقة عليها، تكوين الثنائيات، ترتيب الرغبات والتوزيع حسب "
+"الاستحقاق."
+
+#: .\apps\dashboard\views.py:22 .\apps\pfe\models.py:24
 msgid "PFE Startup"
 msgstr "مشاريع المؤسسات الناشئة"
 
-#: .\apps\dashboard\views.py:21
-msgid "Soumission des idées innovantes, choix de l'encadrant, avis de l'incubateur et formations."
+#: .\apps\dashboard\views.py:22
+msgid ""
+"Soumission des idées innovantes, choix de l'encadrant, avis de l'incubateur "
+"et formations."
 msgstr "تقديم الأفكار المبتكرة، اختيار المؤطر، رأي الحاضنة والتكوينات."
 
-#: .\apps\dashboard\views.py:22
-msgid "Demandes, conventions, attestations et dossiers d'indemnisation, avec les entreprises d'accueil."
+#: .\apps\dashboard\views.py:23
+msgid ""
+"Demandes, conventions, attestations et dossiers d'indemnisation, avec les "
+"entreprises d'accueil."
 msgstr "الطلبات والاتفاقيات والشهادات وملفات التعويض، مع المؤسسات المستقبِلة."
 
-#: .\apps\dashboard\views.py:23
+#: .\apps\dashboard\views.py:24
 msgid "Suivi des travaux"
 msgstr "متابعة الأعمال"
 
-#: .\apps\dashboard\views.py:23
-msgid "Dépôt des livrables, versions, commentaires de l'encadrant et journal de bord."
+#: .\apps\dashboard\views.py:24
+msgid ""
+"Dépôt des livrables, versions, commentaires de l'encadrant et journal de "
+"bord."
 msgstr "إيداع المخرجات ونسخها، تعليقات المؤطر وسجل المتابعة."
 
-#: .\apps\dashboard\views.py:24
-msgid "Sessions, salles, jurys, évaluations pondérées et publication des résultats."
+#: .\apps\dashboard\views.py:25
+msgid ""
+"Sessions, salles, jurys, évaluations pondérées et publication des résultats."
 msgstr "الدورات، القاعات، اللجان، التقييمات الموزونة ونشر النتائج."
 
-#: .\apps\dashboard\views.py:25
+#: .\apps\dashboard\views.py:26
 msgid "Assistant intelligent"
 msgstr "المساعد الذكي"
 
-#: .\apps\dashboard\views.py:25
-msgid "Détection des sujets similaires, chatbot, résumés de documents et alertes de retard."
-msgstr "كشف المواضيع المتشابهة، روبوت المحادثة، تلخيص الوثائق وتنبيهات التأخر."
+#: .\apps\dashboard\views.py:26
+msgid ""
+"Détection des sujets similaires, chatbot, résumés de documents et alertes de"
+" retard."
+msgstr ""
+"كشف المواضيع المتشابهة، روبوت المحادثة، تلخيص الوثائق وتنبيهات التأخر."
 
-#: .\apps\dashboard\views.py:28 .\templates\dashboard\tableau_de_bord.html:35
+#: .\apps\dashboard\views.py:29 .\templates\dashboard\tableau_de_bord.html:53
 msgid "Étudiants"
 msgstr "الطلبة"
 
-#: .\apps\dashboard\views.py:28
+#: .\apps\dashboard\views.py:29
 msgid "Choisir un sujet, suivre son projet et ses démarches de stage."
 msgstr "اختيار موضوع، متابعة المشروع وإجراءات التربّص."
 
-#: .\apps\dashboard\views.py:29 .\templates\dashboard\tableau_de_bord.html:40
+#: .\apps\dashboard\views.py:30 .\templates\dashboard\tableau_de_bord.html:58
 msgid "Enseignants"
 msgstr "الأساتذة"
 
-#: .\apps\dashboard\views.py:29
+#: .\apps\dashboard\views.py:30
 msgid "Proposer des sujets, encadrer et évaluer les binômes."
 msgstr "اقتراح المواضيع، تأطير الثنائيات وتقييمها."
 
-#: .\apps\dashboard\views.py:30
+#: .\apps\dashboard\views.py:31
 msgid "Piloter les campagnes, les conventions et les soutenances."
 msgstr "قيادة الحملات والاتفاقيات والمناقشات."
 
-#: .\apps\dashboard\views.py:31
+#: .\apps\dashboard\views.py:32
 msgid "Entreprises & incubateur"
 msgstr "المؤسسات والحاضنة"
 
-#: .\apps\dashboard\views.py:31
-msgid "Publier des offres, accueillir des stagiaires, accompagner les startups."
+#: .\apps\dashboard\views.py:32
+msgid ""
+"Publier des offres, accueillir des stagiaires, accompagner les startups."
 msgstr "نشر العروض، استقبال المتربّصين ومرافقة المؤسسات الناشئة."
+
+#: .\apps\pfe\forms.py:31
+msgid "PDF, Word, PowerPoint ou image."
+msgstr "PDF أو Word أو PowerPoint أو صورة."
+
+#: .\apps\pfe\forms.py:82
+msgid "Camarade à inviter"
+msgstr "الزميل المدعو"
+
+#: .\apps\pfe\forms.py:94
+msgid "Choisir un étudiant de votre filière…"
+msgstr "اختر طالبًا من شعبتك…"
+
+#: .\apps\pfe\forms.py:99 .\templates\pfe\etudiant\candidature.html:50
+msgid "Motivation"
+msgstr "رسالة التحفيز"
+
+#: .\apps\pfe\forms.py:100
+msgid ""
+"Pourquoi ce sujet ? Quelles compétences apportez-vous ? (30 caractères "
+"minimum)"
+msgstr "لماذا هذا الموضوع؟ ما الكفاءات التي تقدمونها؟ (30 حرفًا على الأقل)"
+
+#: .\apps\pfe\forms.py:105
+msgid "Encadrant souhaité (1er choix)"
+msgstr "المؤطر المرغوب (الاختيار الأول)"
+
+#: .\apps\pfe\forms.py:106
+msgid "2e choix"
+msgstr "الاختيار الثاني"
+
+#: .\apps\pfe\forms.py:107
+msgid "Sollicité si le 1er choix refuse."
+msgstr "يُطلب إذا رفض الاختيار الأول."
+
+#: .\apps\pfe\forms.py:108
+msgid "3e choix"
+msgstr "الاختيار الثالث"
+
+#: .\apps\pfe\forms.py:109
+msgid "Business plan (BP)"
+msgstr "مخطط الأعمال (BP)"
+
+#: .\apps\pfe\forms.py:110
+msgid "Business model canvas (BMC)"
+msgstr "نموذج العمل التجاري (BMC)"
+
+#: .\apps\pfe\forms.py:115
+msgid "Titre de l'idée"
+msgstr "عنوان الفكرة"
+
+#: .\apps\pfe\forms.py:115 .\templates\pfe\partials\fiche_idee.html:4
+msgid "Description de l'idée"
+msgstr "وصف الفكرة"
+
+#: .\apps\pfe\forms.py:116 .\templates\pfe\partials\fiche_idee.html:6
+msgid "Objectifs"
+msgstr "الأهداف"
+
+#: .\apps\pfe\forms.py:116 .\templates\pfe\partials\fiche_idee.html:8
+msgid "Technologies"
+msgstr "التقنيات"
+
+#: .\apps\pfe\forms.py:117
+msgid "Séparées par des virgules, ex. Django, React, PostgreSQL."
+msgstr "مفصولة بفواصل، مثل Django، React، PostgreSQL."
+
+#: .\apps\pfe\forms.py:133
+msgid "Choisir un enseignant…"
+msgstr "اختر أستاذًا…"
+
+#: .\apps\pfe\forms.py:143
+msgid ""
+"Choisissez trois encadrants différents (ou laissez les choix 2 et 3 vides)."
+msgstr "اختر ثلاثة مؤطرين مختلفين (أو اترك الاختيارين 2 و3 فارغين)."
+
+#: .\apps\pfe\forms.py:145
+msgid "Renseignez d'abord le 2e choix."
+msgstr "املأ الاختيار الثاني أولًا."
+
+#: .\apps\pfe\forms.py:150
+msgid "Nouveau business plan (BP)"
+msgstr "مخطط أعمال جديد (BP)"
+
+#: .\apps\pfe\forms.py:151
+msgid "Nouveau business model canvas (BMC)"
+msgstr "نموذج عمل تجاري جديد (BMC)"
+
+#: .\apps\pfe\forms.py:156
+msgid "Ajoutez au moins un document."
+msgstr "أضف وثيقة واحدة على الأقل."
+
+#: .\apps\pfe\forms.py:162
+msgid "Motif du recours"
+msgstr "سبب الطعن"
+
+#: .\apps\pfe\forms.py:163
+msgid ""
+"Expliquez précisément ce que vous contestez et pourquoi (30 caractères "
+"minimum)."
+msgstr "اشرح بدقة ما تطعن فيه ولماذا (30 حرفًا على الأقل)."
+
+#: .\apps\pfe\models.py:23
+msgid "PFE classique"
+msgstr "مشروع تخرج كلاسيكي"
+
+#: .\apps\pfe\models.py:28
+msgid "Proposé"
+msgstr "مقترح"
+
+#: .\apps\pfe\models.py:29
+msgid "Validé"
+msgstr "مصادق عليه"
+
+#: .\apps\pfe\models.py:30
+msgid "Publié"
+msgstr "منشور"
+
+#: .\apps\pfe\models.py:31
+msgid "Affecté"
+msgstr "مُسند"
+
+#: .\apps\pfe\models.py:32
+msgid "Archivé"
+msgstr "مؤرشف"
+
+#: .\apps\pfe\models.py:36
+msgid "Proposé par un enseignant"
+msgstr "مقترح من أستاذ"
+
+#: .\apps\pfe\models.py:37
+msgid "Idée d'étudiants"
+msgstr "فكرة طلبة"
+
+#: .\apps\pfe\models.py:41
+msgid "En attente de décision"
+msgstr "في انتظار القرار"
+
+#: .\apps\pfe\models.py:43 .\apps\pfe\models.py:71
+msgid "Acceptée"
+msgstr "مقبول"
+
+#: .\apps\pfe\models.py:44 .\apps\pfe\models.py:72
+msgid "Refusée"
+msgstr "مرفوض"
+
+#: .\apps\pfe\models.py:45 .\apps\pfe\models.py:73
+msgid "Annulée"
+msgstr "ملغى"
+
+#: .\apps\pfe\models.py:52
+msgid "Candidature sur un sujet"
+msgstr "ترشح على موضوع"
+
+#: .\apps\pfe\models.py:53
+msgid "Idée Startup"
+msgstr "فكرة مؤسسة ناشئة"
+
+#: .\apps\pfe\models.py:54
+msgid "Vœu classique"
+msgstr "رغبة كلاسيكية"
+
+#: .\apps\pfe\models.py:58
+msgid "En attente de traitement"
+msgstr "في انتظار المعالجة"
+
+#: .\apps\pfe\models.py:59
+msgid "Accepté"
+msgstr "مقبول"
+
+#: .\apps\pfe\models.py:60
+msgid "Rejeté"
+msgstr "مرفوض"
+
+#: .\apps\pfe\models.py:64
+msgid "Favorable"
+msgstr "إيجابي"
+
+#: .\apps\pfe\models.py:65
+msgid "À corriger"
+msgstr "يحتاج تصحيحًا"
+
+#: .\apps\pfe\models.py:66
+msgid "Défavorable"
+msgstr "سلبي"
+
+#: .\apps\pfe\models.py:70
+msgid "En attente"
+msgstr "في الانتظار"
+
+#: .\apps\pfe\services_classique.py:55
+msgid "Plus de place disponible à votre rang de mérite."
+msgstr "لم يعد هناك مكان متاح عند ترتيبكم حسب الاستحقاق."
+
+#: .\apps\pfe\services_classique.py:56
+msgid "Un vœu mieux classé vous a été attribué."
+msgstr "أُسندت إليكم رغبة ذات ترتيب أفضل."
+
+#: .\apps\pfe\services_classique.py:57
+msgid "Sujet remplacé à la suite de votre recours."
+msgstr "استُبدل الموضوع إثر طعنكم."
+
+#: .\apps\pfe\taches.py:38
+#, python-format
+msgid "%(n)d invitation de binôme à traiter"
+msgid_plural "%(n)d invitations de binôme à traiter"
+msgstr[0] "لا توجد دعوات"
+msgstr[1] "دعوة ثنائي واحدة للمعالجة"
+msgstr[2] "دعوتا ثنائي للمعالجة"
+msgstr[3] "%(n)d دعوات ثنائي للمعالجة"
+msgstr[4] "%(n)d دعوة ثنائي للمعالجة"
+msgstr[5] "%(n)d دعوة ثنائي للمعالجة"
+
+#: .\apps\pfe\taches.py:43
+#, python-format
+msgid "%(n)d candidature à modifier"
+msgid_plural "%(n)d candidatures à modifier"
+msgstr[0] "لا توجد ترشحات"
+msgstr[1] "ترشح واحد للتعديل"
+msgstr[2] "ترشحان للتعديل"
+msgstr[3] "%(n)d ترشحات للتعديل"
+msgstr[4] "%(n)d ترشحًا للتعديل"
+msgstr[5] "%(n)d ترشح للتعديل"
+
+#: .\apps\pfe\taches.py:48
+msgid "L'incubateur demande de corriger votre BP/BMC"
+msgstr "تطلب الحاضنة تصحيح مخطط الأعمال/نموذج العمل"
+
+#: .\apps\pfe\taches.py:56
+#, python-format
+msgid "%(n)d candidature à examiner"
+msgid_plural "%(n)d candidatures à examiner"
+msgstr[0] "لا توجد ترشحات"
+msgstr[1] "ترشح واحد للدراسة"
+msgstr[2] "ترشحان للدراسة"
+msgstr[3] "%(n)d ترشحات للدراسة"
+msgstr[4] "%(n)d ترشحًا للدراسة"
+msgstr[5] "%(n)d ترشح للدراسة"
+
+#: .\apps\pfe\taches.py:60
+#, python-format
+msgid "%(n)d sujet refusé à revoir"
+msgid_plural "%(n)d sujets refusés à revoir"
+msgstr[0] "لا توجد مواضيع"
+msgstr[1] "موضوع مرفوض واحد للمراجعة"
+msgstr[2] "موضوعان مرفوضان للمراجعة"
+msgstr[3] "%(n)d مواضيع مرفوضة للمراجعة"
+msgstr[4] "%(n)d موضوعًا مرفوضًا للمراجعة"
+msgstr[5] "%(n)d موضوع مرفوض للمراجعة"
+
+#: .\apps\pfe\taches.py:68
+#, python-format
+msgid "%(n)d sujet à valider ou publier"
+msgid_plural "%(n)d sujets à valider ou publier"
+msgstr[0] "لا توجد مواضيع"
+msgstr[1] "موضوع واحد للمصادقة أو النشر"
+msgstr[2] "موضوعان للمصادقة أو النشر"
+msgstr[3] "%(n)d مواضيع للمصادقة أو النشر"
+msgstr[4] "%(n)d موضوعًا للمصادقة أو النشر"
+msgstr[5] "%(n)d موضوع للمصادقة أو النشر"
+
+#: .\apps\pfe\taches.py:78
+#, python-format
+msgid "%(n)d idée Startup à évaluer"
+msgid_plural "%(n)d idées Startup à évaluer"
+msgstr[0] "لا توجد أفكار"
+msgstr[1] "فكرة واحدة للتقييم"
+msgstr[2] "فكرتان للتقييم"
+msgstr[3] "%(n)d أفكار للتقييم"
+msgstr[4] "%(n)d فكرة للتقييم"
+msgstr[5] "%(n)d فكرة للتقييم"
+
+#: .\apps\pfe\taches.py:97
+msgid "Formez votre binôme : la campagne PFE est ouverte"
+msgstr "كوّن ثنائيك: حملة مشاريع التخرج مفتوحة"
+
+#: .\apps\pfe\taches.py:101
+#, python-format
+msgid "Classez vos vœux avant le %(date)s"
+msgstr "رتّب رغباتك قبل %(date)s"
+
+#: .\apps\pfe\taches.py:114
+#, python-format
+msgid "Lancer l'affectation par mérite — %(filiere)s"
+msgstr "إطلاق التوزيع حسب الاستحقاق — %(filiere)s"
+
+#: .\apps\pfe\taches.py:117
+#, python-format
+msgid "Publier les résultats d'affectation — %(filiere)s"
+msgstr "نشر نتائج التوزيع — %(filiere)s"
+
+#: .\apps\pfe\taches.py:122
+#, python-format
+msgid "%(n)d recours à traiter"
+msgid_plural "%(n)d recours à traiter"
+msgstr[0] "لا توجد طعون"
+msgstr[1] "طعن واحد للمعالجة"
+msgstr[2] "طعنان للمعالجة"
+msgstr[3] "%(n)d طعون للمعالجة"
+msgstr[4] "%(n)d طعنًا للمعالجة"
+msgstr[5] "%(n)d طعن للمعالجة"
+
+#: .\apps\pfe\taches.py:127
+#, python-format
+msgid "Établir le plan d'action : quotas de « %(campagne)s »"
+msgstr "إعداد خطة العمل: حصص « %(campagne)s »"
+
+#: .\apps\pfe\views.py:127
+msgid ""
+"Votre binôme suit le parcours PFE classique cette année : classez vos vœux."
+msgstr "يتّبع ثنائيك مسار مشروع التخرج الكلاسيكي هذه السنة: رتّب رغباتك."
+
+#: .\apps\pfe\views.py:200
+msgid "Choisissez un parcours dont la campagne est ouverte."
+msgstr "اختر مسارًا حملته مفتوحة."
+
+#: .\apps\pfe\views.py:202
+msgid "Votre binôme est créé."
+msgstr "تم إنشاء ثنائيك."
+
+#: .\apps\pfe\views.py:222
+#, python-format
+msgid "Invitation envoyée à %(nom)s."
+msgstr "تم إرسال الدعوة إلى %(nom)s."
+
+#: .\apps\pfe\views.py:224
+msgid "Choisissez un étudiant de votre filière sans binôme."
+msgstr "اختر طالبًا من شعبتك ليس له ثنائي."
+
+#: .\apps\pfe\views.py:235
+msgid "Vous avez rejoint le binôme."
+msgstr "انضممت إلى الثنائي."
+
+#: .\apps\pfe\views.py:235
+msgid "Invitation déclinée."
+msgstr "تم رفض الدعوة."
+
+#: .\apps\pfe\views.py:244
+msgid "Invitation annulée."
+msgstr "تم إلغاء الدعوة."
+
+#: .\apps\pfe\views.py:255
+msgid "Vous avez quitté le binôme."
+msgstr "غادرت الثنائي."
+
+#: .\apps\pfe\views.py:300
+msgid "Formez d'abord votre binôme (ou travaillez seul) pour postuler."
+msgstr "كوّن ثنائيك أولًا (أو اعمل منفردًا) لتترشح."
+
+#: .\apps\pfe\views.py:306
+msgid "Candidature envoyée. L'enseignant va l'examiner."
+msgstr "تم إرسال الترشح. سيدرسه الأستاذ."
+
+#: .\apps\pfe\views.py:335
+msgid ""
+"Formez d'abord votre binôme (ou travaillez seul) pour proposer une idée."
+msgstr "كوّن ثنائيك أولًا (أو اعمل منفردًا) لتقترح فكرة."
+
+#: .\apps\pfe\views.py:346
+msgid "Idée envoyée à votre 1er choix d'encadrant."
+msgstr "أُرسلت الفكرة إلى مؤطرك المختار أولًا."
+
+#: .\apps\pfe\views.py:372
+msgid "Cette candidature n'attend pas de modification."
+msgstr "هذا الترشح لا ينتظر أي تعديل."
+
+#: .\apps\pfe\views.py:382
+msgid "Candidature renvoyée à l'enseignant."
+msgstr "أُعيد إرسال الترشح إلى الأستاذ."
+
+#: .\apps\pfe\views.py:392
+msgid "Candidature retirée."
+msgstr "تم سحب الترشح."
+
+#: .\apps\pfe\views.py:407
+msgid "Documents mis à jour."
+msgstr "تم تحديث الوثائق."
+
+#: .\apps\pfe\views_classique.py:96
+#, python-format
+msgid "« %(titre)s » ajouté à vos vœux."
+msgstr "أُضيف « %(titre)s » إلى رغباتك."
+
+#: .\apps\pfe\views_classique.py:99
+msgid "Vœu retiré."
+msgstr "سُحبت الرغبة."
+
+#: .\apps\pfe\views_classique.py:119
+msgid "Le dépôt d'un recours n'est pas possible pour votre binôme."
+msgstr "لا يمكن لثنائيك إيداع طعن."
+
+#: .\apps\pfe\views_classique.py:125
+msgid ""
+"Recours envoyé au responsable de filière. Vous serez notifié de sa réponse."
+msgstr "أُرسل الطعن إلى مسؤول الشعبة. ستُبلَّغ بردّه."
 
 #: .\templates\403.html:3 .\templates\403.html:9
 msgid "Accès refusé"
@@ -474,8 +1068,12 @@ msgid "Erreur"
 msgstr "خطأ"
 
 #: .\templates\403.html:10
-msgid "Votre compte n'a pas les droits nécessaires pour ouvrir cette page. Si vous pensez que c'est une erreur, contactez l'administrateur."
-msgstr "لا يملك حسابك الصلاحيات اللازمة لفتح هذه الصفحة. إذا كنت تعتقد أن هذا خطأ، اتصل بالمدير."
+msgid ""
+"Votre compte n'a pas les droits nécessaires pour ouvrir cette page. Si vous "
+"pensez que c'est une erreur, contactez l'administrateur."
+msgstr ""
+"لا يملك حسابك الصلاحيات اللازمة لفتح هذه الصفحة. إذا كنت تعتقد أن هذا خطأ، "
+"اتصل بالمدير."
 
 #: .\templates\403.html:12 .\templates\404.html:12
 msgid "Retour à l'accueil"
@@ -486,14 +1084,25 @@ msgid "Page introuvable"
 msgstr "الصفحة غير موجودة"
 
 #: .\templates\404.html:10
-msgid "La page demandée n'existe pas ou a été déplacée. Vérifiez l'adresse ou revenez à l'accueil."
-msgstr "الصفحة المطلوبة غير موجودة أو تم نقلها. تحقق من العنوان أو عُد إلى الصفحة الرئيسية."
+msgid ""
+"La page demandée n'existe pas ou a été déplacée. Vérifiez l'adresse ou "
+"revenez à l'accueil."
+msgstr ""
+"الصفحة المطلوبة غير موجودة أو تم نقلها. تحقق من العنوان أو عُد إلى الصفحة "
+"الرئيسية."
 
-#: .\templates\accounts\mon_compte.html:12 .\templates\accounts\mon_compte.html:30 .\templates\dashboard\tableau_de_bord.html:93 .\templates\partials\topbar.html:40
+#: .\templates\accounts\mon_compte.html:12
+#: .\templates\accounts\mon_compte.html:30
+#: .\templates\dashboard\tableau_de_bord.html:111
+#: .\templates\partials\topbar.html:44
 msgid "Compte technique"
 msgstr "حساب تقني"
 
-#: .\templates\accounts\mon_compte.html:16 .\templates\accounts\mon_compte.html:75 .\templates\partials\topbar.html:50 .\templates\registration\password_change_form.html:3 .\templates\registration\password_change_form.html:5 .\templates\registration\password_change_form.html:12
+#: .\templates\accounts\mon_compte.html:16
+#: .\templates\accounts\mon_compte.html:75 .\templates\partials\topbar.html:54
+#: .\templates\registration\password_change_form.html:3
+#: .\templates\registration\password_change_form.html:5
+#: .\templates\registration\password_change_form.html:12
 msgid "Changer le mot de passe"
 msgstr "تغيير كلمة المرور"
 
@@ -509,7 +1118,8 @@ msgstr "تسيّرها إدارة الكلية."
 msgid "Nom complet"
 msgstr "الاسم الكامل"
 
-#: .\templates\accounts\mon_compte.html:28 .\templates\registration\login.html:42
+#: .\templates\accounts\mon_compte.html:28
+#: .\templates\registration\login.html:42
 msgid "Adresse email"
 msgstr "البريد الإلكتروني"
 
@@ -533,7 +1143,8 @@ msgstr "الرتبة العلمية"
 msgid "Service"
 msgstr "المصلحة"
 
-#: .\templates\accounts\mon_compte.html:40 .\templates\dashboard\tableau_de_bord.html:99
+#: .\templates\accounts\mon_compte.html:40
+#: .\templates\dashboard\tableau_de_bord.html:117
 msgid "Entreprise"
 msgstr "المؤسسة"
 
@@ -554,11 +1165,13 @@ msgstr "لا يوجد دور فعّال."
 msgid "Sécurité"
 msgstr "الأمان"
 
-#: .\templates\accounts\mon_compte.html:68 .\templates\dashboard\tableau_de_bord.html:100
+#: .\templates\accounts\mon_compte.html:68
+#: .\templates\dashboard\tableau_de_bord.html:118
 msgid "Dernière connexion"
 msgstr "آخر تسجيل دخول"
 
-#: .\templates\accounts\mon_compte.html:73 .\templates\registration\login.html:52
+#: .\templates\accounts\mon_compte.html:73
+#: .\templates\registration\login.html:52
 msgid "Mot de passe"
 msgstr "كلمة المرور"
 
@@ -567,14 +1180,17 @@ msgid "Changez-le régulièrement et ne le partagez jamais."
 msgstr "غيّرها بانتظام ولا تشاركها أبدًا."
 
 #: .\templates\accounts\mon_compte.html:82
-msgid "Une information est incorrecte ? Contactez le service de scolarité ou l'administrateur de la plateforme."
+msgid ""
+"Une information est incorrecte ? Contactez le service de scolarité ou "
+"l'administrateur de la plateforme."
 msgstr "هل هناك معلومة غير صحيحة؟ اتصل بمصلحة التمدرس أو بمدير المنصة."
 
 #: .\templates\base.html:14
 msgid "Aller au contenu"
 msgstr "الانتقال إلى المحتوى"
 
-#: .\templates\base.html:31 .\templates\dashboard\accueil.html:13 .\templates\partials\sidebar.html:49
+#: .\templates\base.html:31 .\templates\dashboard\accueil.html:13
+#: .\templates\partials\sidebar.html:49
 msgid "Année universitaire"
 msgstr "السنة الجامعية"
 
@@ -587,14 +1203,21 @@ msgid "Bienvenue sur"
 msgstr "مرحبًا بكم في"
 
 #: .\templates\dashboard\accueil.html:18
-msgid "Plateforme de gestion des projets de fin d'études (classiques et Startup) et des stages."
-msgstr "منصة تسيير مشاريع نهاية الدراسة (الكلاسيكية والمؤسسات الناشئة) والتربّصات."
+msgid ""
+"Plateforme de gestion des projets de fin d'études (classiques et Startup) et"
+" des stages."
+msgstr ""
+"منصة تسيير مشاريع نهاية الدراسة (الكلاسيكية والمؤسسات الناشئة) والتربّصات."
 
 #: .\templates\dashboard\accueil.html:19
-msgid "Un seul espace pour les étudiants, les enseignants, l'administration et les entreprises."
+msgid ""
+"Un seul espace pour les étudiants, les enseignants, l'administration et les "
+"entreprises."
 msgstr "فضاء واحد للطلبة والأساتذة والإدارة والمؤسسات."
 
-#: .\templates\dashboard\accueil.html:22 .\templates\registration\login.html:67 .\templates\registration\password_reset_complete.html:8
+#: .\templates\dashboard\accueil.html:22
+#: .\templates\registration\login.html:67
+#: .\templates\registration\password_reset_complete.html:8
 msgid "Se connecter"
 msgstr "دخول"
 
@@ -611,8 +1234,12 @@ msgid "Tout le cycle, au même endroit"
 msgstr "الدورة كاملة في مكان واحد"
 
 #: .\templates\dashboard\accueil.html:52
-msgid "Fini les fichiers Excel et les échanges d'emails dispersés : chaque étape est suivie, tracée et notifiée."
-msgstr "لا مزيد من ملفات Excel والرسائل المتفرقة: كل مرحلة متابَعة وموثّقة ومُبلَّغ عنها."
+msgid ""
+"Fini les fichiers Excel et les échanges d'emails dispersés : chaque étape "
+"est suivie, tracée et notifiée."
+msgstr ""
+"لا مزيد من ملفات Excel والرسائل المتفرقة: كل مرحلة متابَعة وموثّقة ومُبلَّغ "
+"عنها."
 
 #: .\templates\dashboard\accueil.html:68
 msgid "Un espace pour chaque acteur"
@@ -639,28 +1266,33 @@ msgstr "استيراد"
 msgid "Gérer les utilisateurs"
 msgstr "تسيير المستخدمين"
 
-#: .\templates\dashboard\tableau_de_bord.html:28
+#: .\templates\dashboard\tableau_de_bord.html:29
+msgid "À faire"
+msgstr "مهام في الانتظار"
+
+#: .\templates\dashboard\tableau_de_bord.html:46
 msgid "Indicateurs"
 msgstr "المؤشرات"
 
-#: .\templates\dashboard\tableau_de_bord.html:30
+#: .\templates\dashboard\tableau_de_bord.html:48
 msgid "Comptes actifs"
 msgstr "الحسابات الفعّالة"
 
-#: .\templates\dashboard\tableau_de_bord.html:32
+#: .\templates\dashboard\tableau_de_bord.html:50
 #, python-format
 msgid "sur %(total)s comptes"
 msgstr "من أصل %(total)s حساب"
 
-#: .\templates\dashboard\tableau_de_bord.html:37 .\templates\dashboard\tableau_de_bord.html:42
+#: .\templates\dashboard\tableau_de_bord.html:55
+#: .\templates\dashboard\tableau_de_bord.html:60
 msgid "comptes actifs"
 msgstr "حسابات فعّالة"
 
-#: .\templates\dashboard\tableau_de_bord.html:45
+#: .\templates\dashboard\tableau_de_bord.html:63
 msgid "Connexions (24 h)"
 msgstr "عمليات الدخول (24 سا)"
 
-#: .\templates\dashboard\tableau_de_bord.html:48
+#: .\templates\dashboard\tableau_de_bord.html:66
 #, python-format
 msgid "%(n)s échec de connexion"
 msgid_plural "%(n)s échecs de connexion"
@@ -671,29 +1303,65 @@ msgstr[3] "%(n)s محاولات دخول فاشلة"
 msgstr[4] "%(n)s محاولة دخول فاشلة"
 msgstr[5] "%(n)s محاولة دخول فاشلة"
 
-#: .\templates\dashboard\tableau_de_bord.html:50
+#: .\templates\dashboard\tableau_de_bord.html:68
 msgid "Aucun échec de connexion"
 msgstr "لا توجد محاولة دخول فاشلة"
 
-#: .\templates\dashboard\tableau_de_bord.html:75 .\templates\partials\sidebar.html:36
+#: .\templates\dashboard\tableau_de_bord.html:93
+#: .\templates\partials\sidebar.html:36
 msgid "bientôt"
 msgstr "قريبًا"
 
-#: .\templates\dashboard\tableau_de_bord.html:104
+#: .\templates\dashboard\tableau_de_bord.html:122
 msgid "Voir mon compte"
 msgstr "عرض حسابي"
 
-#: .\templates\dashboard\tableau_de_bord.html:111
+#: .\templates\dashboard\tableau_de_bord.html:129
 msgid "Activité récente"
 msgstr "النشاط الأخير"
 
-#: .\templates\dashboard\tableau_de_bord.html:112
+#: .\templates\dashboard\tableau_de_bord.html:130
 msgid "Tout voir"
 msgstr "عرض الكل"
 
-#: .\templates\dashboard\tableau_de_bord.html:124
+#: .\templates\dashboard\tableau_de_bord.html:142
 msgid "Aucune activité."
 msgstr "لا يوجد نشاط."
+
+#: .\templates\notifications\liste.html:8
+#, python-format
+msgid "%(n)s non lue"
+msgid_plural "%(n)s non lues"
+msgstr[0] "لا توجد غير مقروءة"
+msgstr[1] "واحدة غير مقروءة"
+msgstr[2] "اثنتان غير مقروءتين"
+msgstr[3] "%(n)s غير مقروءة"
+msgstr[4] "%(n)s غير مقروءة"
+msgstr[5] "%(n)s غير مقروءة"
+
+#: .\templates\notifications\liste.html:11
+msgid "Tout marquer comme lu"
+msgstr "تعليم الكل كمقروء"
+
+#: .\templates\notifications\liste.html:15
+msgid "Toutes"
+msgstr "الكل"
+
+#: .\templates\notifications\liste.html:16
+msgid "Non lues"
+msgstr "غير المقروءة"
+
+#: .\templates\notifications\liste.html:30
+msgid "Non lue"
+msgstr "غير مقروءة"
+
+#: .\templates\notifications\liste.html:37
+msgid "Aucune notification"
+msgstr "لا توجد إشعارات"
+
+#: .\templates\notifications\liste.html:37
+msgid "Vous serez prévenu ici des décisions et des échéances."
+msgstr "ستُبلَّغ هنا بالقرارات والآجال."
 
 #: .\templates\partials\dialogue_confirmation.html:7
 msgid "Confirmer l'action"
@@ -703,7 +1371,12 @@ msgstr "تأكيد العملية"
 msgid "Confirmer"
 msgstr "تأكيد"
 
-#: .\templates\partials\dialogue_confirmation.html:13 .\templates\registration\password_change_form.html:11
+#: .\templates\partials\dialogue_confirmation.html:13
+#: .\templates\pfe\etudiant\idee_form.html:72
+#: .\templates\pfe\etudiant\modifier.html:17
+#: .\templates\pfe\etudiant\postuler.html:26
+#: .\templates\pfe\etudiant\recours.html:23
+#: .\templates\registration\password_change_form.html:11
 msgid "Annuler"
 msgstr "إلغاء"
 
@@ -743,9 +1416,753 @@ msgstr "رجوع"
 msgid "Langue"
 msgstr "اللغة"
 
-#: .\templates\partials\topbar.html:36
+#: .\templates\partials\topbar.html:35
+#, python-format
+msgid "Notifications (%(n)s non lues)"
+msgstr "الإشعارات (%(n)s غير مقروءة)"
+
+#: .\templates\partials\topbar.html:40
 msgid "Menu du compte"
 msgstr "قائمة الحساب"
+
+#: .\templates\pfe\etudiant\binome.html:8
+msgid ""
+"Travaillez à deux (même filière) ou seul. Le binôme dépose ensemble ses "
+"candidatures."
+msgstr "اعمل مع زميل (من نفس الشعبة) أو منفردًا. يودع الثنائي ترشحاته معًا."
+
+#: .\templates\pfe\etudiant\binome.html:13
+#, python-format
+msgid "ouverte jusqu'au %(fin)s"
+msgstr "مفتوحة إلى غاية %(fin)s"
+
+#: .\templates\pfe\etudiant\binome.html:13
+msgid "fermée"
+msgstr "مغلقة"
+
+#: .\templates\pfe\etudiant\binome.html:23
+#, python-format
+msgid "%(nom)s vous invite à former un binôme"
+msgstr "%(nom)s يدعوك لتكوين ثنائي"
+
+#: .\templates\pfe\etudiant\binome.html:24
+#, python-format
+msgid "Invitation reçue le %(date)s"
+msgstr "دعوة مستلمة بتاريخ %(date)s"
+
+#: .\templates\pfe\etudiant\binome.html:27
+msgid "Décliner"
+msgstr "رفض"
+
+#: .\templates\pfe\etudiant\binome.html:28
+msgid "Accepter"
+msgstr "قبول"
+
+#: .\templates\pfe\etudiant\binome.html:37
+msgid "Choisissez votre parcours"
+msgstr "اختر مسارك"
+
+#: .\templates\pfe\etudiant\binome.html:38
+#, python-format
+msgid ""
+"Un seul parcours par année universitaire (%(annee)s) : votre binôme y "
+"déposera ses vœux ou ses candidatures."
+msgstr ""
+"مسار واحد في كل سنة جامعية (%(annee)s): سيودع فيه ثنائيك رغباته أو ترشحاته."
+
+#: .\templates\pfe\etudiant\binome.html:45
+#, python-format
+msgid "Ouverte jusqu'au %(fin)s"
+msgstr "مفتوحة حتى %(fin)s"
+
+#: .\templates\pfe\etudiant\binome.html:46
+#, python-format
+msgid "Ouvre le %(debut)s"
+msgstr "تُفتح في %(debut)s"
+
+#: .\templates\pfe\etudiant\binome.html:47
+msgid "Clôturée"
+msgstr "مُغلقة"
+
+#: .\templates\pfe\etudiant\binome.html:50
+msgid ""
+"Postulez à un sujet Startup ou proposez votre propre idée ; l'incubateur "
+"vous accompagne."
+msgstr "ترشّح لموضوع مؤسسة ناشئة أو اقترح فكرتك الخاصة؛ ترافقك الحاضنة."
+
+#: .\templates\pfe\etudiant\binome.html:50
+msgid ""
+"Classez les sujets publiés par ordre de préférence ; l'affectation se fait "
+"par ordre de mérite."
+msgstr "رتّب المواضيع المنشورة حسب الأفضلية؛ يتم التوزيع حسب الاستحقاق."
+
+#: .\templates\pfe\etudiant\binome.html:54
+#: .\templates\pfe\etudiant\candidatures.html:25
+#: .\templates\pfe\etudiant\sujets.html:28
+msgid "Créer mon binôme"
+msgstr "إنشاء ثنائيي"
+
+#: .\templates\pfe\etudiant\binome.html:61
+msgid "Aucune campagne PFE pour le moment"
+msgstr "لا توجد حملة لمشاريع التخرج حاليًا"
+
+#: .\templates\pfe\etudiant\binome.html:61
+msgid "Vous serez notifié dès l'ouverture."
+msgstr "ستُبلَّغ فور الافتتاح."
+
+#: .\templates\pfe\etudiant\binome.html:68
+msgid "Membres"
+msgstr "الأعضاء"
+
+#: .\templates\pfe\etudiant\binome.html:69
+msgid "Binôme complet."
+msgstr "الثنائي مكتمل."
+
+#: .\templates\pfe\etudiant\binome.html:69
+msgid "Vous êtes seul pour l'instant."
+msgstr "أنت وحدك حاليًا."
+
+#: .\templates\pfe\etudiant\binome.html:70
+msgid "Moyenne du binôme"
+msgstr "معدل الثنائي"
+
+#: .\templates\pfe\etudiant\binome.html:77
+msgid "vous"
+msgstr "أنت"
+
+#: .\templates\pfe\etudiant\binome.html:78
+msgid "moyenne"
+msgstr "المعدل"
+
+#: .\templates\pfe\etudiant\binome.html:87
+msgid "Invitation en attente de réponse"
+msgstr "دعوة في انتظار الرد"
+
+#: .\templates\pfe\etudiant\binome.html:90
+msgid "Annuler l'invitation"
+msgstr "إلغاء الدعوة"
+
+#: .\templates\pfe\etudiant\binome.html:100
+msgid "Inviter"
+msgstr "دعوة"
+
+#: .\templates\pfe\etudiant\binome.html:109
+msgid ""
+"La composition est verrouillée : un sujet est affecté, une candidature est "
+"en cours d'examen ou les vœux sont clôturés."
+msgstr ""
+"تركيبة الثنائي مُقفلة: أُسند موضوع، أو ترشح قيد الدراسة، أو أُغلقت الرغبات."
+
+#: .\templates\pfe\etudiant\binome.html:113
+msgid "Étapes suivantes"
+msgstr "الخطوات التالية"
+
+#: .\templates\pfe\etudiant\binome.html:116
+msgid "Classer mes vœux"
+msgstr "ترتيب رغباتي"
+
+#: .\templates\pfe\etudiant\binome.html:118
+msgid "Postuler à un sujet Startup"
+msgstr "الترشح لموضوع مؤسسة ناشئة"
+
+#: .\templates\pfe\etudiant\binome.html:119
+msgid "Proposer votre propre idée"
+msgstr "اقتراح فكرتك الخاصة"
+
+#: .\templates\pfe\etudiant\binome.html:124
+msgid "Quitter ce binôme ? Vous pourrez en former un autre."
+msgstr "مغادرة هذا الثنائي؟ يمكنك تكوين ثنائي آخر."
+
+#: .\templates\pfe\etudiant\binome.html:124
+msgid "Quitter"
+msgstr "مغادرة"
+
+#: .\templates\pfe\etudiant\binome.html:125
+msgid "Quitter le binôme"
+msgstr "مغادرة الثنائي"
+
+#: .\templates\pfe\etudiant\candidature.html:5
+#: .\templates\pfe\etudiant\idee_form.html:6
+#: .\templates\pfe\etudiant\modifier.html:6
+#: .\templates\pfe\etudiant\postuler.html:6
+#: .\templates\pfe\etudiant\recours.html:6
+msgid "Fil d’Ariane"
+msgstr "مسار التنقل"
+
+#: .\templates\pfe\etudiant\candidature.html:17
+#, python-format
+msgid "Déposée le %(date)s"
+msgstr "أُودع بتاريخ %(date)s"
+
+#: .\templates\pfe\etudiant\candidature.html:17
+msgid "binôme"
+msgstr "الثنائي"
+
+#: .\templates\pfe\etudiant\candidature.html:20
+#: .\templates\pfe\etudiant\modifier.html:11
+msgid "Modifier et renvoyer"
+msgstr "تعديل وإعادة الإرسال"
+
+#: .\templates\pfe\etudiant\candidature.html:22
+msgid "Retirer cette candidature ? Cette action est définitive."
+msgstr "سحب هذا الترشح؟ هذا الإجراء نهائي."
+
+#: .\templates\pfe\etudiant\candidature.html:22
+#: .\templates\pfe\etudiant\candidature.html:23
+#: .\templates\pfe\etudiant\voeux.html:164
+msgid "Retirer"
+msgstr "سحب"
+
+#: .\templates\pfe\etudiant\candidature.html:31
+msgid "L'enseignant demande des modifications"
+msgstr "يطلب الأستاذ تعديلات"
+
+#: .\templates\pfe\etudiant\candidature.html:37
+msgid "Félicitations !"
+msgstr "تهانينا!"
+
+#: .\templates\pfe\etudiant\candidature.html:37
+#, python-format
+msgid "%(nom)s encadrera votre PFE."
+msgstr "سيؤطر %(nom)s مشروع تخرجك."
+
+#: .\templates\pfe\etudiant\candidature.html:40
+#, python-format
+msgid "En attente de la décision de %(nom)s."
+msgstr "في انتظار قرار %(nom)s."
+
+#: .\templates\pfe\etudiant\candidature.html:46
+msgid "Fiche de l'idée"
+msgstr "بطاقة الفكرة"
+
+#: .\templates\pfe\etudiant\candidature.html:46
+#: .\templates\pfe\etudiant\postuler.html:21
+msgid "Votre candidature"
+msgstr "ترشحك"
+
+#: .\templates\pfe\etudiant\candidature.html:58
+msgid "Encadrants sollicités"
+msgstr "المؤطرون المطلوبون"
+
+#: .\templates\pfe\etudiant\candidature.html:64
+msgid "examine votre fiche"
+msgstr "يدرس بطاقتك"
+
+#: .\templates\pfe\etudiant\candidature.html:79
+msgid "L'incubateur n'a pas encore examiné votre BP et votre BMC."
+msgstr "لم تدرس الحاضنة بعد مخطط أعمالك ونموذج عملك."
+
+#: .\templates\pfe\etudiant\candidature.html:84
+msgid "Ajouter ou remplacer vos documents"
+msgstr "إضافة وثائقك أو استبدالها"
+
+#: .\templates\pfe\etudiant\candidature.html:94
+msgid "Déposer"
+msgstr "إيداع"
+
+#: .\templates\pfe\etudiant\candidature.html:103
+msgid "Historique"
+msgstr "السجل"
+
+#: .\templates\pfe\etudiant\candidatures.html:8
+msgid "Suivez vos candidatures et votre idée Startup, étape par étape."
+msgstr "تابع ترشحاتك وفكرة مؤسستك الناشئة خطوة بخطوة."
+
+#: .\templates\pfe\etudiant\candidatures.html:11
+#: .\templates\pfe\etudiant\idee_form.html:3
+#: .\templates\pfe\etudiant\idee_form.html:13
+msgid "Proposer une idée Startup"
+msgstr "اقتراح فكرة مؤسسة ناشئة"
+
+#: .\templates\pfe\etudiant\candidatures.html:19
+msgid "Vous suivez le parcours PFE classique cette année"
+msgstr "تتّبع مسار مشروع التخرج الكلاسيكي هذه السنة"
+
+#: .\templates\pfe\etudiant\candidatures.html:20
+msgid ""
+"Votre binôme classe ses vœux ; les sujets sont attribués par ordre de "
+"mérite."
+msgstr "يرتّب ثنائيك رغباته؛ تُسند المواضيع حسب الاستحقاق."
+
+#: .\templates\pfe\etudiant\candidatures.html:25
+msgid "Pas encore de binôme"
+msgstr "لا يوجد ثنائي بعد"
+
+#: .\templates\pfe\etudiant\candidatures.html:25
+msgid "Créez votre binôme pour postuler à un sujet ou proposer une idée."
+msgstr "أنشئ ثنائيك للترشح لموضوع أو اقتراح فكرة."
+
+#: .\templates\pfe\etudiant\candidatures.html:34
+#: .\templates\pfe\etudiant\voeux.html:50
+msgid "Sujet affecté"
+msgstr "الموضوع المُسند"
+
+#: .\templates\pfe\etudiant\candidatures.html:36
+#: .\templates\pfe\etudiant\recours.html:17
+#: .\templates\pfe\etudiant\voeux.html:52
+msgid "Encadrant"
+msgstr "المؤطر"
+
+#: .\templates\pfe\etudiant\candidatures.html:36
+#, python-format
+msgid "depuis le %(date)s"
+msgstr "منذ %(date)s"
+
+#: .\templates\pfe\etudiant\candidatures.html:38
+msgid "Détails"
+msgstr "التفاصيل"
+
+#: .\templates\pfe\etudiant\candidatures.html:45
+msgid "Candidatures du binôme"
+msgstr "ترشحات الثنائي"
+
+#: .\templates\pfe\etudiant\candidatures.html:64
+msgid "Aucune candidature"
+msgstr "لا توجد ترشحات"
+
+#: .\templates\pfe\etudiant\candidatures.html:64
+msgid ""
+"Postulez à un sujet Startup ou proposez votre propre idée à l'encadrant de "
+"votre choix."
+msgstr "ترشح لموضوع مؤسسة ناشئة أو اقترح فكرتك الخاصة على المؤطر الذي تختاره."
+
+#: .\templates\pfe\etudiant\candidatures.html:64
+msgid "Voir les sujets"
+msgstr "عرض المواضيع"
+
+#: .\templates\pfe\etudiant\candidatures.html:71
+msgid "Mes formations Startup"
+msgstr "تكويناتي في المؤسسات الناشئة"
+
+#: .\templates\pfe\etudiant\candidatures.html:79
+msgid "terminée"
+msgstr "منتهية"
+
+#: .\templates\pfe\etudiant\candidatures.html:83
+msgid "L'incubateur vous inscrira aux formations entrepreneuriales."
+msgstr "ستسجلك الحاضنة في التكوينات المقاولاتية."
+
+#: .\templates\pfe\etudiant\candidatures.html:88
+#: .\templates\pfe\etudiant\voeux.html:183
+msgid "Comment ça marche ?"
+msgstr "كيف يعمل ذلك؟"
+
+#: .\templates\pfe\etudiant\candidatures.html:90
+msgid "Votre idée est envoyée à votre 1er choix d'encadrant."
+msgstr "تُرسل فكرتك إلى مؤطرك المختار أولًا."
+
+#: .\templates\pfe\etudiant\candidatures.html:91
+msgid "S'il refuse, elle passe automatiquement au choix suivant."
+msgstr "إذا رفض، تنتقل تلقائيًا إلى الاختيار التالي."
+
+#: .\templates\pfe\etudiant\candidatures.html:92
+msgid "L'incubateur donne son avis sur votre BP et votre BMC."
+msgstr "تبدي الحاضنة رأيها في مخطط أعمالك ونموذج عملك."
+
+#: .\templates\pfe\etudiant\candidatures.html:93
+msgid "Dès qu'une candidature est acceptée, les autres sont annulées."
+msgstr "بمجرد قبول ترشح، تُلغى الترشحات الأخرى."
+
+#: .\templates\pfe\etudiant\idee_form.html:9
+msgid "Nouvelle idée"
+msgstr "فكرة جديدة"
+
+#: .\templates\pfe\etudiant\idee_form.html:14
+#, python-format
+msgid ""
+"Fiche déposée au nom du binôme %(nom)s. L'encadrant choisi l'accepte, la "
+"refuse ou demande des modifications."
+msgstr ""
+"بطاقة مودعة باسم الثنائي %(nom)s. يقبلها المؤطر المختار أو يرفضها أو يطلب "
+"تعديلات."
+
+#: .\templates\pfe\etudiant\idee_form.html:24
+msgid "Votre idée"
+msgstr "فكرتك"
+
+#: .\templates\pfe\etudiant\idee_form.html:39
+msgid "Encadrants souhaités"
+msgstr "المؤطرون المرغوبون"
+
+#: .\templates\pfe\etudiant\idee_form.html:39
+msgid ""
+"Classez jusqu'à 3 enseignants : en cas de refus, la fiche passe "
+"automatiquement au suivant."
+msgstr "رتّب حتى 3 أساتذة: في حالة الرفض تنتقل البطاقة تلقائيًا إلى التالي."
+
+#: .\templates\pfe\etudiant\idee_form.html:53
+msgid "Documents pour l'incubateur"
+msgstr "وثائق للحاضنة"
+
+#: .\templates\pfe\etudiant\idee_form.html:53
+msgid ""
+"Facultatifs maintenant : vous pourrez les ajouter ou les remplacer plus "
+"tard."
+msgstr "اختيارية الآن: يمكنك إضافتها أو استبدالها لاحقًا."
+
+#: .\templates\pfe\etudiant\idee_form.html:60
+msgid "Choisir un fichier"
+msgstr "اختيار ملف"
+
+#: .\templates\pfe\etudiant\idee_form.html:73
+msgid "Envoyer ma fiche"
+msgstr "إرسال بطاقتي"
+
+#: .\templates\pfe\etudiant\modifier.html:3
+msgid "Modifier la candidature"
+msgstr "تعديل الترشح"
+
+#: .\templates\pfe\etudiant\modifier.html:9
+msgid "Modifier"
+msgstr "تعديل"
+
+#: .\templates\pfe\etudiant\modifier.html:18
+msgid "Renvoyer à l'enseignant"
+msgstr "إعادة الإرسال إلى الأستاذ"
+
+#: .\templates\pfe\etudiant\postuler.html:3
+#: .\templates\pfe\etudiant\postuler.html:9
+#: .\templates\pfe\etudiant\sujets.html:58
+msgid "Postuler"
+msgstr "الترشح"
+
+#: .\templates\pfe\etudiant\postuler.html:11
+msgid "Postuler au sujet"
+msgstr "الترشح للموضوع"
+
+#: .\templates\pfe\etudiant\postuler.html:22
+#, python-format
+msgid "Envoyée au nom du binôme %(nom)s."
+msgstr "مرسلة باسم الثنائي %(nom)s."
+
+#: .\templates\pfe\etudiant\postuler.html:27
+msgid "Envoyer ma candidature"
+msgstr "إرسال ترشحي"
+
+#: .\templates\pfe\etudiant\postuler.html:30
+msgid ""
+"Si une de vos candidatures est acceptée, les autres sont annulées "
+"automatiquement."
+msgstr "إذا قُبل أحد ترشحاتك، تُلغى الأخرى تلقائيًا."
+
+#: .\templates\pfe\etudiant\recours.html:3
+#: .\templates\pfe\etudiant\recours.html:11
+#: .\templates\pfe\etudiant\voeux.html:67
+msgid "Déposer un recours"
+msgstr "إيداع طعن"
+
+#: .\templates\pfe\etudiant\recours.html:12
+#, python-format
+msgid ""
+"Le responsable de filière examinera votre demande. Délai : jusqu'au %(date)s"
+" ; un seul recours par binôme."
+msgstr "سيدرس مسؤول الشعبة طلبك. الأجل: حتى %(date)s؛ طعن واحد لكل ثنائي."
+
+#: .\templates\pfe\etudiant\recours.html:15
+msgid "Affectation contestée"
+msgstr "الإسناد المطعون فيه"
+
+#: .\templates\pfe\etudiant\recours.html:17
+#: .\templates\pfe\etudiant\voeux.html:50
+#, python-format
+msgid "votre vœu n°%(n)s"
+msgstr "رغبتك رقم %(n)s"
+
+#: .\templates\pfe\etudiant\recours.html:24
+msgid "Envoyer le recours"
+msgstr "إرسال الطعن"
+
+#: .\templates\pfe\etudiant\recours.html:27
+msgid ""
+"Si votre recours est accepté, un autre sujet ayant encore une place vous "
+"sera attribué."
+msgstr "إذا قُبل طعنك، يُسند إليك موضوع آخر لا يزال فيه مكان."
+
+#: .\templates\pfe\etudiant\sujets.html:8
+msgid ""
+"Sujets proposés par les enseignants pour votre filière. Vous pouvez aussi "
+"proposer votre propre idée."
+msgstr "مواضيع يقترحها الأساتذة لشعبتك. يمكنك أيضًا اقتراح فكرتك الخاصة."
+
+#: .\templates\pfe\etudiant\sujets.html:10
+#: .\templates\pfe\etudiant\sujets.html:66
+msgid "Proposer mon idée"
+msgstr "اقتراح فكرتي"
+
+#: .\templates\pfe\etudiant\sujets.html:16
+msgid ""
+"Votre binôme suit le parcours PFE classique cette année : ces sujets Startup"
+" sont affichés à titre d'information."
+msgstr ""
+"يتّبع ثنائيك مسار مشروع التخرج الكلاسيكي هذه السنة: تُعرض مواضيع المؤسسات "
+"الناشئة هذه للاطلاع فقط."
+
+#: .\templates\pfe\etudiant\sujets.html:22
+msgid "Votre binôme a déjà un sujet affecté."
+msgstr "لثنائيك موضوع مُسند بالفعل."
+
+#: .\templates\pfe\etudiant\sujets.html:22
+msgid "Voir mon affectation"
+msgstr "عرض إسنادي"
+
+#: .\templates\pfe\etudiant\sujets.html:27
+msgid "Pour postuler, créez d'abord votre binôme (seul ou à deux)."
+msgstr "للترشح، أنشئ ثنائيك أولًا (منفردًا أو مع زميل)."
+
+#: .\templates\pfe\etudiant\sujets.html:33
+#: .\templates\pfe\etudiant\voeux.html:92
+msgid "Rechercher"
+msgstr "بحث"
+
+#: .\templates\pfe\etudiant\sujets.html:36
+#: .\templates\pfe\etudiant\voeux.html:95
+msgid "Titre, technologie, enseignant…"
+msgstr "العنوان، التقنية، الأستاذ…"
+
+#: .\templates\pfe\etudiant\sujets.html:47
+#, python-format
+msgid "%(n)s place restante"
+msgid_plural "%(n)s places restantes"
+msgstr[0] "لا توجد أماكن"
+msgstr[1] "مكان واحد متبقٍ"
+msgstr[2] "مكانان متبقيان"
+msgstr[3] "%(n)s أماكن متبقية"
+msgstr[4] "%(n)s مكانًا متبقيًا"
+msgstr[5] "%(n)s مكان متبقٍ"
+
+#: .\templates\pfe\etudiant\sujets.html:48
+msgid "Complet"
+msgstr "مكتمل"
+
+#: .\templates\pfe\etudiant\sujets.html:56
+msgid "Candidature envoyée"
+msgstr "تم إرسال الترشح"
+
+#: .\templates\pfe\etudiant\sujets.html:66
+msgid "Aucun sujet pour le moment"
+msgstr "لا توجد مواضيع حاليًا"
+
+#: .\templates\pfe\etudiant\sujets.html:66
+msgid ""
+"Aucun sujet Startup n'est publié pour votre filière. Proposez votre propre "
+"idée !"
+msgstr "لا يوجد موضوع مؤسسة ناشئة منشور لشعبتك. اقترح فكرتك الخاصة!"
+
+#: .\templates\pfe\etudiant\voeux.html:8
+msgid ""
+"PFE classique : classez les sujets par ordre de préférence. Les sujets sont "
+"attribués par ordre de mérite."
+msgstr ""
+"مشروع التخرج الكلاسيكي: رتّب المواضيع حسب الأفضلية. تُسند المواضيع حسب "
+"الاستحقاق."
+
+#: .\templates\pfe\etudiant\voeux.html:13
+#, python-format
+msgid "vœux ouverts jusqu'au %(fin)s"
+msgstr "الرغبات مفتوحة حتى %(fin)s"
+
+#: .\templates\pfe\etudiant\voeux.html:13
+msgid "vœux clôturés"
+msgstr "الرغبات مُغلقة"
+
+#: .\templates\pfe\etudiant\voeux.html:19
+msgid "Aucune campagne de PFE classique pour le moment"
+msgstr "لا توجد حملة لمشاريع التخرج الكلاسيكية حاليًا"
+
+#: .\templates\pfe\etudiant\voeux.html:19
+msgid "Vous serez notifié dès l'ouverture des vœux."
+msgstr "ستُبلَّغ فور فتح الرغبات."
+
+#: .\templates\pfe\etudiant\voeux.html:26
+msgid "Vous suivez le parcours PFE Startup cette année"
+msgstr "تتّبع مسار مشروع المؤسسة الناشئة هذه السنة"
+
+#: .\templates\pfe\etudiant\voeux.html:27
+msgid ""
+"Un étudiant ne suit qu'un seul parcours PFE par année universitaire : les "
+"vœux classiques ne vous concernent pas."
+msgstr ""
+"لا يتّبع الطالب إلا مسارًا واحدًا لمشروع التخرج في كل سنة جامعية: الرغبات "
+"الكلاسيكية لا تعنيك."
+
+#: .\templates\pfe\etudiant\voeux.html:36
+msgid "Formez d'abord votre binôme"
+msgstr "كوّن ثنائيك أولًا"
+
+#: .\templates\pfe\etudiant\voeux.html:37
+msgid ""
+"Créez votre binôme pour le PFE classique (seul ou à deux), puis revenez "
+"classer vos vœux."
+msgstr ""
+"أنشئ ثنائيك لمشروع التخرج الكلاسيكي (منفردًا أو مع زميل)، ثم عُد لترتيب "
+"رغباتك."
+
+#: .\templates\pfe\etudiant\voeux.html:52
+msgid "attribué par le responsable de filière"
+msgstr "أسنده مسؤول الشعبة"
+
+#: .\templates\pfe\etudiant\voeux.html:59
+#, python-format
+msgid "Recours déposé le %(date)s"
+msgstr "أُودع الطعن في %(date)s"
+
+#: .\templates\pfe\etudiant\voeux.html:66
+#, python-format
+msgid ""
+"Vous contestez cette affectation ? Vous pouvez déposer un recours jusqu'au "
+"%(date)s."
+msgstr "تعترض على هذا الإسناد؟ يمكنك إيداع طعن حتى %(date)s."
+
+#: .\templates\pfe\etudiant\voeux.html:74
+msgid "Aucun de vos vœux n'était encore disponible à votre rang de mérite"
+msgstr "لم تكن أي من رغباتك متاحة عند ترتيبكم حسب الاستحقاق"
+
+#: .\templates\pfe\etudiant\voeux.html:75
+msgid ""
+"Le responsable de filière va vous attribuer un sujet parmi les places "
+"restantes. Vous serez notifié dès que ce sera fait."
+msgstr ""
+"سيُسند إليكم مسؤول الشعبة موضوعًا من بين الأماكن المتبقية. ستُبلَّغون فور "
+"ذلك."
+
+#: .\templates\pfe\etudiant\voeux.html:80
+msgid "Les vœux sont clôturés"
+msgstr "أُغلقت الرغبات"
+
+#: .\templates\pfe\etudiant\voeux.html:81
+msgid ""
+"L'affectation par mérite est en cours de préparation. Vous serez notifié dès"
+" la publication des résultats."
+msgstr "التوزيع حسب الاستحقاق قيد الإعداد. ستُبلَّغ فور نشر النتائج."
+
+#: .\templates\pfe\etudiant\voeux.html:90
+msgid "Sujets publiés pour votre filière"
+msgstr "المواضيع المنشورة لشعبتك"
+
+#: .\templates\pfe\etudiant\voeux.html:108
+#, python-format
+msgid "%(n)s binôme"
+msgid_plural "%(n)s binômes"
+msgstr[0] "لا ثنائيات"
+msgstr[1] "ثنائي واحد"
+msgstr[2] "ثنائيان"
+msgstr[3] "%(n)s ثنائيات"
+msgstr[4] "%(n)s ثنائيًا"
+msgstr[5] "%(n)s ثنائي"
+
+#: .\templates\pfe\etudiant\voeux.html:110
+msgid "Lire la description"
+msgstr "قراءة الوصف"
+
+#: .\templates\pfe\etudiant\voeux.html:117
+#, python-format
+msgid "Vœu n°%(n)s"
+msgstr "الرغبة رقم %(n)s"
+
+#: .\templates\pfe\etudiant\voeux.html:119
+msgid "Maximum de vœux atteint"
+msgstr "بلغت الحد الأقصى للرغبات"
+
+#: .\templates\pfe\etudiant\voeux.html:122
+msgid "Ajouter à mes vœux"
+msgstr "إضافة إلى رغباتي"
+
+#: .\templates\pfe\etudiant\voeux.html:130
+msgid "Aucun sujet"
+msgstr "لا توجد مواضيع"
+
+#: .\templates\pfe\etudiant\voeux.html:130
+msgid "Aucun sujet ne correspond à votre recherche."
+msgstr "لا يوجد موضوع يطابق بحثك."
+
+#: .\templates\pfe\etudiant\voeux.html:130
+msgid "Aucun sujet classique n'est encore publié pour votre filière."
+msgstr "لم يُنشر بعد أي موضوع كلاسيكي لشعبتك."
+
+#: .\templates\pfe\etudiant\voeux.html:140
+msgid "Mon classement"
+msgstr "ترتيبي"
+
+#: .\templates\pfe\etudiant\voeux.html:141
+msgid "Le 1er vœu est votre sujet préféré."
+msgstr "الرغبة الأولى هي موضوعك المفضّل."
+
+#: .\templates\pfe\etudiant\voeux.html:150
+#, python-format
+msgid "Vœu n°%(n)s :"
+msgstr "الرغبة رقم %(n)s:"
+
+#: .\templates\pfe\etudiant\voeux.html:160
+#, python-format
+msgid "Monter « %(titre)s »"
+msgstr "رفع « %(titre)s »"
+
+#: .\templates\pfe\etudiant\voeux.html:160
+msgid "Monter"
+msgstr "رفع"
+
+#: .\templates\pfe\etudiant\voeux.html:162
+#, python-format
+msgid "Descendre « %(titre)s »"
+msgstr "خفض « %(titre)s »"
+
+#: .\templates\pfe\etudiant\voeux.html:162
+msgid "Descendre"
+msgstr "خفض"
+
+#: .\templates\pfe\etudiant\voeux.html:164
+#, python-format
+msgid "Retirer « %(titre)s »"
+msgstr "سحب « %(titre)s »"
+
+#: .\templates\pfe\etudiant\voeux.html:171
+msgid "Aucun vœu pour l'instant : ajoutez des sujets depuis la liste."
+msgstr "لا توجد رغبات حاليًا: أضف مواضيع من القائمة."
+
+#: .\templates\pfe\etudiant\voeux.html:171
+msgid "Votre binôme n'a classé aucun vœu."
+msgstr "لم يرتّب ثنائيك أي رغبة."
+
+#: .\templates\pfe\etudiant\voeux.html:175
+#, python-format
+msgid ""
+"Chaque modification est enregistrée immédiatement. Vos vœux restent "
+"modifiables jusqu'au %(fin)s."
+msgstr "يُحفظ كل تعديل فورًا. تبقى رغباتك قابلة للتعديل حتى %(fin)s."
+
+#: .\templates\pfe\etudiant\voeux.html:185
+msgid ""
+"À la clôture, les binômes sont classés par moyenne (du meilleur au moins "
+"bon)."
+msgstr "عند الإغلاق، تُرتّب الثنائيات حسب المعدل (من الأفضل إلى الأقل)."
+
+#: .\templates\pfe\etudiant\voeux.html:186
+msgid "Chaque binôme reçoit le premier de ses vœux qui a encore une place."
+msgstr "يحصل كل ثنائي على أول رغبة من رغباته لا يزال فيها مكان."
+
+#: .\templates\pfe\etudiant\voeux.html:187
+msgid "Les binômes sans sujet sont affectés par le responsable de filière."
+msgstr "يُسند مسؤول الشعبة المواضيع إلى الثنائيات التي بقيت دون موضوع."
+
+#: .\templates\pfe\etudiant\voeux.html:188
+msgid "Après la publication, un recours est possible pendant quelques jours."
+msgstr "بعد النشر، يمكن إيداع طعن خلال بضعة أيام."
+
+#: .\templates\pfe\partials\fiche_idee.html:10
+msgid "Documents"
+msgstr "الوثائق"
+
+#: .\templates\pfe\partials\fiche_idee.html:12
+msgid "Business plan"
+msgstr "مخطط الأعمال"
+
+#: .\templates\pfe\partials\fiche_idee.html:14
+msgid "Aucun document déposé."
+msgstr "لم تُودع أي وثيقة."
+
+#: .\templates\pfe\partials\historique.html:28
+msgid "Aucun événement."
+msgstr "لا توجد أحداث."
 
 #: .\templates\registration\login.html:18
 msgid "Les PFE et les stages de la faculté, réunis dans un seul espace."
@@ -791,7 +2208,8 @@ msgstr "حسابات تجريبية"
 msgid "mode développement"
 msgstr "وضع التطوير"
 
-#: .\templates\registration\password_change_done.html:3 .\templates\registration\password_change_done.html:6
+#: .\templates\registration\password_change_done.html:3
+#: .\templates\registration\password_change_done.html:6
 msgid "Mot de passe modifié"
 msgstr "تم تغيير كلمة المرور"
 
@@ -807,15 +2225,18 @@ msgstr "العودة إلى حسابي"
 msgid "Saisissez votre mot de passe actuel, puis le nouveau deux fois."
 msgstr "أدخل كلمة المرور الحالية، ثم الجديدة مرتين."
 
-#: .\templates\registration\password_reset_complete.html:3 .\templates\registration\password_reset_complete.html:6
+#: .\templates\registration\password_reset_complete.html:3
+#: .\templates\registration\password_reset_complete.html:6
 msgid "Mot de passe enregistré"
 msgstr "تم حفظ كلمة المرور"
 
 #: .\templates\registration\password_reset_complete.html:7
-msgid "Votre mot de passe a été enregistré. Vous pouvez maintenant vous connecter."
+msgid ""
+"Votre mot de passe a été enregistré. Vous pouvez maintenant vous connecter."
 msgstr "تم حفظ كلمة المرور. يمكنك الآن تسجيل الدخول."
 
-#: .\templates\registration\password_reset_confirm.html:3 .\templates\registration\password_reset_confirm.html:6
+#: .\templates\registration\password_reset_confirm.html:3
+#: .\templates\registration\password_reset_confirm.html:6
 msgid "Choisir un mot de passe"
 msgstr "اختيار كلمة المرور"
 
@@ -824,7 +2245,9 @@ msgid "Lien invalide"
 msgstr "رابط غير صالح"
 
 #: .\templates\registration\password_reset_confirm.html:7
-msgid "Au moins 8 caractères, pas uniquement des chiffres, et différent de vos informations personnelles."
+msgid ""
+"Au moins 8 caractères, pas uniquement des chiffres, et différent de vos "
+"informations personnelles."
 msgstr "8 أحرف على الأقل، لا تتكون من أرقام فقط، ومختلفة عن معلوماتك الشخصية."
 
 #: .\templates\registration\password_reset_confirm.html:7
@@ -848,20 +2271,29 @@ msgid "Vérifiez votre boîte mail"
 msgstr "تفقّد بريدك الإلكتروني"
 
 #: .\templates\registration\password_reset_done.html:7
-msgid "Si un compte correspond à cet email, un lien vient de vous être envoyé. Pensez à vérifier vos courriers indésirables."
-msgstr "إذا كان هناك حساب مرتبط بهذا البريد، فقد أُرسل إليك رابط. لا تنسَ تفقّد البريد غير المرغوب فيه."
+msgid ""
+"Si un compte correspond à cet email, un lien vient de vous être envoyé. "
+"Pensez à vérifier vos courriers indésirables."
+msgstr ""
+"إذا كان هناك حساب مرتبط بهذا البريد، فقد أُرسل إليك رابط. لا تنسَ تفقّد "
+"البريد غير المرغوب فيه."
 
-#: .\templates\registration\password_reset_done.html:8 .\templates\registration\password_reset_form.html:13
+#: .\templates\registration\password_reset_done.html:8
+#: .\templates\registration\password_reset_form.html:13
 msgid "Retour à la connexion"
 msgstr "العودة إلى تسجيل الدخول"
 
-#: .\templates\registration\password_reset_form.html:3 .\templates\registration\password_reset_form.html:5
+#: .\templates\registration\password_reset_form.html:3
+#: .\templates\registration\password_reset_form.html:5
 msgid "Mot de passe oublié"
 msgstr "نسيت كلمة المرور"
 
 #: .\templates\registration\password_reset_form.html:6
-msgid "Saisissez l'email de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe."
-msgstr "أدخل البريد الإلكتروني لحسابك: سنرسل لك رابطًا لاختيار كلمة مرور جديدة."
+msgid ""
+"Saisissez l'email de votre compte : nous vous enverrons un lien pour choisir"
+" un nouveau mot de passe."
+msgstr ""
+"أدخل البريد الإلكتروني لحسابك: سنرسل لك رابطًا لاختيار كلمة مرور جديدة."
 
 #: .\templates\registration\password_reset_form.html:10
 msgid "Envoyer le lien"

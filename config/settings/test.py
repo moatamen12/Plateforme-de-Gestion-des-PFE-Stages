@@ -17,3 +17,8 @@ if os.environ.get("TEST_DB") != "mysql":
 
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+# Fichiers téléversés pendant les tests : dossier temporaire, jamais le vrai media/
+import tempfile  # noqa: E402
+
+MEDIA_ROOT = tempfile.mkdtemp(prefix="pfe-tests-media-")

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ titre }}</h1>
+    <p class="page-subtitle">{{ sous_titre }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
+    {% if filtres %}
+      <nav class="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1 text-sm font-medium" aria-label="Filtres">
+        {% for code, libelle, _ in filtres %}
+          <a href="?filtre={{ code }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="rounded-md px-3 py-1.5 {% if filtre == code %}bg-white text-slate-900 shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}" {% if filtre == code %}aria-current="page"{% endif %}>{{ libelle }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <form method="get" class="ms-auto flex gap-2" role="search">
+      {% if filtres %}<input type="hidden" name="filtre" value="{{ filtre }}">{% endif %}
+      <label for="q" class="sr-only">Rechercher</label>
+      <input id="q" name="q" value="{{ q }}" class="input w-64" placeholder="Étudiant, entreprise, sujet…">
+      <button class="btn btn-secondary">{% icone "magnifying-glass" "h-4 w-4" %}<span class="sr-only">Rechercher</span></button>
+    </form>
+  </div>
+  {% if page.object_list %}
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Étudiant</th><th>Entreprise · sujet</th><th>Période</th><th>Statut</th><th>Convention</th><th><span class="sr-only">Ouvrir</span></th></tr></thead>
+        <tbody>
+          {% for d in page.object_list %}
+            <tr>
+              <td><div class="flex items-center gap-3"><span class="avatar h-8 w-8 text-xs">{{ d.etudiant|initiales }}</span>
+                <div><p class="font-medium text-slate-900">{{ d.etudiant.nom_complet }}</p><p class="text-xs text-slate-500">{{ d.etudiant.filiere.code }}</p></div></div></td>
+              <td><p class="font-medium text-slate-800">{{ d.entreprise }}</p><p class="max-w-xs truncate text-xs text-slate-500">{{ d.sujet_stage }}</p></td>
+              <td class="whitespace-nowrap text-xs text-slate-600">{{ d.periode_debut|date:"d/m/Y" }} → {{ d.periode_fin|date:"d/m/Y" }}</td>
+              <td>{% include "stages/partials/badge_demande.html" with statut=d.statut libelle=d.get_statut_display %}</td>
+              <td>{% if d.convention %}{% include "stages/partials/badge_etat.html" with etat=d.convention.etat libelle=d.convention.get_etat_display %}{% else %}<span class="text-xs text-slate-400">—</span>{% endif %}</td>
+              <td class="text-end"><a href="{% url 'stages:demande' d.pk %}" class="btn btn-secondary btn-sm">Ouvrir</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    {% include "partials/etat_vide.html" with icone="inbox" titre="Aucune demande" texte="Rien à afficher pour ce filtre." %}
+  {% endif %}
+</div>
+{% endblock %}

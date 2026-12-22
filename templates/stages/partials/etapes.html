@@ -1,0 +1,17 @@
+{% load i18n ui %}
+{# Frise du stage : liste (libellé, état) avec état ∈ fait / courant / a_venir / echec #}
+<ol class="flex flex-wrap gap-x-1 gap-y-3" aria-label="{% trans 'Étapes du stage' %}">
+  {% for libelle, etat in etapes %}
+    <li class="flex min-w-0 items-center gap-2 text-xs font-medium" {% if etat == "courant" %}aria-current="step"{% endif %}>
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1
+        {% if etat == 'fait' %}bg-emerald-600 text-white ring-emerald-600
+        {% elif etat == 'courant' %}bg-white text-brand-700 ring-2 ring-brand-500
+        {% elif etat == 'echec' %}bg-red-600 text-white ring-red-600
+        {% else %}bg-slate-50 text-slate-400 ring-slate-200{% endif %}">
+        {% if etat == "fait" %}{% icone "check" "h-3.5 w-3.5" %}{% elif etat == "echec" %}{% icone "x-mark" "h-3.5 w-3.5" %}{% else %}{{ forloop.counter }}{% endif %}
+      </span>
+      <span class="{% if etat == 'a_venir' %}text-slate-400{% elif etat == 'echec' %}text-red-700{% elif etat == 'courant' %}text-brand-800{% else %}text-slate-700{% endif %}">{% trans libelle %}</span>
+      {% if not forloop.last %}<span class="mx-1 hidden h-px w-5 bg-slate-200 sm:block" aria-hidden="true"></span>{% endif %}
+    </li>
+  {% endfor %}
+</ol>

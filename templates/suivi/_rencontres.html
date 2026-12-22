@@ -1,0 +1,58 @@
+{% load i18n ui %}
+<div class="space-y-6">
+  {% if form_rencontre %}
+    <details class="card" {% if not rencontres %}open{% endif %}>
+      <summary class="flex cursor-pointer items-center justify-between px-5 py-4">
+        <span class="card-title">{% if encadrant %}{% trans "Planifier une rencontre" %}{% else %}{% trans "Demander une rencontre" %}{% endif %}</span>
+        <span class="text-slate-400">{% icone "chevron-down" "h-4 w-4" %}</span>
+      </summary>
+      <form method="post" action="{% url 'suivi:nouvelle_rencontre' d.pk %}" class="border-t border-slate-100 p-5" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" with form=form_rencontre colonnes=2 %}
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">{% if encadrant %}{% trans "Le binôme est notifié." %}{% else %}{% trans "Votre encadrant confirme la date ou vous en propose une autre." %}{% endif %}</p>
+          <button class="btn btn-primary btn-sm">{% icone "calendar-days" "h-4 w-4" %}{% if encadrant %}{% trans "Planifier" %}{% else %}{% trans "Envoyer la demande" %}{% endif %}</button>
+        </div>
+      </form>
+    </details>
+  {% endif %}
+
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{% trans "Rencontres" %}</h2></div>
+    <ul class="divide-y divide-slate-100">
+      {% for r in rencontres %}
+        <li class="px-5 py-4">
+          <div class="flex flex-wrap items-start gap-4">
+            <div class="w-16 shrink-0 rounded-lg bg-slate-50 py-1.5 text-center ring-1 ring-slate-200"><p class="text-lg leading-none font-bold text-slate-900">{{ r.date|date:"d" }}</p><p class="text-[11px] text-slate-500 uppercase">{{ r.date|date:"M" }}</p><p class="text-xs font-medium text-slate-700">{{ r.date|time:"H:i" }}</p></div>
+            <div class="min-w-0 flex-1 text-sm">
+              <div class="flex flex-wrap items-center gap-2">
+                {% if r.statut == "TENUE" %}<span class="badge badge-success">{{ r.get_statut_display }}</span>{% elif r.statut == "ANNULEE" %}<span class="badge badge-neutral">{{ r.get_statut_display }}</span>{% elif r.statut == "DEMANDEE" %}<span class="badge badge-warning">{{ r.get_statut_display }}</span>{% else %}<span class="badge badge-brand">{{ r.get_statut_display }}</span>{% endif %}
+                <span class="text-slate-500">{{ r.get_mode_display }} · {% blocktrans with n=r.duree %}{{ n }} min{% endblocktrans %}</span>
+              </div>
+              {% if r.lieu_ou_lien %}<p class="mt-1 text-slate-700" dir="auto">{% if r.mode == "EN_LIGNE" and r.lieu_ou_lien|slice:":4" == "http" %}<a class="link" href="{{ r.lieu_ou_lien }}" rel="noopener noreferrer" target="_blank">{{ r.lieu_ou_lien }}</a>{% else %}{{ r.lieu_ou_lien }}{% endif %}</p>{% endif %}
+              {% if r.ordre_du_jour %}<p class="mt-1 whitespace-pre-line text-slate-600" dir="auto">{{ r.ordre_du_jour }}</p>{% endif %}
+              {% if r.compte_rendu %}<div class="mt-2 rounded-lg bg-slate-50 p-3"><p class="text-xs font-medium tracking-wide text-slate-500 uppercase">{% trans "Compte rendu" %}</p><p class="mt-1 whitespace-pre-line text-slate-700" dir="auto">{{ r.compte_rendu }}</p></div>{% endif %}
+              <p class="mt-1 text-xs text-slate-400">{% if r.demandee_par %}{% blocktrans with nom=r.demandee_par.nom_complet %}Proposée par {{ nom }}{% endblocktrans %}{% endif %}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {% if encadrant and r.statut == "DEMANDEE" %}
+                <form method="post" action="{% url 'suivi:action_rencontre' r.pk 'confirmer' %}">{% csrf_token %}<button class="btn btn-success btn-sm">{% trans "Confirmer" %}</button></form>
+              {% endif %}
+              {% if r.statut == "DEMANDEE" or r.statut == "PLANIFIEE" %}{% if encadrant or membre %}
+                <form method="post" action="{% url 'suivi:action_rencontre' r.pk 'annuler' %}" data-confirmer="{% trans 'Annuler cette rencontre ? Les participants seront notifiés.' %}" data-confirmer-bouton="{% trans 'Annuler la rencontre' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% trans "Annuler" %}</button></form>
+              {% endif %}{% endif %}
+            </div>
+          </div>
+          {% if encadrant and form_compte_rendu and r.statut == "PLANIFIEE" and not r.est_a_venir %}
+            <form method="post" action="{% url 'suivi:action_rencontre' r.pk 'compte-rendu' %}" class="mt-3 space-y-2 ps-20">{% csrf_token %}
+              <label for="cr-{{ r.pk }}" class="label">{% trans "Compte rendu" %}</label>
+              <textarea id="cr-{{ r.pk }}" name="compte_rendu" rows="3" class="input" required></textarea>
+              <button class="btn btn-secondary btn-sm">{% trans "Enregistrer le compte rendu" %}</button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="px-5 py-8 text-center text-sm text-slate-500">{% trans "Aucune rencontre pour l'instant." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>

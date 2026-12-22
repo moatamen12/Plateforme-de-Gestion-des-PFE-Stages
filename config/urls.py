@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -11,8 +9,12 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),  # set_language (bouton FR/AR)
     path("comptes/", include("django.contrib.auth.urls")),
     path("", include("apps.accounts.urls")),
+    path("pfe/", include("apps.pfe.urls")),
+    path("stages/", include("apps.stages.urls")),
+    path("suivi/", include("apps.suivi.urls")),
+    path("notifications/", include("apps.notifications.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Les fichiers téléversés (MEDIA) ne sont volontairement PAS servis en accès direct :
+# chaque téléchargement passe par une vue qui vérifie les droits (voir apps/core/documents.py).

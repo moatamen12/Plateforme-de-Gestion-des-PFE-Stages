@@ -1,0 +1,16 @@
+{% load i18n ui %}
+{# Contenu d'une fiche d'idée Startup (c = CandidatureStartup) #}
+<dl class="space-y-5 text-sm">
+  <div><dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{% trans "Description de l'idée" %}</dt>
+    <dd class="mt-1 whitespace-pre-line text-slate-800" dir="auto">{{ c.description }}</dd></div>
+  <div><dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{% trans "Objectifs" %}</dt>
+    <dd class="mt-1 whitespace-pre-line text-slate-800" dir="auto">{{ c.objectifs }}</dd></div>
+  <div><dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{% trans "Technologies" %}</dt>
+    <dd class="mt-1.5 flex flex-wrap gap-1.5">{% for t in c.liste_technologies %}<span class="badge badge-neutral" dir="auto">{{ t }}</span>{% endfor %}</dd></div>
+  <div><dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{% trans "Documents" %}</dt>
+    <dd class="mt-1.5 flex flex-wrap gap-2">
+      {% if c.business_plan %}<a href="{% url 'pfe:document_idee' c.pk 'bp' %}" class="btn btn-secondary btn-sm">{% icone "arrow-down-tray" "h-4 w-4" %}{% trans "Business plan" %} <span class="font-normal text-slate-500">· {{ c.business_plan.taille_lisible }}</span></a>{% endif %}
+      {% if c.bmc %}<a href="{% url 'pfe:document_idee' c.pk 'bmc' %}" class="btn btn-secondary btn-sm">{% icone "arrow-down-tray" "h-4 w-4" %}BMC <span class="font-normal text-slate-500">· {{ c.bmc.taille_lisible }}</span></a>{% endif %}
+      {% if not c.business_plan and not c.bmc %}<span class="text-slate-500">{% trans "Aucun document déposé." %}</span>{% endif %}
+    </dd></div>
+</dl>

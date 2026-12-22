@@ -1,0 +1,37 @@
+{% load i18n ui %}
+{# Liste des conversations (colonne gauche de la messagerie) #}
+<div class="border-b border-slate-100 p-3">
+  <label for="recherche-contacts" class="sr-only">{% trans "Nouvelle conversation" %}</label>
+  <div class="relative">
+    <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-slate-400">{% icone "user-plus" "h-4 w-4" %}</span>
+    <input id="recherche-contacts" type="search" class="input ps-9" autocomplete="off" placeholder="{% trans 'Écrire à… (nom ou email)' %}"
+           data-recherche-contacts="{% url 'suivi:contacts' %}" data-aucun-resultat="{% trans 'Aucun compte trouvé' %}">
+  </div>
+  <ul data-resultats-contacts class="mt-1 space-y-0.5" aria-live="polite"></ul>
+</div>
+<ul class="divide-y divide-slate-100 overflow-y-auto">
+  {% for f in fils %}
+    {% if f.type == "dossier" %}{% url 'suivi:discussion_dossier' f.dossier.pk as lien %}{% else %}{% url 'suivi:discussion_directe' f.interlocuteur.pk as lien %}{% endif %}
+    <li>
+      <a href="{{ lien }}" class="flex gap-3 px-4 py-3 hover:bg-slate-50 {% if request.path == lien %}bg-brand-50{% endif %}" {% if request.path == lien %}aria-current="page"{% endif %}>
+        {% if f.type == "dossier" %}
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700">{% icone "folder-open" "h-4 w-4" %}</span>
+        {% else %}
+          <span class="avatar h-9 w-9 shrink-0 text-xs">{{ f.interlocuteur|initiales }}</span>
+        {% endif %}
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <p class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900" dir="auto">{% if f.type == "dossier" %}{{ f.dossier.affectation.sujet.titre }}{% else %}{{ f.interlocuteur.nom_complet }}{% endif %}</p>
+            {% if f.dernier %}<span class="shrink-0 text-[11px] text-slate-400">{{ f.dernier.date_envoi|date:"d/m" }}</span>{% endif %}
+          </div>
+          <div class="flex items-center gap-2">
+            <p class="min-w-0 flex-1 truncate text-xs text-slate-500" dir="auto">{% if f.dernier %}{% if f.dernier.expediteur_id == user.pk %}{% trans "Vous" %} : {% endif %}{{ f.dernier.contenu }}{% elif f.type == "dossier" %}{% trans "Discussion du projet" %}{% endif %}</p>
+            {% if f.non_lus %}<span class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{{ f.non_lus }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+    </li>
+  {% empty %}
+    <li class="px-4 py-8 text-center text-sm text-slate-500">{% trans "Aucune conversation. Cherchez un destinataire ci-dessus." %}</li>
+  {% endfor %}
+</ul>

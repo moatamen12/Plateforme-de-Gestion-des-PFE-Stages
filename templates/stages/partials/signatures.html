@@ -1,0 +1,14 @@
+{% load ui %}
+{# Signatures électroniques d'un document : include avec signatures=… attendues="ordre attendu" #}
+<div>
+  <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">Signatures</p>
+  <ul class="mt-2 space-y-2">
+    {% for s in signatures %}
+      <li class="flex items-center gap-3 text-sm"><span class="text-emerald-600">{% icone "check-circle" "h-5 w-5" %}</span>
+        <span><span class="font-medium text-slate-800">{{ s.qualite }}</span> · {{ s.signataire.nom_complet }} <span class="text-slate-400">· {{ s.date_signature|date:"d/m/Y H:i" }}</span></span></li>
+    {% empty %}
+      <li class="text-sm text-slate-500">Aucune signature pour l'instant.</li>
+    {% endfor %}
+  </ul>
+  {% if attendues %}<p class="mt-2 text-xs text-slate-400">Ordre : {{ attendues }}.</p>{% endif %}
+</div>
