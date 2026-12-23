@@ -4,6 +4,8 @@ import datetime
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -163,6 +165,19 @@ def test_messagerie_projet_et_directe(client, dossier, lina, omar, ens1, meriem)
     assert services.nb_messages_non_lus(lina) == 2  # the Response + the message direct of Meriem
     r = client.get(reverse("suivi:contacts"), {"q": "Meriem"})
     assert r.json()["resultats"][0]["nom"] == meriem.nom_complet
+
+
+def test_conversation_directe_ouverte_et_marquee_lue(client, lina, omar, meriem):
+    services.envoyer_message(meriem, "Bonjour Lina", destinataire=lina)
+    services.envoyer_message(omar, "Un autre fil", destinataire=lina)
+    connecter(client, lina)
+    with CaptureQueriesContext(connection) as requetes:
+        page = client.get(reverse("suivi:discussion_directe", args=[meriem.pk]))
+    assert page.status_code == 200 and "Bonjour Lina" in page.content.decode()
+    assert services.nb_messages_non_lus(lina) == 1  # seul le fil ouvert est lu
+    # MySQL refuse un UPDATE dont la sous-requête relit la même table ; SQLite l'accepte, d'où ce contrôle
+    maj = [r["sql"] for r in requetes if r["sql"].startswith("UPDATE") and "messagedestinataire" in r["sql"]]
+    assert maj and not any("SELECT" in sql for sql in maj)
 
 
 # --- Retards ------------------------------------------------------------------------------------

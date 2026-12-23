@@ -24,9 +24,9 @@ PFE-Connect is a Django platform for managing PFE (final-year projects) and inte
 | 7 | **AI module**: Gemini assistant with local fallback, similar subjects, relevance, summaries, late risk | **Done** (see §7). Not yet tried with a real Gemini key |
 | 8 | Statistics dashboards, deployment, final tests | **Statistics done** (see §8). Deployment not started |
 
-**Git state.** Branch `moatamen`. Last commit: `8d7b928` (dark mode, Phase 7, Arabic on every page, demo data). The أستاذ مشرف wording and the statistics page are in the working tree, **not committed**: the user commits.
+**Git state.** Branch `moatamen`. Last commit: `e72480f` (statistics, أستاذ مشرف wording, CSV import fix, gray dark theme). The private messages fix for MySQL (`marquer_lus`) is in the working tree, **not committed**: the user commits.
 
-**Tests: 298 passed** on SQLite. The Phase 6, 7 and statistics tests also pass on MySQL 8 (`TEST_DB=mysql`).
+**Tests: 299 passed** on SQLite, and all of them also pass on MySQL 8 (`TEST_DB=mysql`).
 
 ---
 
@@ -382,5 +382,6 @@ Mention these in the final report:
 - Every template must use `{% trans %}` and `{% blocktrans %}`, staff pages too. A plain French string stays in French on the Arabic page.
 - Mind the habit that produced bugs here: stray, empty `{% for … %}{% endfor %}` lines in templates. Search for them after writing a template.
 - New Tailwind classes only exist after `npm run build:css`.
+- Don't `update()` a table through a subquery that reads the same table: MySQL refuses it (error 1093) while SQLite accepts it. Read the ids into a list first, as `marquer_lus` does in `apps/suivi/services.py`.
 - Don't filter with `date__date` (or `__year`, `Trunc…`): MySQL without its time zone tables, the default on Windows, returns no row. Compare with aware datetimes, as `journal_audit` does.
 - New icons must be added to `scripts/generer_icones.py`, then the script re-run. `{% icone %}` renders nothing for an unknown name.

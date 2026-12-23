@@ -386,7 +386,9 @@ def envoyer_message(expediteur, contenu, dossier=None, destinataire=None):
 
 
 def marquer_lus(user, messages):
-    MessageDestinataire.objects.filter(destinataire=user, message__in=messages, lu=False).update(lu=True)
+    # Identifiants lus d'abord : MySQL refuse (erreur 1093) un UPDATE dont la sous-requête relit la même table.
+    lus = list(messages.values_list("pk", flat=True))
+    MessageDestinataire.objects.filter(destinataire=user, message__in=lus, lu=False).update(lu=True)
 
 
 def nb_messages_non_lus(user):
