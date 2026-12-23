@@ -9,7 +9,7 @@ class NotificationQuerySet(models.QuerySet):
 
 
 class Notification(models.Model):
-    """Message interne adressé à un utilisateur (doublé d'un email)."""
+    """message internal adressé à a user (doublé d'a email)."""
 
     destinataire = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"

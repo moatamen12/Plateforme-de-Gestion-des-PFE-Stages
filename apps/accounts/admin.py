@@ -18,7 +18,7 @@ from .models import (
     Utilisateur,
 )
 
-# Les groupes Django ne sont pas utilisés : les habilitations passent par Role/AttributionRole.
+# Django groups are not used : permissions are handled through Role/AttributionRole.
 admin.site.unregister(Group)
 
 

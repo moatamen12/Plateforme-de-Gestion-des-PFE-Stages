@@ -12,7 +12,7 @@ def _annee_universitaire():
     return ParametrePlateforme.lire("annee_universitaire")
 
 
-# Comptes créés par `seed_demo` (affichés sur la page de connexion si DEBUG=True)
+# accounts created by `seed_demo` (affichés on the page of connexion if DEBUG=True)
 COMPTES_DEMO = [
     ("admin@pfe.local", _("Administrateur")),
     ("chef.mi@pfe.local", _("Chef de département")),
@@ -43,13 +43,13 @@ def _messages_non_lus(user):
 
 
 def plateforme(request):
-    """Variables disponibles dans tous les templates."""
+    """Variables disponibles in all the templates."""
     return {
         "PLATEFORME_NOM": settings.PLATEFORME_NOM,
         "PLATEFORME_ETABLISSEMENT": gettext(settings.PLATEFORME_ETABLISSEMENT),
-        # Requête faite seulement si un template l'affiche
+        # Request faite only if a template l'displays
         "ANNEE_UNIVERSITAIRE": SimpleLazyObject(_annee_universitaire),
-        # Aide à la démonstration (comptes de test sur la page de connexion), jamais en production
+        # Aide à the démonstration (accounts of test on the page of connexion), never en production
         "MODE_DEMO": settings.DEBUG,
         "comptes_demo": [(e, gettext(l)) for e, l in COMPTES_DEMO] if settings.DEBUG else [],
         "menu": menu_pour(getattr(request, "user", None)),
@@ -58,5 +58,5 @@ def plateforme(request):
     }
 
 
-# Extraction makemessages du nom de l'établissement (settings.PLATEFORME_ETABLISSEMENT)
+# Extraction makemessages of name of l'établissement (settings.PLATEFORME_ETABLISSEMENT)
 _ETAB = _("Faculté des Sciences Exactes et de l'Informatique — UMAB")

@@ -1,16 +1,16 @@
 """
-Textes enregistrés en base par la plateforme : notifications, détails du journal d'audit, motifs automatiques.
+Textes enregistrés en database by the platform : notifications, détails of log d'audit, motifs automatiques.
 
-Ils sont écrits une seule fois, en français, puis lus par des personnes qui n'ont pas toutes la même
-langue. `relire(texte)` les traduit à l'affichage, dans la langue du lecteur : le texte est comparé aux
-modèles ci-dessous, puis réécrit dans le modèle traduit avec les mêmes valeurs. Un texte inconnu (saisi
-par une personne) est rendu tel quel. Les textes déjà en base sont donc traduits eux aussi.
+Ils are écrits a seule fois, en français, puis lus by of personnes which n'have not all the same
+langue. `relire(text)` the traduit for display, in the langue of lecteur : the text is comparé to the
+models ci-dessous, puis réécrit in the model traduit with the mêmes values. a text inconnu (saisi
+by a personne) is rendu tel which. the textes already en database are therefore traduits eux aussi.
 
-    {{ notification.titre|relire }}                                     dans un template ({% load ui %})
-    notifier([etudiant], f"Livrable validé : {livrable.titre}", …)      le code métier écrit en français
+    {{ notification.titre|relire }}                                     in a template ({% load ui %})
+    notifier([etudiant], f"deliverable validated : {deliverable.titre}", …)      the code métier écrit en français
 
-Tout nouveau texte passé à `notifier` ou `journaliser` doit avoir son modèle ici : un test le vérifie.
-Une valeur dont le nom commence par `t_` est elle-même traduite (rôle, mention, liste de causes…).
+all new text passé à `notifier` or `journaliser` must have its model ici : a test the checks.
+a value whose the name commence by `t_` is elle-même traduite (role, mention, list of causes…).
 """
 
 import re
@@ -20,7 +20,7 @@ from django.utils.translation import get_language, gettext, override
 from django.utils.translation import gettext_noop as _
 
 MODELES = (
-    # --- Binômes et candidatures ---
+    # --- Binômes and applications ---
     _("%(nom)s vous invite à former un binôme"),
     _("Campagne : %(t_campagne)s. Acceptez ou refusez l'invitation depuis la page « Mon binôme »."),
     _("%(nom)s a décliné votre invitation"),
@@ -60,7 +60,7 @@ MODELES = (
     _("Avis de l'incubateur : %(t_avis)s"),
     _("favorable"), _("à corriger"), _("défavorable"),
     _("Idée « %(titre)s ». %(remarques)s"),
-    # --- Sujets, campagnes, formations ---
+    # --- topics, campagnes, training ---
     _("Sujet à valider : « %(titre)s »"),
     _("Proposé par %(nom)s pour la filière %(filiere)s."),
     _("Votre sujet a été validé : « %(titre)s »"),
@@ -73,7 +73,7 @@ MODELES = (
     _("Vous pouvez lancer l'affectation par mérite de vos filières."),
     _("Formation Startup : « %(titre)s »"),
     _("%(n)s binôme(s)"),
-    # --- Affectation par mérite, recours, plan d'action ---
+    # --- Affectation by mérite, recours, plan d'action ---
     _("%(filiere)s — %(n)s binôme(s) affecté(s), %(sans)s sans sujet"),
     _("Nouveau binôme affecté : « %(titre)s »"),
     _("Le responsable de filière vous a confié le binôme %(nom)s."),
@@ -99,7 +99,7 @@ MODELES = (
     _("Quota de la filière : au plus %(n)s sujet(s) publié(s)."),
     _("Quota de la filière : plus de plafond."),
     _("%(filiere)s : sans plafond"),
-    # --- Stages ---
+    # --- internships ---
     _("Nouvelle demande de stage : %(nom)s"),
     _("Demande de stage à transmettre à %(entreprise)s"),
     _("%(nom)s — %(sujet)s. L'entreprise n'a pas de compte : saisissez sa décision dès réception."),
@@ -155,7 +155,7 @@ MODELES = (
     _("Dossier d'indemnisation à compléter"),
     _("Vice-doyen chargé de la pédagogie"), _("Doyen de la faculté"), _("Pour %(entreprise)s"),
     _("Signature de %(entreprise)s reçue (exemplaire papier)"),
-    # --- Suivi des projets, bibliothèque ---
+    # --- Suivi of projects, bibliothèque ---
     _("Votre espace projet est ouvert"),
     _("Déposez vos livrables, tenez votre journal de bord et échangez avec %(nom)s."),
     _("Encadrant : %(ancien)s → %(nouveau)s"),
@@ -182,7 +182,7 @@ MODELES = (
     _("Rapport final non conforme : nouvelle soumission"),
     _("Bibliothèque — nouvelle soumission demandée : %(motif)s"),
     _("co-encadrant : %(nom)s ; fin prévue : %(date)s"),
-    # --- Soutenances ---
+    # --- defenses ---
     _("Jury à approuver : %(jury)s"),
     _("%(session)s — %(n)s membres."),
     _("Soutenance planifiée"), _("Soutenance reprogrammée"), _("Votre soutenance"),
@@ -216,7 +216,7 @@ MODELES = (
     _("%(n)s résultat(s)"),
     _("Président du jury"),
     _("Le jury déclare le projet soutenu avec la note de %(note)s/20 (mention %(t_mention)s)."),
-    # --- Comptes et assistant ---
+    # --- accounts and assistant ---
     _("matrice des rôles"),
     _("%(crees)s créés, %(modifies)s mis à jour"),
     _("Risque de retard élevé : %(titre)s"),
@@ -226,7 +226,7 @@ MODELES = (
     _("dernière activité il y a %(n)s jours"),
     _("journal de bord vide depuis deux semaines"),
     _("Ajout : %(question)s"), _("Modification : %(question)s"), _("Suppression : %(question)s"),
-    # --- Noms composés par la plateforme, repris dans d'autres textes ---
+    # --- names composés by the platform, repris in d'others textes ---
     _("PFE classique %(annee)s"), _("PFE Startup %(annee)s"),
     _("Département %(code)s"), _("Filière %(code)s"),
     _("%(nom)s : %(t_membres)s"),
@@ -236,7 +236,7 @@ MODELES = (
 )
 
 _VALEUR = re.compile(r"%\((\w+)\)s")
-# Valeurs de forme connue : les reconnaître évite de couper un texte au mauvais endroit (« ISI — M2 — 3 membres. »).
+# values of forme connue : the reconnaître évite of couper a text at mauvais endroit (« ISI — M2 — 3 members. »).
 _FORMES = {
     **dict.fromkeys(("n", "sans", "rang", "jours", "pourcentage", "fait", "ecoule", "crees", "modifies"), r"\d+"),
     **dict.fromkeys(("date", "jour", "debut", "fin"), r"[\d/-]+"),
@@ -251,12 +251,12 @@ _SEPARATEURS = re.compile(r"( ; |, )")
 
 @lru_cache(maxsize=1)
 def _motifs():
-    """Modèles à valeurs → expressions régulières, du plus précis (le plus de texte fixe) au plus général."""
+    """models à values → expressions régulières, of more précis (the more of text fixe) at more general."""
     a_valeurs = [m for m in MODELES if _VALEUR.search(m)]
     a_valeurs.sort(key=lambda m: (-len(_VALEUR.sub("", m)), -sum(v in _FORMES for v in _VALEUR.findall(m))))
     motifs = []
     for modele in a_valeurs:
-        morceaux = _VALEUR.split(modele)  # texte, nom, texte, nom, …
+        morceaux = _VALEUR.split(modele)  # text, name, text, name, …
         expression = "".join(
             f"(?P<{m}>{_FORMES.get(m, '.+?')})" if i % 2 else re.escape(m.replace("%%", "%")) for i, m in enumerate(morceaux))
         motifs.append((modele, re.compile(expression, re.DOTALL)))
@@ -264,7 +264,7 @@ def _motifs():
 
 
 def trouver_modele(texte):
-    """(modèle, valeurs) du texte enregistré, ou (None, {}) s'il n'a pas été écrit par la plateforme."""
+    """(model, values) of text enregistré, or (None, {}) s'il n'has not été écrit by the platform."""
     if texte in MODELES:
         return texte, {}
     for modele, motif in _motifs():
@@ -274,11 +274,11 @@ def trouver_modele(texte):
 
 
 def relire(texte):
-    """Traduit un texte enregistré en français dans la langue active. Un texte inconnu est rendu tel quel."""
+    """Traduit a text enregistré en français in the langue active. a text inconnu is rendu tel which."""
     texte = str(texte or "")
     if not texte or (get_language() or "fr").startswith("fr"):
         return texte
-    directe = gettext(texte)  # modèle sans valeur, ou libellé déjà traduit ailleurs (état, rôle, mention…)
+    directe = gettext(texte)  # model without value, or libellé already traduit ailleurs (status, role, mention…)
     if directe != texte:
         return directe
     modele, valeurs = trouver_modele(texte)
@@ -286,15 +286,15 @@ def relire(texte):
         return gettext(modele) % {
             nom: _relire_liste(valeur, entier=nom != "t_membres") if nom.startswith("t_") else valeur
             for nom, valeur in valeurs.items()}
-    if " — " in texte:  # « Favorable — remarque », « Président — 15,5/20 » : seules les parties connues changent
+    if " — " in texte:  # « Favorable — remarque », « chair — 15,5/20 » : seules the parties connues changent
         return " — ".join(relire(partie) for partie in texte.split(" — "))
     return texte
 
 
 def _relire_liste(texte, entier=True):
-    """Valeur traduite ; une liste (« a ; b » ou « a, b ») est traduite élément par élément.
+    """value traduite ; a list (« has ; b » or « has, b ») is traduite item by item.
 
-    `entier=False` : la valeur est toujours une liste, on ne cherche pas de modèle pour la phrase complète.
+    `integer=False` : the value is always a list, on not searches not of model for the phrase complète.
     """
     if entier and (traduit := relire(texte)) != texte:
         return traduit
@@ -302,6 +302,6 @@ def _relire_liste(texte, entier=True):
 
 
 def en_francais(libelle):
-    """Libellé traduisible à écrire dans un texte enregistré : `en_francais(avis.get_decision_display)`."""
+    """Libellé traduisible à écrire in a text enregistré : `en_francais(avis.get_decision_display)`."""
     with override("fr"):
         return str(libelle())

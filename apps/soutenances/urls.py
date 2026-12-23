@@ -5,7 +5,7 @@ from . import views
 app_name = "soutenances"
 
 urlpatterns = [
-    # Étudiant
+    # student
     path("ma-soutenance/", views.ma_soutenance, name="ma_soutenance"),
     # Planification
     path("sessions/", views.sessions, name="sessions"),
@@ -18,7 +18,7 @@ urlpatterns = [
     path("salles/", views.salles, name="salles"),
     path("salles/<int:pk>/", views.salles, name="modifier_salle"),
     path("jurys/<int:pk>/", views.editer_jury, name="modifier_jury"),
-    # Chef de département, vice-doyen
+    # Chef of department, vice-doyen
     path("jurys/a-approuver/", views.jurys_a_approuver, name="jurys_a_approuver"),
     path("jurys/<int:pk>/approuver/", views.approuver_jury, name="approuver_jury"),
     path("resultats/", views.publication_notes, name="publication_notes"),
@@ -28,7 +28,7 @@ urlpatterns = [
     path("grilles/<int:pk>/", views.grille, name="grille"),
     path("grilles/<int:pk>/<str:action>/", views.action_grille, name="action_grille"),
     path("grilles/elements/<int:pk>/supprimer/", views.supprimer_element, name="supprimer_element"),
-    # Jury et incubateur
+    # jury and incubateur
     path("mes-soutenances/", views.mes_soutenances, name="mes_soutenances"),
     path("startup/", views.soutenances_startup, name="startup"),
     path("<int:pk>/", views.soutenance, name="soutenance"),

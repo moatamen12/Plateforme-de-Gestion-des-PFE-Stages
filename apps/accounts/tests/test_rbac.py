@@ -12,7 +12,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _recharger(user):
-    return Utilisateur.objects.get(pk=user.pk)  # nouvelle instance = cache RBAC vide
+    return Utilisateur.objects.get(pk=user.pk)  # new instance = cache RBAC empty
 
 
 def test_portee_departement_couvre_ses_filieres_seulement(chef_mi, mi, pc, isi, phy):
@@ -47,7 +47,7 @@ def test_attribution_expiree_ou_future_ignoree(mi):
     donner_role(ens, "DOYEN", date_debut=timezone.localdate() + datetime.timedelta(days=5))
     assert not ens.a_droit("comptes.gerer")
     assert not ens.a_droit("audit.consulter")
-    assert ens.a_role("ENSEIGNANT") is False  # pas de rôle de base via la factory
+    assert ens.a_role("ENSEIGNANT") is False  # not of role of database via the factory
 
 
 def test_compte_inactif_na_aucun_droit(admin_plateforme):

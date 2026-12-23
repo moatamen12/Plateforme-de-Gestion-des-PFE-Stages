@@ -1,9 +1,9 @@
 """
-Couche service du module Stages (unité de travail = transaction.atomic).
+Couche service of module internships (unité of travail = transaction.atomic).
 
-Chaque fonction applique une règle complète : contrôles, changement d'état,
-signature éventuelle, journal d'audit et notifications. Une violation de
-règle lève ValidationError avec un message destiné à l'utilisateur.
+each function applique a règle complète : contrôles, changement d'status,
+signature éventuelle, log d'audit and notifications. a violation of
+règle lève ValidationError with a message destiné à l'user.
 """
 
 from decimal import Decimal
@@ -67,14 +67,14 @@ def responsables_stages():
 
 
 def contact_de(user, entreprise):
-    """Le compte est un contact actif de cette entreprise, habilité sur le portail entreprise."""
+    """the Account is a contact active of this company, habilité on the portail company."""
     profil = getattr(user, "profil", None)
     return (isinstance(profil, ContactEntreprise) and profil.entreprise_id == entreprise.pk
             and user.a_droit("offre.gerer"))
 
 
 def peut_agir_pour_entreprise(user, entreprise):
-    """Le contact de l'entreprise, ou le responsable des stages qui saisit un retour reçu hors plateforme."""
+    """the contact of l'company, or the responsable of internships which saisit a return reçu hors platform."""
     return contact_de(user, entreprise) or user.a_droit("stage.gerer")
 
 
@@ -112,7 +112,7 @@ def montant_propose(demande):
 
 
 # ============================================================================
-# Offres (portail entreprise)
+# Offres (portail company)
 # ============================================================================
 
 
@@ -147,13 +147,13 @@ def cloturer_offre(offre, acteur):
 
 
 # ============================================================================
-# Demandes de stage
+# Demandes of internship
 # ============================================================================
 
 
 @transaction.atomic
 def deposer_demande(etudiant, donnees, annee_universitaire):
-    """`donnees` : entreprise, offre (facultative), sujet_stage, motivation, periode_debut, periode_fin."""
+    """`donnees` : company, offre (facultative), sujet_stage, motivation, periode_debut, periode_fin."""
     entreprise, offre = donnees["entreprise"], donnees.get("offre")
     debut, fin = donnees["periode_debut"], donnees["periode_fin"]
     if offre is not None:
@@ -228,7 +228,7 @@ def decider_demande(demande, acteur, accepter, motif=""):
         if offre is not None and not offre.cloturee and (
                 offre.demandes.filter(statut__in=[StatutDemande.VALIDEE, StatutDemande.CONVENTION_GENEREE,
                                                   StatutDemande.TERMINEE]).count() >= offre.nb_places):
-            offre.cloturer()  # toutes les places sont pourvues
+            offre.cloturer()  # all the places are pourvues
         notifier([demande.etudiant], f"Stage accepté par {demande.entreprise}",
                  "Le responsable des stages va établir votre convention.", lien_etudiant(demande),
                  icone="check-circle")
@@ -242,7 +242,7 @@ def decider_demande(demande, acteur, accepter, motif=""):
 
 
 # ============================================================================
-# Convention (patron Constructeur + patron État)
+# Convention (patron Constructeur + patron status)
 # ============================================================================
 
 
@@ -259,7 +259,7 @@ def etablir_convention(demande, acteur, encadrant, document_entreprise=None):
     demande.statut = StatutDemande.CONVENTION_GENEREE
     demande.save(update_fields=["statut"])
 
-    # Comme sp_accepter_candidature : un stage retenu annule les demandes concurrentes de la même période.
+    # as sp_accepter_candidature : a internship retenu annule the demandes concurrentes of the same period.
     concurrentes = (DemandeStage.objects.filter(etudiant=demande.etudiant,
                                                 statut__in=[StatutDemande.DEPOSEE, StatutDemande.VALIDEE],
                                                 periode_debut__lte=demande.periode_fin,
@@ -293,7 +293,7 @@ def _charger_convention(pk):
 
 @transaction.atomic
 def signer_convention_faculte(convention, acteur):
-    """Signature du vice-doyen : EN_ATTENTE → VALIDEE."""
+    """Signature of vice-doyen : EN_ATTENTE → VALIDEE."""
     if not acteur.a_droit("convention.signer"):
         raise PermissionDenied
     convention = _charger_convention(convention.pk)
@@ -314,7 +314,7 @@ def signer_convention_faculte(convention, acteur):
 
 @transaction.atomic
 def signer_convention_entreprise(convention, acteur, document_signe=None):
-    """Signature de l'entreprise (sur la plateforme, ou exemplaire papier saisi par le responsable des stages)."""
+    """Signature of l'company (on the platform, or exemplaire papier saisi by the responsable of internships)."""
     convention = _charger_convention(convention.pk)
     demande = convention.demande
     _verifier_pour_entreprise(acteur, demande.entreprise)
@@ -353,7 +353,7 @@ def resilier_convention(convention, acteur, motif):
 
 
 # ============================================================================
-# Rapport et évaluation
+# report and évaluation
 # ============================================================================
 
 
@@ -433,7 +433,7 @@ def evaluer_stagiaire(demande, acteur, note, appreciation):
 
 
 # ============================================================================
-# Attestation : entreprise → vice-doyen → doyen
+# Attestation : company → vice-doyen → doyen
 # ============================================================================
 
 
@@ -544,7 +544,7 @@ def _cloturer_stage(demande, acteur):
 
 
 # ============================================================================
-# Pièces justificatives et indemnisation (L3, M2)
+# Pièces justificatives and indemnisation (L3, M2)
 # ============================================================================
 
 
@@ -711,7 +711,7 @@ def rejeter_indemnisation(dossier, acteur, motif):
 
 
 def etapes(demande):
-    """Frise du stage : [(libellé, état)] où état ∈ fait / courant / a_venir / echec."""
+    """Frise of internship : [(libellé, status)] where status ∈ makes / current / a_venir / echec."""
     convention = demande.get_convention()
     rapport = demande.get_rapport()
     attestation = demande.get_attestation()
@@ -728,7 +728,7 @@ def etapes(demande):
     ]
     if convention and convention.etat == EtatConvention.RESILIEE:
         liste.append((gettext_noop("Convention résiliée"), "echec"))
-    if not refus:  # première étape non faite = étape courante
+    if not refus:  # first étape no faite = étape courante
         for i, (libelle, etat) in enumerate(liste):
             if etat == "a_venir":
                 liste[i] = (libelle, "courant")

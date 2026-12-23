@@ -1,4 +1,4 @@
-"""Texte et similarité : ce qui rend la recherche locale utilisable en français et en arabe."""
+"""text and similarity : this which rend the search locale utilisable en français and en arabe."""
 
 from apps.ia.texte import masquer_donnees_personnelles, mots, phrases
 from apps.ia.vectorielle import AdaptateurBaseVectorielle
@@ -27,7 +27,7 @@ def test_donnees_personnelles_masquees():
         ["Lina Haddad"])
     for secret in ("Lina", "Haddad", "univ.dz", "0550", "20213345"):
         assert secret not in texte
-    assert "2026" in texte and "15/06/2027" in texte  # une année et une date restent lisibles
+    assert "2026" in texte and "15/06/2027" in texte  # a year and a date restent lisibles
 
 
 def test_phrases_d_un_pdf_coupe_a_chaque_ligne():

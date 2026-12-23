@@ -1,4 +1,4 @@
-"""Stages : une demande à chaque étape, de la candidature au paiement de l'indemnité."""
+"""internships : a demande à each étape, of the application at paiement of l'indemnité."""
 
 import datetime
 from decimal import Decimal
@@ -10,7 +10,7 @@ from apps.stages.models import DemandeStage, Entreprise, OffreStage, TypePiece
 
 from .outils import ANNEE, ANNEE_PASSEE, compte, document, existe, horloge, jour, u
 
-# Étapes dans l'ordre, avec leur date : après le dépôt (« d ») ou après la fin du stage (« f »).
+# Étapes in l'ordre, with leur date : after the dépôt (« d ») or after the end of internship (« f »).
 ETAPES = [("accord", "d", 2), ("convention", "d", 4), ("signee_faculte", "d", 6), ("signee_entreprise", "d", 8),
           ("evaluation", "f", 1), ("rapport", "f", 2), ("rapport_valide", "f", 4), ("attestation", "f", 5),
           ("attestation_entreprise", "f", 6), ("attestation_visee", "f", 7), ("attestation_signee", "f", 8),
@@ -33,7 +33,7 @@ def _entreprises():
 
 
 def _offres(dahra, contact):
-    """Offres publiée, en brouillon, pourvue, expirée et clôturée."""
+    """Offres publiée, en brouillon, pourvue, expirée and clôturée."""
     def offre(date, titre, description, competences, duree, places, limite=60, publier=True):
         with horloge(jour(date)):
             o = services.enregistrer_offre(OffreStage(
@@ -50,7 +50,7 @@ def _offres(dahra, contact):
     offre(-70, "Inventaire des équipements actifs", "Recenser les équipements et documenter leur configuration.",
           "Réseaux", 6, 1, limite=-15)
     with horloge(jour(-28)):
-        fibre.nb_places = 4  # une place de plus, à la demande du service technique
+        fibre.nb_places = 4  # a place of more, à the demande of service technique
         services.enregistrer_offre(fibre, contact)
     annulee = offre(-50, "Refonte de l'intranet", "Moderniser l'intranet de l'entreprise.", "Django, HTML", 8, 1)
     with horloge(jour(-25)):
@@ -60,12 +60,12 @@ def _offres(dahra, contact):
 
 def _stage(etudiant, entreprise, sujet, debut, duree, encadrant, jusqu_a="", offre=None, annee=ANNEE, acteur=None):
     """
-    Joue la demande depuis son dépôt (20 jours avant le début) jusqu'à l'étape `jusqu_a` incluse.
-    `acteur` : contact de l'entreprise, ou responsable des stages si elle n'a pas de compte.
+    Joue the demande depuis its dépôt (20 days before the start) jusqu'à l'étape `jusqu_a` incluse.
+    `acteur` : contact of l'company, or responsable of internships if elle n'has not of Account.
     """
     stages, etudiant, encadrant = u("stages"), u(etudiant), u(encadrant)
     acteur = acteur or stages
-    papier = acteur is stages  # l'entreprise signe sur papier : le scan est joint
+    papier = acteur is stages  # l'company signe on papier : the scan is joint
     nom = etudiant.nom_complet.split()[-1].lower()
     depot, fin = debut - datetime.timedelta(days=20), debut + datetime.timedelta(days=duree - 1)
 
@@ -119,7 +119,7 @@ def remplir():
     contact, stages = u("dahra"), u("stages")
     fibre, pourvue = _offres(dahra, contact)
 
-    # En attente de l'entreprise, acceptée, refusée, retirée
+    # En attente of l'company, acceptée, refusée, retirée
     _stage("stagiaire1", dahra, fibre.titre, jour(19), 56, "enseignant3", offre=fibre, acteur=contact)
     _stage("stagiaire2", dahra, fibre.titre, jour(16), 56, "enseignant3", "accord", offre=fibre, acteur=contact)
     d = _stage("stagiaire3", dahra, fibre.titre, jour(12), 56, "enseignant3", offre=fibre, acteur=contact)
@@ -129,7 +129,7 @@ def remplir():
     with horloge(jour(-1)):
         services.retirer_demande(d, u("stagiaire3"))
 
-    # Convention : à signer par l'entreprise, stage en cours (l'autre demande de la période est annulée), résiliée
+    # Convention : à signer by l'company, internship en cours (l'other demande of the period is annulée), résiliée
     _stage("stagiaire4", dahra, "Documentation des procédures d'intervention", jour(13), 42, "enseignant4",
            "signee_faculte", acteur=contact)
     _stage("stagiaire5", clinique, "Archivage numérique des dossiers", jour(4), 42, "enseignant4")
@@ -139,7 +139,7 @@ def remplir():
     with horloge(jour(-14)):
         services.resilier_convention(d.convention, stages, "La clinique ferme le service qui accueillait l'étudiante.")
 
-    # Rapport : à déposer, à corriger, validé (attestation à établir)
+    # report : à déposer, à corriger, validated (attestation à établir)
     _stage("stagiaire7", dahra, "Cartographie des équipements radio", jour(-48), 42, "enseignant3", "evaluation",
            acteur=contact)
     d = _stage("stagiaire8", dahra, "Supervision des onduleurs", jour(-52), 42, "enseignant4", "rapport", acteur=contact)
@@ -148,13 +148,13 @@ def remplir():
     _stage("stagiaire9", dahra, "Portail de suivi des incidents", jour(-54), 42, "enseignant5", "rapport_valide",
            acteur=contact)
 
-    # Attestation : à signer par l'entreprise, à viser par le vice-doyen
+    # Attestation : à signer by l'company, à viser by the vice-doyen
     _stage("stagiaire10", dahra, "Analyse des appels du service client", jour(-55), 42, "enseignant5", "attestation",
            acteur=contact)
     _stage("stagiaire11", clinique, "Inventaire du matériel informatique", jour(-57), 42, "enseignant3",
            "attestation_entreprise")
 
-    # Indemnisation : pièces à contrôler, à compléter, à mettre en paiement, payée
+    # Indemnisation : pièces à contrôler, à compléter, à put en paiement, payée
     _stage("stagiaire12", dahra, "Tableau de bord des interventions", jour(-70), 42, "enseignant4", "indemnisation",
            acteur=contact)
     d = _stage("stagiaire13", clinique, "Site de prise de rendez-vous", jour(-75), 42, "enseignant5", "indemnisation")

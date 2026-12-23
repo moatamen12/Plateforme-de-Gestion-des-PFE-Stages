@@ -1,8 +1,8 @@
 """
-FacadeIA : seul point d'entrée des modules d'IA pour le reste de la plateforme.
+FacadeIA : seul point d'Input of modules d'IA for the reste of the platform.
 
-Les autres applications ne connaissent ni les stratégies, ni le modèle de langage,
-ni la recherche par similarité.
+the others applications not connaissent ni the strategies, ni the model of langage,
+ni the search by similarity.
 """
 
 from django.core.cache import cache
@@ -23,14 +23,14 @@ from .strategies import (
 
 
 def _texte_sujet(titre, description="", technologies=""):
-    # Le titre compte double : c'est lui qui distingue le mieux deux sujets.
+    # the titre Account double : c'is lui which distingue the mieux deux topics.
     return f"{titre} {titre} {description} {technologies} {technologies}"
 
 
 class FacadeIA:
     DUREE_CACHE_RESUME = 30 * 24 * 3600
 
-    # --- Assistant ----------------------------------------------------------------
+    # --- assistant ----------------------------------------------------------------
 
     def repondre_question(self, question, utilisateur, historique=()):
         from .outils import outils_pour
@@ -43,7 +43,7 @@ class FacadeIA:
         return strategie.executer(EntreeIA("question", question, {
             "utilisateur": utilisateur, "historique": list(historique)}))
 
-    # --- Documents ------------------------------------------------------------------
+    # --- documents ------------------------------------------------------------------
 
     def resumer_document(self, document, utilisateur=None):
         externe = ParametrePlateforme.lire("ia_documents_externes", "0").strip() == "1"
@@ -53,14 +53,14 @@ class FacadeIA:
             llm = ProxyModeleIA(utilisateur, FonctionIA.RESUME) if externe else None
             resultat = StrategieResumeDocument(llm).executer(
                 EntreeIA("document", document, {"noms": self._noms_lies(document)}))
-            # Un résumé local rendu à la place de Gemini (panne passagère) n'est pas retenu.
+            # a summary local rendu à the place of Gemini (panne passagère) n'is not retenu.
             if resultat.est_fiable() and (not externe or resultat.modele != "local"):
                 cache.set(cle, resultat, self.DUREE_CACHE_RESUME)
         return resultat
 
     @staticmethod
     def _noms_lies(document):
-        """Noms à masquer avant un envoi : le déposant, et l'équipe du projet s'il s'agit d'un livrable."""
+        """names à masquer before a sending : the déposant, and l'équipe of project s'il s'agit d'a deliverable."""
         from apps.suivi.models import VersionLivrable
 
         noms = {document.depose_par.get_full_name()} if document.depose_par else set()
@@ -69,10 +69,10 @@ class FacadeIA:
             noms |= {p.nom_complet for p in version.livrable.dossier.participants()}
         return noms
 
-    # --- Sujets et candidatures --------------------------------------------------------
+    # --- topics and applications --------------------------------------------------------
 
     def _detecteur(self):
-        """Détecteur prêt à comparer, sur tous les sujets non refusés et les mémoires archivés."""
+        """Détecteur prêt à comparer, on all the topics no refusés and the mémoires archivés."""
         from apps.pfe.models import StatutSujet, SujetPFE
         from apps.suivi.models import ArchiveRapport
 
@@ -96,13 +96,13 @@ class FacadeIA:
             "sujet", _texte_sujet(titre, description, technologies), {"ignorer": [ignorer] if ignorer else []}))
 
     def doublons_de(self, sujets):
-        """{pk du sujet: ResultatIA} pour une liste de sujets, avec un seul calcul de l'index."""
+        """{pk of topic: ResultatIA} for a list of topics, with a seul calculation of l'index."""
         detecteur = self._detecteur()
         return {s.pk: detecteur.executer(EntreeIA("sujet", _texte_sujet(s.titre, s.description, s.technologies),
                                                   {"ignorer": [s.pk]})) for s in sujets}
 
     def classer_candidatures(self, candidatures, enseignant):
-        """[(candidature, ResultatIA)], de la plus pertinente à la moins pertinente."""
+        """[(application, ResultatIA)], of the more pertinente à the less pertinente."""
         from apps.pfe.models import SujetPFE, TypeCandidature
 
         textes = [_texte_sujet(s.titre, s.description, s.technologies)
@@ -116,7 +116,7 @@ class FacadeIA:
             classees.append((c, strategie.executer(EntreeIA("candidature", c, {"idee": idee, "texte": texte}))))
         return sorted(classees, key=lambda couple: (-couple[1].score, couple[0].date_depot))
 
-    # --- Projets -------------------------------------------------------------------------
+    # --- projects -------------------------------------------------------------------------
 
     def predire_retard(self, dossier):
         seuil = ParametrePlateforme.lire_decimal("ia_seuil_retard", "0.6")

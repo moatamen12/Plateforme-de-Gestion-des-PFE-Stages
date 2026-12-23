@@ -1,4 +1,4 @@
-"""Doublons, pertinence, risque de retard, résumés, alertes et administration."""
+"""duplicates, relevance, risk of delay, résumés, alertes and administration."""
 
 import datetime
 import io
@@ -49,7 +49,7 @@ def pdf(texte, user, nom="memoire.pdf"):
     return enregistrer_document(SimpleUploadedFile(nom, tampon.getvalue(), "application/pdf"), user)
 
 
-# --- Sujets similaires --------------------------------------------------------------------
+# --- topics similaires --------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def test_doublons_signales_au_dessus_du_seuil(fraude, sujet_publie):
     proche = facade.detecter_doublons("Repérer la fraude bancaire", "Transactions frauduleuses", "Python")
     assert proche.est_fiable() and proche.details[0]["titre"] == fraude.titre
     assert not facade.detecter_doublons("Irrigation des palmeraies", "Capteurs d'humidité").details
-    assert not facade.detecter_doublons(fraude.titre, fraude.description, ignorer=fraude.pk).details  # pas avec lui-même
+    assert not facade.detecter_doublons(fraude.titre, fraude.description, ignorer=fraude.pk).details  # not with lui-même
     ParametrePlateforme.objects.filter(pk="ia_seuil_similarite").update(valeur="0.99")
     assert not facade.detecter_doublons("Repérer la fraude bancaire").details
 
@@ -84,7 +84,7 @@ def test_doublons_pendant_la_saisie_et_a_la_validation(client, fraude, ens1, isi
     assert client.post(reverse("ia:sujets_similaires"), donnees).status_code == 403
 
 
-# --- Pertinence des candidatures --------------------------------------------------------------
+# --- relevance of applications --------------------------------------------------------------
 
 
 def test_candidatures_classees_sans_decider(client, binome_lina, lina, omar, meriem, campagne, fraude, sujet_publie, ens1):
@@ -110,7 +110,7 @@ def test_candidatures_classees_sans_decider(client, binome_lina, lina, omar, mer
     assert client.get(reverse("pfe:candidatures_recues"), {"onglet": "traitees"}).status_code == 200
 
 
-# --- Risque de retard ----------------------------------------------------------------------------
+# --- risk of delay ----------------------------------------------------------------------------
 
 
 def _mettre_en_difficulte(dossier):
@@ -134,7 +134,7 @@ def test_risque_faible_au_debut_eleve_quand_tout_s_arrete(dossier):
 def test_alerte_hebdomadaire_a_l_encadrant(dossier, ens1, lina):
     assert alerter_risques() == 0
     _mettre_en_difficulte(dossier)
-    assert alerter_risques() == 1 and alerter_risques() == 0  # pas deux fois dans la semaine
+    assert alerter_risques() == 1 and alerter_risques() == 0  # not deux fois in the semaine
     alerte = Notification.objects.get(titre__startswith="Risque de retard élevé")
     assert alerte.destinataire_id == ens1.pk and alerte.lien == reverse("suivi:dossier", args=[dossier.pk])
     Notification.objects.filter(pk=alerte.pk).update(date_creation=timezone.now() - datetime.timedelta(days=8))
@@ -150,7 +150,7 @@ def test_risque_visible_par_l_encadrant_seulement(client, dossier, ens1, lina):
     assert "Risque de retard" not in client.get(reverse("suivi:dossier", args=[dossier.pk])).content.decode()
 
 
-# --- Résumé des rapports ----------------------------------------------------------------------------
+# --- summary of reports ----------------------------------------------------------------------------
 
 
 def test_resume_local_reprend_celui_des_auteurs(lina):
@@ -163,7 +163,7 @@ def test_resume_local_reprend_celui_des_auteurs(lina):
 def test_documents_illisibles_expliques(lina, doc):
     facade = FacadeIA()
     assert not facade.resumer_document(pdf("Vide", lina), lina).est_fiable()
-    assert not facade.resumer_document(doc("faux.pdf"), lina).est_fiable()  # contenu qui n'est pas un vrai PDF
+    assert not facade.resumer_document(doc("faux.pdf"), lina).est_fiable()  # contenu which n'is not a true PDF
 
 
 def test_un_rapport_ne_part_chez_google_que_si_l_administrateur_l_autorise(gemini, lina):
@@ -176,7 +176,7 @@ def test_un_rapport_ne_part_chez_google_que_si_l_administrateur_l_autorise(gemin
     assert resultat.explication == "Une plateforme contre la fraude." and resultat.sources == ["fraude", "banque"]
     assert "gradient" in gemini.envoye and "Lina" not in gemini.envoye and "Haddad" not in gemini.envoye
     assert FacadeIA().resumer_document(document, lina).explication == resultat.explication
-    assert len(gemini.requetes) == 1  # servi par le cache
+    assert len(gemini.requetes) == 1  # servi by the cache
 
 
 def test_resume_local_si_gemini_repond_mal(gemini, lina):
@@ -199,7 +199,7 @@ def test_resume_a_la_demande_et_prerempli_a_l_archivage(client, dossier, lina, e
     connecter(client, biblio)
     adresse = reverse("suivi:archiver", args=[dossier.pk])
     assert client.get(adresse).context["form"].initial["resume"].startswith("Ce mémoire")
-    # Un document illisible ne remplit pas le résumé avec un message d'erreur
+    # a document illisible not remplit not the summary with a message d'error
     rapport.statut = StatutLivrable.A_CORRIGER
     rapport.save()
     suivi.deposer_version(rapport, doc("illisible.pdf"), lina)
@@ -207,7 +207,7 @@ def test_resume_a_la_demande_et_prerempli_a_l_archivage(client, dossier, lina, e
     assert "resume" not in client.get(adresse).context["form"].initial
 
 
-# --- Administration et commandes ------------------------------------------------------------------------
+# --- Administration and commandes ------------------------------------------------------------------------
 
 
 def test_administration_reservee(client, lina, admin_plateforme):

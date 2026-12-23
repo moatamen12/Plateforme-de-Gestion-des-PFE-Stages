@@ -1,4 +1,4 @@
-"""La commande seed_demo remplit chaque cas d'utilisation, et reste relançable sans doublon."""
+"""the commande seed_demo remplit each cas d'usage, and reste relançable without doublon."""
 
 from collections import Counter
 
@@ -11,17 +11,17 @@ from django.utils import timezone
 
 pytestmark = pytest.mark.django_db
 
-# Valeurs qu'aucun scénario ne peut produire honnêtement
+# values qu'none scénario not can produire honnêtement
 SANS_DEMO = {
-    "ia.AppelIA.fonction",  # les appels réels à Gemini : la démo n'en invente pas
+    "ia.AppelIA.fonction",  # the appels réels à Gemini : the démo n'en invente not
     "stages.PieceJustificative.type",  # pièces facultatives
-    "suivi.DossierProjet.statut",  # « Terminé » n'est posé par aucun traitement
+    "suivi.DossierProjet.statut",  # « Terminé » n'is posé by none traitement
 }
 
 
 @pytest.fixture(scope="module")
 def demo(django_db_setup, django_db_blocker):
-    """Base remplie deux fois de suite, commune aux tests du module (la commande prend quelques secondes)."""
+    """database remplie deux fois of suite, commune to the tests of module (the commande prend quelques secondes)."""
     with django_db_blocker.unblock(), transaction.atomic():
         call_command("seed_demo", "--force", verbosity=0)
         premier = _comptages()
@@ -76,7 +76,7 @@ def test_chaque_role_a_une_action_a_mener(demo, local):
 
 
 def test_scenarios_des_premieres_phases_inchanges(demo):
-    """Lina et Omar attendent toujours une réponse, et la campagne classique reste ouverte."""
+    """Lina and Omar attendent always a Response, and the campagne classique reste ouverte."""
     from apps.pfe.models import CampagneAffectation, Candidature
 
     assert Candidature.objects.filter(binome__membres__etudiant__email="etudiant1@pfe.local", statut="DEPOSEE").exists()
@@ -91,7 +91,7 @@ def test_historique_au_passe_et_sans_email(demo):
     assert not mail.outbox
     assert not JournalAudit.objects.filter(date__gt=timezone.now()).exists()
     assert not Notification.objects.filter(date_creation__gt=timezone.now()).exists()
-    # Paramètres changés le temps de rejouer 2025-2026, puis rétablis
+    # parameters changés the time of rejouer 2025-2026, puis rétablis
     assert not ParametrePlateforme.objects.filter(cle="date_fin_pfe", valeur__startswith="2026-06").exists()
 
 
@@ -108,13 +108,13 @@ def test_scenario_impossible_ignore_sans_bloquer_les_autres(monkeypatch):
 
 
 def test_projet_affecte_sans_rappel_de_voeux(demo):
-    """Un binôme déjà affecté n'a plus de vœux à classer, même si la campagne est ouverte."""
+    """a binôme already affecté n'has more of vœux à classer, same if the campagne is ouverte."""
     assert not [t for t in _taches("etudiant18") if "vœux" in t]
 
 
 @pytest.mark.parametrize("local", ["compta", "dahra", "enseignant2", "enseignant4", "enseignant5"])
 def test_pages_sans_lien_interdit(demo, client, local):
-    """Parcourt toutes les pages accessibles d'un compte : aucun lien ne mène à une erreur."""
+    """Parcourt all the pages accessibles d'a Account : none lien not mène à a error."""
     import re
 
     from apps.accounts.models import Utilisateur

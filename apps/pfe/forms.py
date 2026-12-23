@@ -10,7 +10,7 @@ from apps.core.forms import ChampDocument, DateHeureInput, DateInput  # noqa: F4
 from .models import Binome, CampagneAffectation, CandidatureStartup, DecisionAvis, FormationStartup, SujetPFE
 
 
-# --- Enseignants ---------------------------------------------------------------
+# --- teachers ---------------------------------------------------------------
 
 
 class SujetForm(forms.ModelForm):
@@ -50,7 +50,7 @@ class RemarqueForm(forms.Form):
                                widget=forms.Textarea(attrs={"rows": 3}))
 
 
-# --- Étudiants -----------------------------------------------------------------
+# --- students -----------------------------------------------------------------
 
 
 class InvitationForm(forms.Form):
@@ -62,7 +62,7 @@ class InvitationForm(forms.Form):
             self.fields["etudiant"].queryset = (
                 Etudiant.objects.filter(filiere=etudiant.filiere, is_active=True)
                 .exclude(pk=etudiant.pk)
-                # un seul binôme par année, tous parcours confondus
+                # a seul binôme by year, all parcours confondus
                 .exclude(appartenances__campagne__annee_universitaire=campagne.annee_universitaire)
                 .order_by("nom_complet")
             )
@@ -139,7 +139,7 @@ class RecoursForm(forms.Form):
     )
 
 
-# --- Circuit classique (responsable de filière, vice-doyen) -------------------
+# --- Circuit classique (responsable of program, vice-doyen) -------------------
 
 
 def _libelle_sujet(sujet):
@@ -179,7 +179,7 @@ class TraitementRecoursForm(forms.Form):
 
 
 class QuotasForm(forms.Form):
-    """Un champ « quota » par filière ; vide = pas de plafond."""
+    """a field « quota » by program ; empty = not of plafond."""
 
     def __init__(self, *args, filieres=(), quotas=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -244,5 +244,5 @@ class CampagneForm(forms.ModelForm):
             self.fields["capacite_max_sujet"].disabled = True
             self.fields["capacite_max_sujet"].help_text = _("Fixée par le vice-doyen chargé de la pédagogie.")
         if self.instance.pk:
-            self.fields["type"].disabled = True  # les sujets et binômes en dépendent
+            self.fields["type"].disabled = True  # the topics and binômes en dépendent
         libeller_listes(self)

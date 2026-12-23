@@ -1,4 +1,4 @@
-"""Module Stages : demandes, convention (patron État), attestation, indemnisation et droits d'accès."""
+"""module internships : demandes, convention (patron status), attestation, indemnisation and droits d'accès."""
 
 import datetime
 from decimal import Decimal
@@ -102,14 +102,14 @@ def test_le_pdf_reproduit_les_signatures(stagiaire, numidia, contact, resp_stage
     assert "Nadia Mansouri" in texte and stagiaire.nom_complet in texte
 
 
-# --- Patron État -------------------------------------------------------------------
+# --- Patron status -------------------------------------------------------------------
 
 
 def test_transitions_interdites(stagiaire, numidia, contact, resp_stages, encadrant, vice_doyen, periode):
     d = deposer(stagiaire, numidia, periode)
     services.decider_demande(d, contact, True)
     c = services.etablir_convention(d, resp_stages, encadrant)
-    with pytest.raises(TransitionInterdite):  # l'entreprise ne signe pas avant la faculté
+    with pytest.raises(TransitionInterdite):  # l'company not signe not before the faculté
         services.signer_convention_entreprise(c, contact)
     services.signer_convention_faculte(c, vice_doyen)
     with pytest.raises(TransitionInterdite):
@@ -133,14 +133,14 @@ def test_resiliation_annule_le_stage(stagiaire, numidia, contact, resp_stages, e
         services.signer_convention_faculte(c, vice_doyen)
 
 
-# --- Cas SONATRACH et entreprise sans compte ------------------------------------------
+# --- Cas SONATRACH and company without Account ------------------------------------------
 
 
 def test_convention_et_attestation_propres_a_l_entreprise(stagiaire, sonatrach, contact_sonatrach, resp_stages,
                                                          encadrant, vice_doyen, periode, doc):
     d = deposer(stagiaire, sonatrach, periode)
     services.decider_demande(d, contact_sonatrach, True)
-    with pytest.raises(ValidationError):  # la convention SONATRACH doit être jointe
+    with pytest.raises(ValidationError):  # the convention SONATRACH must be jointe
         services.etablir_convention(d, resp_stages, encadrant)
     c = services.etablir_convention(d, resp_stages, encadrant, doc("convention-sonatrach.pdf"))
     assert c.modele == ModeleConvention.ENTREPRISE and c.document.nom == "convention-sonatrach.pdf"
@@ -163,7 +163,7 @@ def test_entreprise_sans_compte_saisie_par_le_responsable(stagiaire, sans_compte
     services.decider_demande(d, resp_stages, True)
     c = services.etablir_convention(d, resp_stages, encadrant)
     services.signer_convention_faculte(c, vice_doyen)
-    with pytest.raises(ValidationError):  # saisie papier : le scan signé est exigé
+    with pytest.raises(ValidationError):  # saisie papier : the scan signé is exigé
         services.signer_convention_entreprise(c, resp_stages)
     services.signer_convention_entreprise(c, resp_stages, doc("convention-signee.pdf"))
     c.refresh_from_db()
@@ -171,7 +171,7 @@ def test_entreprise_sans_compte_saisie_par_le_responsable(stagiaire, sans_compte
     assert "reçue" in Signature.objects.get(document=c.document, signataire=resp_stages).qualite
 
 
-# --- Règles de gestion -------------------------------------------------------------------
+# --- Règles of management -------------------------------------------------------------------
 
 
 def test_refus_exige_un_motif_et_notifie(stagiaire, numidia, contact, periode):
@@ -196,7 +196,7 @@ def test_une_convention_annule_les_demandes_concurrentes(stagiaire, numidia, san
 
 def test_controles_au_depot(stagiaire, numidia, periode):
     deposer(stagiaire, numidia, periode)
-    with pytest.raises(ValidationError):  # une seule demande active par entreprise
+    with pytest.raises(ValidationError):  # a seule demande active by company
         deposer(stagiaire, numidia, periode)
     hier = timezone.localdate() - datetime.timedelta(days=1)
     with pytest.raises(ValidationError):
@@ -205,7 +205,7 @@ def test_controles_au_depot(stagiaire, numidia, periode):
 
 def test_offre_cloturee_quand_les_places_sont_pourvues(stagiaire, m1, numidia, contact, periode):
     offre = OffreStage.objects.create(entreprise=numidia, titre="Stage data", description="…", duree=8, nb_places=1)
-    with pytest.raises(ValidationError):  # brouillon : pas encore de candidature possible
+    with pytest.raises(ValidationError):  # brouillon : not again of application possible
         deposer(stagiaire, numidia, periode, offre=offre)
     services.publier_offre(offre, contact)
     d = deposer(stagiaire, numidia, periode, offre=offre)
@@ -244,7 +244,7 @@ def test_indemnisation_complete(stagiaire, numidia, contact, resp_stages, encadr
     rib = services.deposer_piece(d, TypePiece.RIB, doc("rib.pdf"), stagiaire)
     presence = services.deposer_piece(d, TypePiece.ATTESTATION_ENTREPRISE, doc("presence.pdf"), stagiaire)
     dossier = services.deposer_indemnisation(d, stagiaire)
-    with pytest.raises(ValidationError):  # pièces pas encore contrôlées
+    with pytest.raises(ValidationError):  # pièces not again contrôlées
         services.transmettre_indemnisation(dossier, resp_stages)
     services.controler_piece(rib, resp_stages, True)
     services.controler_piece(presence, resp_stages, True)
@@ -281,7 +281,7 @@ def test_indemnisation_reservee_a_l3_et_m2(m1, numidia, contact, resp_stages, en
         services.deposer_piece(d, TypePiece.RIB, doc(), m1)
 
 
-# --- Vues et droits d'accès -------------------------------------------------------------------
+# --- Vues and droits d'accès -------------------------------------------------------------------
 
 
 def connecter(client, user):
@@ -310,11 +310,11 @@ def test_parcours_http_etudiant_entreprise(client, stagiaire, numidia, contact, 
 
 def test_cloisonnement(client, stagiaire, m1, numidia, sonatrach, contact, contact_sonatrach, periode):
     d = deposer(stagiaire, numidia, periode)
-    connecter(client, m1)  # un autre étudiant
+    connecter(client, m1)  # a other student
     assert client.get(reverse("stages:mon_stage", args=[d.pk])).status_code == 404
     assert client.get(reverse("stages:document_demande", args=[d.pk, "convention"])).status_code == 403
     client.logout()
-    connecter(client, contact_sonatrach)  # contact d'une autre entreprise
+    connecter(client, contact_sonatrach)  # contact d'a other company
     assert client.get(reverse("stages:demande", args=[d.pk])).status_code == 403
     assert client.post(reverse("stages:decider", args=[d.pk]), {"decision": "accepter"}).status_code == 403
     with pytest.raises(PermissionDenied):

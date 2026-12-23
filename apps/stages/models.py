@@ -1,18 +1,18 @@
 """
-Paquetage ③ du diagramme de classes : stages.
+Paquetage ③ of diagramme of classes : internships.
 
-Cycle d'un stage (BPMN « stage » et séquences 4, 8, 9, 10) :
-  1. l'étudiant dépose une demande (spontanée ou en réponse à une offre) ;
-  2. l'entreprise l'accepte ou la refuse ;
-  3. le responsable des stages établit la convention (modèle de la faculté, ou
-     convention propre à l'entreprise — cas SONATRACH) et désigne l'encadrant ;
-  4. le vice-doyen la signe (VALIDEE), puis l'entreprise (SIGNEE) — patron État ;
-  5. l'étudiant dépose son rapport, validé par l'encadrant ; l'entreprise évalue ;
-  6. le responsable des stages établit l'attestation : signée par l'entreprise,
-     visée par le vice-doyen, signée par le doyen (stage clôturé) ;
-  7. L3 et M2 : dossier d'indemnisation → pièces vérifiées → comptabilité → payé.
+Cycle d'a internship (BPMN « internship » and séquences 4, 8, 9, 10) :
+  1. l'student dépose a demande (spontanée or en Response à a offre) ;
+  2. l'company l'accepte or the refuse ;
+  3. the responsable of internships établit the convention (model of the faculté, or
+     convention propre à l'company — cas SONATRACH) and désigne l'encadrant ;
+  4. the vice-doyen the signe (VALIDEE), puis l'company (SIGNEE) — patron status ;
+  5. l'student dépose its report, validated by l'encadrant ; l'company évalue ;
+  6. the responsable of internships établit l'attestation : signée by l'company,
+     visée by the vice-doyen, signée by the doyen (internship clôturé) ;
+  7. L3 and M2 : folder d'indemnisation → pièces vérifiées → comptabilité → payé.
 
-Les règles qui touchent plusieurs objets sont dans services.py.
+the règles which touchent multiple objets are in services.py.
 """
 
 import datetime
@@ -76,14 +76,14 @@ class TypePiece(models.TextChoices):
     AUTRE = "AUTRE", _("Autre pièce")
 
 
-# Pièces exigées pour transmettre un dossier d'indemnisation à la comptabilité
+# Pièces exigées for transmettre a folder d'indemnisation à the comptabilité
 PIECES_REQUISES = (TypePiece.RIB, TypePiece.ATTESTATION_ENTREPRISE)
 
-NIVEAUX_INDEMNISES = ("L3", "M2")  # BPMN : « Étudiant inscrit en L3 ou M2 ? »
+NIVEAUX_INDEMNISES = ("L3", "M2")  # BPMN : « student inscrit en L3 or M2 ? »
 
 
 def mention_pour(note):
-    """Mention d'après une note sur 20 (barème usuel)."""
+    """Mention d'after a grade on 20 (barème usuel)."""
     if note is None:
         return ""
     if note >= 16:
@@ -97,11 +97,11 @@ def mention_pour(note):
     return "Insuffisant"
 
 
-# --- Entreprises et offres --------------------------------------------------
+# --- companies and offres --------------------------------------------------
 
 
 class Entreprise(models.Model):
-    """Organisme d'accueil des stagiaires."""
+    """Organisme d'accueil of stagiaires."""
 
     raison_sociale = models.CharField(_("raison sociale"), max_length=200)
     secteur = models.CharField(max_length=100, blank=True)
@@ -125,7 +125,7 @@ class Entreprise(models.Model):
 
     @property
     def a_un_compte(self):
-        """L'entreprise décide et signe sur la plateforme ; sinon le responsable des stages saisit ses retours."""
+        """L'company décide and signe on the platform ; otherwise the responsable of internships saisit its returns."""
         return self.contacts_actifs().exists()
 
 
@@ -180,7 +180,7 @@ class OffreStage(models.Model):
         self.save(update_fields=["cloturee"])
 
 
-# --- Demande de stage (racine d'agrégat) -------------------------------------
+# --- Demande of internship (racine d'agrégat) -------------------------------------
 
 
 class DemandeQuerySet(models.QuerySet):
@@ -274,12 +274,12 @@ class DemandeStage(models.Model):
         return self._relation("indemnisation")
 
 
-# --- Convention (patron État) ------------------------------------------------
+# --- Convention (patron status) ------------------------------------------------
 
 
 class ConventionStage(models.Model):
     """
-    L'état courant (`etat`) décide des actions permises : voir etats.py
+    L'status current (`etat`) décide of actions permises : voir etats.py
     (ConventionEnAttente → ConventionValidee → ConventionSignee, résiliation possible).
     """
 
@@ -335,7 +335,7 @@ class ConventionStage(models.Model):
     def est_generee(self):
         return self.modele == ModeleConvention.STANDARD
 
-    # Transitions déléguées à l'objet État (aucune chaîne de « if » sur le statut)
+    # Transitions déléguées à l'object status (none string of « if » on the status)
     def valider(self, acteur):
         self.etat_courant.valider(self, acteur)
 
@@ -349,7 +349,7 @@ class ConventionStage(models.Model):
         return action in self.etat_courant.actions
 
 
-# --- Après le stage ------------------------------------------------------------
+# --- after the internship ------------------------------------------------------------
 
 
 class RapportStage(models.Model):
@@ -429,7 +429,7 @@ class AttestationStage(models.Model):
         return self.statut == StatutAttestation.SIGNEE
 
     def verifier(self):
-        """Toutes les signatures attendues sont présentes."""
+        """all the signatures attendues are présentes."""
         return self.est_delivree
 
 
@@ -468,7 +468,7 @@ class DossierIndemnisation(models.Model):
         return f"Indemnisation#{self.pk}"
 
     def pieces_manquantes(self):
-        """Types exigés sans pièce valide (contrôlée par le responsable des stages)."""
+        """types exigés without pièce valid (contrôlée by the responsable of internships)."""
         valides = set(self.demande.pieces.filter(valide=True).values_list("type", flat=True))
         return [t for t in PIECES_REQUISES if t not in valides]
 
@@ -502,6 +502,6 @@ class PieceJustificative(models.Model):
 
 
 def periode_par_defaut():
-    """Proposition de dates pour une nouvelle demande : dans un mois, pour 8 semaines."""
+    """Proposition of dates for a new demande : in a mois, for 8 semaines."""
     debut = timezone.localdate() + datetime.timedelta(days=30)
     return debut, debut + datetime.timedelta(weeks=8) - datetime.timedelta(days=1)

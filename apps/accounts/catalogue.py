@@ -1,18 +1,18 @@
 """
-Catalogue des permissions fonctionnelles et de leurs rôles par défaut.
+Catalogue of permissions fonctionnelles and of leurs roles by default.
 
-C'est la source de vérité dans le code : après chaque `migrate`, les rôles et
-les permissions manquants sont créés (voir rbac.synchroniser_rbac).
-Une permission NOUVELLE reçoit ses rôles par défaut ; une permission déjà en
-base n'est jamais modifiée, pour respecter les réglages faits dans la console.
+C'is the source of truth in the code : after each `migrate`, the roles and
+the permissions missing ones are created (voir rbac.synchroniser_rbac).
+a permission new receives its roles by default ; a permission already en
+database n'is never modifiée, for respecter the réglages faits in the console.
 
-Chaque phase ajoute ici ses permissions (sujet.proposer, convention.valider…).
+each phase adds ici its permissions (topic.proposer, convention.validate…).
 """
 
-from django.utils.translation import gettext_noop as _  # traduit à l'affichage, français en base
+from django.utils.translation import gettext_noop as _  # traduit for display, French in the database
 
 PERMISSIONS = {
-    # Phase 1 — comptes et habilitations
+    # Phase 1 — accounts and permissions
     "comptes.gerer": _("Créer, modifier et désactiver tous les comptes"),
     "profils.gerer": _("Gérer les profils étudiants et enseignants de sa portée (import CSV inclus)"),
     "roles.attribuer": _("Attribuer et retirer des rôles aux utilisateurs"),
@@ -20,7 +20,7 @@ PERMISSIONS = {
     "referentiels.gerer": _("Gérer les départements et les filières"),
     "parametres.gerer": _("Modifier les paramètres de la plateforme"),
     "audit.consulter": _("Consulter le journal d'audit"),
-    # Phase 3 — circuit PFE Startup (socle commun au circuit classique)
+    # Phase 3 — circuit PFE Startup (socle commun at circuit classique)
     "campagne.gerer": _("Créer les campagnes d'affectation et fixer leur calendrier"),
     "campagne.capacite": _("Fixer la capacité maximale des sujets d'une campagne"),
     "sujet.proposer": _("Proposer des sujets de PFE et statuer sur les candidatures reçues"),
@@ -31,7 +31,7 @@ PERMISSIONS = {
     # Phase 2 — circuit PFE classique
     "quota.fixer": _("Établir le plan d'action des PFE et fixer les quotas de sujets par filière"),
     "affectation.lancer": _("Lancer, ajuster et publier l'affectation par mérite ; traiter les recours"),
-    # Phase 4 — stages
+    # Phase 4 — internships
     "stage.demander": _("Consulter les offres, déposer des demandes de stage, le rapport et le dossier d'indemnisation"),
     "stage.gerer": _("Gérer les entreprises, les demandes, les conventions, les attestations et les pièces de stage"),
     "offre.gerer": _("Portail entreprise : publier des offres, statuer sur les demandes, signer et évaluer"),
@@ -41,7 +41,7 @@ PERMISSIONS = {
     # Phase 5 — suivi
     "suivi.consulter": _("Consulter le suivi de tous les projets de sa portée"),
     "archive.gerer": _("Contrôler et archiver les rapports finaux de PFE"),
-    # Phase 6 — soutenances
+    # Phase 6 — defenses
     "soutenance.planifier": _("Organiser les sessions de soutenance : salles, jurys, planning"),
     "jury.approuver": _("Approuver la composition des jurys de soutenance"),
     "grille.gerer": _("Créer et valider les grilles d'évaluation"),

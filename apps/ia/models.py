@@ -1,8 +1,8 @@
 """
-Paquetage ⑦ du diagramme de classes : intelligence artificielle.
+Paquetage ⑦ of diagramme of classes : artificial intelligence artificial.
 
-Les stratégies n'ont pas d'état : seuls la base de connaissances de l'assistant et le
-journal des appels au modèle de langage sont enregistrés.
+the strategies n'have not d'status : seuls the database of connaissances of l'assistant and the
+log of appels at model of langage are enregistrés.
 """
 
 import re
@@ -27,9 +27,9 @@ class CategorieConnaissance(models.TextChoices):
 
 class EntreeBaseConnaissances(models.Model):
     """
-    Question et réponse officielles sur le règlement et les démarches. L'assistant s'appuie
-    dessus pour répondre. Une réponse peut citer un paramètre de la plateforme entre accolades,
-    par exemple {nb_max_voeux} : sa valeur du moment est insérée à l'affichage.
+    Question and Response officielles on the règlement and the démarches. L'assistant s'appuie
+    dessus for répondre. a Response can citer a parameter of the platform entre accolades,
+    by example {nb_max_voeux} : its value of moment is insérée for display.
     """
 
     categorie = models.CharField(_("catégorie"), max_length=12, choices=CategorieConnaissance.choices)
@@ -65,7 +65,7 @@ class EntreeBaseConnaissances(models.Model):
         return self._inserer_parametres(self.reponse_ar if langue == "ar" and self.reponse_ar else self.reponse)
 
     def formulations(self):
-        """[(texte, poids)] comparés à la question posée : la question pèse plus que les mots-clés, puis la réponse."""
+        """[(text, poids)] comparés à the question posée : the question pèse more that the keywords, puis the Response."""
         return [(self.question, 1.0), (self.question_ar, 1.0),
                 *((mot_cle, 0.8) for mot_cle in self.mots_cles.split(",")),
                 (f"{self.question} {self.mots_cles} {self.question_ar}", 0.9),
@@ -79,7 +79,7 @@ class FonctionIA(models.TextChoices):
 
 
 class AppelIA(models.Model):
-    """Appel au modèle de langage : qui, quand, combien. Le contenu échangé n'est jamais conservé ici."""
+    """Appel at model of langage : which, quand, combien. the contenu échangé n'is never conservé ici."""
 
     date = models.DateTimeField(default=timezone.now, db_index=True)
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,

@@ -16,7 +16,7 @@ from .fournisseurs import CODES_ERREUR, gemini_configure
 from .models import AppelIA, CategorieConnaissance, EntreeBaseConnaissances
 
 # ============================================================================
-# Assistant
+# assistant
 # ============================================================================
 
 CLE_SESSION = "assistant"
@@ -27,7 +27,7 @@ LONGUEUR_QUESTION = 1000
 @require_GET
 @login_required
 def conversation(request):
-    """Messages déjà échangés pendant cette session de connexion."""
+    """messages already échangés pendant this session of connexion."""
     return JsonResponse({"messages": request.session.get(CLE_SESSION, [])})
 
 
@@ -52,7 +52,7 @@ def question(request):
 
 
 def _note(resultat):
-    """Pourquoi la réponse vient du règlement et non de Gemini, dit simplement. Rien si aucune clé n'est configurée."""
+    """Pourquoi the Response vient of règlement and no of Gemini, dit simplement. Rien if none key n'is configurée."""
     code = next((d["indisponible"] for d in resultat.details if "indisponible" in d), None)
     if code in (None, "cle_absente"):
         return ""
@@ -71,7 +71,7 @@ def effacer(request):
 
 
 # ============================================================================
-# Sujets similaires (pendant la rédaction, sans bloquer l'envoi)
+# topics similaires (pendant the rédaction, without bloquer l'sending)
 # ============================================================================
 
 
@@ -108,7 +108,7 @@ def administration(request):
     dernier = AppelIA.objects.first()
     return render(request, "ia/administration.html", {
         "configure": gemini_configure(), "modeles": settings.GEMINI_MODELES, "usage": usage,
-        # Une erreur n'est affichée que si c'est le dernier appel : après un succès, elle n'intéresse plus personne.
+        # a error n'is affichée that if c'is the last appel : after a success, elle n'intéresse more personne.
         "erreur": CODES_ERREUR.get(erreur.erreur, erreur.erreur) if erreur and dernier == erreur else "",
         "erreur_detail": erreur.detail if erreur and dernier == erreur else "", "dernier": dernier,
         "quota": ParametrePlateforme.lire_entier("ia_quota_quotidien", 50),

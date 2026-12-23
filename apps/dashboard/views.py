@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import TypeUtilisateur, Utilisateur
+from apps.accounts.permissions import permission_requise
 from apps.accounts.rbac import a_un_droit, attributions_actives
 from apps.core.models import JournalAudit
 from apps.pfe.taches import taches_pour
@@ -13,7 +14,9 @@ from apps.soutenances.taches import taches_soutenances
 from apps.stages.taches import taches_stages
 from apps.suivi.taches import taches_suivi
 
-# Contenu de la page d'accueil publique : (icône, titre, texte)
+from .statistiques import TableauStatistiques
+
+# Contenu of the page d'accueil publique : (icône, titre, text)
 PARCOURS = [
     ("document-text", _("Proposition des sujets"), _("Les enseignants déposent leurs sujets, validés puis publiés par la filière.")),
     ("queue-list", _("Vœux et affectation"), _("Les binômes classent leurs vœux ; l'affectation suit le mérite et les capacités.")),
@@ -37,7 +40,7 @@ PUBLICS = [
 
 
 def _statistiques_admin():
-    """Indicateurs de la console (uniquement pour qui gère les comptes)."""
+    """Indicateurs of the console (only for which gère the accounts)."""
     depuis = timezone.now() - datetime.timedelta(hours=24)
     comptes = Utilisateur.objects.aggregate(
         actifs=Count("id", filter=Q(is_active=True)),
@@ -72,3 +75,10 @@ def accueil(request):
         "taches": taches_pour(user) + taches_stages(user) + taches_suivi(user) + taches_soutenances(user),
     }
     return render(request, "dashboard/tableau_de_bord.html", contexte)
+
+
+@permission_requise("statistiques.consulter")
+def statistiques(request):
+    """Chiffres of l'year, limités to the filières of the portée ; the page not modifie rien."""
+    tableau = TableauStatistiques(request.user, request.GET.get("annee", ""), request.GET.get("filiere", ""))
+    return render(request, "dashboard/statistiques.html", {"t": tableau})

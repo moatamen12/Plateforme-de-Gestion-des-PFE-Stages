@@ -5,11 +5,11 @@ from . import views
 app_name = "ia"
 
 urlpatterns = [
-    # Assistant (tous les comptes)
+    # assistant (all the accounts)
     path("conversation/", views.conversation, name="conversation"),
     path("question/", views.question, name="question"),
     path("effacer/", views.effacer, name="effacer"),
-    # Aide à la rédaction d'un sujet (enseignants)
+    # Aide à the rédaction d'a topic (teachers)
     path("sujets-similaires/", views.sujets_similaires, name="sujets_similaires"),
     # Administration
     path("administration/", views.administration, name="administration"),

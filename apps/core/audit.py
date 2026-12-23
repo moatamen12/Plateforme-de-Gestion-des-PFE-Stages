@@ -1,10 +1,10 @@
-"""Écriture dans le journal d'audit."""
+"""Écriture in the log d'audit."""
 
 from django.utils.translation import gettext_lazy as _
 
 from .models import JournalAudit
 
-# Libellés affichés à l'écran ; le code reste stocké tel quel dans le journal.
+# Libellés affichés à l'écran ; the code reste stocké tel which in the log.
 LIBELLES_ACTIONS = {
     "CONNEXION": _("Connexion"),
     "DECONNEXION": _("Déconnexion"),
@@ -61,7 +61,7 @@ LIBELLES_ACTIONS = {
     "FORMATION_MODIFIEE": _("Formation modifiée"),
     "FORMATION_PARTICIPANTS": _("Participants de formation mis à jour"),
     "FORMATION_CLOTUREE": _("Formation clôturée"),
-    # Stages
+    # internships
     "ENTREPRISE_CREEE": _("Entreprise ajoutée"),
     "ENTREPRISE_MODIFIEE": _("Entreprise modifiée"),
     "OFFRE_CREEE": _("Offre de stage créée"),
@@ -92,7 +92,7 @@ LIBELLES_ACTIONS = {
     "INDEMNISATION_VALIDEE": _("Indemnisation validée"),
     "INDEMNISATION_PAYEE": _("Indemnisation payée"),
     "INDEMNISATION_REJETEE": _("Indemnisation à compléter"),
-    # Suivi de projet
+    # Suivi of project
     "DOSSIER_OUVERT": _("Dossier de projet ouvert"),
     "DOSSIER_MODIFIE": _("Dossier de projet modifié"),
     "LIVRABLE_CREE": _("Livrable ajouté"),
@@ -108,7 +108,7 @@ LIBELLES_ACTIONS = {
     "RENCONTRE_TENUE": _("Compte rendu de rencontre"),
     "RAPPORT_ARCHIVE": _("Rapport final archivé"),
     "RESOUMISSION_DEMANDEE": _("Nouvelle soumission du rapport demandée"),
-    # Soutenances
+    # defenses
     "SALLE_MODIFIEE": _("Salle enregistrée"),
     "SESSION_CREEE": _("Session de soutenance créée"),
     "SESSION_MODIFIEE": _("Session de soutenance modifiée"),
@@ -137,8 +137,8 @@ LIBELLES_ACTIONS = {
 
 def journaliser(utilisateur, action, cible="", details=""):
     """
-    journaliser(request.user, "COMPTE_CREE", cible=str(compte), details="type=ETUDIANT")
-    `utilisateur` peut être None (action système ou anonyme).
+    journaliser(request.user, "COMPTE_CREE", cible=str(Account), details="type=ETUDIANT")
+    `user` can be None (action système or anonyme).
     """
     if utilisateur is not None and not getattr(utilisateur, "is_authenticated", False):
         utilisateur = None

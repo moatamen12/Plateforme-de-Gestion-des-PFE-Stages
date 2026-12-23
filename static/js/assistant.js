@@ -1,5 +1,5 @@
-// Assistant : ouverture du panneau, envoi des questions, affichage des réponses.
-// Le texte reçu est toujours inséré avec textContent ; seuls les liens internes sont cliquables.
+// assistant : ouverture of panneau, sending of questions, display of réponses.
+// the text reçu is always inséré with textContent ; seuls the liens internes are cliquables.
 (function () {
   const racine = document.querySelector("[data-assistant]");
   if (!racine) return;
@@ -16,7 +16,7 @@
   };
   let chargement = null, occupe = false;
 
-  // --- Mise en forme : paragraphes, listes, **gras**, [libellé](/adresse) -------
+  // --- put en forme : paragraphes, listes, **gras**, [libellé](/adresse) -------
   function enLigne(parent, texte) {
     const motif = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
     let position = 0;
@@ -33,7 +33,7 @@
         lien.href = m[3];
         lien.className = "link";
         lien.textContent = m[2];
-        // Sur téléphone le panneau couvre la page : il se ferme pour la montrer.
+        // on téléphone the panneau couvre the page : il themselves ferme for the montrer.
         lien.addEventListener("click", () => { if (surTelephone()) memoire.ecrire(false); });
         parent.append(lien);
       } else {
@@ -73,7 +73,7 @@
     return blocs;
   }
 
-  // --- Fil de discussion ------------------------------------------------------
+  // --- Fil of discussion ------------------------------------------------------
   function bulle(role, classes) {
     const li = document.createElement("li");
     li.className = role === "utilisateur" ? "flex justify-end" : "flex flex-col items-start";
@@ -122,7 +122,7 @@
     return li;
   }
 
-  // Une longue réponse se lit depuis son début : c'est lui qu'on amène en vue.
+  // a longue Response themselves lit depuis its start : c'is lui qu'on amène en vue.
   function montrer(li) {
     defilement.scrollTop = li.offsetTop - defilement.offsetTop - 12;
   }
@@ -135,11 +135,11 @@
     allerEnBas();
   }
 
-  // --- Échanges avec le serveur --------------------------------------------------
+  // --- Échanges with the serveur --------------------------------------------------
   async function demander(url, options) {
     const reponse = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" }, ...options });
     if (reponse.redirected || reponse.status === 403) throw new Error(textes.texteSession);
-    // Une page d'erreur au lieu du JSON : la panne est côté serveur, pas dans la connexion.
+    // a page d'error at lieu of JSON : the panne is côté serveur, not in the connexion.
     if (!(reponse.headers.get("Content-Type") || "").includes("json")) throw new Error(textes.texteServeur);
     const donnees = await reponse.json();
     if (!reponse.ok) throw new Error(donnees.erreur || textes.texteErreur);
@@ -152,7 +152,7 @@
     if (!question || occupe) return;
     occupe = true;
     envoyer.disabled = true;
-    await charger(); // les messages précédents d'abord
+    await charger(); // the messages précédents d'abord
     fil.querySelectorAll("[data-erreur]").forEach((li) => li.remove());
     const donnees = new FormData(formulaire);
     donnees.set("question", question);
@@ -170,7 +170,7 @@
     } catch (e) {
       attente.remove();
       sienne.remove();
-      saisie.value = question; // rien n'est perdu : la question revient dans le champ
+      saisie.value = question; // rien n'is perdu : the question revient in the field
       ajuster();
       erreur(messageErreur(e));
     } finally {
@@ -194,7 +194,7 @@
     bouton.setAttribute("aria-expanded", "true");
     memoire.ecrire(true);
     charger();
-    // Sur téléphone, le clavier ne s'ouvre qu'à la demande.
+    // on téléphone, the clavier not s'ouvre qu'à the demande.
     if (avecFocus) (surTelephone() ? un("fermer") : saisie).focus();
   }
   function fermer() {
@@ -229,6 +229,6 @@
     } catch (e) { erreur(messageErreur(e)); }
   });
 
-  // Le panneau reste ouvert d'une page à l'autre, sauf sur téléphone où il cacherait la page.
+  // the panneau reste ouvert d'a page à l'other, sauf on téléphone where il cacherait the page.
   if (memoire.lire() && !surTelephone()) ouvrir(false);
 })();

@@ -1,4 +1,4 @@
-"""Outils des scénarios de démonstration : horloge, comptes et documents."""
+"""Outils of scénarios of démonstration : horloge, accounts and documents."""
 
 import datetime
 import hashlib
@@ -23,17 +23,17 @@ ANNEE_PASSEE = "2025-2026"
 # --- Dates -----------------------------------------------------------------------------------------------------------
 
 def jour(decalage=0):
-    """Date réelle décalée : jour(-3) = il y a trois jours."""
-    maintenant = datetime.datetime.now(timezone.get_default_timezone())  # l'heure réelle, même sous horloge()
+    """date réelle décalée : day(-3) = il y has trois days."""
+    maintenant = datetime.datetime.now(timezone.get_default_timezone())  # l'time réelle, same sous horloge()
     return maintenant.date() + datetime.timedelta(days=decalage)
 
 
 @contextmanager
 def horloge(date, heure=9, minute=0):
     """
-    Joue le bloc comme si l'on était à cette date : tout ce qui lit l'heure par django.utils.timezone
-    (dates par défaut, contrôles des services, journal d'audit) voit cette date. L'horloge avance d'une
-    seconde à chaque lecture, pour garder l'ordre des actions.
+    Joue the bloc as if l'on était à this date : all this which lit l'time by django.utils.timezone
+    (dates by default, contrôles of services, log d'audit) voit this date. L'horloge avance d'a
+    seconde à each lecture, for garder l'ordre of actions.
     """
     depart = datetime.datetime.combine(date, datetime.time(heure, minute), tzinfo=timezone.get_default_timezone())
     lectures = iter(range(24 * 3600))
@@ -53,11 +53,11 @@ def horloge(date, heure=9, minute=0):
 
 @contextmanager
 def parametres(**valeurs):
-    """Valeurs de paramètres le temps d'un scénario ; celles de la plateforme sont ensuite rétablies."""
+    """values of parameters the time d'a scénario ; celles of the platform are ensuite rétablies."""
     avant = {p.pk: p.valeur for p in ParametrePlateforme.objects.filter(pk__in=valeurs)}
     for cle, valeur in valeurs.items():
         ParametrePlateforme.objects.update_or_create(cle=cle, defaults={"valeur": valeur})
-    yield  # une exception annule la transaction du scénario, donc aussi ces valeurs
+    yield  # a exception annule the transaction of scénario, therefore aussi these values
     for cle in valeurs:
         if cle in avant:
             ParametrePlateforme.objects.filter(pk=cle).update(valeur=avant[cle])
@@ -67,7 +67,7 @@ def parametres(**valeurs):
 
 @contextmanager
 def sans_emails():
-    """Les notifications sont créées, mais aucun email ne part vers les comptes fictifs."""
+    """the notifications are created, but none email not part vers the accounts fictifs."""
     precedent, settings.EMAIL_BACKEND = settings.EMAIL_BACKEND, "django.core.mail.backends.dummy.EmailBackend"
     try:
         yield
@@ -75,7 +75,7 @@ def sans_emails():
         settings.EMAIL_BACKEND = precedent
 
 
-# --- Comptes ---------------------------------------------------------------------------------------------------------
+# --- accounts ---------------------------------------------------------------------------------------------------------
 
 def existe(local):
     from apps.accounts.models import Utilisateur
@@ -84,7 +84,7 @@ def existe(local):
 
 
 def u(local):
-    """Profil (Etudiant, Enseignant…) d'un compte de démonstration."""
+    """Profil (Etudiant, teacher…) d'a Account of démonstration."""
     from apps.accounts.models import Utilisateur
 
     return Utilisateur.objects.get(email=f"{local}@{DOMAINE}").profil
@@ -92,12 +92,12 @@ def u(local):
 
 @lru_cache(maxsize=1)
 def empreinte_mot_de_passe():
-    """Une seule empreinte pour tous les comptes : la calculer 50 fois prendrait près d'une minute."""
+    """a seule empreinte for all the accounts : the calculate 50 fois prendrait près d'a minute."""
     return make_password(MOT_DE_PASSE)
 
 
 def compte(modele, local, nom, roles=(), **champs):
-    """Crée le compte s'il n'existe pas, avec son rôle de base et `roles` : [(code, portée, département ou filière)]."""
+    """Crée the Account s'il n'existe not, with its role of database and `roles` : [(code, portée, department or program)]."""
     from apps.accounts.models import AttributionRole, PorteeRole, Role
     from apps.accounts.services import attribuer_role_de_base
     from apps.core.audit import journaliser
@@ -117,7 +117,7 @@ def compte(modele, local, nom, roles=(), **champs):
 
 
 def classer_promotion(filiere):
-    """Rang de classement d'après les moyennes ; les diplômés de l'an dernier (ancien…) gardent le leur."""
+    """Rang of ranking d'after the moyennes ; the diplômés of l'an last (old…) gardent the leur."""
     from apps.accounts.models import Etudiant
 
     promotion = Etudiant.objects.filter(filiere=filiere).exclude(email__startswith="ancien")
@@ -127,7 +127,7 @@ def classer_promotion(filiere):
             etudiant.save(update_fields=["rang"])
 
 
-# --- Documents -------------------------------------------------------------------------------------------------------
+# --- documents -------------------------------------------------------------------------------------------------------
 
 def _enregistrer(octets, nom, type_mime, auteur):
     return Document.objects.create(fichier=ContentFile(octets, name=nom), nom=nom, type_mime=type_mime,
@@ -135,7 +135,7 @@ def _enregistrer(octets, nom, type_mime, auteur):
 
 
 def document(nom, titre, paragraphes, auteur=None):
-    """Petit PDF de démonstration (rapport, scan, pièce) enregistré comme Document."""
+    """Petit PDF of démonstration (report, scan, pièce) enregistré as document."""
     from xhtml2pdf import pisa
 
     html = (f"<html><body style='font-family:Helvetica;font-size:11pt'><h1>{escape(titre)}</h1>"
@@ -146,7 +146,7 @@ def document(nom, titre, paragraphes, auteur=None):
 
 
 def archive_code(nom, auteur=None):
-    """Petite archive .zip pour les livrables « code source »."""
+    """Petite archive .zip for the deliverables « code source »."""
     import zipfile
 
     tampon = BytesIO()
@@ -155,10 +155,10 @@ def archive_code(nom, auteur=None):
     return _enregistrer(tampon.getvalue(), nom, "application/zip", auteur)
 
 
-# --- Raccourcis communs aux scénarios --------------------------------------------------------------------------------
+# --- Raccourcis communs to the scénarios --------------------------------------------------------------------------------
 
 def binome(campagne, *membres):
-    """Binôme formé par invitation acceptée (ou étudiant seul)."""
+    """Binôme formé by invitation acceptée (or student seul)."""
     from apps.pfe import services
 
     b = services.creer_binome(membres[0], campagne)
@@ -168,7 +168,7 @@ def binome(campagne, *membres):
 
 
 def sujet(campagne, filiere, enseignant, titre, description, technologies, capacite=1, valide_par=None):
-    """Sujet proposé par l'enseignant, et publié si `valide_par` est donné."""
+    """topic proposé by l'teacher, and publié if `valide_par` is donné."""
     from apps.pfe import services
     from apps.pfe.models import SujetPFE
 

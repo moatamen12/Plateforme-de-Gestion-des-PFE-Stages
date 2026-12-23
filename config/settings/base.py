@@ -1,8 +1,8 @@
 """
-Paramètres communs de PFE-Connect.
+parameters communs of PFE-Connect.
 
-Les valeurs sensibles (SECRET_KEY, identifiants BD, SMTP) sont lues dans le
-fichier `.env` à la racine du projet (voir `.env.example`).
+the values sensibles (SECRET_KEY, identifiers database, SMTP) are lues in the
+file `.env` à the racine of project (voir `.env.example`).
 """
 
 from pathlib import Path
@@ -31,10 +31,10 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django.contrib.humanize",  # « il y a 5 minutes »
+    "django.contrib.humanize",  # « il y has 5 minutes »
 ]
 
-# Ordre = dépendances : core et accounts d'abord.
+# Ordre = dépendances : core and accounts d'abord.
 LOCAL_APPS = [
     "apps.core",
     "apps.accounts",
@@ -49,7 +49,7 @@ LOCAL_APPS = [
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
-# Modèle utilisateur personnalisé (doit exister avant la première migration).
+# model user personnalisé (must exister before the first migration).
 AUTH_USER_MODEL = "accounts.Utilisateur"
 
 MIDDLEWARE = [
@@ -84,7 +84,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# --- Base de données (MySQL 8) ----------------------------------------------
+# --- database of data (MySQL 8) ----------------------------------------------
 
 DATABASES = {
     "default": {
@@ -128,7 +128,7 @@ USE_I18N = True
 USE_TZ = True
 
 
-# --- Fichiers statiques et téléversés ---------------------------------------
+# --- files statiques and téléversés ---------------------------------------
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
@@ -137,7 +137,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Taille maximale d'un document téléversé (rapports, BP, BMC…) : 20 Mo
+# Taille maximale d'a document téléversé (reports, BP, BMC…) : 20 Mo
 FILE_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 
@@ -155,17 +155,17 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="PFE-Connect <noreply@fsei.local>")
 
 
-# --- Assistant IA (Gemini, facultatif) --------------------------------------
+# --- assistant IA (Gemini, optional) --------------------------------------
 
-# Sans clé, l'assistant répond avec ses règles locales. Clé gratuite : https://aistudio.google.com/apikey
+# without key, l'assistant répond with its règles locales. key gratuite : https://aistudio.google.com/apikey
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="").strip()
-# Modèles du palier gratuit, essayés dans l'ordre (chacun a son propre quota quotidien)
+# models of palier gratuit, essayés in l'ordre (chacun has its propre quota quotidien)
 GEMINI_MODELES = [m.strip() for m in env.list(
     "GEMINI_MODELES", default=["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]) if m.strip()]
 GEMINI_DELAI = env.int("GEMINI_DELAI", default=20)  # secondes
 
 
-# --- Plateforme -------------------------------------------------------------
+# --- platform -------------------------------------------------------------
 
 PLATEFORME_NOM = "PFE-Connect"
 PLATEFORME_ETABLISSEMENT = "Faculté des Sciences Exactes et de l'Informatique — UMAB"

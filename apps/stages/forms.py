@@ -1,4 +1,4 @@
-"""Formulaires du module Stages (étudiants, personnel et entreprises)."""
+"""Formulaires of module internships (students, personnel and companies)."""
 
 import datetime
 
@@ -12,7 +12,7 @@ from apps.core.forms import ChampDocument, DateInput
 
 from .models import Entreprise, OffreStage, TypePiece, periode_par_defaut
 
-# --- Étudiant ----------------------------------------------------------------------
+# --- student ----------------------------------------------------------------------
 
 
 class DemandeForm(forms.Form):
@@ -56,7 +56,7 @@ class PieceForm(forms.Form):
     fichier = ChampDocument(label=_("Fichier"), required=True)
 
 
-# --- Entreprise -------------------------------------------------------------------
+# --- company -------------------------------------------------------------------
 
 
 class OffreForm(forms.ModelForm):
@@ -81,7 +81,7 @@ class DecisionDemandeForm(forms.Form):
 
 
 class SignatureScanForm(forms.Form):
-    """Exemplaire signé : facultatif pour le contact de l'entreprise, obligatoire pour une saisie papier."""
+    """Exemplaire signé : optional for the contact of l'company, required for a saisie papier."""
 
     scan = ChampDocument(label=_("Exemplaire signé (scan)"), help_text=_("PDF ou image de l'exemplaire signé."))
 
@@ -95,7 +95,7 @@ class EvaluationForm(forms.Form):
     appreciation = forms.CharField(label=_("Appréciation"), widget=forms.Textarea(attrs={"rows": 4}))
 
 
-# --- Responsable des stages ---------------------------------------------------------
+# --- Responsable of internships ---------------------------------------------------------
 
 
 class EntrepriseForm(forms.ModelForm):

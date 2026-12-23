@@ -1,13 +1,13 @@
 """
-Données de démonstration : un compte par rôle, et au moins une donnée par cas d'utilisation.
+data of démonstration : a Account by role, and at less a data by cas d'usage.
 
     python manage.py seed_demo
 
-Cette commande crée les comptes et les premiers scénarios de chaque phase ; `apps/core/demo` complète
-avec une année 2025-2026 entière et les autres situations de l'année en cours.
-Relançable : rien n'est supprimé, et un scénario déjà en place n'est pas rejoué.
-Tous les comptes ont le mot de passe « demo1234 ». Aucun email n'est envoyé.
-Réservé au développement : refuse de s'exécuter si DEBUG=False (sauf --force).
+this commande crée the accounts and the premiers scénarios of each phase ; `apps/core/demo` complète
+with a year 2025-2026 entière and the others situations of l'year en cours.
+Relançable : rien n'is supprimé, and a scénario already en place n'is not rejoué.
+all the accounts have the mot of passe « demo1234 ». none email n'is envoyé.
+Réservé at développement : refuse of s'exécuter if DEBUG=False (sauf --force).
 """
 
 from decimal import Decimal
@@ -80,7 +80,7 @@ class Command(BaseCommand):
             self.stdout.write(f"  {gauche.ljust(largeur)}  {droite}")
 
     def _scenarios_de_base(self):
-        """Un compte par rôle et les scénarios des phases 2 à 6 ; renvoie [(email, rôles)]."""
+        """a Account by role and the scénarios of phases 2 à 6 ; renvoie [(email, roles)]."""
         synchroniser_rbac()
 
         mi, _ = Departement.objects.get_or_create(code="MI", defaults={"nom": "Mathématiques et Informatique"})
@@ -163,13 +163,13 @@ class Command(BaseCommand):
         compte(ContactEntreprise, "numidia", "Leila Saadi", entreprise=numidia, poste="Responsable RH")
         Entreprise.objects.get_or_create(raison_sociale="Atelier Web Bensalem",
                                          defaults={"secteur": "Agence web", "adresse": "Oran"})
-        # Phase 4 — stagiaires (L3 et M2 : indemnisés)
+        # Phase 4 — stagiaires (L3 and M2 : indemnisés)
         for i, nom, code, moyenne in [(11, "Amine Kherbouche", "L3-INFO", "13.40"), (12, "Kenza Mokhtari", "M2-RSD", "14.90"),
                                       (13, "Yanis Belkacem", "L3-INFO", "12.10")]:
             compte(Etudiant, f"etudiant{i}", nom, filiere=filieres[code], moyenne=Decimal(moyenne),
                    matricule=f"E2026{i:03d}")
 
-        # Phase 6 — binômes dont le projet touche à sa fin (soutenances)
+        # Phase 6 — binômes whose the project touche à its end (defenses)
         for i, nom, code, moyenne in [(14, "Nour Benamar", "M2-ISI", "14.10"), (15, "Rayan Meziane", "M2-ISI", "13.75"),
                                       (16, "Imene Slimani", "M2-ISI", "13.20"), (17, "Sofia Taleb", "M2-ISI", "12.95"),
                                       (18, "Adel Bouras", "M2-RSD", "14.60"), (19, "Lydia Cherif", "M2-RSD", "13.90")]:
@@ -183,7 +183,7 @@ class Command(BaseCommand):
         return comptes
 
     def _circuit_startup(self):
-        """Campagne Startup ouverte avec sujets, binômes, candidatures, avis et formation."""
+        """Campagne Startup ouverte with topics, binômes, applications, avis and training."""
         import datetime
 
         from django.utils import timezone
@@ -198,7 +198,7 @@ class Command(BaseCommand):
                       "date_cloture": aujourd_hui + datetime.timedelta(days=30), "capacite_max_sujet": 2},
         )
         if not creee:
-            return  # scénario déjà en place
+            return  # scénario already en place
         u = {e.split("@")[0]: Utilisateur.objects.get(email=e).profil for e in [
             f"{n}@{DOMAINE}" for n in ("enseignant1", "enseignant2", "chef.mi", "resp.isi", "incubateur",
                                        "etudiant1", "etudiant2", "etudiant3")]}
@@ -223,14 +223,14 @@ class Command(BaseCommand):
               "Mettre en relation des étudiants tuteurs et tutorés, planifier les séances et mesurer la progression.",
               "Vue.js, Django", u["enseignant2"], 1, StatutSujet.PROPOSE)
 
-        # Binôme Lina + Omar : candidature en attente sur le covoiturage
+        # Binôme Lina + Omar : application en attente on the covoiturage
         b1 = services.creer_binome(u["etudiant1"], campagne)
         services.repondre_invitation(services.inviter(b1, u["etudiant1"], u["etudiant2"]), u["etudiant2"], True)
         services.postuler(b1, covoiturage, "Nous utilisons le covoiturage chaque jour et avons déjà réalisé une "
                                            "application Flutter en M1. Nous souhaitons en faire une vraie startup.",
                           u["etudiant1"])
 
-        # Meriem (seule) : idée refusée par son 1er choix, transmise au 2e, BMC à corriger
+        # Meriem (seule) : idée refusée by its 1er choix, transmise at 2e, BMC à corriger
         b2 = services.creer_binome(u["etudiant3"], campagne)
         idee = services.proposer_idee(b2, {
             "titre_idee": "AgriSense — irrigation intelligente",
@@ -252,10 +252,10 @@ class Command(BaseCommand):
 
     def _circuit_classique(self):
         """
-        Campagne classique ouverte : sujets publiés, quota de la filière, quatre
-        binômes avec leurs vœux. Walid (etudiant4) n'a pas de binôme : il peut en
-        créer un et classer ses vœux. Le chef de département peut clôturer la
-        campagne, puis le responsable de filière lancer et publier l'affectation.
+        Campagne classique ouverte : topics publiés, quota of the program, quatre
+        binômes with leurs vœux. Walid (etudiant4) n'has not of binôme : il can en
+        create a and classer its vœux. the chef of department can clôturer the
+        campagne, puis the responsable of program lancer and publier l'affectation.
         """
         import datetime
 
@@ -272,7 +272,7 @@ class Command(BaseCommand):
                       "date_cloture": aujourd_hui + datetime.timedelta(days=7), "capacite_max_sujet": 2},
         )
         if not creee:
-            return  # scénario déjà en place
+            return  # scénario already en place
         u = {n: Utilisateur.objects.get(email=f"{n}@{DOMAINE}").profil for n in (
             "enseignant1", "enseignant2", "chef.mi", "resp.isi",
             "etudiant5", "etudiant6", "etudiant7", "etudiant8", "etudiant9", "etudiant10")}
@@ -315,15 +315,15 @@ class Command(BaseCommand):
         binome([u["etudiant5"], u["etudiant9"]], [fraude, chatbot, bi])      # Yasmine + Ines : 14,05
         binome([u["etudiant6"], u["etudiant8"]], [fraude, chatbot, stocks])  # Anis + Karim : 13,35
         binome([u["etudiant7"]], [fraude, bi, stocks])                        # Sarah : 13,60
-        binome([u["etudiant10"]], [fraude, chatbot])                          # Bilal : 11,20 → sans sujet
+        binome([u["etudiant10"]], [fraude, chatbot])                          # Bilal : 11,20 → without topic
 
     # ------------------------------------------------------------------------
-    # Phase 4 — stages
+    # Phase 4 — internships
     # ------------------------------------------------------------------------
 
     @staticmethod
     def _document(nom, titre, paragraphes, auteur=None):
-        """Petit PDF de démonstration (rapport, scan, pièce) enregistré comme Document."""
+        """Petit PDF of démonstration (report, scan, pièce) enregistré as document."""
         import hashlib
         from io import BytesIO
 
@@ -344,10 +344,10 @@ class Command(BaseCommand):
 
     def _stages(self):
         """
-        Offres publiées, et un stage à chaque étape pour que chaque rôle ait une action à mener :
-        Walid → SONATRACH (réponse attendue de l'entreprise) ; Amine → Numidia (convention à signer par
-        le vice-doyen) ; Yanis → SONATRACH (rapport à valider par enseignant1) ; Kenza → Atelier Web
-        Bensalem, sans compte (attestation à signer par le doyen, indemnisation à la comptabilité).
+        Offres publiées, and a internship à each étape for that each role ait a action à mener :
+        Walid → SONATRACH (Response attendue of l'company) ; Amine → Numidia (convention à signer by
+        the vice-doyen) ; Yanis → SONATRACH (report à validate by enseignant1) ; Kenza → Atelier Web
+        Bensalem, without Account (attestation à signer by the doyen, indemnisation à the comptabilité).
         """
         import datetime
 
@@ -357,7 +357,7 @@ class Command(BaseCommand):
         from apps.stages.models import DemandeStage, Entreprise, OffreStage, StatutDemande, TypePiece
 
         if DemandeStage.objects.exists():
-            return  # scénario déjà en place
+            return  # scénario already en place
         u = {n: Utilisateur.objects.get(email=f"{n}@{DOMAINE}").profil for n in (
             "etudiant4", "etudiant11", "etudiant12", "etudiant13", "enseignant1", "enseignant2", "stages",
             "vicedoyen", "doyen", "entreprise", "numidia")}
@@ -383,13 +383,13 @@ class Command(BaseCommand):
         offre(numidia, "Stage UX design", "Refonte de l'interface d'une application mobile.", "Figma, UX", 6, 1,
               "Mostaganem", publiee=False)
 
-        # Walid → SONATRACH : en attente de la réponse de l'entreprise (compte entreprise@pfe.local)
+        # Walid → SONATRACH : en attente of the Response of l'company (Account company@pfe.local)
         services.deposer_demande(u["etudiant4"], {
             "entreprise": sonatrach, "offre": securite, "sujet_stage": securite.titre,
             "motivation": "Passionné de sécurité, j'ai réalisé un audit de réseau dans le cadre de mon M1.",
             "periode_debut": aujourd_hui + jours(40), "periode_fin": aujourd_hui + jours(40 + 83)}, "2026-2027")
 
-        # Amine → Numidia : convention établie, à signer par le vice-doyen
+        # Amine → Numidia : convention établie, à signer by the vice-doyen
         d = services.deposer_demande(u["etudiant11"], {
             "entreprise": numidia, "offre": web, "sujet_stage": "Module de facturation d'un ERP pour PME",
             "motivation": "", "periode_debut": aujourd_hui + jours(20), "periode_fin": aujourd_hui + jours(20 + 55)},
@@ -402,7 +402,7 @@ class Command(BaseCommand):
                 etudiant=etudiant, entreprise=entreprise, sujet_stage=sujet, periode_debut=debut,
                 periode_fin=debut + jours(duree - 1), annee_universitaire="2026-2027")
 
-        # Yanis → SONATRACH (convention propre) : stage terminé, rapport à valider par enseignant1
+        # Yanis → SONATRACH (convention propre) : internship terminé, report à validate by enseignant1
         d = stage_passe(u["etudiant13"], sonatrach, "Inventaire automatisé du parc informatique",
                         aujourd_hui - jours(70), 56)
         services.decider_demande(d, u["entreprise"], True)
@@ -417,7 +417,7 @@ class Command(BaseCommand):
             "Le tableau de bord signale les postes obsolètes et prépare les plans de renouvellement."]),
             u["etudiant13"])
 
-        # Kenza → Atelier Web Bensalem (sans compte) : attestation à signer par le doyen ; indemnisation transmise
+        # Kenza → Atelier Web Bensalem (without Account) : attestation à signer by the doyen ; indemnisation transmise
         d = stage_passe(u["etudiant12"], atelier, "Supervision réseau d'une agence web", aujourd_hui - jours(90), 60)
         services.decider_demande(d, u["stages"], True)
         c = services.etablir_convention(d, u["stages"], u["enseignant2"])
@@ -442,17 +442,17 @@ class Command(BaseCommand):
         assert DemandeStage.objects.get(pk=d.pk).statut == StatutDemande.CONVENTION_GENEREE
 
     # ------------------------------------------------------------------------
-    # Phase 6 — soutenances
+    # Phase 6 — defenses
     # ------------------------------------------------------------------------
 
     def _projet(self, campagne, filiere, titre, description, technologies, enseignant, membres, statut_rapport):
-        """Projet affecté dont le rapport final est déposé (DEPOSE) ou validé (VALIDE) par l'encadrant."""
+        """project affecté whose the report final is déposé (DEPOSE) or validated (valid) by l'encadrant."""
         from apps.pfe.evenements import publier_confirmation
         from apps.pfe.models import Affectation, Binome, MembreBinome, StatutSujet, SujetPFE
         from apps.suivi import services as suivi
         from apps.suivi.models import DossierProjet
 
-        # Écrit directement : la campagne peut être clôturée quand la commande est relancée plus tard.
+        # Écrit directement : the campagne can be clôturée quand the commande is relancée more tard.
         sujet = SujetPFE.objects.create(
             titre=titre, description=description, technologies=technologies, type=campagne.type, capacite_max=1,
             statut=StatutSujet.AFFECTE, annee_universitaire=campagne.annee_universitaire, enseignant=enseignant,
@@ -461,7 +461,7 @@ class Command(BaseCommand):
         for etudiant in membres:
             MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=campagne)
         affectation = Affectation.objects.create(campagne=campagne, binome=binome, sujet=sujet, manuelle=True)
-        publier_confirmation([affectation])  # ouvre le dossier de projet et ses livrables
+        publier_confirmation([affectation])  # ouvre the folder of project and its deliverables
         dossier = DossierProjet.objects.get(affectation=affectation)
         rapport = dossier.rapport_final()
         nom = f"memoire-{membres[0].nom_complet.split()[-1].lower()}.pdf"
@@ -473,10 +473,10 @@ class Command(BaseCommand):
 
     def _soutenances(self):
         """
-        Grilles validées, salles et deux sessions, pour que chaque rôle ait une action à mener :
-        Nour + Rayan (Startup) soutiennent aujourd'hui devant enseignant1 (président) et enseignant2 ;
-        Imene + Sofia (Startup) restent à planifier par resp.isi, avec un jury que chef.mi doit approuver ;
-        Adel + Lydia (classique, M2-RSD) ont soutenu : corrections demandées, note à publier par chef.mi.
+        Grilles validées, salles and deux sessions, for that each role ait a action à mener :
+        Nour + Rayan (Startup) soutiennent aujourd'hui devant enseignant1 (chair) and enseignant2 ;
+        Imene + Sofia (Startup) restent à planifier by resp.isi, with a jury that chef.mi must approuver ;
+        Adel + Lydia (classique, M2-RSD) have soutenu : corrections demandées, grade à publier by chef.mi.
         """
         import datetime
 
@@ -487,7 +487,7 @@ class Command(BaseCommand):
         from apps.soutenances.models import GrilleEvaluation, RoleJury, Salle, SessionSoutenance, TypeElement
 
         if SessionSoutenance.objects.exists():
-            return  # scénario déjà en place
+            return  # scénario already en place
         u = {n: Utilisateur.objects.get(email=f"{n}@{DOMAINE}").profil for n in (
             "chef.mi", "resp.isi", "vicedoyen", "enseignant1", "enseignant2",
             "etudiant14", "etudiant15", "etudiant16", "etudiant17", "etudiant18", "etudiant19")}
@@ -521,7 +521,7 @@ class Command(BaseCommand):
                 filiere=filiere, intitule=intitule, annee_universitaire="2026-2027", date_debut=aujourd_hui,
                 date_fin=aujourd_hui + jours(fin)), acteur)
 
-        # Adel + Lydia : soutenance tenue ce matin, procès-verbal signé, note à publier
+        # Adel + Lydia : defense tenue this matin, procès-verbal signé, grade à publier
         dossier = self._projet(
             classique, rsd, "Supervision d'un réseau de campus par télémétrie",
             "Collecte des compteurs des équipements par télémétrie, détection d'anomalies et tableaux de bord "
@@ -544,7 +544,7 @@ class Command(BaseCommand):
         services.deliberer(s, u["enseignant2"], corrections="Compléter la bibliographie et numéroter les figures du "
                                                             "chapitre 3.", date_limite=aujourd_hui + jours(10))
 
-        # Nour + Rayan : soutenance aujourd'hui, planning publié
+        # Nour + Rayan : defense aujourd'hui, schedule publié
         dossier = self._projet(
             startup, isi, "MediRappel — suivi des traitements chroniques",
             "Application mobile qui rappelle les prises de médicaments et alerte l'aidant en cas d'oubli, avec un "
@@ -558,7 +558,7 @@ class Command(BaseCommand):
         services.planifier(s_isi, dossier, amphi, jury, aujourd_hui, datetime.time(14, 0), 45, resp)
         services.publier_planning(s_isi, resp)
 
-        # Imene + Sofia : à planifier, avec un second jury à approuver
+        # Imene + Sofia : à planifier, with a second jury à approuver
         self._projet(
             startup, isi, "RecyclO — collecte des déchets électroniques",
             "Mise en relation des particuliers et des centres de recyclage, tournées optimisées et points de fidélité.",

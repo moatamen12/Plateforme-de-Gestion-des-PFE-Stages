@@ -1,15 +1,15 @@
 """
-Accès au modèle de langage : interface FournisseurLLM, adaptateur Gemini et proxy.
+Accès at model of langage : interface FournisseurLLM, adaptateur Gemini and proxy.
 
   FournisseurLLM  <|.. AdaptateurLLM   (API Gemini, palier gratuit)
-  FournisseurLLM  <|.. ProxyModeleIA   (chargement à la demande, cache, quota, journal des appels)
+  FournisseurLLM  <|.. ProxyModeleIA   (chargement à the demande, cache, quota, log of appels)
 
-L'appel se fait en HTTPS avec la bibliothèque standard : aucune dépendance à installer.
-Toute panne (pas de clé, quota gratuit épuisé, réseau coupé…) lève FournisseurIndisponible ;
-les stratégies répondent alors avec leurs règles locales.
+L'appel themselves makes en HTTPS with the bibliothèque standard : none dépendance à installer.
+all panne (not of key, quota gratuit épuisé, réseau coupé…) lève FournisseurIndisponible ;
+the strategies répondent then with leurs règles locales.
 
-Palier gratuit : Google peut utiliser les textes envoyés pour améliorer ses produits. Les
-stratégies n'y mettent donc ni nom, ni email, ni note (voir texte.masquer_donnees_personnelles).
+Palier gratuit : Google can use the textes envoyés for améliorer its produits. the
+strategies n'y mettent therefore ni name, ni email, ni grade (voir text.masquer_donnees_personnelles).
 """
 
 import hashlib
@@ -34,7 +34,7 @@ from .models import AppelIA, FonctionIA
 
 journal = logging.getLogger(__name__)
 
-# code → explication affichée aux administrateurs
+# code → explication affichée to the administrateurs
 CODES_ERREUR = {
     "cle_absente": _("Aucune clé Gemini : ajoutez GEMINI_API_KEY dans le fichier .env puis redémarrez le serveur."),
     "cle_refusee": _("Google refuse la clé Gemini : vérifiez-la, ou créez-en une autre sur "
@@ -50,7 +50,7 @@ CODES_ERREUR = {
     "quota_utilisateur": _("Nombre de questions du jour atteint pour ce compte."),
 }
 
-# Panne passagère : durée (s) pendant laquelle on n'insiste pas, pour ne pas faire attendre chaque question.
+# Panne passagère : durée (s) pendant laquelle on n'insiste not, for not not make attendre each question.
 PAUSES = {"quota": 60, "modele": 600, "service": 30, "reseau": 60}
 
 
@@ -66,7 +66,7 @@ class FournisseurIndisponible(Exception):
 
 @dataclass
 class AppelOutil:
-    """Le modèle demande d'exécuter un outil de la plateforme."""
+    """the model demande d'exécuter a outil of the platform."""
 
     nom: str
     arguments: dict
@@ -78,7 +78,7 @@ class ReponseLLM:
     texte: str
     modele: str
     appels: list = field(default_factory=list)
-    contenu: dict = field(default_factory=dict)  # message brut du modèle, à lui renvoyer tel quel au tour suivant
+    contenu: dict = field(default_factory=dict)  # message brut of model, à lui renvoyer tel which at tour next
     jetons_entree: int = 0
     jetons_sortie: int = 0
 
@@ -86,18 +86,18 @@ class ReponseLLM:
 class FournisseurLLM(ABC):
     @abstractmethod
     def generer(self, prompt, schema=None):
-        """Texte produit à partir du prompt (JSON conforme à `schema` s'il est fourni)."""
+        """text produit à partir of prompt (JSON conforme à `schema` s'il is fourni)."""
 
     @abstractmethod
     def converser(self, consigne, contenus, outils=(), forcer_reponse=False):
-        """Un tour de conversation avec outils : ReponseLLM."""
+        """a tour of conversation with outils : ReponseLLM."""
 
 
 class AdaptateurLLM(FournisseurLLM):
-    """Adapte l'API REST generateContent de Gemini à l'interface de la plateforme."""
+    """Adapte l'API REST generateContent of Gemini à l'interface of the platform."""
 
     ADRESSE = "https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent"
-    JETONS_MAX = 2048  # réflexion du modèle comprise
+    JETONS_MAX = 2048  # réflexion of model comprise
 
     def __init__(self, cle_api, modeles, delai=20):
         self.cle_api, self.modeles, self.delai = cle_api, list(modeles), delai
@@ -132,8 +132,8 @@ class AdaptateurLLM(FournisseurLLM):
     # --- Appels -------------------------------------------------------------------
 
     def _appeler(self, corps):
-        """Essaie les modèles dans l'ordre : chacun a son propre quota gratuit."""
-        corps = {**corps, "store": False}  # pas de journalisation des échanges chez Google
+        """Essaie the models in l'ordre : chacun has its propre quota gratuit."""
+        corps = {**corps, "store": False}  # not of journalisation of échanges chez Google
         self.derniere_reponse = None
         derniere = None
         for modele in self.modeles:
@@ -147,9 +147,9 @@ class AdaptateurLLM(FournisseurLLM):
             except FournisseurIndisponible as e:
                 derniere = e
                 duree = e.pause or PAUSES.get(e.code)
-                if duree is None:  # clé refusée, réponse bloquée… : un autre modèle n'y changera rien
+                if duree is None:  # key refusée, Response bloquée… : a other model n'y changera rien
                     raise
-                if e.code == "reseau":  # aucun autre modèle ne sera joignable
+                if e.code == "reseau":  # none other model not will be joignable
                     cache.set_many({cle_pause(m): e.code for m in self.modeles}, duree)
                     raise
                 cache.set(cle_pause(modele), e.code, duree)
@@ -226,9 +226,9 @@ def creer_adaptateur():
 
 class ProxyModeleIA(FournisseurLLM):
     """
-    Même interface que l'adaptateur, avec quatre ajouts : le modèle n'est chargé qu'au
-    premier appel, une demande déjà faite est servie par le cache, chaque compte a un
-    quota quotidien, et chaque appel est journalisé (sans son contenu).
+    same interface that l'adaptateur, with quatre ajouts : the model n'is chargé qu'at
+    first appel, a demande already faite is servie by the cache, each Account has a
+    quota quotidien, and each appel is journalisé (without its contenu).
     """
 
     DUREE_CACHE = 7 * 24 * 3600
@@ -271,7 +271,7 @@ class ProxyModeleIA(FournisseurLLM):
         return self._executer(lambda modele: modele.converser(consigne, contenus, outils, forcer_reponse), tour)
 
     def _executer(self, action, tour=1):
-        modele = self.charger_modele()  # sans clé, inutile de compter ou de journaliser
+        modele = self.charger_modele()  # without key, inutile of compter or of journaliser
         if tour == 1:
             self.verifier_quota()
         debut = time.monotonic()

@@ -1,4 +1,4 @@
-"""Tâches en attente des soutenances, affichées en tête du tableau de bord."""
+"""tasks en attente of defenses, affichées en tête of array of bord."""
 
 from django.db.models import Exists, OuterRef
 from django.urls import reverse
@@ -19,7 +19,7 @@ def _tache(icone, texte, url, ton="brand"):
 
 
 def _lien(soutenances):
-    """Une seule soutenance : sa fiche ; plusieurs : la liste."""
+    """a seule defense : its fiche ; multiple : the list."""
     if len(soutenances) == 1:
         return reverse("soutenances:soutenance", args=[soutenances[0].pk])
     return reverse("soutenances:mes_soutenances")
@@ -34,7 +34,7 @@ def _taches_etudiant(etudiant):
         taches.append(_tache("presentation-chart-line", _("Soutenance le %(date)s à %(heure)s, salle %(salle)s") % {
             "date": f"{s.date:%d/%m/%Y}", "heure": f"{s.heure_debut:%H:%M}", "salle": s.salle.code},
             reverse("soutenances:ma_soutenance")))
-    # Corrections demandées par le jury : le dossier n'est plus « actif », le suivi ne les signale plus.
+    # Corrections demandées by the jury : the folder n'is more « active », the suivi not the signale more.
     if DossierProjet.objects.de_etudiant(etudiant).filter(
             soutenance__proces_verbal__date_limite_corrections__isnull=False, livrables__est_rapport_final=True,
             livrables__statut=StatutLivrable.A_CORRIGER).exists():

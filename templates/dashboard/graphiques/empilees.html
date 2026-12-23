@@ -1,0 +1,12 @@
+{# Barres empilées : une ligne par filière, segments dans l'ordre du parcours (rampe de couleur) #}
+{% for r in g.donnees %}
+  <div class="viz-ligne">
+    <span class="viz-libelle"><bdi>{{ r.libelle }}</bdi></span>
+    <span class="flex min-w-0 items-center gap-2">
+      <span class="viz-pile">
+        {% for m in r.segments %}<span class="viz-segment viz-pas-{{ m.pas }}" style="width: {{ m.longueur }}%" role="img" aria-label="{{ r.libelle }}, {{ m.libelle }} : {{ m.valeur }}, {{ m.detail }}" data-marque data-libelle="{{ m.libelle }}" data-valeur="{{ m.valeur }}" data-detail="{{ m.detail }}"></span>{% endfor %}
+      </span>
+      <span class="text-sm font-semibold text-slate-900 tabular-nums">{{ r.total }}</span>
+    </span>
+  </div>
+{% endfor %}

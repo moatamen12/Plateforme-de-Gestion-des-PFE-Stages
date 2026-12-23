@@ -1,4 +1,4 @@
-"""Champs et widgets de formulaire partagés par les modules (dates, documents)."""
+"""fields and widgets of formulaire partagés by the modules (dates, documents)."""
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
@@ -21,7 +21,7 @@ class DateHeureInput(forms.DateTimeInput):
 
 
 class ChampDocument(forms.FileField):
-    """Fichier facultatif contrôlé (extension, taille) par apps.core.documents."""
+    """file optional contrôlé (extension, taille) by apps.core.documents."""
 
     def __init__(self, **kwargs):
         kwargs.setdefault("required", False)

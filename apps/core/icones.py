@@ -1,6 +1,6 @@
-"""Généré par scripts/generer_icones.py — ne pas modifier à la main.
+"""Généré by scripts/generer_icones.py — not not change à the main.
 
-Icônes Heroicons 24/outline (MIT). Contenu intérieur de chaque <svg>.
+Icônes Heroicons 24/outline (MIT). Contenu intérieur of each <svg>.
 """
 
 ICONES = {

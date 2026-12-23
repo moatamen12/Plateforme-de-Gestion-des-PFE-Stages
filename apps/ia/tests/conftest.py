@@ -23,7 +23,7 @@ from apps.suivi.tests.conftest import (  # noqa: F401
 
 
 class FauxGemini:
-    """Remplace urlopen : rend les réponses prévues, dans l'ordre, et garde les requêtes reçues."""
+    """Remplace urlopen : rend the réponses prévues, in l'ordre, and garde the requests reçues."""
 
     def __init__(self):
         self.reponses, self.requetes = [], []
@@ -59,13 +59,13 @@ class FauxGemini:
 
     @property
     def envoye(self):
-        """Tout ce qui est parti vers Google, en un seul texte."""
+        """all this which is parti vers Google, en a seul text."""
         return json.dumps([r["corps"] for r in self.requetes], ensure_ascii=False)
 
 
 @pytest.fixture(autouse=True)
 def reseau(monkeypatch):
-    """Aucun test ne sort sur Internet. Rend le faux Gemini, qui n'a rien à répondre tant qu'on ne lui dit pas quoi."""
+    """none test not sort on Internet. Rend the false Gemini, which n'has rien à répondre while qu'on not lui dit not quoi."""
     cache.clear()
     faux = FauxGemini()
     monkeypatch.setattr(urllib.request, "urlopen", faux)

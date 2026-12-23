@@ -7,7 +7,7 @@ from apps.ia.views import LONGUEUR_QUESTION
 
 register = template.Library()
 
-# Questions proposées à l'ouverture, selon le type de compte
+# Questions proposées à l'ouverture, selon the type of Account
 QUESTIONS = {
     TypeUtilisateur.ETUDIANT: [_("Quelles sont mes échéances ?"), _("Comment former un binôme ?"),
                                _("Quand est ma soutenance ?"), _("Comment demander un stage ?")],
@@ -21,8 +21,8 @@ AUTRES = [_("Quelles sont mes tâches à faire ?"), _("Quand ferme la campagne ?
 @register.inclusion_tag("ia/partials/widget.html", takes_context=True)
 def assistant(context, masquer_sur_telephone=False):
     """
-    Bouton flottant et panneau de l'assistant, pour tout compte connecté.
-    `masquer_sur_telephone` : pour une page dont le bas de l'écran est déjà pris (messagerie).
+    Bouton flottant and panneau of l'assistant, for all Account connecté.
+    `masquer_sur_telephone` : for a page whose the bottom of l'écran is already pris (messagerie).
     """
     user = context["user"]
     return {

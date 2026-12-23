@@ -1,9 +1,9 @@
 """
-Patron Spécification du diagramme de classes (socle commun) : une règle
-métier = un objet réutilisable et combinable.
+Patron Spécification of diagramme of classes (socle commun) : a règle
+métier = a object réutilisable and combinable.
 
     spec = SpecConflitSalle() & SpecConflitJury()
-    if not spec.est_satisfaite_par(soutenance):
+    if not spec.est_satisfaite_par(defense):
         raise ValidationError(spec.message)
 """
 

@@ -1,4 +1,4 @@
-"""Circuit PFE classique : vœux, affectation par mérite, publication, recours et quotas."""
+"""Circuit PFE classique : vœux, affectation by mérite, publication, recours and quotas."""
 
 import datetime
 
@@ -31,7 +31,7 @@ from .conftest import _avec_role
 pytestmark = pytest.mark.django_db
 
 
-# --- Jeu de données -------------------------------------------------------------
+# --- Jeu of data -------------------------------------------------------------
 
 
 @pytest.fixture
@@ -139,7 +139,7 @@ def test_composition_libre_avec_voeux_mais_figee_apres_cloture(classique, isi, s
     yasmine, ines = etudiant(isi, "Yasmine Belaid", 16), etudiant(isi, "Ines Boudiaf", 12)
     b = services.creer_binome(yasmine, classique)
     sc.ajouter_voeu(b, sujets["fraude"], yasmine)
-    services.repondre_invitation(services.inviter(b, yasmine, ines), ines, True)  # les vœux ne verrouillent pas
+    services.repondre_invitation(services.inviter(b, yasmine, ines), ines, True)  # the vœux not verrouillent not
     assert b.est_complet
     cloturer(classique)
     with pytest.raises(ValidationError, match="clôturée"):
@@ -155,12 +155,12 @@ def test_un_voeu_n_est_pas_une_candidature_a_examiner(classique, isi, sujets, en
         services.accepter(voeu, ens1)
 
 
-# --- Affectation par mérite ------------------------------------------------------------
+# --- Affectation by mérite ------------------------------------------------------------
 
 
 @pytest.fixture
 def scenario(classique, isi, sujets):
-    """Quatre binômes classés : A (14,05) > C (13,60) > B (13,35) > D (11,20)."""
+    """Quatre binômes classés : has (14,05) > C (13,60) > B (13,35) > D (11,20)."""
     e = {n: etudiant(isi, n, m) for n, m in [("Yasmine", 16.2), ("Ines", 11.9), ("Anis", 14.3), ("Karim", 12.4),
                                              ("Sarah", 13.6), ("Bilal", 11.2)]}
     return {
@@ -180,9 +180,9 @@ def test_affectation_par_ordre_de_merite(classique, isi, scenario, resp):
     assert [ligne.binome.pk for ligne in resultat.lignes] == [scenario[k].pk for k in "ACBD"]
     obtenu = _resultat(resultat)
     assert obtenu[scenario["A"].pk] == "Détection de fraude"   # 1er vœu
-    assert obtenu[scenario["C"].pk] == "Tableau de bord BI"    # fraude déjà prise → 2e vœu
+    assert obtenu[scenario["C"].pk] == "Tableau de bord BI"    # fraude already prise → 2e vœu
     assert obtenu[scenario["B"].pk] == "Chatbot d'orientation"
-    assert obtenu[scenario["D"].pk] is None                     # tous ses vœux sont pris
+    assert obtenu[scenario["D"].pk] is None                     # all its vœux are pris
     assert resultat.non_affectes[0].motif.startswith("Aucun vœu encore disponible")
     assert Affectation.objects.filter(confirmee=False).count() == 3
     fraude = SujetPFE.objects.get(titre="Détection de fraude")
@@ -207,7 +207,7 @@ def test_departage_par_meilleur_rang_individuel(classique, isi, sujets, resp):
 
 
 def test_la_simulation_n_enregistre_rien(classique, isi, scenario):
-    resultat = sc.simuler_affectation(classique, isi)  # campagne encore ouverte
+    resultat = sc.simuler_affectation(classique, isi)  # campagne again ouverte
     assert len(resultat.affectes) == 3
     assert not Affectation.objects.exists() and not LancementAffectation.objects.exists()
     assert SujetPFE.objects.get(titre="Détection de fraude").statut == StatutSujet.PUBLIE
@@ -240,7 +240,7 @@ def test_retirer_une_affectation_provisoire_libere_la_place(classique, isi, scen
 
 def test_publication_confirme_statue_et_notifie(classique, isi, scenario, resp, ens1, ens2):
     sc.lancer_affectation(cloturer(classique), isi, resp)
-    assert scenario["A"].affectation() is None  # provisoire : invisible pour les étudiants
+    assert scenario["A"].affectation() is None  # provisoire : invisible for the students
     sc.publier_affectation(classique, isi, resp)
     assert not Affectation.objects.filter(confirmee=False).exists()
     statuts_c = {v.rang: v.statut for v in scenario["C"].voeux()}
@@ -285,7 +285,7 @@ def publie(classique, isi, scenario, resp):
 
 
 def test_recours_accepte_reaffecte_le_binome(publie, resp, creer_sujet, ens3, ens2):
-    b = publie["B"]  # a obtenu « Chatbot » (vœu 2)
+    b = publie["B"]  # has obtenu « Chatbot » (vœu 2)
     recours = sc.deposer_recours(b, "Nous souhaitons un sujet orienté données, plus proche de notre stage.", b.etudiants[0])
     assert Notification.objects.filter(destinataire=resp, titre__startswith="Nouveau recours").exists()
     with pytest.raises(ValidationError, match="déjà déposé"):
@@ -309,7 +309,7 @@ def test_recours_rejete_et_delai(publie, resp):
     sc.traiter_recours(recours, resp, False, "Le classement par mérite a été correctement appliqué.")
     assert statut_de(recours) == StatutRecours.REJETE
     assert b.affectation().sujet.titre == "Détection de fraude"
-    # Délai dépassé pour un autre binôme
+    # Délai dépassé for a other binôme
     LancementAffectation.objects.update(date_publication=timezone.now() - datetime.timedelta(days=30))
     with pytest.raises(ValidationError, match="délai"):
         sc.deposer_recours(publie["C"], "Motif suffisamment long pour être examiné par la filière.",
@@ -321,7 +321,7 @@ def statut_de(recours):
     return recours.statut
 
 
-# --- Plan d'action et quotas ----------------------------------------------------------
+# --- Plan d'action and quotas ----------------------------------------------------------
 
 
 def test_quota_bloque_la_publication(classique, isi, creer_sujet, ens1, resp):
@@ -334,10 +334,10 @@ def test_quota_bloque_la_publication(classique, isi, creer_sujet, ens1, resp):
     services.changer_statut_sujet(s1, "publier", resp)
     with pytest.raises(ValidationError, match="Quota atteint"):
         services.changer_statut_sujet(s2, "publier", resp)
-    creer_sujet("Déjà publié", ens1)  # 2 sujets publiés désormais
+    creer_sujet("Déjà publié", ens1)  # 2 topics publiés désormais
     with pytest.raises(ValidationError, match="inférieur"):
         sc.fixer_quotas(classique, {isi: 1}, vd)
-    sc.fixer_quotas(classique, {isi: None}, vd)  # plus de plafond
+    sc.fixer_quotas(classique, {isi: None}, vd)  # more of plafond
     services.changer_statut_sujet(s2, "publier", resp)
     assert not classique.quotas.exists()
 
@@ -388,7 +388,7 @@ def test_ecrans_plan_action_recours_et_binomes_encadres(client, classique, isi, 
     r = client.get(reverse("pfe:plan_action"))
     assert "Quotas de sujets" in r.content.decode()
     ligne_isi = next(ligne for ligne in r.context["lignes"] if ligne["filiere"] == isi)
-    assert ligne_isi["binomes"] == 4  # un binôme de deux membres compte une fois
+    assert ligne_isi["binomes"] == 4  # a binôme of deux members Account a fois
     assert ligne_isi["publies"] == 3 and ligne_isi["places"] == 4 and ligne_isi["couverture"] is True
     client.post(reverse("pfe:plan_action"), {"campagne": classique.pk, f"quota_{isi.pk}": "4"})
     assert classique.quotas.get().nb_sujets == 4
@@ -409,7 +409,7 @@ def test_ecrans_plan_action_recours_et_binomes_encadres(client, classique, isi, 
 
 def test_lancement_hors_portee_refuse(client, classique, isi, phy, scenario, resp):
     cloturer(classique)
-    connecter(client, resp)  # responsable de M2-ISI seulement
+    connecter(client, resp)  # responsable of M2-ISI only
     r = client.post(reverse("pfe:lancer_affectation"), {"campagne": classique.pk, "filiere": phy.pk})
     assert r.status_code == 403
     r = client.post(reverse("pfe:publier_affectation"), {"campagne": classique.pk})

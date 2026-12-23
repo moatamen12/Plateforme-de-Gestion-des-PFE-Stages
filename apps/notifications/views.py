@@ -44,7 +44,7 @@ def tout_marquer_lu(request):
 
 @login_required
 def compteurs(request):
-    """Compteurs de la barre supérieure, relus périodiquement par app.js (cloche et messagerie)."""
+    """Compteurs of the barre supérieure, relus périodiquement by app.js (cloche and messagerie)."""
     from apps.suivi.services import nb_messages_non_lus
 
     dernieres = request.user.notifications.non_lues()[:1]

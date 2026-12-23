@@ -1,6 +1,6 @@
 # Handoff: PFE-Connect, Phases 4 to 8
 
-You are picking up this repository with Phases 0 to 7 built, on 2026-12-22. Next: Phase 8. This file records what has been built, the project's conventions, what is half-done, and what is left. Read it before touching code.
+You are picking up this repository with Phases 0 to 7 and the statistics of Phase 8 built, on 2026-12-23. Next: deployment. This file records what has been built, the project's conventions, what is half-done, and what is left. Read it before touching code.
 
 ---
 
@@ -22,11 +22,11 @@ PFE-Connect is a Django platform for managing PFE (final-year projects) and inte
 | 5 | **Project follow-up**: project file, deliverables, logbook, meetings, messaging, library | **Done.** Same item missing |
 | 6 | **Defenses and grading** | **Done** (see §6): screens, migration, tests, demo data, README, Arabic student page |
 | 7 | **AI module**: Gemini assistant with local fallback, similar subjects, relevance, summaries, late risk | **Done** (see §7). Not yet tried with a real Gemini key |
-| 8 | Statistics dashboards, deployment, final tests | Not started |
+| 8 | Statistics dashboards, deployment, final tests | **Statistics done** (see §8). Deployment not started |
 
-**Git state.** Branch `moatamen`. Last commit: `d0af23e` (Phase 6). Dark mode, Phase 7, the Arabic translation of every page and the full demo data (`apps/core/demo`) are in the working tree, **not committed**: the user commits.
+**Git state.** Branch `moatamen`. Last commit: `8d7b928` (dark mode, Phase 7, Arabic on every page, demo data). The أستاذ مشرف wording and the statistics page are in the working tree, **not committed**: the user commits.
 
-**Tests: 278 passed** on SQLite. The Phase 6 and 7 tests also pass on MySQL 8 (`TEST_DB=mysql`).
+**Tests: 298 passed** on SQLite. The Phase 6, 7 and statistics tests also pass on MySQL 8 (`TEST_DB=mysql`).
 
 ---
 
@@ -104,6 +104,7 @@ Follow these patterns; every module uses them.
 - **Dark mode.** `static/js/theme.js` (loaded in `<head>` without `defer`, to avoid a white flash) sets `data-theme="dark"` on `<html>`; the choice (light, dark, system) is in `localStorage` under `pfe-theme`. The picker is `partials/choix_theme.html`, in the top bar, and in the account menu on phones.
   - Colours are remapped in `input.css` under `:root[data-theme="dark"]`, so templates keep the usual classes: `bg-white` becomes the card surface, `text-white` stays white, `bg-brand-600` stays dark enough for white text. Use `dark:` only for an exception.
   - Only slate, brand, emerald, amber, red and violet have dark values; `apps/core/tests/test_theme.py` fails on any other palette. Areas that are dark in both themes (sidebar, login panel) carry the class `zone-sombre`.
+  - **The dark theme is neutral gray, by the user's choice** (2026-12-23; it was bluish before). Backgrounds, cards, borders, text and the sidebar have zero chroma; blue is kept for buttons, links, icons and charts. Don't tint the slate values again. Chart colours were re-validated on the card gray `#242424`.
   - Print and PDFs always stay light.
 - **Template tags** (`{% load ui %}`):
   - `{% icone "name" "classes" %}`: only icons listed in `apps/core/icones.py`;
@@ -339,12 +340,15 @@ The user asked for an AI agent on Gemini's free API. Gemini is optional: without
 
 ## 8. Phase 8, and remaining cross-cutting work
 
-- **Statistics** (permission `statistiques.consulter` already exists): replace the greyed-out sidebar entries "Statistiques de filière" (RESPONSABLE_FILIERE), "Statistiques" (VICE_DOYEN) and "Statistiques de la faculté" (DOYEN). Cover subjects by status, assignment rate, rank of wish obtained, supervisor workload, project progress, internships and agreements by state, companies, and defenses and grades.
-  - **Load the `dataviz` skill before writing any chart.**
-  - No CDN: render charts as server-side SVG or HTML with vanilla-JS tooltips, or vendor a library into `static/`.
-  - Include a table view, legends, and the palette validator the skill provides.
+- **Statistics: done.** `/statistiques/` (`dashboard:statistiques`, permission `statistiques.consulter`), read-only, one page for every role.
+  - `apps/dashboard/statistiques.py`: `TableauStatistiques(user, annee, filiere)` counts in the database with grouped queries, then builds `tuiles`, `sections` (lists of `Graphique`) and `comparaison`. The templates compute nothing. To add a chart, return a `Graphique`, usually through `_barres(...)`.
+  - **Scope:** `filieres_couvertes(user, code)`. The internship office holds the permission faculty-wide but must only see internships, so PFE figures use `filieres_couvertes(..., sauf_roles=("RESPONSABLE_STAGES",))`.
+  - **Counting rules:** students are counted once even in two campaigns; unpublished assignments (`confirmee=False`) don't count, except in a supervisor's load, which follows `SpecChargeEncadrant` (all filières); averages use published grades only; "accepted internships" are VALIDEE, CONVENTION_GENEREE and TERMINEE.
+  - **Charts** are HTML bars in `templates/dashboard/graphiques/` (`barres`, `jauges`, `empilees`, `colonnes`, wrapped by `carte.html`, each with its table), styled by the `viz-*` classes in `input.css`. `static/js/statistiques.js` adds the tooltip (hover and arrow keys). Widths are strings with a decimal point: a French comma in a `style` breaks the bar.
+  - **Colours:** `--viz-*` variables, one blue ramp with separate dark steps, plus red only for late projects, always with a label. They pass the `dataviz` skill's `validate_palette.js` in both themes; run it again before changing one.
+  - Tests: `apps/dashboard/tests/test_statistiques.py` (17), with figures worked out by hand.
 - **Deployment:** `config/settings/prod.py` (security headers, HSTS, secure cookies, `ALLOWED_HOSTS` from env, `manage.py check --deploy` clean), a `Dockerfile` (gunicorn), `docker-compose.yml` (web + MySQL 8 + nginx for static and media), `collectstatic`, and the daily `suivi_quotidien` via cron.
-- **Arabic translations.** Done for every page (2599 messages). The wording was written by Claude: have a native speaker check the official terms. After adding a text, run `makemessages -l ar` with the ignore list from §3, translate the new `msgid`, compile, and check that `msgfmt --check` passes. `apps/core/tests/test_textes.py` fails on an empty or fuzzy entry.
+- **Arabic translations.** Done for every page (2682 messages). The wording was written by Claude: have a native speaker check the official terms. The user chose **أستاذ مشرف** for "encadrant" (and الإشراف for "encadrement"): do not use مؤطر. After adding a text, run `makemessages -l ar` with the ignore list from §3, translate the new `msgid`, compile, and check that `msgfmt --check` passes. `apps/core/tests/test_textes.py` fails on an empty or fuzzy entry.
 - **Phone width (390 px).** Pages with a wide table scroll sideways as a whole, in French and Arabic, because the `sr-only` labels inside `.overflow-x-auto` are positioned against the page (`position: relative` on the container fixes it). The public top bar, `/pfe/candidatures/` and the assistant administration page also overflow.
 - **Visual check** of every new screen, French and Arabic, desktop and 390 px wide.
 - **README:** add sections for Phases 4 to 8 (the demo accounts and the use-case table are up to date). The login page's demo-account list is `COMPTES_DEMO` in `core/context_processors.py`.

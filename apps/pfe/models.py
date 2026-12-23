@@ -1,9 +1,9 @@
 """
-Paquetage ② du diagramme de classes : sujets, candidatures et affectation.
+Paquetage ② of diagramme of classes : topics, applications and affectation.
 
-Les règles qui touchent plusieurs objets (accepter une candidature, refuser
-puis transmettre à l'encadrant suivant…) sont dans services.py, pas ici :
-les modèles portent l'état et les contrôles simples.
+the règles which touchent multiple objets (accepter a application, refuser
+puis transmettre à l'encadrant next…) are in services.py, not ici :
+the models portent l'status and the contrôles simples.
 """
 
 import datetime
@@ -83,7 +83,7 @@ class CampagneQuerySet(models.QuerySet):
 
 
 class CampagneAffectation(models.Model):
-    """Période pendant laquelle les binômes se forment et déposent leurs candidatures."""
+    """period pendant laquelle the binômes themselves forment and déposent leurs applications."""
 
     annee_universitaire = models.CharField(_("année universitaire"), max_length=9, help_text=_("ex. 2026-2027"))
     type = models.CharField(max_length=10, choices=TypeSujet.choices)
@@ -124,7 +124,7 @@ class CampagneAffectation(models.Model):
             raise ValidationError({"date_cloture": _("La clôture doit suivre l'ouverture.")})
 
     def cloturer(self):
-        """Clôture anticipée : la campagne se termine hier (les dépôts s'arrêtent tout de suite)."""
+        """Clôture anticipée : the campagne themselves termine hier (the dépôts s'arrêtent all of suite)."""
         hier = timezone.localdate() - datetime.timedelta(days=1)
         self.date_cloture = hier
         self.date_ouverture = min(self.date_ouverture, hier)
@@ -132,7 +132,7 @@ class CampagneAffectation(models.Model):
 
 
 class QuotaFiliere(models.Model):
-    """Plan d'action du vice-doyen : nombre maximal de sujets publiés par filière pour une campagne."""
+    """Plan d'action of vice-doyen : number maximal of topics publiés by program for a campagne."""
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.CASCADE, related_name="quotas")
     filiere = models.ForeignKey("accounts.Filiere", on_delete=models.CASCADE, related_name="quotas",
@@ -149,7 +149,7 @@ class QuotaFiliere(models.Model):
         return f"{self.filiere.code} : {self.nb_sujets} sujets ({self.campagne})"
 
 
-# --- Sujets -------------------------------------------------------------------
+# --- topics -------------------------------------------------------------------
 
 
 class SujetQuerySet(models.QuerySet):
@@ -218,13 +218,13 @@ class SujetPFE(models.Model):
 
 class BinomeQuerySet(models.QuerySet):
     def de_filiere(self, filiere):
-        # Sous-requête plutôt qu'une jointure : les annotations sur les membres restent justes.
+        # Sous-Request plutôt qu'a jointure : the annotations on the members restent justes.
         return self.filter(pk__in=MembreBinome.objects.filter(etudiant__filiere=filiere).values("binome_id"))
 
     def par_merite(self):
         """
-        Classement du circuit classique : moyenne du binôme décroissante, puis
-        meilleur rang individuel, puis ancienneté du binôme (départage stable).
+        ranking of circuit classique : moyenne of binôme décroissante, puis
+        meilleur rang individuel, puis ancienneté of binôme (départage stable).
         """
         return self.annotate(
             moyenne_binome=Avg("membres__etudiant__moyenne"), meilleur_rang=Min("membres__etudiant__rang"),
@@ -233,7 +233,7 @@ class BinomeQuerySet(models.QuerySet):
 
 
 class Binome(models.Model):
-    """Un ou deux étudiants d'une même filière, pour une campagne donnée."""
+    """a or deux students d'a same program, for a campagne data."""
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.PROTECT, related_name="binomes")
     date_creation = models.DateTimeField(default=timezone.now)
@@ -270,11 +270,11 @@ class Binome(models.Model):
         return self.membres.count() >= 2
 
     def affectation(self):
-        """Affectation visible par le binôme (les résultats provisoires du classique restent cachés)."""
+        """Affectation visible by the binôme (the results provisoires of classique restent cachés)."""
         return self.affectations.filter(confirmee=True).select_related("sujet", "sujet__enseignant").first()
 
     def a_des_candidatures_en_cours(self):
-        """Candidatures examinées par un enseignant (les vœux classiques n'en font pas partie)."""
+        """applications examinées by a teacher (the vœux classiques n'en font not partie)."""
         return self.candidatures.exclude(type_candidature=TypeCandidature.VOEU_CLASSIQUE).filter(
             statut__in=[*STATUTS_ACTIFS, StatutCandidature.ACCEPTEE]
         ).exists()
@@ -292,7 +292,7 @@ class MembreBinome(models.Model):
     class Meta:
         ordering = ["date_ajout"]
         constraints = [
-            # Corrige l'écart du schéma SQL : un étudiant a un binôme PAR campagne (et non à vie).
+            # Corrige l'écart of schéma SQL : a student has a binôme by campagne (and no à vie).
             models.UniqueConstraint(fields=["etudiant", "campagne"], name="uk_membre_campagne"),
         ]
 
@@ -308,14 +308,14 @@ class InvitationBinome(models.Model):
         ordering = ["-date"]
 
 
-# --- Candidatures -------------------------------------------------------------
+# --- applications -------------------------------------------------------------
 
 
 class Candidature(models.Model):
     """
-    Base des candidatures (héritage multi-table, comme le schéma SQL).
-    Une POSTULATION porte sur un sujet publié ; une IDEE_STARTUP est une fiche
-    (sous-classe CandidatureStartup) qui devient un sujet une fois acceptée.
+    database of applications (héritage multi-table, as the schéma SQL).
+    a POSTULATION porte on a topic publié ; a IDEE_STARTUP is a fiche
+    (sous-classe CandidatureStartup) which devient a topic a fois acceptée.
     """
 
     type_candidature = models.CharField(max_length=15, choices=TypeCandidature.choices)
@@ -355,8 +355,8 @@ class Candidature(models.Model):
 
     def decideur(self):
         """
-        Enseignant qui doit statuer : auteur du sujet, ou encadrant sollicité pour une idée.
-        Aucun pour un vœu classique : c'est l'affectation par mérite qui tranche.
+        teacher which must statuer : auteur of topic, or encadrant sollicité for a idée.
+        none for a vœu classique : c'is l'affectation by mérite which tranche.
         """
         if self.type_candidature == TypeCandidature.IDEE_STARTUP:
             return self.candidaturestartup.encadrant_pressenti
@@ -394,7 +394,7 @@ class CandidatureStartup(Candidature):
         return self.choix_encadrants.select_related("enseignant").order_by("rang")
 
     def encadrant_suivant(self):
-        """Prochain encadrant du classement après l'encadrant actuel (ou None)."""
+        """Prochain encadrant of ranking after l'encadrant current (or None)."""
         actuel = self.choix_encadrants.filter(enseignant=self.encadrant_pressenti).first()
         rang = actuel.rang if actuel else 0
         suivant = self.choix_encadrants.filter(rang__gt=rang).order_by("rang").first()
@@ -405,7 +405,7 @@ class CandidatureStartup(Candidature):
 
 
 class VoeuClassique(Candidature):
-    """Sujet classé par un binôme (1 = préféré). L'affectation par mérite parcourt ces vœux dans l'ordre."""
+    """topic classé by a binôme (1 = préféré). L'affectation by mérite parcourt these vœux in l'ordre."""
 
     rang = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
 
@@ -416,7 +416,7 @@ class VoeuClassique(Candidature):
 
 
 class ChoixEncadrant(models.Model):
-    """Jusqu'à 3 encadrants classés : la fiche passe au suivant en cas de refus."""
+    """Jusqu'à 3 encadrants classés : the fiche passe at next en cas of refus."""
 
     candidature = models.ForeignKey(CandidatureStartup, on_delete=models.CASCADE, related_name="choix_encadrants")
     enseignant = models.ForeignKey("accounts.Enseignant", on_delete=models.PROTECT, related_name="+")
@@ -480,9 +480,9 @@ class AffectationQuerySet(models.QuerySet):
 
 class Affectation(models.Model):
     """
-    Startup : créée confirmée quand l'encadrant accepte.
-    Classique : créée provisoire (confirmee=False) par l'affectation par mérite,
-    puis confirmée à la publication des résultats par le responsable de filière.
+    Startup : created confirmée quand l'encadrant accepte.
+    Classique : created provisoire (confirmee=False) by l'affectation by mérite,
+    puis confirmée à the publication of results by the responsable of program.
     """
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.CASCADE, related_name="affectations")
@@ -508,8 +508,8 @@ class Affectation(models.Model):
 
 class LancementAffectation(models.Model):
     """
-    Affectation par mérite d'une filière pour une campagne classique :
-    lancée (résultats provisoires), ajustée, puis publiée (résultats confirmés).
+    Affectation by mérite d'a program for a campagne classique :
+    lancée (results provisoires), ajustée, puis publiée (results confirmés).
     """
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.CASCADE, related_name="lancements")
@@ -549,7 +549,7 @@ class LancementAffectation(models.Model):
 
 
 class Recours(models.Model):
-    """Contestation d'une affectation classique publiée, traitée par le responsable de filière."""
+    """Contestation d'a affectation classique publiée, traitée by the responsable of program."""
 
     binome = models.ForeignKey(Binome, on_delete=models.CASCADE, related_name="recours")
     affectation = models.ForeignKey(Affectation, on_delete=models.SET_NULL, null=True, blank=True,

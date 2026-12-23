@@ -1,4 +1,4 @@
-"""Couche service des comptes : création, rôle de base, activation, import CSV."""
+"""Couche service of accounts : creation, role of database, activation, import CSV."""
 
 import csv
 import io
@@ -31,11 +31,11 @@ from .models import (
     Utilisateur,
 )
 
-# --- Rôle de base -----------------------------------------------------------
+# --- role of database -----------------------------------------------------------
 
 
 def attribuer_role_de_base(user):
-    """Donne le rôle correspondant au type de compte, s'il ne l'a pas déjà."""
+    """Donne the role correspondant at type of Account, s'il not l'has not already."""
     profil = user.profil
     if user.type_utilisateur == TypeUtilisateur.ETUDIANT:
         role, portee = TypeRole.ETUDIANT, {"portee": PorteeRole.FILIERE, "filiere": profil.filiere}
@@ -46,14 +46,14 @@ def attribuer_role_de_base(user):
     elif user.type_utilisateur == TypeUtilisateur.REPRESENTANT_INCUBATEUR:
         role, portee = TypeRole.RESPONSABLE_INCUBATEUR, {"portee": PorteeRole.FACULTE}
     else:
-        return None  # agents : rôle attribué à la main selon leur fonction
+        return None  # agents : role attribué à the main selon leur function
     role = Role.objects.get(code=role)
     attribution = AttributionRole.objects.filter(
         utilisateur=user, role=role, date_fin__isnull=True
     ).first()
     if attribution is None:
         return AttributionRole.objects.create(utilisateur=user, role=role, **portee)
-    # Le rôle de base suit le profil (ex. étudiant changé de filière).
+    # the role of database suit the profil (ex. student changé of program).
     voulu = {"departement": None, "filiere": None, **portee}
     if any(getattr(attribution, k) != v for k, v in voulu.items()):
         for k, v in voulu.items():
@@ -66,7 +66,7 @@ def attribuer_role_de_base(user):
 
 
 def preparer_compte_sans_mot_de_passe(user):
-    """Mot de passe aléatoire inconnu de tous : l'utilisateur choisit le sien via le lien."""
+    """Mot of passe aléatoire inconnu of all : l'user choisit the sien via the lien."""
     user.set_password(secrets.token_urlsafe(32))
 
 
@@ -96,7 +96,7 @@ OBLIGATOIRES = {"matricule", "nom_complet", "email"}
 class ResultatImport:
     crees: list = field(default_factory=list)
     mis_a_jour: list = field(default_factory=list)
-    erreurs: list = field(default_factory=list)  # (numéro de ligne, message)
+    erreurs: list = field(default_factory=list)  # (number of line, message)
 
     @property
     def ok(self):
@@ -144,11 +144,18 @@ def _entier(valeur, nom):
     return int(valeur)
 
 
+def _rattache_a(profil, filieres, departements):
+    """Le compte existant est-il dans la portée ? Sinon, l'import permettrait de le reprendre par son matricule."""
+    if isinstance(profil, Etudiant):
+        return profil.filiere_id in {f.pk for f in filieres}
+    return profil.departement_id in {d.pk for d in departements}
+
+
 def importer_csv(fichier, type_import, acteur, filieres_autorisees, departements_autorises):
     """
-    Valide TOUTES les lignes d'abord ; n'importe rien s'il y a la moindre erreur.
-    Met à jour un compte existant (même matricule) du même type, sinon le crée.
-    Retourne un ResultatImport ; les nouveaux comptes sont dans resultat.crees.
+    valid all the lines d'abord ; n'importe rien s'il y has the moindre error.
+    puts à day a Account existant (same matricule) of same type, otherwise the crée.
+    Retourne a ResultatImport ; the new accounts are in resultat.crees.
     """
     resultat = ResultatImport()
     try:
@@ -184,6 +191,8 @@ def importer_csv(fichier, type_import, acteur, filieres_autorisees, departements
             existant = Utilisateur.objects.filter(matricule=ligne["matricule"]).first()
             if existant and existant.type_utilisateur != modele.TYPE:
                 raise ValueError(_("le matricule %(valeur)s appartient à un autre type de compte") % {"valeur": ligne['matricule']})
+            if existant and not _rattache_a(existant.profil, filieres.values(), departements.values()):
+                raise ValueError(_("le matricule %(valeur)s appartient à un compte hors de votre portée") % {"valeur": ligne['matricule']})
             autre = Utilisateur.objects.filter(email=email).exclude(pk=getattr(existant, "pk", None))
             if autre.exists():
                 raise ValueError(_("l'email %(email)s est déjà utilisé") % {"email": email})

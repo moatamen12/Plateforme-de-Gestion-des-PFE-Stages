@@ -1,4 +1,4 @@
-"""Règles du circuit PFE Startup (cahier des charges, section 3)."""
+"""Règles of circuit PFE Startup (cahier of charges, section 3)."""
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -20,7 +20,7 @@ from .conftest import IDEE
 pytestmark = pytest.mark.django_db
 
 
-# --- Idée proposée par l'étudiant -------------------------------------------
+# --- Idée proposée by l'student -------------------------------------------
 
 
 def test_idee_acceptee_devient_sujet_affecte(binome_lina, lina, ens1):
@@ -43,7 +43,7 @@ def test_refus_transmet_au_choix_suivant_puis_refus_final(binome_lina, lina, ens
     assert idee.statut == StatutCandidature.DEPOSEE and idee.encadrant_pressenti == ens2
     assert Notification.objects.filter(destinataire=ens2, titre__startswith="Nouvelle idée").exists()
     with pytest.raises(ValidationError, match="ne vous est pas adressée"):
-        services.accepter(idee, ens1)  # l'ancien encadrant ne peut plus décider
+        services.accepter(idee, ens1)  # l'old encadrant not can more décider
     services.refuser(idee, ens2, "Hors de mon domaine.")
     services.refuser(idee, ens3, "Projet trop ambitieux.")
     idee.refresh_from_db()
@@ -64,7 +64,7 @@ def test_demande_de_modification_puis_resoumission(binome_lina, lina, ens1):
     idee.refresh_from_db()
     assert idee.statut == StatutCandidature.A_MODIFIER
     with pytest.raises(ValidationError):
-        services.accepter(idee, ens1)  # pas en attente de décision
+        services.accepter(idee, ens1)  # not en attente of décision
     services.resoumettre(idee, lina, {"objectifs": "Agriculteurs de la région de Mostaganem."})
     idee.refresh_from_db()
     assert idee.statut == StatutCandidature.DEPOSEE and "Mostaganem" in idee.objectifs
@@ -81,7 +81,7 @@ def test_encadrants_distincts(binome_lina, lina, ens1):
         services.proposer_idee(binome_lina, IDEE, [ens1, ens1], lina)
 
 
-# --- Sujet proposé par l'enseignant -----------------------------------------
+# --- topic proposé by l'teacher -----------------------------------------
 
 
 def test_acceptation_annule_les_autres_candidatures(binome_lina, lina, ens1, ens2, sujet_publie):
@@ -147,7 +147,7 @@ def test_avis_incubateur_notifie_binome_et_encadrant(binome_lina, lina, ens1, in
     assert Notification.objects.filter(destinataire=ens1, titre__contains="incubateur").exists()
 
 
-# --- Sujets -------------------------------------------------------------------
+# --- topics -------------------------------------------------------------------
 
 
 def test_cycle_de_validation_d_un_sujet(campagne, ens1, isi, resp_isi):

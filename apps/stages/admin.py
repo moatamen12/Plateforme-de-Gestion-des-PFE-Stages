@@ -40,7 +40,7 @@ class ConventionStageAdmin(admin.ModelAdmin):
     list_display = ["reference", "demande", "modele", "etat", "date_generation"]
     list_filter = ["etat", "modele"]
     search_fields = ["reference"]
-    # L'état ne se change que par les transitions du patron État (services) :
+    # L'status not themselves change that by the transitions of patron status (services) :
     readonly_fields = ["etat", "date_validation", "date_signature", "date_resiliation"]
 
 

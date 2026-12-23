@@ -1,5 +1,5 @@
-# Pilote MySQL : mysqlclient (requirements.txt) est utilisé en priorité.
-# Repli sur PyMySQL si mysqlclient ne s'installe pas sur une machine
+# Pilote MySQL : mysqlclient (requirements.txt) is used en priorité.
+# Repli on PyMySQL if mysqlclient not s'installe not on a machine
 # (pip install pymysql).
 try:
     import MySQLdb  # noqa: F401

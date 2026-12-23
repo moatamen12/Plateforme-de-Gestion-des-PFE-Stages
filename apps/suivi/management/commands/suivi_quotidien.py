@@ -1,14 +1,14 @@
 """
-Tâche quotidienne du suivi de projet :
+task quotidienne of suivi of project :
 
     python manage.py suivi_quotidien
 
-  • passe les dossiers en retard (échéance dépassée, inactivité) au statut EN_RETARD,
-    et les rétablit quand le retard est rattrapé ;
-  • rappelle aux binômes les échéances à J-3 et J-1 ;
-  • alerte l'encadrant quand l'assistant estime un risque de retard élevé.
+  • passe the folders en delay (échéance dépassée, inactivité) at status EN_RETARD,
+    and the rétablit quand the delay is rattrapé ;
+  • rappelle to the binômes the échéances à J-3 and J-1 ;
+  • alerte l'encadrant quand l'assistant estime a risk of delay élevé.
 
-À planifier une fois par jour (cron sous Linux, Planificateur de tâches sous Windows).
+À planifier a fois by day (cron sous Linux, Planificateur of tasks sous Windows).
 """
 
 from django.core.management.base import BaseCommand

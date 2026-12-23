@@ -1,4 +1,4 @@
-"""Soutenances : conflits, jurys, grilles, notation, délibération, PV, publication, BP/BMC, accès et écrans."""
+"""defenses : conflits, juries, grilles, notation, délibération, PV, publication, BP/BMC, accès and écrans."""
 
 import datetime
 from decimal import Decimal
@@ -53,7 +53,7 @@ def projet(campagne, filiere, enseignant, *membres, titre="Second projet"):
     return DossierProjet.objects.get(affectation=affectation)
 
 
-# --- Planification et conflits (patron Spécification) --------------------------------------
+# --- Planification and conflits (patron Spécification) --------------------------------------
 
 
 @pytest.fixture
@@ -69,11 +69,11 @@ def test_conflit_de_salle_et_de_jury(soutenance, second, salle, jury, session, e
     def essayer(s, j, heure):
         return services.planifier(session, second, s, j, aujourd_hui, heure, 45, resp_isi)
 
-    with pytest.raises(ValidationError):  # même salle, créneaux qui se chevauchent
+    with pytest.raises(ValidationError):  # same salle, créneaux which themselves chevauchent
         essayer(salle, jury, datetime.time(9, 30))
-    with pytest.raises(ValidationError):  # autre salle, mais ens3 est déjà invité dans le jury 1
+    with pytest.raises(ValidationError):  # other salle, but ens3 is already invité in the jury 1
         essayer(autre_salle, autre_jury, datetime.time(9, 30))
-    s, _ = essayer(salle, autre_jury, datetime.time(9, 45))  # créneau qui commence à la fin du précédent
+    s, _ = essayer(salle, autre_jury, datetime.time(9, 45))  # créneau which commence à the end of previous
     assert s.statut == StatutSoutenance.PLANIFIEE
 
 
@@ -120,13 +120,13 @@ def test_reprogrammer_annuler_replanifier_dans_une_autre_session(publiee, salle,
     assert (s.session, s.motif, s.est_a_venir) == (septembre, "", True)
 
 
-# --- Jurys et publication du planning ------------------------------------------------------
+# --- juries and publication of schedule ------------------------------------------------------
 
 
 def test_regles_du_jury(session, ens1, ens2, ens3, resp_isi):
     P, E, I = RoleJury.PRESIDENT, RoleJury.EXAMINATEUR, RoleJury.INVITE
     for membres in ([(ens1, P)], [(ens1, P), (ens2, P)], [(ens1, E), (ens2, E)], [(ens1, P), (ens1, E)],
-                    [(ens1, P), (ens2, I), (ens3, I)]):  # les invités ne comptent pas
+                    [(ens1, P), (ens2, I), (ens3, I)]):  # the invités not comptent not
         with pytest.raises(ValidationError):
             services.constituer_jury(session, "Jury", membres, resp_isi)
     with pytest.raises(PermissionDenied):
@@ -147,7 +147,7 @@ def test_publication_bloquee_par_un_jury_non_approuve(soutenance, jury, chef_mi,
     assert not Notification.objects.filter(destinataire=lina, titre__startswith="Votre soutenance").exists()
     services.approuver_jury(jury, chef_mi)
     services.publier_planning(soutenance.session, resp_isi)
-    for user in (lina, ens2, incubateur):  # étudiants, jury et, pour un PFE Startup, l'incubateur
+    for user in (lina, ens2, incubateur):  # students, jury and, for a PFE Startup, l'incubateur
         assert Notification.objects.filter(destinataire=user, titre__startswith="Votre soutenance").exists()
     with pytest.raises(ValidationError, match="déjà publié"):
         services.publier_planning(soutenance.session, resp_isi)
@@ -160,7 +160,7 @@ def test_planning_publie_exige_un_jury_approuve(publiee, second, salle, ens2, en
         services.planifier(publiee.session, second, salle, jury, aujourd_hui, datetime.time(15, 0), 45, resp_isi)
 
 
-# --- Grille (patron Composite) et calcul (patron Stratégie) ----------------------------------
+# --- Grille (patron Composite) and calculation (patron strategy) ----------------------------------
 
 
 def test_anomalies_et_validation_de_la_grille(chef_mi):
@@ -168,7 +168,7 @@ def test_anomalies_et_validation_de_la_grille(chef_mi):
     assert g.anomalies() == ["La grille est vide."]
     groupe = services.ajouter_element(g, chef_mi, "GROUPE", "Rapport", 60)
     services.ajouter_element(g, chef_mi, "CRITERE", "Oral", 30, 20)
-    assert len(g.anomalies()) == 2  # 90 % au premier niveau, et un groupe vide
+    assert len(g.anomalies()) == 2  # 90 % at first niveau, and a group empty
     with pytest.raises(ValidationError):
         services.valider_grille(g, chef_mi)
     services.ajouter_element(g, chef_mi, "CRITERE", "Fond", 100, 20, groupe)
@@ -181,7 +181,7 @@ def test_anomalies_et_validation_de_la_grille(chef_mi):
 
 
 def test_supprimer_un_groupe_et_une_grille_imbriques(chef_mi):
-    """Sur MySQL, la cascade de Django viole la contrainte {xor} si les enfants ne partent pas d'abord."""
+    """on MySQL, the cascade of Django viole the contrainte {xor} if the enfants not partent not d'abord."""
     g = creer_grille(chef_mi, "CLASSIQUE")
     rapport = g.elements.get(libelle="Rapport")
     sous_groupe = services.ajouter_element(g, chef_mi, "GROUPE", "Annexes", 10, parent=rapport)
@@ -194,7 +194,7 @@ def test_supprimer_un_groupe_et_une_grille_imbriques(chef_mi):
 
 
 def test_calcul_pondere(tenue, grille, ens2):
-    # Rapport : (16 + 14) / 2 = 15/20 → 0,75 × 40 % ; oral : 8/10 → 0,8 × 60 % ; total 0,78 → 15,60/20
+    # report : (16 + 14) / 2 = 15/20 → 0,75 × 40 % ; oral : 8/10 → 0,8 × 60 % ; total 0,78 → 15,60/20
     evaluation = noter(tenue, grille, ens2, 16, 14, 8)
     assert evaluation.note_finale == Decimal("15.60")
 
@@ -207,18 +207,18 @@ def test_brouillon_incomplet_et_bornes(tenue, grille, ens1, ens2, ens3, lina):
         services.evaluer(tenue, ens2, {}, "", valider=True)
     with pytest.raises(ValidationError, match="comprise entre"):
         services.evaluer(tenue, ens2, {structure.pk: Decimal(21)}, "", valider=False)
-    for intrus in (ens3, lina):  # invité sans vote, étudiant
+    for intrus in (ens3, lina):  # invité without vote, student
         with pytest.raises((PermissionDenied, ValidationError)):
             services.evaluer(tenue, intrus, {structure.pk: Decimal(12)}, "", valider=False)
 
 
 def test_le_jury_garde_la_meme_grille(tenue, grille, ens1, ens2, chef_mi):
     noter(tenue, grille, ens2, 16, 14, 8)
-    services.valider_grille(services.dupliquer_grille(grille, chef_mi), chef_mi)  # nouvelle grille en cours de notation
+    services.valider_grille(services.dupliquer_grille(grille, chef_mi), chef_mi)  # new grille en cours of notation
     assert services.grille_pour(tenue) == grille
 
 
-# --- Séance, délibération, procès-verbal, publication -------------------------------------------
+# --- session, délibération, procès-verbal, publication -------------------------------------------
 
 
 def test_binome_absent(publiee, ens2, resp_isi, lina, chef_mi, salle, aujourd_hui):
@@ -242,7 +242,7 @@ def test_seance_ouverte_seulement_par_le_president_a_la_bonne_date(publiee, ens1
 
 
 def test_flux_complet_jusqu_a_la_note_de_l_etudiant(evaluee, ens1, ens2, chef_mi, lina, omar, client):
-    # Jury : (15,60 + 12,00) / 2 = 13,80 ; BP/BMC 16 à 25 % → 14,35
+    # jury : (15,60 + 12,00) / 2 = 13,80 ; BP/BMC 16 à 25 % → 14,35
     pv = services.deliberer(evaluee, ens2)
     assert pv.note_jury == Decimal("14.35") and pv.reference.startswith("FSEI/PV")
     assert set(ResultatFinal.objects.values_list("etudiant__nom_complet", "note_finale", "mention", "publie")) == {
@@ -250,9 +250,9 @@ def test_flux_complet_jusqu_a_la_note_de_l_etudiant(evaluee, ens1, ens2, chef_mi
     evaluee.dossier.refresh_from_db()
     assert evaluee.dossier.statut == StatutDossier.SOUTENU
     with pytest.raises(ValidationError):
-        services.deliberer(evaluee, ens2)  # une seule fois
+        services.deliberer(evaluee, ens2)  # a seule fois
     with pytest.raises(ValidationError):
-        noter(evaluee, services.grille_pour(evaluee), ens1, 20, 20, 10)  # plus de note après le PV
+        noter(evaluee, services.grille_pour(evaluee), ens1, 20, 20, 10)  # more of grade after the PV
 
     texte = PdfReader(BytesIO(GenerateurPV().rendre_pdf(pv))).pages[0].extract_text()
     for attendu in (pv.reference, "Lina Haddad", "14,35", "Signé électroniquement", "Nadia Mansouri"):
@@ -289,7 +289,7 @@ def test_corrections_demandees_puis_rapport_corrige_a_archiver(evaluee, ens1, en
     assert rapport.statut == StatutLivrable.A_CORRIGER and rapport.date_limite == pv.date_limite_corrections
     assert "Revoir le chapitre 2" in rapport.commentaires.last().texte
     notification = Notification.objects.get(destinataire=lina, titre__startswith="Corrections du rapport")
-    assert "14" not in notification.message  # la note reste confidentielle jusqu'à sa publication
+    assert "14" not in notification.message  # the grade reste confidentielle jusqu'à its publication
     assert not suivi.rapports_a_archiver().exists()
     suivi.deposer_version(rapport, doc(), lina)
     rapport.refresh_from_db()
@@ -323,7 +323,7 @@ def test_publication_reservee_au_departement(evaluee, ens2, resp_isi, chef_mi, p
     assert SessionSoutenance.objects.get().cloturee
 
 
-# --- Accès et écrans -----------------------------------------------------------------------------
+# --- Accès and écrans -----------------------------------------------------------------------------
 
 
 def test_rien_n_est_visible_avant_la_publication(soutenance, lina, ens2, incubateur, client):
@@ -366,7 +366,7 @@ def test_notes_des_membres_confidentielles_avant_la_deliberation(tenue, grille, 
 
 
 def test_parcours_dans_les_ecrans(client, dossier, salle, ens1, ens2, resp_isi, chef_mi, incubateur, lina, isi, grille, aujourd_hui):
-    """Le même circuit, mais par les formulaires et les boutons des pages."""
+    """the same circuit, but by the formulaires and the boutons of pages."""
     def poster(user, nom, *args, **donnees):
         connecter(client, user)
         reponse = client.post(reverse(f"soutenances:{nom}", args=args), donnees, follow=True)

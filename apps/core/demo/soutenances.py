@@ -1,4 +1,4 @@
-"""Soutenances en cours : à noter, à délibérer, reportée, annulée, à venir, publiée, note BP/BMC attendue."""
+"""defenses en cours : à noter, à délibérer, reportée, annulée, à venir, publiée, grade BP/BMC attendue."""
 
 import datetime
 from decimal import Decimal
@@ -22,8 +22,8 @@ P, R, E, I = RoleJury.PRESIDENT, RoleJury.RAPPORTEUR, RoleJury.EXAMINATEUR, Role
 
 def _projet(campagne, filiere, titre, description, technologies, enseignant, membres):
     """
-    Projet prêt à soutenir : rapport final déposé et validé. Écrit directement, car une affectation ne se
-    crée par les services que campagne ouverte et avant la publication des résultats de la filière.
+    project prêt à soutenir : report final déposé and validated. Écrit directement, car a affectation not themselves
+    crée by the services that campagne ouverte and before the publication of results of the program.
     """
     with horloge(jour(-40)):
         sujet = SujetPFE.objects.create(
@@ -92,7 +92,7 @@ def remplir():
 
         s_rsd = session(rsd, "Session anticipée RSD", resp_rsd)
         jury_1 = jury(s_rsd, "Jury 1 — Réseaux", [(e5, P), (e3, R), (e4, E)], resp_rsd)
-        # Composition modifiée avant la publication : le jury doit être approuvé une seconde fois.
+        # Composition modifiée before the publication : the jury must be approuvé a seconde fois.
         jury_2 = jury(s_rsd, "Jury 2 — Services", [(resp_rsd, P), (e3, R)], resp_rsd)
         jury_2 = services.approuver_jury(services.constituer_jury(
             s_rsd, "Jury 2 — Services", [(resp_rsd, P), (e3, R), (u("enseignant2"), I)], resp_rsd, jury=jury_2), chef)
@@ -120,27 +120,27 @@ def remplir():
                            45, resp_rsd, soutenance=actuelle("reporte"))
         services.annuler(actuelle("annule"), resp_rsd, "L'étudiant est hospitalisé : une nouvelle date sera fixée.")
 
-    with horloge(jour(-1), 9):  # enseignant5 a validé ; enseignant4 a un brouillon ; enseignant3 n'a pas commencé
+    with horloge(jour(-1), 9):  # enseignant5 has validated ; enseignant4 has a brouillon ; enseignant3 n'has not commencé
         s = actuelle("a_noter")
         services.marquer_tenue(s, e5)
         criteres = services.grille_pour(s).criteres()
         services.evaluer(s, e5, {c.pk: Decimal("14.5") for c in criteres}, "Bonne maîtrise des outils.", valider=True)
         services.evaluer(s, e4, {c.pk: Decimal("13") for c in criteres[:2]}, "À compléter après relecture du rapport.")
-    with horloge(jour(-1), 10):  # tous les votants ont validé : resp.rsd peut délibérer
+    with horloge(jour(-1), 10):  # all the votants have validated : resp.rsd can délibérer
         s = actuelle("a_deliberer")
         services.marquer_tenue(s, resp_rsd)
         for membre, note in ((resp_rsd, "16"), (e3, "15.5")):
             services.evaluer(s, membre, {c.pk: Decimal(note) for c in criteres}, "Démarche rigoureuse.", valider=True)
     with horloge(jour(-6)):
         services.enregistrer_bp_bmc(actuelle("bp"), u("incubateur"), "Sofiane Rahmani")
-    with horloge(jour(-1), 14):  # le jury a noté ; il manque la note BP/BMC de l'incubateur
+    with horloge(jour(-1), 14):  # the jury has noté ; il manque the grade BP/BMC of l'incubateur
         s = actuelle("bp")
         services.marquer_tenue(s, e4)
         for membre, note in ((e4, "14"), (e5, "15")):
             services.evaluer(s, membre, {c.pk: Decimal(note) for c in services.grille_pour(s).criteres()},
                              "Prototype convaincant.", valider=True)
 
-    # Grille de l'an prochain : copie en brouillon, à relire puis à valider
+    # Grille of l'an prochain : copie en brouillon, à relire puis à validate
     grille = GrilleEvaluation.objects.filter(annee=ANNEE, type=TypeSujet.CLASSIQUE, validee=True).first()
     if grille and not GrilleEvaluation.objects.filter(annee="2027-2028").exists():
         services.dupliquer_grille(grille, chef, annee="2027-2028")

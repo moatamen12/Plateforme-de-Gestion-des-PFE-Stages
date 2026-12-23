@@ -1,10 +1,10 @@
 """
-Couche service du circuit PFE (unité de travail = transaction.atomic).
+Couche service of circuit PFE (unité of travail = transaction.atomic).
 
-Chaque fonction applique une règle métier complète : contrôles, changements
-d'état, journal d'audit et notifications. Les vues ne font qu'appeler ces
-fonctions et afficher le résultat ; une violation de règle lève
-ValidationError avec un message destiné à l'utilisateur.
+each function applique a règle métier complète : contrôles, changements
+d'status, log d'audit and notifications. the vues not font qu'appeler these
+functions and display the Result ; a violation of règle lève
+ValidationError with a message destiné à l'user.
 """
 
 from django.core.exceptions import ValidationError
@@ -65,8 +65,8 @@ def binome_de(etudiant, campagne):
 
 def binome_annee(etudiant, annee_universitaire):
     """
-    Binôme de l'étudiant pour l'année, quel que soit le parcours : un étudiant
-    fait SOIT un PFE classique, SOIT un PFE Startup (une seule affectation par an).
+    Binôme of l'student for l'year, which that soit the parcours : a student
+    makes SOIT a PFE classique, SOIT a PFE Startup (a seule affectation by an).
     """
     membre = (MembreBinome.objects.filter(etudiant=etudiant, campagne__annee_universitaire=annee_universitaire)
               .select_related("binome__campagne").first())
@@ -103,7 +103,7 @@ def _verifier_composition_modifiable(binome):
 
 
 def composition_verrouillee(binome):
-    """Message expliquant pourquoi la composition ne peut plus changer, ou chaîne vide."""
+    """message expliquant pourquoi the composition not can more changer, or string empty."""
     try:
         _verifier_composition_modifiable(binome)
     except ValidationError as e:
@@ -165,7 +165,7 @@ def repondre_invitation(invitation, etudiant, accepter):
     MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=binome.campagne)
     invitation.statut = StatutInvitation.ACCEPTEE
     invitation.save(update_fields=["statut"])
-    InvitationBinome.objects.filter(  # les autres invitations reçues pour l'année deviennent caduques
+    InvitationBinome.objects.filter(  # the others invitations reçues for l'year deviennent caduques
         invite=etudiant, binome__campagne__annee_universitaire=binome.campagne.annee_universitaire,
         statut=StatutInvitation.EN_ATTENTE,
     ).update(statut=StatutInvitation.ANNULEE)
@@ -202,7 +202,7 @@ def quitter_binome(binome, etudiant):
 
 
 # ============================================================================
-# Dépôt des candidatures (étudiants)
+# Dépôt of applications (students)
 # ============================================================================
 
 
@@ -241,7 +241,7 @@ def postuler(binome, sujet, motivation, acteur):
 
 @transaction.atomic
 def proposer_idee(binome, donnees, encadrants, acteur, business_plan=None, bmc=None):
-    """`encadrants` : 1 à 3 enseignants dans l'ordre de préférence."""
+    """`encadrants` : 1 à 3 teachers in l'ordre of préférence."""
     binome = Binome.objects.select_for_update().get(pk=binome.pk)
     _verifier_peut_candidater(binome)
     if binome.candidatures.filter(type_candidature=TypeCandidature.IDEE_STARTUP, statut__in=STATUTS_ACTIFS).exists():
@@ -269,7 +269,7 @@ def proposer_idee(binome, donnees, encadrants, acteur, business_plan=None, bmc=N
 
 @transaction.atomic
 def resoumettre(candidature, acteur, donnees=None):
-    """Après une demande de modifications : met à jour la fiche (ou la motivation) et la renvoie."""
+    """after a demande of modifications : puts à day the fiche (or the motivation) and the renvoie."""
     candidature = Candidature.objects.select_for_update().get(pk=candidature.pk)
     if candidature.statut != StatutCandidature.A_MODIFIER:
         raise ValidationError(_("Seule une candidature à modifier peut être soumise à nouveau."))
@@ -323,7 +323,7 @@ def retirer(candidature, acteur):
 
 
 # ============================================================================
-# Décisions des enseignants
+# Décisions of teachers
 # ============================================================================
 
 
@@ -342,8 +342,8 @@ def _charger(candidature_pk):
 @transaction.atomic
 def accepter(candidature, enseignant):
     """
-    Stratégie AffectationStartup : crée l'affectation, marque le sujet « affecté »
-    s'il est complet, annule les autres candidatures du binôme et notifie.
+    strategy AffectationStartup : crée l'affectation, marque the topic « affecté »
+    s'il is complet, annule the others applications of binôme and notifie.
     """
     candidature = _charger(candidature.pk)
     _verifier_decideur(candidature, enseignant)
@@ -356,7 +356,7 @@ def accepter(candidature, enseignant):
         raise ValidationError(charge.message)
 
     if candidature.type_candidature == TypeCandidature.IDEE_STARTUP:
-        # L'idée acceptée devient un sujet « affecté » à ce binôme.
+        # L'idée acceptée devient a topic « affecté » à this binôme.
         sujet = SujetPFE.objects.create(
             titre=candidature.titre_idee,
             description=f"{candidature.description}\n\nObjectifs :\n{candidature.objectifs}",
@@ -387,7 +387,7 @@ def accepter(candidature, enseignant):
     notifier(binome.etudiants, f"Candidature acceptée : « {sujet.titre} »",
              f"{enseignant.nom_complet} encadrera votre PFE. Vos autres candidatures ont été annulées.",
              _lien_candidature_etudiant(candidature), icone="check-circle")
-    publier_confirmation([affectation])  # ouverture du dossier de projet
+    publier_confirmation([affectation])  # ouverture of folder of project
     return candidature
 
 
@@ -489,7 +489,7 @@ def donner_avis(idee, representant, decision, remarques):
 
 
 # ============================================================================
-# Sujets (enseignants, responsables de filière)
+# topics (teachers, responsables of program)
 # ============================================================================
 
 
@@ -515,7 +515,7 @@ def soumettre_sujet(sujet, enseignant):
 
 
 def sujets_publies(campagne, filiere):
-    """Sujets d'enseignants publiés (ou déjà pourvus) : ce que compte le quota de la filière."""
+    """topics d'teachers publiés (or already pourvus) : this that Account the quota of the program."""
     return SujetPFE.objects.filter(campagne=campagne, filiere=filiere, origine=OrigineSujet.ENSEIGNANT,
                                    statut__in=[StatutSujet.PUBLIE, StatutSujet.AFFECTE])
 
@@ -556,12 +556,12 @@ def changer_statut_sujet(sujet, action, acteur, remarque=""):
 
 
 # ============================================================================
-# Campagnes (chef de département)
+# Campagnes (chef of department)
 # ============================================================================
 
 
 def diffuser_campagne(campagne):
-    """Séquence 3 : le calendrier enregistré est notifié aux étudiants."""
+    """Séquence 3 : the calendrier enregistré is notifié to the students."""
     from apps.accounts.models import Etudiant
 
     nom = en_francais(campagne.__str__)
@@ -585,7 +585,7 @@ def cloturer_campagne(campagne, acteur):
 
 
 # ============================================================================
-# Formations Startup
+# training Startup
 # ============================================================================
 
 

@@ -1,9 +1,9 @@
 """
-Vues du module Stages : étudiant, entreprise, responsable des stages,
-encadrant, vice-doyen / doyen (signatures) et comptabilité.
+Vues of module internships : student, company, responsable of internships,
+encadrant, vice-doyen / doyen (signatures) and comptabilité.
 
-Les vues contrôlent l'accès puis délèguent aux services ; une ValidationError
-métier devient un message d'erreur.
+the vues contrôlent l'accès puis délèguent to the services ; a ValidationError
+métier devient a message d'error.
 """
 
 from django.contrib import messages
@@ -61,7 +61,7 @@ from .models import (
 )
 
 # ============================================================================
-# Étudiant
+# student
 # ============================================================================
 
 
@@ -200,12 +200,12 @@ def demande_url(demande):
 
 
 # ============================================================================
-# Documents (accès contrôlé)
+# documents (accès contrôlé)
 # ============================================================================
 
 
 def roles_sur(user, demande):
-    """Ce que l'utilisateur peut faire sur cette demande ; vide = aucun accès."""
+    """this that l'user can make on this demande ; empty = none accès."""
     profil = user.profil
     roles = set()
     if isinstance(profil, Etudiant) and demande.etudiant_id == profil.pk:
@@ -244,7 +244,7 @@ def document_demande(request, pk, quoi):
             if convention.document_signe is None:
                 raise PermissionDenied
             return reponse_document(convention.document_signe)
-        if convention.est_generee:  # exemplaire à jour, avec les signatures déjà apposées
+        if convention.est_generee:  # exemplaire à day, with the signatures already apposées
             generateur = GenerateurConvention()
             return _reponse_pdf(generateur.rendre_pdf(convention), generateur.nom_fichier(convention))
         return reponse_document(convention.document)
@@ -274,7 +274,7 @@ def piece(request, pk):
 
 
 # ============================================================================
-# Fiche d'une demande (responsable des stages, entreprise, encadrant, comptabilité)
+# Fiche d'a demande (responsable of internships, company, encadrant, comptabilité)
 # ============================================================================
 
 
@@ -721,7 +721,7 @@ def a_signer(request):
 
 
 # ============================================================================
-# Portail entreprise : offres
+# Portail company : offres
 # ============================================================================
 
 
@@ -768,7 +768,7 @@ def basculer_offre(request, pk, action):
 
 
 # ============================================================================
-# Responsable des stages : entreprises
+# Responsable of internships : companies
 # ============================================================================
 
 

@@ -1,0 +1,10 @@
+{% load ui %}{# Barres horizontales d'une seule série : libellé, barre, valeur au bout #}
+{% for m in g.donnees %}
+  <div class="viz-ligne" role="img" aria-label="{{ m.libelle }} : {{ m.valeur }}, {{ m.detail }}" data-marque data-libelle="{{ m.libelle }}" data-valeur="{{ m.valeur }}" data-detail="{{ m.detail }}">
+    <span class="viz-libelle"><bdi>{{ m.libelle }}</bdi>{% if m.etat %} <span class="badge badge-danger">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ m.etat }}</span>{% endif %}</span>
+    <span class="flex min-w-0 items-center gap-2">
+      <span class="viz-barre {% if m.etat %}viz-critique{% else %}viz-serie{% endif %}" style="--longueur: {{ m.longueur }}"></span>
+      <span class="text-sm font-semibold text-slate-900 tabular-nums">{{ m.valeur }}</span>
+    </span>
+  </div>
+{% endfor %}

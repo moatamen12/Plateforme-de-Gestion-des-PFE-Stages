@@ -1,11 +1,11 @@
 """
-Paquetage ④ du diagramme de classes : suivi de projet et communication.
+Paquetage ④ of diagramme of classes : suivi of project and communication.
 
-Un DossierProjet (racine d'agrégat) est ouvert automatiquement dès qu'une
-affectation de PFE est confirmée (événement « affectation confirmée » publié
-par le module PFE, voir receivers.py). Il regroupe les livrables et leurs
-versions, les commentaires de l'encadrant, le journal de bord, les rencontres
-et la discussion du binôme avec ses encadrants.
+a DossierProjet (racine d'agrégat) is ouvert automatiquement dès qu'a
+affectation of PFE is confirmée (event « affectation confirmée » publié
+by the module PFE, voir receivers.py). Il regroupe the deliverables and leurs
+versions, the commentaires of l'encadrant, the log of bord, the rencontres
+and the discussion of binôme with its encadrants.
 """
 
 from django.conf import settings
@@ -55,7 +55,7 @@ class StatutRencontre(models.TextChoices):
     ANNULEE = "ANNULEE", _("Annulée")
 
 
-# --- Dossier de projet ----------------------------------------------------------
+# --- folder of project ----------------------------------------------------------
 
 
 class DossierQuerySet(models.QuerySet):
@@ -140,13 +140,13 @@ class DossierProjet(models.Model):
         return self.statut in STATUTS_DOSSIER_ACTIFS
 
     def calculer_avancement(self):
-        """Taux d'avancement (%) = livrables validés / livrables prévus."""
+        """Taux d'avancement (%) = deliverables validés / deliverables prévus."""
         compte = self.livrables.aggregate(total=Count("pk"), valides=Count("pk", filter=Q(statut=StatutLivrable.VALIDE)))
         return round(100 * compte["valides"] / compte["total"]) if compte["total"] else 0
 
     @property
     def taux_avancement(self):
-        if hasattr(self, "nb_livrables"):  # annoté par avec_avancement()
+        if hasattr(self, "nb_livrables"):  # annoté by avec_avancement()
             return round(100 * self.nb_valides / self.nb_livrables) if self.nb_livrables else 0
         return self.calculer_avancement()
 
@@ -159,18 +159,18 @@ class DossierProjet(models.Model):
         return (timezone.now() - self.derniere_activite).days
 
     def detecter_retard(self, seuil_inactivite=21):
-        """Retard : un livrable a dépassé son échéance, ou aucune activité depuis `seuil_inactivite` jours."""
+        """delay : a deliverable has dépassé its échéance, or none activité depuis `seuil_inactivite` days."""
         return self.livrables_en_retard().exists() or self.jours_inactivite() > seuil_inactivite
 
     def rapport_final(self):
         return self.livrables.filter(est_rapport_final=True).first()
 
     def toucher(self):
-        """Enregistre une activité (dépôt, entrée de journal, rencontre, message)."""
+        """saves a activité (dépôt, Input of log, rencontre, message)."""
         DossierProjet.objects.filter(pk=self.pk).update(derniere_activite=timezone.now())
 
 
-# --- Livrables -------------------------------------------------------------------
+# --- deliverables -------------------------------------------------------------------
 
 
 class Livrable(models.Model):
@@ -240,7 +240,7 @@ class Commentaire(models.Model):
         ordering = ["date"]
 
 
-# --- Journal de bord et rencontres -------------------------------------------------
+# --- log of bord and rencontres -------------------------------------------------
 
 
 class JournalDeBord(models.Model):
@@ -298,7 +298,7 @@ class Rencontre(models.Model):
 
 
 class Message(models.Model):
-    """Message d'une discussion de projet (dossier renseigné) ou d'une conversation directe entre deux comptes."""
+    """message d'a discussion of project (folder renseigné) or d'a conversation directe entre deux accounts."""
 
     contenu = models.TextField()
     date_envoi = models.DateTimeField(default=timezone.now, db_index=True)
@@ -326,8 +326,8 @@ class MessageDestinataire(models.Model):
 
 class ArchiveRapport(models.Model):
     """
-    Contrôle d'un rapport final par la bibliothèque : archivé (conforme, avec une
-    cote, un résumé et des mots-clés) ou renvoyé pour une nouvelle soumission.
+    Contrôle d'a report final by the bibliothèque : archivé (conforme, with a
+    cote, a summary and of keywords) or renvoyé for a new soumission.
     """
 
     dossier = models.ForeignKey(DossierProjet, on_delete=models.PROTECT, related_name="archives")

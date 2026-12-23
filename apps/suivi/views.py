@@ -1,9 +1,9 @@
 """
-Vues du suivi de projet, de la messagerie et de la bibliothèque des PFE.
+Vues of suivi of project, of the messagerie and of the bibliothèque of PFE.
 
-Accès à un dossier : membres du binôme, encadrant et co-encadrant, et en
-lecture les responsables qui détiennent « suivi.consulter » sur la filière
-(et les membres du jury de la soutenance).
+Accès à a folder : members of binôme, encadrant and co-encadrant, and en
+lecture the responsables which détiennent « suivi.consulter » on the program
+(and the members of jury of the defense).
 """
 
 from django.contrib import messages
@@ -55,7 +55,7 @@ from .models import (
 
 
 def role_sur(user, dossier):
-    """« encadrant », « membre », « jury », « consultation » ou None."""
+    """« encadrant », « member », « jury », « consultation » or None."""
     if dossier.est_encadrant(user):
         return "encadrant"
     if dossier.est_membre(user):
@@ -79,7 +79,7 @@ def _dossier(request, pk):
 
 
 def _soutenance_du_dossier(user, dossier, membre):
-    """Créneau de soutenance (une fois le planning publié) et lien vers la fiche si l'utilisateur y a accès."""
+    """Créneau of defense (a fois the schedule publié) and lien vers the fiche if l'user y has accès."""
     from apps.soutenances.views import roles_sur
 
     soutenance = getattr(dossier, "soutenance", None)
@@ -99,7 +99,7 @@ def _erreurs(request, form):
 
 
 # ============================================================================
-# Espace projet
+# Espace project
 # ============================================================================
 
 
@@ -144,7 +144,7 @@ def projets_filiere(request):
 
 
 def _risques(dossiers):
-    """Risque de retard estimé de chaque dossier actif."""
+    """risk of delay estimé of each folder active."""
     facade = FacadeIA()
     return {d.pk: facade.predire_retard(d) for d in dossiers if d.est_actif}
 
@@ -197,7 +197,7 @@ def modifier_dossier(request, pk):
 
 
 # ============================================================================
-# Livrables
+# deliverables
 # ============================================================================
 
 
@@ -304,7 +304,7 @@ def document_version(request, pk):
 
 @login_required
 def resumer_version(request, pk):
-    """Résumé et mots-clés d'une version (assistant IA) — JSON pour l'affichage à la demande."""
+    """summary and keywords d'a version (assistant IA) — JSON for l'display à the demande."""
     v = get_object_or_404(VersionLivrable.objects.select_related("livrable__dossier", "document"), pk=pk)
     if role_sur(request.user, v.livrable.dossier) is None:
         raise PermissionDenied
@@ -313,7 +313,7 @@ def resumer_version(request, pk):
 
 
 # ============================================================================
-# Journal de bord et rencontres
+# log of bord and rencontres
 # ============================================================================
 
 
@@ -431,7 +431,7 @@ def discussion_directe(request, pk):
 
 @login_required
 def contacts(request):
-    """Recherche de destinataires (JSON) pour démarrer une conversation."""
+    """search of destinataires (JSON) for démarrer a conversation."""
     q = request.GET.get("q", "").strip()
     if len(q) < 2:
         return JsonResponse({"resultats": []})
@@ -443,7 +443,7 @@ def contacts(request):
 
 
 # ============================================================================
-# Bibliothèque des PFE
+# Bibliothèque of PFE
 # ============================================================================
 
 
@@ -506,7 +506,7 @@ def archiver(request, pk):
     if request.method == "GET":
         initial = {"conforme": "0" if problemes else "1", "motif": " ".join(problemes)}
         analyse = FacadeIA().resumer_document(version.document, utilisateur=request.user)
-        if analyse.est_fiable():  # sinon l'explication dit pourquoi le document n'a pas pu être lu
+        if analyse.est_fiable():  # otherwise l'explication dit pourquoi the document n'has not pu be lu
             initial.update(resume=analyse.explication, mots_cles=", ".join(analyse.sources))
         form = ArchivageForm(initial=initial)
     return render(request, "suivi/bibliotheque/archiver.html", {

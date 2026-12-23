@@ -53,7 +53,7 @@ def test_chef_ne_voit_que_son_departement(client, chef_mi, isi, phy):
     assert dedans.nom_complet in contenu and dehors.nom_complet not in contenu
     assert client.get(reverse("accounts:fiche_utilisateur", args=[dehors.pk])).status_code == 403
     assert client.get(reverse("accounts:fiche_utilisateur", args=[dedans.pk])).status_code == 200
-    # ne peut créer que des étudiants / enseignants
+    # not can create that of students / teachers
     assert client.get(reverse("accounts:creer_utilisateur", args=["agent"])).status_code == 403
 
 
@@ -77,7 +77,7 @@ def test_chef_ne_peut_pas_creer_hors_portee(client, chef_mi, isi, phy):
     r = client.post(reverse("accounts:creer_utilisateur", args=["etudiant"]), {
         "matricule": "X1", "nom_complet": "Hors Portee", "email": "x1@test.local", "filiere": phy.pk,
     })
-    assert r.status_code == 200  # formulaire réaffiché : filière hors choix
+    assert r.status_code == 200  # formulaire réaffiché : program hors choix
     assert not Etudiant.objects.filter(matricule="X1").exists()
 
 
@@ -120,7 +120,7 @@ def test_desactivation_empeche_la_connexion(client, admin_plateforme, etudiant):
 
 def test_matrice_garde_les_permissions_verrouillees(client, admin_plateforme):
     connecter(client, admin_plateforme)
-    client.post(reverse("accounts:matrice_roles"), {})  # tout décoché
+    client.post(reverse("accounts:matrice_roles"), {})  # all décoché
     admin_plateforme = Utilisateur.objects.get(pk=admin_plateforme.pk)
     assert admin_plateforme.a_droit("roles.configurer")
     assert not admin_plateforme.a_droit("audit.consulter")

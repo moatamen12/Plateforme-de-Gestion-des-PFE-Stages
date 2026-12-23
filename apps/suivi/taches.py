@@ -1,4 +1,4 @@
-"""Tâches en attente du suivi de projet, affichées en tête du tableau de bord."""
+"""tasks en attente of suivi of project, affichées en tête of array of bord."""
 
 from django.urls import reverse
 from django.utils import timezone

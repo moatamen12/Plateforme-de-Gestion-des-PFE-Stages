@@ -1,8 +1,8 @@
 """
-Vues communes et circuit PFE Startup (le circuit classique est dans views_classique.py).
+Vues communes and circuit PFE Startup (the circuit classique is in views_classique.py).
 
-Les vues contrôlent l'accès (permission RBAC + type de profil) puis délèguent
-aux services ; une ValidationError métier devient un message d'erreur.
+the vues contrôlent l'accès (permission RBAC + type of profil) puis délèguent
+to the services ; a ValidationError métier devient a message d'error.
 """
 
 from django.contrib import messages
@@ -23,7 +23,7 @@ from apps.core.documents import enregistrer_document, reponse_document
 from apps.core.models import JournalAudit, ParametrePlateforme
 from apps.core.textes import en_francais
 from apps.core.vues import executer as _executer
-from apps.core.vues import profil_requis  # noqa: F401  (utilisé aussi par views_classique)
+from apps.core.vues import profil_requis  # noqa: F401  (used aussi by views_classique)
 from apps.ia.facade import FacadeIA
 
 from . import services
@@ -65,7 +65,7 @@ from .models import (
 
 
 def annee_courante():
-    """Année universitaire paramétrée ; à défaut, celle de la campagne la plus récente."""
+    """year universitaire paramétrée ; à default, celle of the campagne the more récente."""
     annee = ParametrePlateforme.lire("annee_universitaire")
     if CampagneAffectation.objects.filter(annee_universitaire=annee).exists():
         return annee
@@ -74,7 +74,7 @@ def annee_courante():
 
 
 def campagne_courante(type_sujet):
-    """Campagne ouverte de ce type, sinon celle de l'année, sinon la plus récente (consultation)."""
+    """Campagne ouverte of this type, otherwise celle of l'year, otherwise the more récente (consultation)."""
     campagnes = CampagneAffectation.objects.filter(type=type_sujet)
     return (campagnes.ouvertes().first() or campagnes.filter(annee_universitaire=annee_courante()).first()
             or campagnes.order_by("-date_ouverture").first())
@@ -85,7 +85,7 @@ def campagne_startup_courante():
 
 
 def autre_parcours(etudiant, campagne):
-    """Binôme de l'étudiant cette année s'il est inscrit dans l'AUTRE parcours (classique / Startup)."""
+    """Binôme of l'student this year s'il is inscrit in l'other parcours (classique / Startup)."""
     if campagne is None:
         return None
     binome_an = services.binome_annee(etudiant, campagne.annee_universitaire)
@@ -93,7 +93,7 @@ def autre_parcours(etudiant, campagne):
 
 
 def _rediriger_sans_binome(request, campagne, texte):
-    """Pas de binôme dans ce parcours : renvoie vers le bon écran avec une explication."""
+    """not of binôme in this parcours : renvoie vers the bon écran with a explication."""
     autre = autre_parcours(request.profil, campagne)
     if autre is not None and autre.campagne.type == TypeSujet.CLASSIQUE:
         messages.info(request, _("Votre binôme suit le parcours PFE classique cette année : classez vos vœux."))
@@ -129,14 +129,14 @@ def _candidature_specialisee(pk):
 
 
 # ============================================================================
-# Étudiant : binôme
+# student : binôme
 # ============================================================================
 
 
 @permission_requise("candidature.deposer")
 @profil_requis(Etudiant)
 def binome(request):
-    """Un binôme par année : l'étudiant choisit son parcours (classique ou Startup) en le créant."""
+    """a binôme by year : l'student choisit its parcours (classique or Startup) en the créant."""
     etudiant = request.profil
     annee = annee_courante()
     mon_binome = services.binome_annee(etudiant, annee)
@@ -166,7 +166,7 @@ def creer_binome(request):
     choix = request.POST.get("campagne", "")
     if choix:
         campagne = ouvertes.filter(pk=choix).first() if choix.isdigit() else None
-    else:  # une seule campagne ouverte : pas de choix à faire
+    else:  # a seule campagne ouverte : not of choix à make
         campagne = ouvertes.first() if ouvertes.count() == 1 else None
     if campagne is None:
         messages.error(request, _("Choisissez un parcours dont la campagne est ouverte."))
@@ -229,7 +229,7 @@ def quitter_binome(request):
 
 
 # ============================================================================
-# Étudiant : sujets, candidatures, idée Startup
+# student : topics, applications, idée Startup
 # ============================================================================
 
 
@@ -264,7 +264,7 @@ def sujets(request):
 def postuler(request, pk):
     sujet = get_object_or_404(SujetPFE.objects.select_related("enseignant", "campagne"), pk=pk,
                               statut=StatutSujet.PUBLIE)
-    if sujet.type != TypeSujet.STARTUP:  # les sujets classiques se classent en vœux
+    if sujet.type != TypeSujet.STARTUP:  # the topics classiques themselves classent en vœux
         return redirect("pfe:voeux")
     mon_binome = services.binome_de(request.profil, sujet.campagne)
     if mon_binome is None:
@@ -385,7 +385,7 @@ def deposer_documents(request, pk):
 
 
 def document_idee(request, pk, piece):
-    """Téléchargement du BP ou du BMC, après contrôle d'accès."""
+    """Téléchargement of BP or of BMC, after contrôle d'accès."""
     if not request.user.is_authenticated:
         raise PermissionDenied
     idee = get_object_or_404(CandidatureStartup, pk=pk)
@@ -398,7 +398,7 @@ def document_idee(request, pk, piece):
 
 
 # ============================================================================
-# Enseignant : sujets et décisions
+# teacher : topics and décisions
 # ============================================================================
 
 
@@ -444,7 +444,7 @@ def supprimer_sujet(request, pk):
 
 
 def _candidatures_enseignant(enseignant):
-    """Candidatures que l'enseignant examine (les vœux classiques sont tranchés par l'affectation par mérite)."""
+    """applications that l'teacher examine (the vœux classiques are tranchés by l'affectation by mérite)."""
     return Candidature.objects.filter(
         Q(sujet__enseignant=enseignant)
         | Q(candidaturestartup__choix_encadrants__enseignant=enseignant)
@@ -469,7 +469,7 @@ def candidatures_recues(request):
         qs = a_traiter_par(request.profil).select_related("binome", "sujet", "candidaturestartup")
     contexte = {"candidatures": qs, "onglet": onglet, "nb_a_traiter": a_traiter_par(request.profil).count()}
     if onglet != "traitees":
-        # Aide à la lecture seulement : le score ne décide de rien et l'enseignant peut revenir à l'ordre de dépôt.
+        # Aide à the lecture only : the score not décide of rien and l'teacher can revenir à l'ordre of dépôt.
         contexte["tri"] = "date" if request.GET.get("tri") == "date" else "pertinence"
         classees = FacadeIA().classer_candidatures(qs, request.profil)
         if contexte["tri"] == "date":
@@ -514,7 +514,7 @@ def decision(request, pk):
 
 
 # ============================================================================
-# Responsable de filière : validation des sujets
+# Responsable of program : validation of topics
 # ============================================================================
 
 
@@ -574,7 +574,7 @@ def publier_valides(request):
             services.changer_statut_sujet(sujet, "publier", request.user)
             n += 1
         except ValidationError as e:
-            refus.update(e.messages)  # ex. quota de la filière atteint
+            refus.update(e.messages)  # ex. quota of the program atteint
     messages.success(request, _("%(n)s sujet(s) publié(s).") % {"n": n})
     for m in sorted(refus):
         messages.warning(request, m)
@@ -582,7 +582,7 @@ def publier_valides(request):
 
 
 # ============================================================================
-# Campagnes (chef de département, vice-doyen)
+# Campagnes (chef of department, vice-doyen)
 # ============================================================================
 
 
@@ -605,7 +605,7 @@ def editer_campagne(request, pk=None):
         raise PermissionDenied
     peut_capacite = request.user.a_droit("campagne.capacite")
     form = CampagneForm(request.POST or None, instance=campagne, peut_fixer_capacite=peut_capacite)
-    if not request.user.a_droit("campagne.gerer"):  # vice-doyen sans droit calendrier : capacité seule
+    if not request.user.a_droit("campagne.gerer"):  # vice-doyen without droit calendrier : capacité seule
         for nom in ("annee_universitaire", "type", "date_ouverture", "date_cloture"):
             form.fields[nom].disabled = True
     if request.method == "POST" and form.is_valid():
@@ -646,7 +646,7 @@ def incubateur_idees(request):
           .select_related("binome", "encadrant_pressenti").prefetch_related("avis__representant"))
     idees, nb_a_examiner = [], 0
     for idee in qs:
-        avis = list(idee.avis.all())  # préchargés, du plus récent au plus ancien
+        avis = list(idee.avis.all())  # préchargés, of more récent at more old
         dernier = avis[0] if avis else None
         a_examiner = idee.statut != StatutCandidature.REFUSEE and (dernier is None or dernier.decision == DecisionAvis.A_CORRIGER)
         nb_a_examiner += a_examiner
@@ -675,7 +675,7 @@ def incubateur_idee(request, pk):
 
 
 def _binomes_startup():
-    """Binômes des campagnes Startup ayant une idée en cours ou un sujet affecté."""
+    """Binômes of campagnes Startup ayant a idée en cours or a topic affecté."""
     return Binome.objects.filter(campagne__type=TypeSujet.STARTUP).filter(
         Q(affectations__isnull=False) | Q(candidatures__statut__in=STATUTS_ACTIFS)
     ).distinct()

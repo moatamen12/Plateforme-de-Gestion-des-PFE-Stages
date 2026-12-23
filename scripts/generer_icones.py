@@ -1,11 +1,11 @@
 """
-Génère apps/core/icones.py à partir des icônes Heroicons (MIT, https://heroicons.com).
+Génère apps/core/icones.py à partir of icônes Heroicons (MIT, https://heroicons.com).
 
     npm install            # installe heroicons (devDependency)
     python scripts/generer_icones.py
 
-Pour ajouter une icône : ajoutez son nom Heroicons (24/outline) à ICONES puis relancez.
-Le fichier généré est versionné : aucune dépendance npm à l'exécution.
+for add a icône : ajoutez its name Heroicons (24/outline) à ICONES puis relancez.
+the file généré is versionné : none dépendance npm à l'exécution.
 """
 
 import re

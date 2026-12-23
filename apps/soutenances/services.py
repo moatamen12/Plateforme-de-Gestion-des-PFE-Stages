@@ -1,10 +1,10 @@
 """
-Couche service des soutenances (unité de travail = transaction.atomic).
+Couche service of defenses (unité of travail = transaction.atomic).
 
-  planificateur (soutenance.planifier) : sessions, salles, jurys, planning, publication
-  chef de département (jury.approuver) : approbation des jurys
-  membres du jury : évaluation sur la grille ; le président délibère et établit le PV
-  chef de département (notes.publier) : publication des résultats
+  planificateur (defense.planifier) : sessions, salles, juries, schedule, publication
+  chef of department (jury.approuver) : approbation of juries
+  members of jury : évaluation on the grille ; the chair délibère and établit the PV
+  chef of department (grades.publier) : publication of results
 """
 
 from decimal import Decimal
@@ -55,7 +55,7 @@ def _verifier_planificateur(user, session):
 
 
 def _fr(note):
-    """Note en écriture française : 14,35 (« … » tant qu'elle n'est pas calculable)."""
+    """grade en écriture française : 14,35 (« … » while qu'elle n'is not calculable)."""
     return "…" if note is None else f"{note:.2f}".replace(".", ",")
 
 
@@ -64,7 +64,7 @@ def _lien_soutenance(soutenance):
 
 
 # ============================================================================
-# Sessions et jurys
+# Sessions and juries
 # ============================================================================
 
 
@@ -100,7 +100,7 @@ def cloturer_session(session, acteur):
 
 @transaction.atomic
 def constituer_jury(session, designation, membres, acteur, jury=None):
-    """`membres` : [(utilisateur, role)]. Modifier un jury approuvé lui retire son approbation."""
+    """`members` : [(user, role)]. change a jury approuvé lui retire its approbation."""
     _verifier_planificateur(acteur, session)
     membres = [(u, r) for u, r in membres if u is not None]
     utilisateurs = [u.pk for u, _role in membres]
@@ -122,7 +122,7 @@ def constituer_jury(session, designation, membres, acteur, jury=None):
         jury.save()
         jury.participations.all().delete()
     ParticipationJury.objects.bulk_create(ParticipationJury(jury=jury, utilisateur=u, role_jury=r) for u, r in membres)
-    # Les créneaux déjà planifiés doivent rester sans conflit avec la nouvelle composition
+    # the créneaux already planifiés must rester without conflit with the new composition
     for s in jury.soutenances.exclude(statut=StatutSoutenance.ANNULEE):
         spec = SpecConflitJury()
         if not spec.est_satisfaite_par(s):
@@ -150,12 +150,12 @@ def approuver_jury(jury, acteur):
 
 
 # ============================================================================
-# Planification (spécifications de conflit)
+# Planification (spécifications of conflit)
 # ============================================================================
 
 
 def avertissements(soutenance):
-    """Points d'attention non bloquants."""
+    """Points d'attention no bloquants."""
     resultat = []
     d = soutenance.dossier
     membres = set(soutenance.jury.participations.values_list("utilisateur_id", flat=True))
@@ -171,7 +171,7 @@ def avertissements(soutenance):
 
 @transaction.atomic
 def planifier(session, dossier, salle, jury, date, heure, duree, acteur, soutenance=None):
-    """Planifie (ou reprogramme) la soutenance d'un dossier ; renvoie (soutenance, avertissements)."""
+    """Planifie (or reprogramme) the defense d'a folder ; renvoie (defense, avertissements)."""
     _verifier_planificateur(acteur, session)
     dossier = DossierProjet.objects.select_for_update().get(pk=dossier.pk)
     if dossier.affectation.sujet.filiere_id != session.filiere_id:
@@ -196,7 +196,7 @@ def planifier(session, dossier, salle, jury, date, heure, duree, acteur, soutena
     elif soutenance.statut == StatutSoutenance.TENUE:
         raise ValidationError(_("Cette soutenance a déjà eu lieu."))
     ancienne = (soutenance.date, soutenance.heure_debut) if reprogrammation else None
-    soutenance.session = session  # une soutenance non tenue peut passer à une autre session
+    soutenance.session = session  # a defense no tenue can passer à a other session
     soutenance.salle, soutenance.jury, soutenance.date, soutenance.heure_debut, soutenance.duree = (
         salle, jury, date, heure, duree)
     spec = SpecConflitSalle() & SpecConflitJury() & SpecConflitEtudiant()
@@ -240,7 +240,7 @@ def _membres(soutenance):
 
 
 def _incubateur(soutenance):
-    """Un PFE Startup se planifie avec l'incubateur, qui désigne l'évaluateur du BP/BMC."""
+    """a PFE Startup themselves planifie with l'incubateur, which désigne l'évaluateur of BP/BMC."""
     return list(utilisateurs_avec_role("RESPONSABLE_INCUBATEUR")) if soutenance.est_startup else []
 
 
@@ -278,7 +278,7 @@ def publier_planning(session, acteur):
 
 @transaction.atomic
 def constater_absence(soutenance, acteur, observation=""):
-    """Le binôme ne s'est pas présenté : la soutenance n'est pas tenue, le cas est signalé au planificateur."""
+    """the binôme not s'is not présenté : the defense n'is not tenue, the cas is signalé at planificateur."""
     _verifier_ouverture_seance(soutenance, acteur)
     observation = (observation or "").strip()
     soutenance.statut = StatutSoutenance.ANNULEE
@@ -327,7 +327,7 @@ def marquer_tenue(soutenance, acteur):
 
 
 def grille_pour(soutenance):
-    """Grille déjà utilisée par ce jury ; sinon la plus récente grille validée du type et de l'année du projet."""
+    """Grille already used by this jury ; otherwise the more récente grille validée of type and of l'year of project."""
     entamee = soutenance.evaluations.select_related("grille").first()
     if entamee is not None:
         return entamee.grille
@@ -369,8 +369,8 @@ def supprimer_element(element, acteur):
 
 def _supprimer_sous_arbre(element):
     """
-    Enfants d'abord : sur MySQL, la cascade de Django commence par mettre `parent` à NULL,
-    ce que refuse la contrainte {xor} grille/parent.
+    Enfants d'abord : on MySQL, the cascade of Django commence by put `parent` à NULL,
+    this that refuse the contrainte {xor} grille/parent.
     """
     for enfant in element.enfants.all():
         _supprimer_sous_arbre(enfant)
@@ -425,13 +425,13 @@ def dupliquer_grille(grille, acteur, annee=None):
 
 
 def poids_bp_bmc():
-    """Part (0 à 1) de la note BP/BMC dans la note finale d'un PFE Startup."""
+    """Part (0 à 1) of the grade BP/BMC in the grade finale d'a PFE Startup."""
     return min(ParametrePlateforme.lire_decimal("poids_note_bp_bmc", 25), Decimal(100)) / 100
 
 
 @transaction.atomic
 def enregistrer_bp_bmc(soutenance, acteur, evaluateur, note=None, appreciation="", fiche=None):
-    """L'incubateur communique l'évaluateur du BP/BMC, puis sa note et sa fiche au jury."""
+    """L'incubateur communique l'évaluateur of BP/BMC, puis its grade and its fiche at jury."""
     if not acteur.a_droit("incubateur.evaluer"):
         raise PermissionDenied
     soutenance = Soutenance.objects.select_for_update().get(pk=soutenance.pk)
@@ -477,7 +477,7 @@ def participation_de(soutenance, user):
 
 @transaction.atomic
 def evaluer(soutenance, acteur, notes, appreciation="", valider=False):
-    """`notes` : {critere_id: Decimal}. Brouillon possible ; validée, l'évaluation est figée."""
+    """`grades` : {critere_id: Decimal}. Brouillon possible ; validée, l'évaluation is figée."""
     soutenance = Soutenance.objects.select_for_update().get(pk=soutenance.pk)
     participation = participation_de(soutenance, acteur)
     if participation is None or not participation.vote:
@@ -533,7 +533,7 @@ def etat_deliberation(soutenance):
 
 
 def note_finale(soutenance, etat):
-    """Moyenne du jury, combinée à la note BP/BMC de l'incubateur pour un PFE Startup."""
+    """Moyenne of jury, combinée à the grade BP/BMC of l'incubateur for a PFE Startup."""
     note = note_du_jury(etat["validees"].values())
     if note is not None and etat["bp_bmc"] is not None and etat["bp_bmc"].note is not None:
         poids = poids_bp_bmc()
@@ -543,7 +543,7 @@ def note_finale(soutenance, etat):
 
 @transaction.atomic
 def deliberer(soutenance, acteur, decisions="", corrections="", date_limite=None):
-    """Le président arrête la note, consigne les corrections éventuelles et signe le procès-verbal."""
+    """the chair arrête the grade, consigne the corrections éventuelles and signe the procès-verbal."""
     soutenance = Soutenance.objects.select_for_update().select_related("session", "dossier").get(pk=soutenance.pk)
     if not soutenance.jury.participations.filter(utilisateur=acteur, role_jury=RoleJury.PRESIDENT).exists():
         raise PermissionDenied
@@ -587,7 +587,7 @@ def deliberer(soutenance, acteur, decisions="", corrections="", date_limite=None
 
 
 def _demander_rapport_corrige(soutenance, pv, acteur):
-    """Le rapport final repasse « à corriger » : dépôt par le binôme, validation par l'encadrant, puis bibliothèque."""
+    """the report final repasse « à corriger » : dépôt by the binôme, validation by l'encadrant, puis bibliothèque."""
     dossier = soutenance.dossier
     rapport = dossier.rapport_final()
     if rapport is None:

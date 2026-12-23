@@ -1,10 +1,10 @@
 """
-Spécifications de la planification (patron Spécification) : une soutenance
-ne doit occuper ni une salle, ni un membre de jury, ni un étudiant déjà pris
-sur un créneau qui la chevauche.
+Spécifications of the planification (patron Spécification) : a defense
+not must occuper ni a salle, ni a member of jury, ni a student already pris
+on a créneau which the chevauche.
 
     spec = SpecConflitSalle() & SpecConflitJury() & SpecConflitEtudiant()
-    if not spec.est_satisfaite_par(soutenance): raise ValidationError(spec.message)
+    if not spec.est_satisfaite_par(defense): raise ValidationError(spec.message)
 """
 
 from django.utils.translation import gettext_lazy as _
@@ -13,7 +13,7 @@ from apps.core.specifications import Specification
 
 
 def _concurrentes(soutenance):
-    """Soutenances non annulées du même jour, hors la soutenance elle-même."""
+    """defenses no annulées of same day, hors the defense elle-même."""
     from .models import Soutenance, StatutSoutenance
 
     qs = Soutenance.objects.filter(date=soutenance.date).exclude(statut=StatutSoutenance.ANNULEE)
@@ -34,7 +34,7 @@ class SpecConflitSalle(Specification):
 
 
 class SpecConflitJury(Specification):
-    """Aucun membre du jury ne siège dans une autre soutenance qui chevauche celle-ci."""
+    """none member of jury not siège in a other defense which chevauche celle-ci."""
 
     message = _("Un membre du jury est déjà pris sur ce créneau.")
 
@@ -51,7 +51,7 @@ class SpecConflitJury(Specification):
 
 
 class SpecConflitEtudiant(Specification):
-    """Un étudiant du binôme ne peut pas être attendu à deux endroits (ex. membre d'un autre jury invité)."""
+    """a student of binôme not can not be attendu à deux endroits (ex. member d'a other jury invité)."""
 
     message = _("Un étudiant du binôme est déjà attendu sur ce créneau.")
 

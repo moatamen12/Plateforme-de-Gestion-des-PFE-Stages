@@ -1,4 +1,4 @@
-"""Paramètres de développement local."""
+"""parameters of développement local."""
 
 from .base import *  # noqa: F401,F403
 from .base import env

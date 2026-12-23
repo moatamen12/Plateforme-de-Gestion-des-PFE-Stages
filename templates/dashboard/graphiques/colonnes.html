@@ -1,0 +1,12 @@
+{# Colonnes : répartition par tranches ordonnées, toujours de gauche à droite dans le sens de lecture #}
+<div class="flex items-stretch gap-1 sm:gap-2">
+  {% for m in g.donnees %}
+    <div class="viz-colonne" role="img" aria-label="{{ m.libelle }} : {{ m.valeur }}, {{ m.detail }}" data-marque data-libelle="{{ m.libelle }}" data-valeur="{{ m.valeur }}" data-detail="{{ m.detail }}">
+      <span class="flex h-36 flex-col items-center justify-end border-b border-slate-300">
+        <span class="mb-1 text-sm font-semibold text-slate-900 tabular-nums">{{ m.valeur }}</span>
+        <span class="viz-serie w-6 max-w-full shrink-0 rounded-t" style="height: calc((100% - 1.75rem) * {{ m.longueur }} / 100)"></span>
+      </span>
+      <span class="mt-2 block text-center text-xs text-slate-600"><bdi dir="ltr">{{ m.libelle }}</bdi></span>
+    </div>
+  {% endfor %}
+</div>

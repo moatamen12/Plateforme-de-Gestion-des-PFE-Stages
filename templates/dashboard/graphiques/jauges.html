@@ -1,0 +1,11 @@
+{% load ui %}{# Jauges : part atteinte sur un maximum propre à chaque ligne #}
+{% for m in g.donnees %}
+  <div class="viz-ligne" role="img" aria-label="{{ m.libelle }} : {{ m.affichage }}, {{ m.detail }}{% if m.etat %}, {{ m.etat }}{% endif %}" data-marque data-libelle="{{ m.libelle }}" data-valeur="{{ m.affichage }}" data-detail="{{ m.detail }}">
+    <span class="viz-libelle"><bdi>{{ m.libelle }}</bdi></span>
+    <span class="flex min-w-0 items-center gap-3">
+      <span class="viz-piste"><span class="viz-jauge viz-serie" style="width: {{ m.longueur }}%"></span></span>
+      <span class="min-w-10 text-end text-sm font-semibold whitespace-nowrap text-slate-900 tabular-nums"><bdi dir="ltr">{{ m.affichage }}</bdi></span>
+      {% if m.etat %}<span class="badge badge-warning">{% icone "lock-closed" "h-3 w-3" %}{{ m.etat }}</span>{% endif %}
+    </span>
+  </div>
+{% endfor %}

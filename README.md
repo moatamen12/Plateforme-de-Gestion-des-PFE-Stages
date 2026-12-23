@@ -87,6 +87,7 @@ Les noms, entreprises et notes sont fictifs.
 | Note BP/BMC d'un projet Startup | incubateur | *Soutenances Startup* |
 | Publier les notes | chef.mi | *Publication des notes* |
 | Archiver un mémoire, chercher dans la bibliothèque | biblio, puis tout compte | *Rapports à archiver* ; *Bibliothèque des PFE* |
+| Consulter les statistiques | resp.isi (filière), chef.mi (département), vicedoyen et doyen (faculté), stages (stages seuls) | *Statistiques* |
 | Comptes, rôles, import CSV, paramètres, journal d'audit | admin, scolarite | *Administration* |
 
 Sans données de démo : `python manage.py createsuperuser` crée un compte technique avec tous les droits.

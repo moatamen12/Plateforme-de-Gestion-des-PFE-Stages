@@ -1,8 +1,8 @@
 """
-Recherche par similarité (interface BaseVectorielle et son adaptateur du diagramme de classes).
+search by similarity (interface BaseVectorielle and its adaptateur of diagramme of classes).
 
-L'index est local et recalculé en mémoire : TF-IDF et similarité cosinus. Rien ne sort
-de la faculté, et quelques centaines de sujets se comparent en quelques millisecondes.
+L'index is local and recalculé en mémoire : TF-IDF and similarity cosinus. Rien not sort
+of the faculté, and quelques centaines of topics themselves comparent en quelques millisecondes.
 """
 
 import math
@@ -15,16 +15,16 @@ from .texte import mots
 class BaseVectorielle(ABC):
     @abstractmethod
     def vectoriser(self, texte):
-        """Vecteur creux {mot: poids}, de norme 1."""
+        """Vecteur creux {mot: poids}, of norme 1."""
 
     @abstractmethod
     def rechercher_similaires(self, vecteur, k=5):
-        """[(clé du document, similarité entre 0 et 1)], du plus proche au plus éloigné."""
+        """[(key of document, similarity entre 0 and 1)], of more proche at more éloigné."""
 
 
 class AdaptateurBaseVectorielle(BaseVectorielle):
     def __init__(self, documents=(), a_ignorer=frozenset()):
-        """`documents` : couples (clé, texte)."""
+        """`documents` : couples (key, text)."""
         self.a_ignorer = a_ignorer
         comptes = {cle: Counter(mots(texte, a_ignorer)) for cle, texte in documents}
         presence = Counter(mot for compte in comptes.values() for mot in compte)

@@ -5,7 +5,7 @@ from . import views
 app_name = "stages"
 
 urlpatterns = [
-    # Étudiant
+    # student
     path("offres/", views.offres, name="offres"),
     path("mes-stages/", views.mes_stages, name="mes_stages"),
     path("mes-stages/nouvelle/", views.nouvelle_demande, name="nouvelle_demande"),
@@ -14,10 +14,10 @@ urlpatterns = [
     path("mes-stages/<int:pk>/rapport/", views.deposer_rapport, name="deposer_rapport"),
     path("mes-stages/<int:pk>/pieces/", views.deposer_piece, name="deposer_piece"),
     path("mes-stages/<int:pk>/indemnisation/", views.deposer_indemnisation, name="deposer_indemnisation"),
-    # Documents (droits vérifiés dans la vue)
+    # documents (droits vérifiés in the vue)
     path("demandes/<int:pk>/document/<str:quoi>/", views.document_demande, name="document_demande"),
     path("pieces/<int:pk>/", views.piece, name="piece"),
-    # Fiche d'une demande et actions
+    # Fiche d'a demande and actions
     path("demandes/", views.demandes, name="demandes"),
     path("demandes/<int:pk>/", views.demande, name="demande"),
     path("demandes/<int:pk>/decider/", views.decider, name="decider"),
@@ -35,16 +35,16 @@ urlpatterns = [
     path("indemnisations/<int:pk>/valider/", views.valider_indemnisation, name="valider_indemnisation"),
     path("indemnisations/<int:pk>/payer/", views.payer_indemnisation, name="payer_indemnisation"),
     path("indemnisations/<int:pk>/rejeter/", views.rejeter_indemnisation, name="rejeter_indemnisation"),
-    # Responsable des stages
+    # Responsable of internships
     path("documents/", views.documents, name="documents"),
     path("entreprises/", views.entreprises, name="entreprises"),
     path("entreprises/nouvelle/", views.editer_entreprise, name="creer_entreprise"),
     path("entreprises/<int:pk>/", views.editer_entreprise, name="modifier_entreprise"),
     # Encadrant
     path("encadrement/", views.stagiaires_encadres, name="stagiaires_encadres"),
-    # Vice-doyen et doyen
+    # Vice-doyen and doyen
     path("signatures/", views.a_signer, name="a_signer"),
-    # Portail entreprise
+    # Portail company
     path("entreprise/offres/", views.mes_offres, name="mes_offres"),
     path("entreprise/offres/nouvelle/", views.editer_offre, name="creer_offre"),
     path("entreprise/offres/<int:pk>/", views.editer_offre, name="modifier_offre"),

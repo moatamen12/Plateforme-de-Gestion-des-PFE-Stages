@@ -1,9 +1,9 @@
 """
-Vérifie la connexion à Gemini :
+checks the connexion à Gemini :
 
     python manage.py tester_ia
 
-Une requête courte est envoyée à chaque modèle de GEMINI_MODELES. La clé n'est jamais affichée.
+a Request courte is envoyée à each model of GEMINI_MODELES. the key n'is never affichée.
 """
 
 from django.core.management.base import BaseCommand, CommandError

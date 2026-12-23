@@ -1,0 +1,12 @@
+{# Tableau de chiffres : entetes, lignes (1re cellule = en-tête de ligne) #}
+<div class="overflow-x-auto">
+  <table class="table">
+    {% if titre %}<caption class="sr-only">{{ titre }}</caption>{% endif %}
+    <thead><tr>{% for e in entetes %}<th scope="col" class="px-3!{% if not forloop.first %} text-end!{% endif %}">{{ e }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for ligne in lignes %}
+        <tr>{% for cellule in ligne %}{% if forloop.first %}<th scope="row" class="px-3 py-2.5 text-start font-medium whitespace-nowrap text-slate-900"><bdi>{{ cellule }}</bdi></th>{% else %}<td class="px-3! py-2.5! text-end tabular-nums"><bdi>{{ cellule }}</bdi></td>{% endif %}{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

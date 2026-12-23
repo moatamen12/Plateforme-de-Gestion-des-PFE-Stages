@@ -15,7 +15,7 @@ from apps.accounts.models import (
 )
 
 MOT_DE_PASSE = "motdepasse-test"
-_compteur = itertools.count(1)  # partagé entre tous les types de compte (unicité email/matricule)
+_compteur = itertools.count(1)  # partagé entre all the types of Account (unicité email/matricule)
 
 
 class DepartementFactory(factory.django.DjangoModelFactory):
@@ -71,7 +71,7 @@ class AgentFactory(_CompteFactory):
 
 
 def donner_role(user, code, portee=PorteeRole.FACULTE, cible=None, **champs):
-    """Attribue un rôle ; `cible` = Departement ou Filiere selon la portée."""
+    """Attribue a role ; `cible` = Departement or Filiere selon the portée."""
     return AttributionRole.objects.create(
         utilisateur=user,
         role=Role.objects.get(code=code),

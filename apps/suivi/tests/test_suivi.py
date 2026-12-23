@@ -1,4 +1,4 @@
-"""Suivi de projet : ouverture du dossier, livrables, journal, rencontres, messagerie, retards et archivage."""
+"""Suivi of project : ouverture of folder, deliverables, log, rencontres, messagerie, retards and archivage."""
 
 import datetime
 
@@ -27,13 +27,13 @@ def connecter(client, user):
     assert client.login(username=user.email, password=MOT_DE_PASSE)
 
 
-# --- Ouverture automatique (événement « affectation confirmée ») ---------------------
+# --- Ouverture automatique (event « affectation confirmée ») ---------------------
 
 
 def test_dossier_ouvert_a_l_acceptation_startup(dossier, lina, ens1):
     assert dossier.encadrant == ens1 and dossier.statut == StatutDossier.EN_COURS
     titres = list(dossier.livrables.values_list("titre", flat=True))
-    assert "Rapport final (mémoire)" in titres and "Business plan" in titres  # livrables Startup en plus
+    assert "Rapport final (mémoire)" in titres and "Business plan" in titres  # deliverables Startup en more
     assert dossier.rapport_final().type == TypeLivrable.RAPPORT
     assert dossier.journal is not None
     assert all(l.date_limite <= dossier.date_fin_prevue for l in dossier.livrables.all())
@@ -59,7 +59,7 @@ def test_dossier_ouvert_a_la_publication_classique_et_suit_un_recours(db, isi, e
     sc.classer_voeux(b, [s1, s2], etu)
     c.cloturer()
     sc.lancer_affectation(c, isi, resp_isi)
-    assert not DossierProjet.objects.exists()  # résultats provisoires : pas encore de dossier
+    assert not DossierProjet.objects.exists()  # results provisoires : not again of folder
     sc.publier_affectation(c, isi, resp_isi)
     d = DossierProjet.objects.get(affectation__binome=b)
     assert d.encadrant == ens1
@@ -69,7 +69,7 @@ def test_dossier_ouvert_a_la_publication_classique_et_suit_un_recours(db, isi, e
     assert d.encadrant == ens2
 
 
-# --- Livrables -------------------------------------------------------------------------
+# --- deliverables -------------------------------------------------------------------------
 
 
 def test_depot_validation_et_corrections(dossier, lina, omar, ens1, doc):
@@ -90,7 +90,7 @@ def test_depot_validation_et_corrections(dossier, lina, omar, ens1, doc):
     services.valider_livrable(livrable, ens1)
     livrable.refresh_from_db()
     assert livrable.statut == StatutLivrable.VALIDE
-    with pytest.raises(ValidationError):  # un livrable validé est figé
+    with pytest.raises(ValidationError):  # a deliverable validated is figé
         services.deposer_version(livrable, doc(), lina)
     assert dossier.calculer_avancement() > 0
 
@@ -99,7 +99,7 @@ def test_seuls_les_membres_deposent(dossier, meriem, ens1, doc):
     livrable = dossier.livrables.first()
     with pytest.raises(PermissionDenied):
         services.deposer_version(livrable, doc(), meriem)
-    with pytest.raises(PermissionDenied):  # l'encadrant relit, il ne dépose pas
+    with pytest.raises(PermissionDenied):  # l'encadrant relit, il not dépose not
         services.deposer_version(livrable, doc(), ens1)
 
 
@@ -112,11 +112,11 @@ def test_livrable_ajoute_par_l_encadrant(dossier, lina, ens1, doc):
     with pytest.raises(PermissionDenied):
         services.enregistrer_livrable(Livrable(dossier=dossier, titre="X", type=TypeLivrable.AUTRE), lina)
     services.deposer_version(nouveau, doc(), lina)
-    with pytest.raises(ValidationError):  # déjà des versions
+    with pytest.raises(ValidationError):  # already of versions
         services.supprimer_livrable(nouveau, ens1)
 
 
-# --- Journal et rencontres ------------------------------------------------------------------
+# --- log and rencontres ------------------------------------------------------------------
 
 
 def test_journal_de_bord(dossier, lina, ens1):
@@ -160,7 +160,7 @@ def test_messagerie_projet_et_directe(client, dossier, lina, omar, ens1, meriem)
     assert client.get(reverse("suivi:discussion_dossier", args=[dossier.pk])).status_code == 200
     assert services.nb_messages_non_lus(ens1) == 0  # lu à l'ouverture
     client.post(reverse("suivi:discussion_dossier", args=[dossier.pk]), {"contenu": "Bien reçu."})
-    assert services.nb_messages_non_lus(lina) == 2  # la réponse + le message direct de Meriem
+    assert services.nb_messages_non_lus(lina) == 2  # the Response + the message direct of Meriem
     r = client.get(reverse("suivi:contacts"), {"q": "Meriem"})
     assert r.json()["resultats"][0]["nom"] == meriem.nom_complet
 
@@ -196,7 +196,7 @@ def _rapport_valide(dossier, lina, ens1, doc):
 
 def test_archivage_conforme_et_resoumission(dossier, lina, ens1, biblio, doc):
     rapport = _rapport_valide(dossier, lina, ens1, doc)
-    assert not services.rapports_a_archiver().exists()  # projet pas encore soutenu
+    assert not services.rapports_a_archiver().exists()  # project not again soutenu
     DossierProjet.objects.filter(pk=dossier.pk).update(statut=StatutDossier.SOUTENU)
     assert list(services.rapports_a_archiver()) == [dossier]
 

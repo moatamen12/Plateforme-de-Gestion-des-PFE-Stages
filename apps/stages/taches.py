@@ -1,4 +1,4 @@
-"""Tâches en attente liées aux stages, affichées en tête du tableau de bord."""
+"""tasks en attente liées to the internships, affichées en tête of array of bord."""
 
 from django.db.models import Q
 from django.urls import reverse

@@ -1,4 +1,4 @@
-"""Assistant : réponses locales, Gemini avec outils, repli en cas de panne, quota et vie privée."""
+"""assistant : réponses locales, Gemini with outils, repli en cas of panne, quota and vie privée."""
 
 import urllib.error
 
@@ -20,7 +20,7 @@ def repondre(question, user, historique=()):
     return FacadeIA().repondre_question(question, user, historique)
 
 
-# --- Sans Gemini ---------------------------------------------------------------------
+# --- without Gemini ---------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("question, extrait", [
@@ -87,7 +87,7 @@ def test_declarations_uniques_et_questions_types_dans_les_deux_langues():
         assert outil.declaration()["description"]
 
 
-# --- Avec Gemini ----------------------------------------------------------------------------
+# --- with Gemini ----------------------------------------------------------------------------
 
 
 def test_gemini_consulte_un_outil_puis_repond(gemini, dossier, lina):
@@ -100,10 +100,10 @@ def test_gemini_consulte_un_outil_puis_repond(gemini, dossier, lina):
     assert premiere["store"] is False
     assert "mon_projet" in {f["name"] for f in premiere["tools"][0]["functionDeclarations"]}
     question, appel, retour = seconde["contents"]
-    assert appel["parts"][0]["thoughtSignature"] == "signature"  # exigée par Gemini au tour suivant
+    assert appel["parts"][0]["thoughtSignature"] == "signature"  # exigée by Gemini at tour next
     assert retour["parts"][0]["functionResponse"]["id"] == "a1"
     assert dossier.titre in str(retour["parts"][0]["functionResponse"]["response"])
-    # La clé ne voyage que dans l'en-tête, jamais dans l'adresse (elle finirait dans des journaux)
+    # the key not voyage that in l'en-tête, never in l'adresse (elle finirait in of journaux)
     assert "cle-secrete" not in gemini.requetes[0]["url"] and "cle-secrete" not in gemini.envoye
     assert gemini.requetes[0]["entetes"]["X-goog-api-key"] == "cle-secrete"
 
@@ -139,7 +139,7 @@ def test_les_extraits_du_reglement_accompagnent_la_question(gemini, lina):
     assert resultat.sources == ["Comment déposer un recours ?"]
 
 
-# --- Pannes : l'assistant répond quand même ---------------------------------------------------
+# --- Pannes : l'assistant répond quand same ---------------------------------------------------
 
 
 @pytest.mark.parametrize("statut, message, details, code, nb_essais", [
@@ -164,14 +164,14 @@ def test_un_modele_epuise_laisse_la_place_au_suivant(gemini, lina):
     gemini.erreur(429, "Quota exceeded").texte("Réponse du second.").texte("Encore lui.")
     assert repondre("Bonjour, une question", lina).modele == "modele-b"
     assert repondre("Une autre question", lina).modele == "modele-b"
-    assert ["modele-a" in r["url"] for r in gemini.requetes] == [True, False, False]  # modele-a est mis en pause
+    assert ["modele-a" in r["url"] for r in gemini.requetes] == [True, False, False]  # modele-a is mis en pause
 
 
 def test_reseau_coupe(gemini, lina):
     gemini._ajouter(urllib.error.URLError("réseau injoignable"))
     assert repondre("Comment déposer un recours ?", lina).details == [{"indisponible": "reseau"}]
     assert repondre("Comment déposer un recours ?", lina).details == [{"indisponible": "reseau"}]
-    assert len(gemini.requetes) == 1  # on ne fait pas attendre chaque question pendant la coupure
+    assert len(gemini.requetes) == 1  # on not makes not attendre each question pendant the coupure
 
 
 def test_reponse_bloquee_ou_vide(gemini, lina):
@@ -195,7 +195,7 @@ def test_quota_quotidien_par_utilisateur(gemini, lina, omar):
 def test_conversation_complete(client, lina):
     client.login(username=lina.email, password=MOT_DE_PASSE)
     page = client.get(reverse("dashboard:accueil")).content.decode()
-    assert "data-assistant" in page and "Google Gemini" not in page  # sans clé, on ne promet pas Gemini
+    assert "data-assistant" in page and "Google Gemini" not in page  # without key, on not promet not Gemini
 
     reponse = client.post(reverse("ia:question"), {"question": "Comment déposer un recours ?"}).json()
     assert reponse["role"] == "assistant" and "7 jours" in reponse["texte"] and not reponse["gemini"]

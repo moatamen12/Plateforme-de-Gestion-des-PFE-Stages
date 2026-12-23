@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PFE-Connect\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:41+0100\n"
+"POT-Creation-Date: 2026-12-23 01:10+0100\n"
 "PO-Revision-Date: 2026-12-22 01:30+0100\n"
 "Last-Translator: Equipe PFE-Connect\n"
 "Language-Team: Arabic\n"
@@ -153,7 +153,7 @@ msgstr "الاطلاع على إحصائيات نطاقه ولوحات القي�
 msgid "Matricule"
 msgstr "رقم التسجيل"
 
-#: apps/accounts/forms.py:22 templates/pfe/filiere/affectation.html:131
+#: apps/accounts/forms.py:22 apps/dashboard/statistiques.py:534 templates/pfe/filiere/affectation.html:131
 msgid "Moyenne"
 msgstr "المعدل"
 
@@ -178,7 +178,7 @@ msgstr "المصلحة"
 msgid "Fonction"
 msgstr "الوظيفة"
 
-#: apps/accounts/forms.py:24 templates/accounts/mon_compte.html:40 templates/dashboard/tableau_de_bord.html:117 templates/stages/demande.html:248 templates/stages/etudiant/mon_stage.html:173 templates/stages/gestion/documents.html:29 templates/stages/gestion/entreprises.html:21 templates/stages/liste_demandes.html:31
+#: apps/accounts/forms.py:24 apps/dashboard/statistiques.py:453 templates/accounts/mon_compte.html:40 templates/dashboard/tableau_de_bord.html:117 templates/stages/demande.html:248 templates/stages/etudiant/mon_stage.html:173 templates/stages/gestion/documents.html:29 templates/stages/gestion/entreprises.html:21 templates/stages/liste_demandes.html:31
 msgid "Entreprise"
 msgstr "المؤسسة"
 
@@ -198,11 +198,11 @@ msgstr "اختر…"
 msgid "— Aucun —"
 msgstr "— لا شيء —"
 
-#: apps/accounts/forms.py:89 apps/accounts/models.py:23 apps/accounts/models.py:32 apps/core/context_processors.py:21 apps/core/navigation.py:117 templates/soutenances/publication_notes.html:17 templates/stages/gestion/documents.html:29 templates/stages/indemnisations.html:20 templates/stages/liste_demandes.html:31 templates/suivi/dossier.html:93
+#: apps/accounts/forms.py:89 apps/accounts/models.py:23 apps/accounts/models.py:32 apps/core/context_processors.py:21 apps/core/navigation.py:120 templates/soutenances/publication_notes.html:17 templates/stages/gestion/documents.html:29 templates/stages/indemnisations.html:20 templates/stages/liste_demandes.html:31 templates/suivi/dossier.html:93
 msgid "Étudiant"
 msgstr "طالب"
 
-#: apps/accounts/forms.py:90 apps/accounts/models.py:24 apps/accounts/models.py:31 apps/core/context_processors.py:20 apps/core/navigation.py:117
+#: apps/accounts/forms.py:90 apps/accounts/models.py:24 apps/accounts/models.py:31 apps/core/context_processors.py:20 apps/core/navigation.py:120 apps/dashboard/statistiques.py:412
 msgid "Enseignant"
 msgstr "أستاذ"
 
@@ -238,11 +238,11 @@ msgstr "الاسم"
 msgid "Niveau"
 msgstr "المستوى"
 
-#: apps/accounts/forms.py:142 apps/dashboard/views.py:32 templates/accounts/admin/import_csv.html:79 templates/accounts/admin/referentiels.html:33 templates/dashboard/tableau_de_bord.html:53 templates/pfe/plan/plan_action.html:42
+#: apps/accounts/forms.py:142 apps/dashboard/views.py:35 templates/accounts/admin/import_csv.html:79 templates/accounts/admin/referentiels.html:33 templates/dashboard/tableau_de_bord.html:53 templates/pfe/plan/plan_action.html:42
 msgid "Étudiants"
 msgstr "الطلبة"
 
-#: apps/accounts/forms.py:142 apps/dashboard/views.py:33 templates/accounts/admin/import_csv.html:79 templates/dashboard/tableau_de_bord.html:58
+#: apps/accounts/forms.py:142 apps/dashboard/views.py:36 templates/accounts/admin/import_csv.html:79 templates/dashboard/tableau_de_bord.html:58
 msgid "Enseignants"
 msgstr "الأساتذة"
 
@@ -270,47 +270,47 @@ msgstr "يجب أن يكون الملف بصيغة ‎.csv"
 msgid "Fichier trop volumineux (5 Mo maximum)."
 msgstr "الملف كبير جدًا (5 ميغابايت كحد أقصى)."
 
-#: apps/accounts/models.py:33 apps/core/context_processors.py:18 apps/core/navigation.py:117
+#: apps/accounts/models.py:33 apps/core/context_processors.py:18 apps/core/navigation.py:120
 msgid "Chef de département"
 msgstr "رئيس القسم"
 
-#: apps/accounts/models.py:34 apps/core/context_processors.py:19 apps/core/navigation.py:117
+#: apps/accounts/models.py:34 apps/core/context_processors.py:19 apps/core/navigation.py:120
 msgid "Responsable de filière"
 msgstr "مسؤول الشعبة"
 
-#: apps/accounts/models.py:35 apps/core/context_processors.py:26 apps/core/navigation.py:118 apps/core/textes.py:156
+#: apps/accounts/models.py:35 apps/core/context_processors.py:26 apps/core/navigation.py:121 apps/core/textes.py:156
 msgid "Vice-doyen chargé de la pédagogie"
 msgstr "نائب العميد المكلف بالبيداغوجيا"
 
-#: apps/accounts/models.py:36 apps/core/navigation.py:118
+#: apps/accounts/models.py:36 apps/core/navigation.py:121
 msgid "Doyen"
 msgstr "العميد"
 
-#: apps/accounts/models.py:37 apps/core/context_processors.py:27 apps/core/navigation.py:118
+#: apps/accounts/models.py:37 apps/core/context_processors.py:27 apps/core/navigation.py:121
 msgid "Responsable des stages"
 msgstr "مسؤول التربّصات"
 
-#: apps/accounts/models.py:38 apps/core/context_processors.py:29 apps/core/navigation.py:119
+#: apps/accounts/models.py:38 apps/core/context_processors.py:29 apps/core/navigation.py:122
 msgid "Responsable de la bibliothèque"
 msgstr "مسؤول المكتبة"
 
-#: apps/accounts/models.py:39 apps/core/context_processors.py:25 apps/core/navigation.py:119
+#: apps/accounts/models.py:39 apps/core/context_processors.py:25 apps/core/navigation.py:122
 msgid "Responsable de l'incubateur"
 msgstr "مسؤول الحاضنة"
 
-#: apps/accounts/models.py:40 apps/core/navigation.py:119
+#: apps/accounts/models.py:40 apps/core/navigation.py:122
 msgid "Agent de scolarité"
 msgstr "عون مصلحة التمدرس"
 
-#: apps/accounts/models.py:41 apps/core/navigation.py:120
+#: apps/accounts/models.py:41 apps/core/navigation.py:123
 msgid "Agent de comptabilité"
 msgstr "عون المحاسبة"
 
-#: apps/accounts/models.py:42 apps/core/context_processors.py:17 apps/core/navigation.py:120
+#: apps/accounts/models.py:42 apps/core/context_processors.py:17 apps/core/navigation.py:123
 msgid "Administrateur"
 msgstr "المدير"
 
-#: apps/accounts/models.py:43 apps/core/context_processors.py:28 apps/core/navigation.py:120 apps/stages/forms.py:19
+#: apps/accounts/models.py:43 apps/core/context_processors.py:28 apps/core/navigation.py:123 apps/stages/forms.py:19
 msgid "Entreprise d'accueil"
 msgstr "المؤسسة المستقبِلة"
 
@@ -318,11 +318,11 @@ msgstr "المؤسسة المستقبِلة"
 msgid "Faculté"
 msgstr "الكلية"
 
-#: apps/accounts/models.py:48 templates/accounts/admin/referentiels.html:11 templates/accounts/mon_compte.html:36 templates/dashboard/tableau_de_bord.html:116
+#: apps/accounts/models.py:48 apps/dashboard/statistiques.py:412 templates/accounts/admin/referentiels.html:11 templates/accounts/mon_compte.html:36 templates/dashboard/tableau_de_bord.html:116
 msgid "Département"
 msgstr "القسم"
 
-#: apps/accounts/models.py:49 templates/accounts/admin/referentiels.html:12 templates/accounts/admin/referentiels.html:33 templates/accounts/mon_compte.html:32 templates/dashboard/tableau_de_bord.html:115 templates/pfe/enseignant/mes_sujets.html:16 templates/pfe/filiere/affectation.html:14 templates/pfe/plan/plan_action.html:42 templates/suivi/projets.html:12
+#: apps/accounts/models.py:49 apps/dashboard/statistiques.py:354 apps/dashboard/statistiques.py:381 apps/dashboard/statistiques.py:475 apps/dashboard/statistiques.py:533 templates/accounts/admin/referentiels.html:12 templates/accounts/admin/referentiels.html:33 templates/accounts/mon_compte.html:32 templates/dashboard/statistiques.html:19 templates/dashboard/tableau_de_bord.html:115 templates/pfe/enseignant/mes_sujets.html:16 templates/pfe/filiere/affectation.html:14 templates/pfe/plan/plan_action.html:42 templates/suivi/projets.html:12
 msgid "Filière"
 msgstr "الشعبة"
 
@@ -338,7 +338,7 @@ msgstr "المحاسبة"
 msgid "Bibliothèque"
 msgstr "المكتبة"
 
-#: apps/accounts/models.py:56 apps/dashboard/views.py:26 apps/ia/models.py:23 templates/stages/gestion/entreprises.html:21
+#: apps/accounts/models.py:56 apps/dashboard/statistiques.py:321 apps/dashboard/views.py:29 apps/ia/models.py:23 templates/stages/gestion/entreprises.html:21
 msgid "Stages"
 msgstr "التربّصات"
 
@@ -404,7 +404,7 @@ msgstr "العبء الأقصى"
 
 #: apps/accounts/models.py:216
 msgid "Nombre maximal de projets encadrés en parallèle."
-msgstr "العدد الأقصى للمشاريع المؤطرة في آن واحد."
+msgstr "العدد الأقصى للمشاريع التي يشرف عليها الأستاذ في آن واحد."
 
 #: apps/accounts/models.py:223
 msgid "enseignant"
@@ -506,41 +506,46 @@ msgstr "%(nom)s غير صالح: «%(valeur)s»"
 msgid "%(nom)s hors limites (%(minimum)s–%(maximum)s) : %(valeur)s"
 msgstr "%(nom)s خارج الحدود (⁦%(minimum)s–%(maximum)s⁩): %(valeur)s"
 
-#: apps/accounts/services.py:162
+#: apps/accounts/services.py:169
 #, python-format
 msgid "Colonnes manquantes : %(liste)s"
 msgstr "أعمدة ناقصة: %(liste)s"
 
-#: apps/accounts/services.py:177
+#: apps/accounts/services.py:184
 #, python-format
 msgid "« %(col)s » est obligatoire"
 msgstr "«%(col)s» إجباري"
 
-#: apps/accounts/services.py:181
+#: apps/accounts/services.py:188
 msgid "matricule ou email en double dans le fichier"
 msgstr "رقم التسجيل أو البريد الإلكتروني مكرر في الملف"
 
-#: apps/accounts/services.py:186
+#: apps/accounts/services.py:193
 #, python-format
 msgid "le matricule %(valeur)s appartient à un autre type de compte"
 msgstr "رقم التسجيل %(valeur)s يخص نوعًا آخر من الحسابات"
 
-#: apps/accounts/services.py:189
+#: apps/accounts/services.py:195
+#, python-format
+msgid "le matricule %(valeur)s appartient à un compte hors de votre portée"
+msgstr "رقم التسجيل %(valeur)s يخص حسابًا خارج نطاقك"
+
+#: apps/accounts/services.py:198
 #, python-format
 msgid "l'email %(email)s est déjà utilisé"
 msgstr "البريد الإلكتروني %(email)s مستعمل من قبل"
 
-#: apps/accounts/services.py:195
+#: apps/accounts/services.py:204
 #, python-format
 msgid "filière inconnue ou hors de votre portée : « %(valeur)s »"
 msgstr "شعبة مجهولة أو خارج نطاقك: «%(valeur)s»"
 
-#: apps/accounts/services.py:205
+#: apps/accounts/services.py:214
 #, python-format
 msgid "département inconnu ou hors de votre portée : « %(valeur)s »"
 msgstr "قسم مجهول أو خارج نطاقك: «%(valeur)s»"
 
-#: apps/accounts/services.py:219
+#: apps/accounts/services.py:228
 msgid "Aucune ligne à importer."
 msgstr "لا يوجد أي سطر للاستيراد."
 
@@ -693,7 +698,7 @@ msgstr "تعديل الصلاحيات"
 msgid "Paramètre modifié"
 msgstr "تعديل إعداد"
 
-#: apps/core/audit.py:21 apps/core/navigation.py:106 templates/accounts/admin/import_csv.html:3 templates/accounts/admin/import_csv.html:11
+#: apps/core/audit.py:21 apps/core/navigation.py:108 templates/accounts/admin/import_csv.html:3 templates/accounts/admin/import_csv.html:11
 msgid "Import CSV"
 msgstr "استيراد CSV"
 
@@ -739,7 +744,7 @@ msgstr "رفض الترشح"
 
 #: apps/core/audit.py:33
 msgid "Transmise à l'encadrant suivant"
-msgstr "تحويل إلى المؤطر التالي"
+msgstr "تحويل إلى الأستاذ المشرف التالي"
 
 #: apps/core/audit.py:34
 msgid "Candidature annulée"
@@ -1229,7 +1234,7 @@ msgstr "عتبة التشابه (من 0 إلى 1) التي يُنبَّه بعد
 
 #: apps/core/models.py:68
 msgid "Score de risque (0 à 1) au-delà duquel l'encadrant est alerté"
-msgstr "درجة الخطر (من 0 إلى 1) التي يُنبَّه المؤطر بعدها"
+msgstr "درجة الخطر (من 0 إلى 1) التي يُنبَّه الأستاذ المشرف بعدها"
 
 #: apps/core/models.py:69
 msgid "Nombre maximal de questions au chatbot par utilisateur et par jour"
@@ -1355,17 +1360,17 @@ msgstr "الترشحات المستلمة"
 
 #: apps/core/navigation.py:50 apps/ia/outils.py:306 apps/ia/outils.py:359 apps/suivi/views.py:122 templates/suivi/dossier.html:7
 msgid "Projets encadrés"
-msgstr "المشاريع المؤطَّرة"
+msgstr "المشاريع تحت الإشراف"
 
 #: apps/core/navigation.py:51 templates/pfe/enseignant/binomes_encadres.html:3 templates/pfe/enseignant/binomes_encadres.html:7
 msgid "Binômes encadrés"
-msgstr "الثنائيات المؤطَّرة"
+msgstr "الثنائيات تحت الإشراف"
 
 #: apps/core/navigation.py:52 apps/stages/views.py:630 templates/stages/demande.html:8
 msgid "Stagiaires encadrés"
-msgstr "المتربصون المؤطَّرون"
+msgstr "المتربصون تحت الإشراف"
 
-#: apps/core/navigation.py:53 apps/dashboard/views.py:28 templates/soutenances/evaluer.html:6 templates/soutenances/mes_soutenances.html:3 templates/soutenances/mes_soutenances.html:5 templates/soutenances/planning/salles.html:13 templates/soutenances/planning/sessions.html:28 templates/soutenances/soutenance.html:7 templates/soutenances/soutenance.html:9
+#: apps/core/navigation.py:53 apps/dashboard/views.py:31 templates/soutenances/evaluer.html:6 templates/soutenances/mes_soutenances.html:3 templates/soutenances/mes_soutenances.html:5 templates/soutenances/planning/salles.html:13 templates/soutenances/planning/sessions.html:28 templates/soutenances/soutenance.html:7 templates/soutenances/soutenance.html:9
 msgid "Soutenances"
 msgstr "المناقشات"
 
@@ -1381,7 +1386,7 @@ msgstr "التوزيع"
 msgid "Recours"
 msgstr "الطعون"
 
-#: apps/core/navigation.py:59 apps/core/navigation.py:66 apps/suivi/views.py:140 templates/suivi/dossier.html:7
+#: apps/core/navigation.py:59 apps/core/navigation.py:66 apps/dashboard/statistiques.py:327 apps/suivi/views.py:140 templates/suivi/dossier.html:7
 msgid "Suivi des projets"
 msgstr "متابعة المشاريع"
 
@@ -1393,11 +1398,11 @@ msgstr "برنامج المناقشات"
 msgid "Statistiques de filière"
 msgstr "إحصائيات الشعبة"
 
-#: apps/core/navigation.py:64 apps/core/navigation.py:74 templates/pfe/campagnes/liste.html:3 templates/pfe/campagnes/liste.html:7
+#: apps/core/navigation.py:64 apps/core/navigation.py:75 templates/pfe/campagnes/liste.html:3 templates/pfe/campagnes/liste.html:7
 msgid "Campagnes PFE"
 msgstr "حملات مشاريع التخرج"
 
-#: apps/core/navigation.py:68 apps/core/navigation.py:76 templates/soutenances/jurys_a_approuver.html:3 templates/soutenances/jurys_a_approuver.html:5
+#: apps/core/navigation.py:68 apps/core/navigation.py:77 templates/soutenances/jurys_a_approuver.html:3 templates/soutenances/jurys_a_approuver.html:5
 msgid "Jurys à approuver"
 msgstr "لجان في انتظار المصادقة"
 
@@ -1405,103 +1410,111 @@ msgstr "لجان في انتظار المصادقة"
 msgid "Publication des notes"
 msgstr "نشر النقاط"
 
-#: apps/core/navigation.py:70 apps/core/navigation.py:77 templates/soutenances/grilles/grille.html:5 templates/soutenances/grilles/liste.html:3 templates/soutenances/grilles/liste.html:5
+#: apps/core/navigation.py:70 apps/core/navigation.py:78 templates/soutenances/grilles/grille.html:5 templates/soutenances/grilles/liste.html:3 templates/soutenances/grilles/liste.html:5
 msgid "Grilles d'évaluation"
 msgstr "شبكات التقييم"
 
-#: apps/core/navigation.py:73
+#: apps/core/navigation.py:71
+msgid "Statistiques du département"
+msgstr "إحصائيات القسم"
+
+#: apps/core/navigation.py:74
 msgid "Plan d'action & quotas"
 msgstr "خطة العمل والحصص"
 
-#: apps/core/navigation.py:75 templates/stages/demande.html:10 templates/stages/signatures.html:3 templates/stages/signatures.html:7
+#: apps/core/navigation.py:76 templates/stages/demande.html:10 templates/stages/signatures.html:3 templates/stages/signatures.html:7
 msgid "Documents à signer"
 msgstr "وثائق في انتظار التوقيع"
 
-#: apps/core/navigation.py:78
+#: apps/core/navigation.py:79 apps/core/navigation.py:112 templates/dashboard/statistiques.html:3 templates/dashboard/statistiques.html:8
 msgid "Statistiques"
 msgstr "الإحصائيات"
 
-#: apps/core/navigation.py:81 templates/stages/signatures.html:42
+#: apps/core/navigation.py:82 templates/stages/signatures.html:42
 msgid "Attestations à signer"
 msgstr "شهادات في انتظار التوقيع"
 
-#: apps/core/navigation.py:82
+#: apps/core/navigation.py:83
 msgid "Statistiques de la faculté"
 msgstr "إحصائيات الكلية"
 
-#: apps/core/navigation.py:85 apps/stages/views.py:598 templates/stages/demande.html:6
+#: apps/core/navigation.py:86 apps/dashboard/statistiques.py:290 apps/dashboard/statistiques.py:462 apps/stages/views.py:598 templates/stages/demande.html:6
 msgid "Demandes de stage"
 msgstr "طلبات التربّص"
 
-#: apps/core/navigation.py:86 templates/stages/gestion/documents.html:3 templates/stages/gestion/documents.html:7
+#: apps/core/navigation.py:87 templates/stages/gestion/documents.html:3 templates/stages/gestion/documents.html:7
 msgid "Conventions & attestations"
 msgstr "الاتفاقيات والشهادات"
 
-#: apps/core/navigation.py:87 apps/core/navigation.py:95 templates/stages/demande.html:9 templates/stages/indemnisations.html:3
+#: apps/core/navigation.py:88 apps/core/navigation.py:97 templates/stages/demande.html:9 templates/stages/indemnisations.html:3
 msgid "Indemnisations"
 msgstr "التعويضات"
 
-#: apps/core/navigation.py:88 templates/stages/gestion/entreprise_form.html:6 templates/stages/gestion/entreprises.html:3
+#: apps/core/navigation.py:89 templates/stages/gestion/entreprise_form.html:6 templates/stages/gestion/entreprises.html:3
 msgid "Entreprises"
 msgstr "المؤسسات"
 
-#: apps/core/navigation.py:91 templates/pfe/incubateur/idee.html:5 templates/pfe/incubateur/idees.html:3 templates/pfe/incubateur/idees.html:7
+#: apps/core/navigation.py:90
+msgid "Statistiques des stages"
+msgstr "إحصائيات التربّصات"
+
+#: apps/core/navigation.py:93 templates/pfe/incubateur/idee.html:5 templates/pfe/incubateur/idees.html:3 templates/pfe/incubateur/idees.html:7
 msgid "Idées Startup"
 msgstr "أفكار المؤسسات الناشئة"
 
-#: apps/core/navigation.py:91
+#: apps/core/navigation.py:93
 msgid "Formations"
 msgstr "التكوينات"
 
-#: apps/core/navigation.py:92 templates/soutenances/soutenance.html:8 templates/soutenances/startup.html:3 templates/soutenances/startup.html:5
+#: apps/core/navigation.py:94 templates/soutenances/soutenance.html:8 templates/soutenances/startup.html:3 templates/soutenances/startup.html:5
 msgid "Soutenances Startup"
 msgstr "مناقشات المشاريع الناشئة"
 
-#: apps/core/navigation.py:94 templates/suivi/bibliotheque/a_archiver.html:3 templates/suivi/bibliotheque/a_archiver.html:6 templates/suivi/bibliotheque/archiver.html:5
+#: apps/core/navigation.py:96 templates/suivi/bibliotheque/a_archiver.html:3 templates/suivi/bibliotheque/a_archiver.html:6 templates/suivi/bibliotheque/archiver.html:5
 msgid "Rapports à archiver"
 msgstr "تقارير للأرشفة"
 
-#: apps/core/navigation.py:96
+#: apps/core/navigation.py:98
 msgid "Dossiers étudiants"
 msgstr "ملفات الطلبة"
 
-#: apps/core/navigation.py:98 templates/stages/entreprise/offres.html:3
+#: apps/core/navigation.py:100 templates/stages/entreprise/offres.html:3
 msgid "Mes offres"
 msgstr "عروضي"
 
-#: apps/core/navigation.py:99 apps/stages/views.py:614 templates/stages/demande.html:7
+#: apps/core/navigation.py:101 apps/stages/views.py:614 templates/stages/demande.html:7
 msgid "Demandes reçues"
 msgstr "الطلبات المستلمة"
 
-#: apps/core/navigation.py:100 apps/stages/views.py:623
+#: apps/core/navigation.py:102 apps/stages/views.py:623
 msgid "Stagiaires"
 msgstr "المتربّصون"
 
-#: apps/core/navigation.py:105 templates/accounts/admin/fiche_utilisateur.html:8 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/import_csv.html:9 templates/accounts/admin/utilisateurs.html:3 templates/accounts/admin/utilisateurs.html:7
+#: apps/core/navigation.py:107 templates/accounts/admin/fiche_utilisateur.html:8 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/import_csv.html:9 templates/accounts/admin/utilisateurs.html:3 templates/accounts/admin/utilisateurs.html:7
 msgid "Utilisateurs"
 msgstr "المستخدمون"
 
-#: apps/core/navigation.py:107 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/referentiels.html:3 templates/accounts/admin/referentiels.html:7
+#: apps/core/navigation.py:109 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/referentiels.html:3 templates/accounts/admin/referentiels.html:7
 msgid "Départements & filières"
 msgstr "الأقسام والشعب"
 
-#: apps/core/navigation.py:108 templates/accounts/admin/matrice_roles.html:3 templates/accounts/admin/matrice_roles.html:8
+#: apps/core/navigation.py:110 templates/accounts/admin/matrice_roles.html:3 templates/accounts/admin/matrice_roles.html:8
 msgid "Rôles & permissions"
 msgstr "الأدوار والصلاحيات"
 
-#: apps/core/navigation.py:109
+#: apps/core/navigation.py:111
 msgid "Paramètres"
 msgstr "الإعدادات"
 
-#: apps/core/navigation.py:110 templates/ia/administration.html:3 templates/ia/administration.html:7 templates/ia/entree_form.html:6
+#: apps/core/navigation.py:113 templates/ia/administration.html:3 templates/ia/administration.html:7 templates/ia/entree_form.html:6
 msgid "Assistant IA"
 msgstr "المساعد الذكي"
 
-#: apps/core/navigation.py:111 templates/accounts/admin/journal_audit.html:3 templates/accounts/admin/journal_audit.html:7
+#: apps/core/navigation.py:114 templates/accounts/admin/journal_audit.html:3 templates/accounts/admin/journal_audit.html:7
 msgid "Journal d'audit"
 msgstr "سجل التدقيق"
 
-#: apps/core/navigation.py:120 apps/core/navigation.py:140 apps/dashboard/views.py:34 templates/accounts/admin/form_simple.html:9
+#: apps/core/navigation.py:123 apps/core/navigation.py:144 apps/dashboard/views.py:37 templates/accounts/admin/form_simple.html:9
 msgid "Administration"
 msgstr "الإدارة"
 
@@ -1574,7 +1587,7 @@ msgstr "فكرة مؤسسة ناشئة جديدة: «%(titre)s»"
 #: apps/core/textes.py:37
 #, python-format
 msgid "Le binôme %(nom)s vous propose d'encadrer son projet."
-msgstr "يقترح عليك الثنائي %(nom)s تأطير مشروعه."
+msgstr "يقترح عليك الثنائي %(nom)s الإشراف على مشروعه."
 
 #: apps/core/textes.py:38
 #, python-format
@@ -1621,7 +1634,7 @@ msgstr "تم قبول الترشح: «%(titre)s»"
 #: apps/core/textes.py:47
 #, python-format
 msgid "%(nom)s encadrera votre PFE. Vos autres candidatures ont été annulées."
-msgstr "سيؤطر %(nom)s مشروع تخرجك. أُلغيت ترشحاتك الأخرى."
+msgstr "سيشرف %(nom)s على مشروع تخرجك. أُلغيت ترشحاتك الأخرى."
 
 #: apps/core/textes.py:48
 #, python-format
@@ -1663,7 +1676,7 @@ msgstr "أُحيلت الفكرة إلى %(nom)s"
 #: apps/core/textes.py:56
 #, python-format
 msgid "%(nom)s a décliné l'encadrement : « %(motif)s ». Votre fiche est transmise à votre choix suivant."
-msgstr "اعتذر %(nom)s عن التأطير: «%(motif)s». أُحيلت بطاقتك إلى اختيارك التالي."
+msgstr "اعتذر %(nom)s عن الإشراف: «%(motif)s». أُحيلت بطاقتك إلى اختيارك التالي."
 
 #: apps/core/textes.py:57
 #, python-format
@@ -1772,7 +1785,7 @@ msgstr "ثنائي جديد أُسند إليك: «%(titre)s»"
 #: apps/core/textes.py:79
 #, python-format
 msgid "Le responsable de filière vous a confié le binôme %(nom)s."
-msgstr "كلّفك مسؤول الشعبة بتأطير الثنائي %(nom)s."
+msgstr "كلّفك مسؤول الشعبة بالإشراف على الثنائي %(nom)s."
 
 #: apps/core/textes.py:80
 #, python-format
@@ -1782,12 +1795,12 @@ msgstr "أُسند إليك موضوع مشروع التخرج: «%(titre)s»"
 #: apps/core/textes.py:81
 #, python-format
 msgid "Encadrant : %(nom)s — votre vœu n°%(rang)s. En cas de désaccord, vous pouvez déposer un recours jusqu'au %(date)s."
-msgstr "المؤطر: %(nom)s — رغبتك رقم %(rang)s. في حال عدم الموافقة يمكنك إيداع طعن إلى غاية %(date)s."
+msgstr "الأستاذ المشرف: %(nom)s — رغبتك رقم %(rang)s. في حال عدم الموافقة يمكنك إيداع طعن إلى غاية %(date)s."
 
 #: apps/core/textes.py:83
 #, python-format
 msgid "Encadrant : %(nom)s. En cas de désaccord, vous pouvez déposer un recours jusqu'au %(date)s."
-msgstr "المؤطر: %(nom)s. في حال عدم الموافقة يمكنك إيداع طعن إلى غاية %(date)s."
+msgstr "الأستاذ المشرف: %(nom)s. في حال عدم الموافقة يمكنك إيداع طعن إلى غاية %(date)s."
 
 #: apps/core/textes.py:84
 msgid "Affectation PFE : aucun de vos vœux n'était disponible"
@@ -1832,7 +1845,7 @@ msgid ""
 "Nouveau sujet : « %(titre)s » (encadrant : %(nom)s)."
 msgstr ""
 "%(reponse)s\n"
-"الموضوع الجديد: «%(titre)s» (المؤطر: %(nom)s)."
+"الموضوع الجديد: «%(titre)s» (الأستاذ المشرف: %(nom)s)."
 
 #: apps/core/textes.py:95
 #, python-format
@@ -1947,7 +1960,7 @@ msgstr "المرجع %(reference)s. أُرسلت إلى نائب العميد ل
 #: apps/core/textes.py:119
 #, python-format
 msgid "Encadrement du stage de %(nom)s"
-msgstr "تأطير تربّص %(nom)s"
+msgstr "الإشراف على تربّص %(nom)s"
 
 #: apps/core/textes.py:121
 msgid "Elle doit maintenant être signée par l'entreprise d'accueil."
@@ -1984,7 +1997,7 @@ msgstr "تقرير تربّص في انتظار المصادقة: %(nom)s"
 
 #: apps/core/textes.py:128
 msgid "Rapport de stage validé par votre encadrant"
-msgstr "صادق مؤطرك على تقرير التربّص"
+msgstr "صادق أستاذك المشرف على تقرير التربّص"
 
 #: apps/core/textes.py:129
 #, python-format
@@ -1993,7 +2006,7 @@ msgstr "شهادة يجب إعدادها: %(nom)s"
 
 #: apps/core/textes.py:130
 msgid "Le rapport de stage est validé par l'encadrant."
-msgstr "صادق المؤطر على تقرير التربّص."
+msgstr "صادق الأستاذ المشرف على تقرير التربّص."
 
 #: apps/core/textes.py:131
 msgid "Corrections demandées sur votre rapport de stage"
@@ -2137,7 +2150,7 @@ msgstr "أودع أعمالك المطلوبة، واملأ سجل المتاب�
 #: apps/core/textes.py:161
 #, python-format
 msgid "Encadrant : %(ancien)s → %(nouveau)s"
-msgstr "المؤطر: %(ancien)s ← %(nouveau)s"
+msgstr "الأستاذ المشرف: %(ancien)s ← %(nouveau)s"
 
 #: apps/core/textes.py:162
 #, python-format
@@ -2248,7 +2261,7 @@ msgstr "المكتبة — مطلوب إيداع جديد: %(motif)s"
 #: apps/core/textes.py:184
 #, python-format
 msgid "co-encadrant : %(nom)s ; fin prévue : %(date)s"
-msgstr "المؤطر المساعد: %(nom)s؛ النهاية المتوقعة: %(date)s"
+msgstr "الأستاذ المشرف المساعد: %(nom)s؛ النهاية المتوقعة: %(date)s"
 
 #: apps/core/textes.py:186
 #, python-format
@@ -2508,95 +2521,479 @@ msgstr "%(sujet)s — من %(debut)s إلى %(fin)s."
 msgid "Le %(date)s à %(heure)s — %(lieu)s."
 msgstr "يوم %(date)s على الساعة %(heure)s — %(lieu)s."
 
-#: apps/dashboard/views.py:18
+#: apps/dashboard/statistiques.py:48
+msgid "Sous la moyenne"
+msgstr "دون المعدل"
+
+#: apps/dashboard/statistiques.py:49 apps/soutenances/models.py:478
+msgid "Passable"
+msgstr "مقبول"
+
+#: apps/dashboard/statistiques.py:50 apps/soutenances/models.py:478
+msgid "Assez bien"
+msgstr "قريب من الجيد"
+
+#: apps/dashboard/statistiques.py:51 apps/soutenances/models.py:478
+msgid "Bien"
+msgstr "جيد"
+
+#: apps/dashboard/statistiques.py:52 apps/soutenances/models.py:478
+msgid "Très bien"
+msgstr "جيد جدًا"
+
+#: apps/dashboard/statistiques.py:149
+#, python-format
+msgid "%(part)s du total"
+msgstr "⁦%(part)s⁩ من المجموع"
+
+#: apps/dashboard/statistiques.py:151
+msgid "Nombre"
+msgstr "العدد"
+
+#: apps/dashboard/statistiques.py:151 apps/dashboard/statistiques.py:381
+msgid "Part"
+msgstr "النسبة"
+
+#: apps/dashboard/statistiques.py:275
+msgid "Toute la faculté"
+msgstr "الكلية كلها"
+
+#: apps/dashboard/statistiques.py:278
+msgid "Toutes les filières de votre portée"
+msgstr "جميع الشعب التابعة لك"
+
+#: apps/dashboard/statistiques.py:284 apps/dashboard/statistiques.py:534
+msgid "Stages acceptés"
+msgstr "التربّصات المقبولة"
+
+#: apps/dashboard/statistiques.py:284
+#, python-format
+msgid "dont clôturés : %(nombre)s"
+msgstr "منها المنتهية: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:291
+#, python-format
+msgid "en attente de l'entreprise : %(nombre)s"
+msgstr "في انتظار المؤسسة: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:293
+msgid "Conventions signées"
+msgstr "الاتفاقيات الموقّعة"
+
+#: apps/dashboard/statistiques.py:294
+#, python-format
+msgid "sur %(total)s établies"
+msgstr "من أصل %(total)s اتفاقية معدّة"
+
+#: apps/dashboard/statistiques.py:295
+msgid "Indemnités payées"
+msgstr "التعويضات المدفوعة"
+
+#: apps/dashboard/statistiques.py:296
+#, python-format
+msgid "dossiers payés : %(nombre)s"
+msgstr "الملفات المدفوعة: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:305 apps/dashboard/statistiques.py:533
+msgid "Étudiants avec un sujet"
+msgstr "الطلبة الذين لهم موضوع"
+
+#: apps/dashboard/statistiques.py:306
+#, python-format
+msgid "%(nombre)s sur %(total)s en binôme"
+msgstr "%(nombre)s من أصل %(total)s ضمن الثنائيات"
+
+#: apps/dashboard/statistiques.py:307
+msgid "Sujets encore libres"
+msgstr "المواضيع المتاحة"
+
+#: apps/dashboard/statistiques.py:308
+#, python-format
+msgid "sur %(total)s sujets de l'année"
+msgstr "من أصل %(total)s موضوع هذه السنة"
+
+#: apps/dashboard/statistiques.py:309
+msgid "Projets actifs"
+msgstr "المشاريع الجارية"
+
+#: apps/dashboard/statistiques.py:310
+#, python-format
+msgid "dont en retard : %(nombre)s"
+msgstr "منها المتأخرة: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:313 apps/dashboard/statistiques.py:534
+msgid "Soutenances tenues"
+msgstr "المناقشات التي جرت"
+
+#: apps/dashboard/statistiques.py:314
+#, python-format
+msgid "à venir : %(nombre)s"
+msgstr "القادمة: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:315
+msgid "Moyenne des PFE"
+msgstr "معدل مشاريع التخرج"
+
+#: apps/dashboard/statistiques.py:316
+#, python-format
+msgid "notes publiées : %(nombre)s"
+msgstr "النقاط المنشورة: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:325
+msgid "Sujets et affectation"
+msgstr "المواضيع والتوزيع"
+
+#: apps/dashboard/statistiques.py:326
+msgid "Encadrants"
+msgstr "الأساتذة المشرفون"
+
+#: apps/dashboard/statistiques.py:329
+msgid "Soutenances et résultats"
+msgstr "المناقشات والنتائج"
+
+#: apps/dashboard/statistiques.py:353
+msgid "Sujets par statut"
+msgstr "المواضيع حسب الحالة"
+
+#: apps/dashboard/statistiques.py:353
+msgid "Du sujet proposé au sujet archivé, par filière"
+msgstr "من الموضوع المقترح إلى المؤرشف، حسب الشعبة"
+
+#: apps/dashboard/statistiques.py:354
+msgid "Total"
+msgstr "المجموع"
+
+#: apps/dashboard/statistiques.py:366
+#, python-format
+msgid "Vœu n° %(rang)s"
+msgstr "الرغبة رقم %(rang)s"
+
+#: apps/dashboard/statistiques.py:367 templates/pfe/filiere/affectation.html:187
+msgid "Hors vœux"
+msgstr "خارج الرغبات"
+
+#: apps/dashboard/statistiques.py:368
+msgid "Vœu obtenu par les binômes"
+msgstr "الرغبة التي حصلت عليها الثنائيات"
+
+#: apps/dashboard/statistiques.py:368
+msgid "PFE classiques, affectations publiées"
+msgstr "المشاريع الكلاسيكية، التوزيع المنشور"
+
+#: apps/dashboard/statistiques.py:369
+msgid "Vœu obtenu"
+msgstr "الرغبة المحققة"
+
+#: apps/dashboard/statistiques.py:371
+#, python-format
+msgid "Premier vœu obtenu : %(part)s des binômes."
+msgstr "الحاصلون على الرغبة الأولى: ⁦%(part)s⁩ من الثنائيات."
+
+#: apps/dashboard/statistiques.py:378
+msgid "Étudiants avec un sujet, par filière"
+msgstr "الطلبة الذين لهم موضوع، حسب الشعبة"
+
+#: apps/dashboard/statistiques.py:378
+msgid "Parmi les étudiants inscrits dans un binôme"
+msgstr "من بين الطلبة المسجلين في ثنائي"
+
+#: apps/dashboard/statistiques.py:381
+msgid "Avec un sujet"
+msgstr "لهم موضوع"
+
+#: apps/dashboard/statistiques.py:381
+msgid "En binôme"
+msgstr "ضمن ثنائي"
+
+#: apps/dashboard/statistiques.py:407
+msgid "Charge des encadrants"
+msgstr "عبء الإشراف لكل أستاذ"
+
+#: apps/dashboard/statistiques.py:408
+msgid "Projets encadrés dans l'année, toutes filières, sur la charge maximale"
+msgstr "المشاريع المشرف عليها هذه السنة في جميع الشعب، من أصل الحد الأقصى"
+
+#: apps/dashboard/statistiques.py:410
+#, python-format
+msgid "places restantes : %(nombre)s"
+msgstr "الأماكن المتبقية: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:411 templates/pfe/etudiant/sujets.html:48
+msgid "Complet"
+msgstr "مكتمل"
+
+#: apps/dashboard/statistiques.py:412 apps/dashboard/statistiques.py:533
+msgid "Projets"
+msgstr "المشاريع"
+
+#: apps/dashboard/statistiques.py:412
+msgid "Maximum"
+msgstr "الحد الأقصى"
+
+#: apps/dashboard/statistiques.py:412 templates/pfe/filiere/affectation.html:112
+msgid "Places restantes"
+msgstr "الأماكن المتبقية"
+
+#: apps/dashboard/statistiques.py:417
+#, python-format
+msgid "Les %(affiches)s plus chargés ; le tableau donne les %(total)s encadrants."
+msgstr "الأكثر عبئًا: %(affiches)s؛ ويعرض الجدول جميع الأساتذة المشرفين: %(total)s."
+
+#: apps/dashboard/statistiques.py:420
+msgid "Disponibilité des encadrants"
+msgstr "توفّر الأساتذة المشرفين"
+
+#: apps/dashboard/statistiques.py:420
+msgid "Qui peut encore prendre un projet"
+msgstr "من يمكنه الإشراف على مشروع آخر"
+
+#: apps/dashboard/statistiques.py:420
+msgid "Situation"
+msgstr "الوضعية"
+
+#: apps/dashboard/statistiques.py:421
+msgid "Sans projet"
+msgstr "بدون مشروع"
+
+#: apps/dashboard/statistiques.py:422
+msgid "Avec des places"
+msgstr "لديهم أماكن"
+
+#: apps/dashboard/statistiques.py:423
+msgid "Complets"
+msgstr "بلغوا الحد الأقصى"
+
+#: apps/dashboard/statistiques.py:425
+#, python-format
+msgid "Projets encore possibles : %(nombre)s"
+msgstr "المشاريع الممكنة بعد: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:435
+msgid "Avancement des projets"
+msgstr "تقدم المشاريع"
+
+#: apps/dashboard/statistiques.py:435
+msgid "Livrables validés sur livrables prévus"
+msgstr "الأعمال المصادق عليها من أصل المطلوبة"
+
+#: apps/dashboard/statistiques.py:436 templates/suivi/dossier.html:30 templates/suivi/partials/barre_avancement.html:3 templates/suivi/projets.html:20
+msgid "Avancement"
+msgstr "التقدم"
+
+#: apps/dashboard/statistiques.py:438
+#, python-format
+msgid "Avancement moyen : %(taux)s %%"
+msgstr "متوسط التقدم: ⁦%(taux)s %%⁩"
+
+#: apps/dashboard/statistiques.py:440
+msgid "Projets par statut"
+msgstr "المشاريع حسب الحالة"
+
+#: apps/dashboard/statistiques.py:440
+msgid "Dossiers ouverts après l'affectation"
+msgstr "الملفات المفتوحة بعد التوزيع"
+
+#: apps/dashboard/statistiques.py:440 apps/dashboard/statistiques.py:462 apps/dashboard/statistiques.py:505 templates/stages/indemnisations.html:20 templates/stages/liste_demandes.html:31 templates/suivi/projets.html:10 templates/suivi/projets.html:20
+msgid "Statut"
+msgstr "الحالة"
+
+#: apps/dashboard/statistiques.py:441
+msgid "À surveiller"
+msgstr "يتطلب المتابعة"
+
+#: apps/dashboard/statistiques.py:453 templates/stages/gestion/entreprises.html:7
+msgid "Entreprises d'accueil"
+msgstr "المؤسسات المستقبِلة"
+
+#: apps/dashboard/statistiques.py:453
+msgid "Par nombre de stages acceptés"
+msgstr "حسب عدد التربّصات المقبولة"
+
+#: apps/dashboard/statistiques.py:456
+#, python-format
+msgid "Entreprises différentes : %(nombre)s"
+msgstr "عدد المؤسسات: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:457
+msgid "Indemnités de stage"
+msgstr "تعويضات التربّص"
+
+#: apps/dashboard/statistiques.py:457
+msgid "Dossiers d'indemnisation par étape"
+msgstr "ملفات التعويض حسب المرحلة"
+
+#: apps/dashboard/statistiques.py:459
+#, python-format
+msgid "Montant payé : %(montant)s"
+msgstr "المبلغ المدفوع: %(montant)s"
+
+#: apps/dashboard/statistiques.py:462
+msgid "Où en sont les demandes de l'année"
+msgstr "وضعية طلبات هذه السنة"
+
+#: apps/dashboard/statistiques.py:465 templates/stages/gestion/documents.html:14
+msgid "Conventions"
+msgstr "الاتفاقيات"
+
+#: apps/dashboard/statistiques.py:465
+msgid "De l'établissement aux deux signatures"
+msgstr "من الإعداد إلى توقيع الطرفين"
+
+#: apps/dashboard/statistiques.py:467 templates/stages/gestion/documents.html:15
+msgid "Attestations"
+msgstr "الشهادات"
+
+#: apps/dashboard/statistiques.py:467
+msgid "De l'entreprise à la signature du doyen"
+msgstr "من المؤسسة إلى توقيع العميد"
+
+#: apps/dashboard/statistiques.py:474
+msgid "Stages acceptés par filière"
+msgstr "التربّصات المقبولة حسب الشعبة"
+
+#: apps/dashboard/statistiques.py:474
+msgid "Filières qui ont déposé des demandes"
+msgstr "الشعب التي أودعت طلبات"
+
+#: apps/dashboard/statistiques.py:480
+msgid "Étape"
+msgstr "المرحلة"
+
+#: apps/dashboard/statistiques.py:486
+msgid "Pas encore planifiée"
+msgstr "لم تُبرمج بعد"
+
+#: apps/dashboard/statistiques.py:491
+msgid "Répartition des notes"
+msgstr "توزيع النقاط"
+
+#: apps/dashboard/statistiques.py:491
+msgid "Notes finales publiées, sur 20"
+msgstr "النقاط النهائية المنشورة، من 20"
+
+#: apps/dashboard/statistiques.py:491 templates/soutenances/publication_notes.html:17 templates/soutenances/soutenance.html:119 templates/soutenances/startup.html:9
+msgid "Note"
+msgstr "العلامة"
+
+#: apps/dashboard/statistiques.py:496 templates/soutenances/ma_soutenance.html:19 templates/soutenances/publication_notes.html:17 templates/stages/etudiant/mon_stage.html:106
+msgid "Mention"
+msgstr "التقدير"
+
+#: apps/dashboard/statistiques.py:498
+#, python-format
+msgid "Moyenne : %(moyenne)s · Plus basse : %(min)s · Plus haute : %(max)s"
+msgstr "المعدل: %(moyenne)s · الأدنى: %(min)s · الأعلى: %(max)s"
+
+#: apps/dashboard/statistiques.py:502
+#, python-format
+msgid "Notes en attente de publication, non comptées : %(nombre)s"
+msgstr "نقاط في انتظار النشر، غير محسوبة: %(nombre)s"
+
+#: apps/dashboard/statistiques.py:505
+msgid "État des soutenances"
+msgstr "وضعية المناقشات"
+
+#: apps/dashboard/statistiques.py:505
+msgid "Un projet compte une fois"
+msgstr "يُحسب كل مشروع مرة واحدة"
+
+#: apps/dashboard/statistiques.py:533 templates/pfe/campagnes/liste.html:28
+msgid "Sujets"
+msgstr "المواضيع"
+
+#: apps/dashboard/statistiques.py:533 apps/suivi/models.py:22
+msgid "En retard"
+msgstr "متأخر"
+
+#: apps/dashboard/views.py:21
 msgid "Proposition des sujets"
 msgstr "اقتراح المواضيع"
 
-#: apps/dashboard/views.py:18
+#: apps/dashboard/views.py:21
 msgid "Les enseignants déposent leurs sujets, validés puis publiés par la filière."
 msgstr "يودع الأساتذة مواضيعهم، فتصادق عليها الشعبة ثم تنشرها."
 
-#: apps/dashboard/views.py:19
+#: apps/dashboard/views.py:22
 msgid "Vœux et affectation"
 msgstr "الرغبات والتوزيع"
 
-#: apps/dashboard/views.py:19
+#: apps/dashboard/views.py:22
 msgid "Les binômes classent leurs vœux ; l'affectation suit le mérite et les capacités."
 msgstr "ترتّب الثنائيات رغباتها؛ ويتم التوزيع حسب الاستحقاق والطاقة الاستيعابية."
 
-#: apps/dashboard/views.py:20 apps/ia/models.py:24
+#: apps/dashboard/views.py:23 apps/ia/models.py:24
 msgid "Suivi du projet"
 msgstr "متابعة المشروع"
 
-#: apps/dashboard/views.py:20
+#: apps/dashboard/views.py:23
 msgid "Livrables, journal de bord, rencontres et remarques de l'encadrant."
-msgstr "الأعمال المطلوبة، سجل المتابعة، اللقاءات وملاحظات المؤطر."
+msgstr "الأعمال المطلوبة، سجل المتابعة، اللقاءات وملاحظات الأستاذ المشرف."
 
-#: apps/dashboard/views.py:21 apps/ia/models.py:25 templates/soutenances/partials/carte_dossier.html:4 templates/soutenances/startup.html:9
+#: apps/dashboard/views.py:24 apps/ia/models.py:25 templates/soutenances/partials/carte_dossier.html:4 templates/soutenances/startup.html:9
 msgid "Soutenance"
 msgstr "المناقشة"
 
-#: apps/dashboard/views.py:21
+#: apps/dashboard/views.py:24
 msgid "Planning, jurys, grilles d'évaluation et procès-verbal."
 msgstr "البرمجة، اللجان، شبكات التقييم والمحضر."
 
-#: apps/dashboard/views.py:24
+#: apps/dashboard/views.py:27
 msgid "PFE classiques"
 msgstr "مشاريع التخرج الكلاسيكية"
 
-#: apps/dashboard/views.py:24
+#: apps/dashboard/views.py:27
 msgid "Dépôt et validation des sujets, constitution des binômes, vœux classés et affectation par ordre de mérite."
 msgstr "إيداع المواضيع والمصادقة عليها، تكوين الثنائيات، ترتيب الرغبات والتوزيع حسب الاستحقاق."
 
-#: apps/dashboard/views.py:25 apps/ia/models.py:22 apps/pfe/models.py:24 apps/soutenances/models.py:246 templates/soutenances/soutenance.html:16 templates/suivi/dossier.html:17
+#: apps/dashboard/views.py:28 apps/ia/models.py:22 apps/pfe/models.py:24 apps/soutenances/models.py:246 templates/soutenances/soutenance.html:16 templates/suivi/dossier.html:17
 msgid "PFE Startup"
 msgstr "مشاريع المؤسسات الناشئة"
 
-#: apps/dashboard/views.py:25
+#: apps/dashboard/views.py:28
 msgid "Soumission des idées innovantes, choix de l'encadrant, avis de l'incubateur et formations."
-msgstr "تقديم الأفكار المبتكرة، اختيار المؤطر، رأي الحاضنة والتكوينات."
+msgstr "تقديم الأفكار المبتكرة، اختيار الأستاذ المشرف، رأي الحاضنة والتكوينات."
 
-#: apps/dashboard/views.py:26
+#: apps/dashboard/views.py:29
 msgid "Demandes, conventions, attestations et dossiers d'indemnisation, avec les entreprises d'accueil."
 msgstr "الطلبات والاتفاقيات والشهادات وملفات التعويض، مع المؤسسات المستقبِلة."
 
-#: apps/dashboard/views.py:27
+#: apps/dashboard/views.py:30
 msgid "Suivi des travaux"
 msgstr "متابعة الأعمال"
 
-#: apps/dashboard/views.py:27
+#: apps/dashboard/views.py:30
 msgid "Dépôt des livrables, versions, commentaires de l'encadrant et journal de bord."
-msgstr "إيداع الأعمال المطلوبة ونسخها، تعليقات المؤطر وسجل المتابعة."
+msgstr "إيداع الأعمال المطلوبة ونسخها، تعليقات الأستاذ المشرف وسجل المتابعة."
 
-#: apps/dashboard/views.py:28
+#: apps/dashboard/views.py:31
 msgid "Sessions, salles, jurys, évaluations pondérées et publication des résultats."
 msgstr "الدورات، القاعات، اللجان، التقييمات الموزونة ونشر النتائج."
 
-#: apps/dashboard/views.py:29
+#: apps/dashboard/views.py:32
 msgid "Assistant intelligent"
 msgstr "المساعد الذكي"
 
-#: apps/dashboard/views.py:29
+#: apps/dashboard/views.py:32
 msgid "Détection des sujets similaires, chatbot, résumés de documents et alertes de retard."
 msgstr "كشف المواضيع المتشابهة، روبوت المحادثة، تلخيص الوثائق وتنبيهات التأخر."
 
-#: apps/dashboard/views.py:32
+#: apps/dashboard/views.py:35
 msgid "Choisir un sujet, suivre son projet et ses démarches de stage."
 msgstr "اختيار موضوع، متابعة المشروع وإجراءات التربّص."
 
-#: apps/dashboard/views.py:33
+#: apps/dashboard/views.py:36
 msgid "Proposer des sujets, encadrer et évaluer les binômes."
-msgstr "اقتراح المواضيع، تأطير الثنائيات وتقييمها."
+msgstr "اقتراح المواضيع، الإشراف على الثنائيات وتقييمها."
 
-#: apps/dashboard/views.py:34
+#: apps/dashboard/views.py:37
 msgid "Piloter les campagnes, les conventions et les soutenances."
 msgstr "قيادة الحملات والاتفاقيات والمناقشات."
 
-#: apps/dashboard/views.py:35
+#: apps/dashboard/views.py:38
 msgid "Entreprises & incubateur"
 msgstr "المؤسسات والحاضنة"
 
-#: apps/dashboard/views.py:35
+#: apps/dashboard/views.py:38
 msgid "Publier des offres, accueillir des stagiaires, accompagner les startups."
 msgstr "نشر العروض، استقبال المتربّصين ومرافقة المؤسسات الناشئة."
 
@@ -3233,7 +3630,7 @@ msgstr "لماذا هذا الموضوع؟ ما الكفاءات التي تقد
 
 #: apps/pfe/forms.py:80
 msgid "Encadrant souhaité (1er choix)"
-msgstr "المؤطر المرغوب (الاختيار الأول)"
+msgstr "الأستاذ المشرف المرغوب (الاختيار الأول)"
 
 #: apps/pfe/forms.py:81
 msgid "2e choix"
@@ -3277,7 +3674,7 @@ msgstr "اختر أستاذًا…"
 
 #: apps/pfe/forms.py:118
 msgid "Choisissez trois encadrants différents (ou laissez les choix 2 et 3 vides)."
-msgstr "اختر ثلاثة مؤطرين مختلفين (أو اترك الاختيارين 2 و3 فارغين)."
+msgstr "اختر ثلاثة أساتذة مشرفين مختلفين (أو اترك الاختيارين 2 و3 فارغين)."
 
 #: apps/pfe/forms.py:120
 msgid "Renseignez d'abord le 2e choix."
@@ -3529,7 +3926,7 @@ msgstr "سبب الرفض أو ملاحظة مسؤول الشعبة."
 
 #: apps/pfe/models.py:181
 msgid "encadrant"
-msgstr "المؤطر"
+msgstr "الأستاذ المشرف"
 
 #: apps/pfe/models.py:192
 msgid "sujet de PFE"
@@ -3566,11 +3963,11 @@ msgstr "وصف الفكرة"
 
 #: apps/pfe/models.py:375
 msgid "encadrant sollicité"
-msgstr "المؤطر المطلوب"
+msgstr "الأستاذ المشرف المطلوب"
 
 #: apps/pfe/models.py:375
 msgid "Encadrant qui examine actuellement la fiche."
-msgstr "المؤطر الذي يدرس البطاقة حاليًا."
+msgstr "الأستاذ المشرف الذي يدرس البطاقة حاليًا."
 
 #: apps/pfe/models.py:378
 msgid "business plan"
@@ -3765,11 +4162,11 @@ msgstr "لثنائيك فكرة مؤسسة ناشئة قيد الدراسة."
 
 #: apps/pfe/services.py:251
 msgid "Choisissez au moins un encadrant."
-msgstr "اختر مؤطرًا واحدًا على الأقل."
+msgstr "اختر أستاذًا مشرفًا واحدًا على الأقل."
 
 #: apps/pfe/services.py:253
 msgid "Choisissez des encadrants différents."
-msgstr "اختر مؤطرين مختلفين."
+msgstr "اختر أساتذة مشرفين مختلفين."
 
 #: apps/pfe/services.py:275
 msgid "Seule une candidature à modifier peut être soumise à nouveau."
@@ -3811,21 +4208,21 @@ msgstr "لم تعد هذه الفكرة قيد الدراسة."
 msgid "Expliquez votre avis : les remarques sont obligatoires sauf avis favorable."
 msgstr "اشرح رأيك: الملاحظات إجبارية ما لم يكن الرأي موافقًا."
 
-#: apps/pfe/services.py:525
+#: apps/pfe/services.py:526
 #, python-format
 msgid "Quota atteint pour %(filiere)s : au plus %(nb_sujets)s sujet(s) publié(s) pour cette campagne (plan d'action du vice-doyen)."
 msgstr "بُلغت حصة %(filiere)s: %(nb_sujets)s موضوع منشور كحد أقصى في هذه الحملة (خطة عمل نائب العميد)."
 
-#: apps/pfe/services.py:541
+#: apps/pfe/services.py:542
 #, python-format
 msgid "Action impossible dans l'état actuel du sujet (%(statut)s)."
 msgstr "الإجراء غير ممكن في الحالة الحالية للموضوع (%(statut)s)."
 
-#: apps/pfe/services.py:545
+#: apps/pfe/services.py:546
 msgid "Indiquez le motif du refus : il sera communiqué à l'enseignant."
 msgstr "أدخل سبب الرفض: سيُبلَّغ إلى الأستاذ."
 
-#: apps/pfe/services.py:576
+#: apps/pfe/services.py:577
 msgid "Seule une campagne ouverte peut être clôturée."
 msgstr "لا يمكن إغلاق إلا حملة مفتوحة."
 
@@ -3962,11 +4359,11 @@ msgstr "لم يبق مكان شاغر في هذا الموضوع."
 #: apps/pfe/specifications.py:35
 #, python-format
 msgid "%(enseignant)s a atteint sa charge maximale d'encadrement (%(charge_max)s projets)."
-msgstr "بلغ %(enseignant)s عبء التأطير الأقصى (%(charge_max)s مشاريع)."
+msgstr "بلغ %(enseignant)s عبء الإشراف الأقصى (%(charge_max)s مشاريع)."
 
 #: apps/pfe/strategies.py:127
 msgid "En PFE Startup, l'affectation se fait au fil des acceptations des encadrants."
-msgstr "في مشاريع المؤسسات الناشئة، يتم الإسناد تدريجيًا مع قبول المؤطرين."
+msgstr "في مشاريع المؤسسات الناشئة، يتم الإسناد تدريجيًا مع قبول الأساتذة المشرفين."
 
 #: apps/pfe/taches.py:38
 #, python-format
@@ -4124,7 +4521,7 @@ msgstr "كوّن ثنائيك أولًا (أو اعمل منفردًا) لتقت
 
 #: apps/pfe/views.py:318
 msgid "Idée envoyée à votre 1er choix d'encadrant."
-msgstr "أُرسلت الفكرة إلى مؤطرك المختار أولًا."
+msgstr "أُرسلت الفكرة إلى الأستاذ المشرف الذي اخترته أولًا."
 
 #: apps/pfe/views.py:344
 msgid "Cette candidature n'attend pas de modification."
@@ -4225,7 +4622,7 @@ msgstr "أُغلقت الحملة «%(campagne)s»: توقف الإيداع."
 
 #: apps/pfe/views.py:669
 msgid "Avis enregistré : le binôme et l'encadrant sont notifiés."
-msgstr "تم حفظ الرأي: أُشعر الثنائي والمؤطر."
+msgstr "تم حفظ الرأي: أُشعر الثنائي والأستاذ المشرف."
 
 #: apps/pfe/views.py:711
 msgid "Formation enregistrée ; les nouveaux participants sont notifiés."
@@ -4259,7 +4656,7 @@ msgstr "حُسب التوزيع: %(affectes)s ثنائي موزع و%(non_affect
 
 #: apps/pfe/views_classique.py:232
 msgid "Résultats publiés : les binômes et les encadrants sont notifiés."
-msgstr "نُشرت النتائج: أُشعرت الثنائيات والمؤطرون."
+msgstr "نُشرت النتائج: أُشعرت الثنائيات والأساتذة المشرفون."
 
 #: apps/pfe/views_classique.py:247
 #, python-format
@@ -4283,7 +4680,7 @@ msgstr "عولج الطعن: أُشعر الثنائي."
 msgid "Plan d'action enregistré (%(valeur)s quota(s) modifié(s)) ; les responsables de filière sont notifiés."
 msgstr "حُفظت خطة العمل (عدد الحصص المعدلة: %(valeur)s)؛ أُشعر مسؤولو الشعب."
 
-#: apps/soutenances/forms.py:25 templates/base.html:33 templates/dashboard/accueil.html:13 templates/partials/sidebar.html:49
+#: apps/soutenances/forms.py:25 templates/base.html:33 templates/dashboard/accueil.html:13 templates/dashboard/statistiques.html:9 templates/dashboard/statistiques.html:14 templates/partials/sidebar.html:49
 msgid "Année universitaire"
 msgstr "السنة الجامعية"
 
@@ -4593,22 +4990,6 @@ msgid "procès-verbaux"
 msgstr "المحاضر"
 
 #: apps/soutenances/models.py:478
-msgid "Très bien"
-msgstr "جيد جدًا"
-
-#: apps/soutenances/models.py:478
-msgid "Bien"
-msgstr "جيد"
-
-#: apps/soutenances/models.py:478
-msgid "Assez bien"
-msgstr "قريب من الجيد"
-
-#: apps/soutenances/models.py:478
-msgid "Passable"
-msgstr "مقبول"
-
-#: apps/soutenances/models.py:478
 msgid "Insuffisant"
 msgstr "غير كاف"
 
@@ -4668,11 +5049,11 @@ msgstr "اللجنة غير مكتملة: تحقق من عدد الأعضاء و
 #: apps/soutenances/services.py:163
 #, python-format
 msgid "L'encadrant (%(encadrant)s) ne fait pas partie du jury."
-msgstr "المؤطر (%(encadrant)s) ليس عضوًا في اللجنة."
+msgstr "الأستاذ المشرف (%(encadrant)s) ليس عضوًا في اللجنة."
 
 #: apps/soutenances/services.py:166
 msgid "Le rapport final n'est pas encore validé par l'encadrant."
-msgstr "لم يصادق المؤطر بعد على التقرير النهائي."
+msgstr "لم يصادق الأستاذ المشرف بعد على التقرير النهائي."
 
 #: apps/soutenances/services.py:168
 msgid "Le jury n'est pas encore approuvé par le chef de département."
@@ -4834,7 +5215,7 @@ msgstr "انقضى آخر أجل للتصحيحات."
 
 #: apps/soutenances/services.py:594
 msgid "Ce projet n'a pas de livrable « rapport final » : l'encadrant doit d'abord le créer."
-msgstr "ليس لهذا المشروع عمل مطلوب من نوع «التقرير النهائي»: على المؤطر إنشاؤه أولًا."
+msgstr "ليس لهذا المشروع عمل مطلوب من نوع «التقرير النهائي»: على الأستاذ المشرف إنشاؤه أولًا."
 
 #: apps/soutenances/services.py:611
 msgid "Aucun résultat délibéré en attente de publication dans cette session."
@@ -5149,7 +5530,7 @@ msgstr "العنوان"
 
 #: apps/stages/forms.py:109 templates/stages/demande.html:250 templates/stages/etudiant/mon_stage.html:177
 msgid "Encadrant académique"
-msgstr "المؤطر الأكاديمي"
+msgstr "الأستاذ المشرف الأكاديمي"
 
 #: apps/stages/forms.py:110
 msgid "Il suit le stagiaire et valide son rapport."
@@ -5345,7 +5726,7 @@ msgstr "السبب"
 
 #: apps/stages/models.py:204
 msgid "encadrant académique"
-msgstr "المؤطر الأكاديمي"
+msgstr "الأستاذ المشرف الأكاديمي"
 
 #: apps/stages/models.py:206
 msgid "déposée le"
@@ -5514,7 +5895,7 @@ msgstr "تلقى هذا الطلب ردًا من قبل."
 
 #: apps/stages/services.py:253
 msgid "Désignez l'encadrant académique du stage."
-msgstr "عيّن المؤطر الأكاديمي للتربّص."
+msgstr "عيّن الأستاذ المشرف الأكاديمي للتربّص."
 
 #: apps/stages/services.py:322
 msgid "Joignez le scan de l'exemplaire signé par l'entreprise."
@@ -5530,7 +5911,7 @@ msgstr "صدرت شهادة التربّص: لا يمكن استبدال الت�
 
 #: apps/stages/services.py:377
 msgid "Votre rapport est déjà validé par l'encadrant."
-msgstr "سبق أن صادق المؤطر على تقريرك."
+msgstr "سبق أن صادق الأستاذ المشرف على تقريرك."
 
 #: apps/stages/services.py:396
 msgid "Ce rapport est déjà validé."
@@ -5550,7 +5931,7 @@ msgstr "شهادة هذا التربّص معدة من قبل."
 
 #: apps/stages/services.py:450
 msgid "Le rapport de stage doit d'abord être validé par l'encadrant."
-msgstr "يجب أن يصادق المؤطر أولًا على تقرير التربّص."
+msgstr "يجب أن يصادق الأستاذ المشرف أولًا على تقرير التربّص."
 
 #: apps/stages/services.py:454
 #, python-format
@@ -5730,7 +6111,7 @@ msgstr "تم سحب الطلب."
 
 #: apps/stages/views.py:164
 msgid "Rapport déposé : votre encadrant est notifié."
-msgstr "أُودع التقرير: أُشعر مؤطرك."
+msgstr "أُودع التقرير: أُشعر أستاذك المشرف."
 
 #: apps/stages/views.py:184
 msgid "Pièce ajoutée."
@@ -5816,7 +6197,7 @@ msgstr "جار"
 msgid "Clôturées"
 msgstr "منتهية"
 
-#: apps/stages/views.py:560 templates/ia/administration.html:81 templates/notifications/liste.html:15 templates/suivi/projets.html:13
+#: apps/stages/views.py:560 templates/dashboard/statistiques.html:20 templates/ia/administration.html:81 templates/notifications/liste.html:15 templates/suivi/projets.html:13
 msgid "Toutes"
 msgstr "الكل"
 
@@ -5835,7 +6216,7 @@ msgstr "متربّصون أُعدّت اتفاقيتهم: التوقيعات و�
 
 #: apps/stages/views.py:631
 msgid "Stages dont vous êtes l'encadrant académique : suivi et validation du rapport."
-msgstr "تربّصات أنت مؤطرها الأكاديمي: المتابعة والمصادقة على التقرير."
+msgstr "تربّصات أنت الأستاذ المشرف الأكاديمي عليها: المتابعة والمصادقة على التقرير."
 
 #: apps/stages/views.py:709
 #, python-format
@@ -5928,7 +6309,7 @@ msgstr "محضر اللقاء"
 
 #: apps/suivi/forms.py:67 templates/suivi/dossier.html:21 templates/suivi/dossier.html:97
 msgid "Co-encadrant"
-msgstr "المؤطر المساعد"
+msgstr "الأستاذ المشرف المساعد"
 
 #: apps/suivi/forms.py:67 templates/suivi/dossier.html:31
 msgid "Fin prévue"
@@ -5965,10 +6346,6 @@ msgstr "مفصولة بفواصل؛ تُستعمل للبحث في المكتب�
 #: apps/suivi/forms.py:94
 msgid "Indiquez ce que le binôme doit corriger."
 msgstr "حدد ما يجب على الثنائي تصحيحه."
-
-#: apps/suivi/models.py:22
-msgid "En retard"
-msgstr "متأخر"
 
 #: apps/suivi/models.py:23
 msgid "Terminé"
@@ -6024,7 +6401,7 @@ msgstr "بطلب من الثنائي"
 
 #: apps/suivi/models.py:86
 msgid "co-encadrant"
-msgstr "المؤطر المساعد"
+msgstr "الأستاذ المشرف المساعد"
 
 #: apps/suivi/models.py:87
 msgid "fin prévue"
@@ -6044,7 +6421,7 @@ msgstr "ملفات المشاريع"
 
 #: apps/suivi/models.py:180
 msgid "Consignes de l'encadrant."
-msgstr "تعليمات المؤطر."
+msgstr "تعليمات الأستاذ المشرف."
 
 #: apps/suivi/models.py:182 templates/suivi/dossier.html:63
 msgid "échéance"
@@ -6228,7 +6605,7 @@ msgstr "سبقت أرشفة تقرير هذا المشروع."
 
 #: apps/suivi/services.py:537
 msgid "Le rapport final doit être déposé et validé par l'encadrant."
-msgstr "يجب إيداع التقرير النهائي ومصادقة المؤطر عليه."
+msgstr "يجب إيداع التقرير النهائي ومصادقة الأستاذ المشرف عليه."
 
 #: apps/suivi/services.py:540
 msgid "Indiquez le motif de non-conformité : il est transmis au binôme."
@@ -6300,7 +6677,7 @@ msgstr "تم حذف العمل المطلوب."
 
 #: apps/suivi/views.py:258
 msgid "Version déposée : votre encadrant est notifié."
-msgstr "أُودعت النسخة: أُشعر مؤطرك."
+msgstr "أُودعت النسخة: أُشعر أستاذك المشرف."
 
 #: apps/suivi/views.py:268
 msgid "Livrable validé."
@@ -6624,7 +7001,7 @@ msgstr "من"
 msgid "Au"
 msgstr "إلى"
 
-#: templates/accounts/admin/journal_audit.html:30 templates/accounts/admin/utilisateurs.html:50 templates/ia/administration.html:82 templates/suivi/projets.html:14
+#: templates/accounts/admin/journal_audit.html:30 templates/accounts/admin/utilisateurs.html:50 templates/dashboard/statistiques.html:23 templates/ia/administration.html:82 templates/suivi/projets.html:14
 msgid "Filtrer"
 msgstr "تصفية"
 
@@ -6935,6 +7312,30 @@ msgstr "فضاء لكل فاعل"
 msgid "Accéder à mon espace"
 msgstr "الدخول إلى فضائي"
 
+#: templates/dashboard/graphiques/carte.html:8
+msgid "Aucune donnée pour ce choix."
+msgstr "لا توجد بيانات لهذا الاختيار."
+
+#: templates/dashboard/graphiques/carte.html:18
+msgid "Voir le tableau"
+msgstr "عرض الجدول"
+
+#: templates/dashboard/statistiques.html:27 templates/dashboard/tableau_de_bord.html:46 templates/pfe/filiere/affectation.html:95
+msgid "Indicateurs"
+msgstr "المؤشرات"
+
+#: templates/dashboard/statistiques.html:38
+msgid "Rubriques"
+msgstr "الأقسام"
+
+#: templates/dashboard/statistiques.html:40 templates/dashboard/statistiques.html:55
+msgid "Comparaison des filières"
+msgstr "مقارنة الشعب"
+
+#: templates/dashboard/statistiques.html:60
+msgid "Chiffres calculés à l'ouverture de la page. Survolez une barre, ou parcourez-la au clavier avec les flèches, pour voir le détail."
+msgstr "تُحسب الأرقام عند فتح الصفحة. مرّر المؤشر فوق شريط، أو تنقّل بينها بأسهم لوحة المفاتيح، لعرض التفاصيل."
+
 #: templates/dashboard/tableau_de_bord.html:9
 #, python-format
 msgid "Bonjour %(nom)s"
@@ -6951,10 +7352,6 @@ msgstr "تسيير المستخدمين"
 #: templates/dashboard/tableau_de_bord.html:29
 msgid "À faire"
 msgstr "مهام في الانتظار"
-
-#: templates/dashboard/tableau_de_bord.html:46 templates/pfe/filiere/affectation.html:95
-msgid "Indicateurs"
-msgstr "المؤشرات"
 
 #: templates/dashboard/tableau_de_bord.html:48
 msgid "Comptes actifs"
@@ -7455,10 +7852,6 @@ msgstr[4] "%(n)s ثنائيًا"
 msgstr[5] "%(n)s ثنائي"
 
 #: templates/pfe/campagnes/liste.html:28
-msgid "Sujets"
-msgstr "المواضيع"
-
-#: templates/pfe/campagnes/liste.html:28
 msgid "binômes"
 msgstr "ثنائيات"
 
@@ -7521,7 +7914,7 @@ msgstr "مراسلة %(nom_complet)s"
 
 #: templates/pfe/enseignant/binomes_encadres.html:42
 msgid "Aucun binôme encadré"
-msgstr "لا يوجد أي ثنائي مؤطر"
+msgstr "لا يوجد أي ثنائي تحت الإشراف"
 
 #: templates/pfe/enseignant/binomes_encadres.html:42
 msgid "Les binômes apparaissent ici dès que leur affectation à l'un de vos sujets est publiée."
@@ -7623,7 +8016,7 @@ msgstr "يُشعر الثنائي فورًا."
 
 #: templates/pfe/enseignant/decision.html:70
 msgid "Vous encadrerez ce binôme ; ses autres candidatures seront annulées."
-msgstr "ستؤطر هذا الثنائي؛ تُلغى ترشحاته الأخرى."
+msgstr "ستشرف على هذا الثنائي؛ تُلغى ترشحاته الأخرى."
 
 #: templates/pfe/enseignant/decision.html:70
 msgid "Le binôme corrige puis vous renvoie sa candidature."
@@ -7631,7 +8024,7 @@ msgstr "يصحح الثنائي ثم يعيد إليك ترشحه."
 
 #: templates/pfe/enseignant/decision.html:70
 msgid "La fiche passe à l'encadrant suivant de son classement, s'il y en a un."
-msgstr "تنتقل البطاقة إلى المؤطر التالي في ترتيبه إن وُجد."
+msgstr "تنتقل البطاقة إلى الأستاذ المشرف التالي في ترتيبه إن وُجد."
 
 #: templates/pfe/enseignant/decision.html:70
 msgid "Le binôme reçoit votre motif."
@@ -7640,7 +8033,7 @@ msgstr "يتلقى الثنائي السبب الذي كتبته."
 #: templates/pfe/enseignant/decision.html:83
 #, python-format
 msgid "Charge d'encadrement %(annee_universitaire)s"
-msgstr "عبء التأطير %(annee_universitaire)s"
+msgstr "عبء الإشراف %(annee_universitaire)s"
 
 #: templates/pfe/enseignant/decision.html:84
 msgid "complète"
@@ -7891,7 +8284,7 @@ msgstr "تهانينا!"
 #: templates/pfe/etudiant/candidature.html:37
 #, python-format
 msgid "%(nom)s encadrera votre PFE."
-msgstr "سيؤطر %(nom)s مشروع تخرجك."
+msgstr "سيشرف %(nom)s على مشروع تخرجك."
 
 #: templates/pfe/etudiant/candidature.html:40
 #, python-format
@@ -7904,7 +8297,7 @@ msgstr "ترشحك"
 
 #: templates/pfe/etudiant/candidature.html:58
 msgid "Encadrants sollicités"
-msgstr "المؤطرون المطلوبون"
+msgstr "الأساتذة المشرفون المطلوبون"
 
 #: templates/pfe/etudiant/candidature.html:64
 msgid "examine votre fiche"
@@ -7952,7 +8345,7 @@ msgstr "الموضوع المُسند"
 
 #: templates/pfe/etudiant/candidatures.html:36 templates/pfe/etudiant/recours.html:17 templates/pfe/etudiant/voeux.html:52 templates/suivi/dossier.html:21 templates/suivi/dossier.html:97 templates/suivi/projets.html:20
 msgid "Encadrant"
-msgstr "المؤطر"
+msgstr "الأستاذ المشرف"
 
 #: templates/pfe/etudiant/candidatures.html:36
 #, python-format
@@ -7969,7 +8362,7 @@ msgstr "لا توجد ترشحات"
 
 #: templates/pfe/etudiant/candidatures.html:64
 msgid "Postulez à un sujet Startup ou proposez votre propre idée à l'encadrant de votre choix."
-msgstr "ترشح لموضوع مؤسسة ناشئة أو اقترح فكرتك الخاصة على المؤطر الذي تختاره."
+msgstr "ترشح لموضوع مؤسسة ناشئة أو اقترح فكرتك الخاصة على الأستاذ المشرف الذي تختاره."
 
 #: templates/pfe/etudiant/candidatures.html:64
 msgid "Voir les sujets"
@@ -7993,7 +8386,7 @@ msgstr "كيف يعمل ذلك؟"
 
 #: templates/pfe/etudiant/candidatures.html:90
 msgid "Votre idée est envoyée à votre 1er choix d'encadrant."
-msgstr "تُرسل فكرتك إلى مؤطرك المختار أولًا."
+msgstr "تُرسل فكرتك إلى الأستاذ المشرف الذي اخترته أولًا."
 
 #: templates/pfe/etudiant/candidatures.html:91
 msgid "S'il refuse, elle passe automatiquement au choix suivant."
@@ -8014,7 +8407,7 @@ msgstr "فكرة جديدة"
 #: templates/pfe/etudiant/idee_form.html:14
 #, python-format
 msgid "Fiche déposée au nom du binôme %(nom)s. L'encadrant choisi l'accepte, la refuse ou demande des modifications."
-msgstr "بطاقة مودعة باسم الثنائي %(nom)s. يقبلها المؤطر المختار أو يرفضها أو يطلب تعديلات."
+msgstr "بطاقة مودعة باسم الثنائي %(nom)s. يقبلها الأستاذ المشرف المختار أو يرفضها أو يطلب تعديلات."
 
 #: templates/pfe/etudiant/idee_form.html:24
 msgid "Votre idée"
@@ -8022,7 +8415,7 @@ msgstr "فكرتك"
 
 #: templates/pfe/etudiant/idee_form.html:39
 msgid "Encadrants souhaités"
-msgstr "المؤطرون المرغوبون"
+msgstr "الأساتذة المشرفون المرغوبون"
 
 #: templates/pfe/etudiant/idee_form.html:39
 msgid "Classez jusqu'à 3 enseignants : en cas de refus, la fiche passe automatiquement au suivant."
@@ -8129,10 +8522,6 @@ msgstr[2] "مكانان متبقيان"
 msgstr[3] "%(n)s أماكن متبقية"
 msgstr[4] "%(n)s مكانًا متبقيًا"
 msgstr[5] "%(n)s مكان متبقٍ"
-
-#: templates/pfe/etudiant/sujets.html:48
-msgid "Complet"
-msgstr "مكتمل"
 
 #: templates/pfe/etudiant/sujets.html:56
 msgid "Candidature envoyée"
@@ -8385,7 +8774,7 @@ msgstr "يوم %(date_publication)s"
 
 #: templates/pfe/filiere/affectation.html:48
 msgid "binômes et encadrants notifiés"
-msgstr "إشعار الثنائيات والمؤطرين"
+msgstr "إشعار الثنائيات والأساتذة المشرفين"
 
 #: templates/pfe/filiere/affectation.html:53
 #, python-format
@@ -8436,7 +8825,7 @@ msgstr "نتائج مؤقتة"
 
 #: templates/pfe/filiere/affectation.html:76
 msgid "invisibles pour les étudiants. Affectez les binômes restés sans sujet, puis publiez : les binômes et les encadrants seront notifiés."
-msgstr "غير مرئية للطلبة. أسند موضوعًا إلى الثنائيات الباقية بدون موضوع ثم انشر: ستُشعر الثنائيات والمؤطرون."
+msgstr "غير مرئية للطلبة. أسند موضوعًا إلى الثنائيات الباقية بدون موضوع ثم انشر: ستُشعر الثنائيات والأساتذة المشرفون."
 
 #: templates/pfe/filiere/affectation.html:78
 msgid "Recalculer l'affectation automatique ? Les affectations manuelles sont conservées."
@@ -8502,10 +8891,6 @@ msgstr "تحتاج إلى إسناد يدوي"
 #: templates/pfe/filiere/affectation.html:109
 msgid "tous les binômes ont un sujet"
 msgstr "لكل الثنائيات موضوع"
-
-#: templates/pfe/filiere/affectation.html:112
-msgid "Places restantes"
-msgstr "الأماكن المتبقية"
 
 #: templates/pfe/filiere/affectation.html:114
 #, python-format
@@ -8585,10 +8970,6 @@ msgstr "رتبة الرغبة المحققة"
 msgid "Vœu n°%(rang)s"
 msgstr "الرغبة رقم %(rang)s"
 
-#: templates/pfe/filiere/affectation.html:187
-msgid "Hors vœux"
-msgstr "خارج الرغبات"
-
 #: templates/pfe/filiere/affectation.html:193
 msgid "Aucune affectation pour l'instant."
 msgstr "لا توجد أي إسنادات حاليًا."
@@ -8619,7 +9000,7 @@ msgstr "لا يتجاوز الموضوع سعته (بعدد الثنائيات).
 
 #: templates/pfe/filiere/affectation.html:219
 msgid "Un encadrant ne dépasse pas sa charge maximale sur l'année."
-msgstr "لا يتجاوز المؤطر عبأه الأقصى خلال السنة."
+msgstr "لا يتجاوز الأستاذ المشرف عبأه الأقصى خلال السنة."
 
 #: templates/pfe/filiere/affectation.html:220
 msgid "Les affectations manuelles sont conservées si vous recalculez."
@@ -8692,11 +9073,11 @@ msgstr "الموضوع الجديد: «%(titre)s»"
 
 #: templates/pfe/filiere/traiter_recours.html:38
 msgid "La réponse est envoyée au binôme ; en cas d'acceptation, les encadrants concernés sont notifiés."
-msgstr "يُرسل الرد إلى الثنائي؛ وفي حال القبول يُشعر المؤطرون المعنيون."
+msgstr "يُرسل الرد إلى الثنائي؛ وفي حال القبول يُشعر الأساتذة المشرفون المعنيون."
 
 #: templates/pfe/filiere/traiter_recours.html:47
 msgid "Le binôme change de sujet ; l'ancien et le nouvel encadrant sont notifiés."
-msgstr "يغيّر الثنائي موضوعه؛ ويُشعر المؤطر السابق والجديد."
+msgstr "يغيّر الثنائي موضوعه؛ ويُشعر الأستاذ المشرف السابق والجديد."
 
 #: templates/pfe/filiere/traiter_recours.html:47
 msgid "L'affectation est maintenue ; le binôme reçoit votre réponse."
@@ -8892,7 +9273,7 @@ msgstr "منتهية"
 #: templates/pfe/incubateur/idee.html:11
 #, python-format
 msgid "encadrant sollicité : %(nom_complet)s"
-msgstr "المؤطر المطلوب: %(nom_complet)s"
+msgstr "الأستاذ المشرف المطلوب: %(nom_complet)s"
 
 #: templates/pfe/incubateur/idee.html:18
 msgid "Avis rendus"
@@ -8908,7 +9289,7 @@ msgstr "رأيك"
 
 #: templates/pfe/incubateur/idee.html:29
 msgid "Transmis au binôme et à l'encadrant."
-msgstr "يُرسل إلى الثنائي والمؤطر."
+msgstr "يُرسل إلى الثنائي والأستاذ المشرف."
 
 #: templates/pfe/incubateur/idee.html:42
 msgid "Remarques"
@@ -8936,7 +9317,7 @@ msgstr "الفكرة"
 
 #: templates/pfe/incubateur/idees.html:19
 msgid "Encadrement"
-msgstr "التأطير"
+msgstr "الإشراف"
 
 #: templates/pfe/incubateur/idees.html:19 templates/pfe/partials/fiche_idee.html:10
 msgid "Documents"
@@ -9334,7 +9715,7 @@ msgstr "على الساعة"
 #: templates/soutenances/jurys_a_approuver.html:17 templates/stages/signatures.html:23 templates/suivi/bibliotheque/a_archiver.html:17 templates/suivi/bibliotheque/archiver.html:8
 #, python-format
 msgid "encadrant %(nom_complet)s"
-msgstr "المؤطر %(nom_complet)s"
+msgstr "الأستاذ المشرف %(nom_complet)s"
 
 #: templates/soutenances/jurys_a_approuver.html:18
 msgid "Aucune pour l'instant."
@@ -9375,10 +9756,6 @@ msgstr "تخص المناقشة مشروع تخرجك، وستظهر هنا بع
 #: templates/soutenances/ma_soutenance.html:17
 msgid "Votre résultat"
 msgstr "نتيجتك"
-
-#: templates/soutenances/ma_soutenance.html:19 templates/soutenances/publication_notes.html:17 templates/stages/etudiant/mon_stage.html:106
-msgid "Mention"
-msgstr "التقدير"
 
 #: templates/soutenances/ma_soutenance.html:20
 msgid "Publié le"
@@ -9443,7 +9820,7 @@ msgstr "سيظهر هنا التاريخ والقاعة واللجنة فور ن
 
 #: templates/soutenances/mes_soutenances.html:6
 msgid "Celles où vous siégez au jury et celles des projets que vous encadrez."
-msgstr "المناقشات التي أنت عضو في لجنتها ومناقشات المشاريع التي تؤطرها."
+msgstr "المناقشات التي أنت عضو في لجنتها ومناقشات المشاريع التي تشرف عليها."
 
 #: templates/soutenances/mes_soutenances.html:10
 msgid "À venir et à évaluer"
@@ -9456,7 +9833,7 @@ msgstr "أنت %(get_role_jury_display)s"
 
 #: templates/soutenances/mes_soutenances.html:15
 msgid "Vous encadrez ce projet"
-msgstr "أنت مؤطر هذا المشروع"
+msgstr "أنت الأستاذ المشرف على هذا المشروع"
 
 #: templates/soutenances/mes_soutenances.html:16 templates/soutenances/soutenance.html:24
 msgid "Reprendre mon évaluation"
@@ -9791,10 +10168,6 @@ msgstr[5] "نشر %(n)s نتيجة من «%(session)s»؟ سيُشعر الطل�
 msgid "Tout est publié"
 msgstr "نُشر كل شيء"
 
-#: templates/soutenances/publication_notes.html:17 templates/soutenances/soutenance.html:119 templates/soutenances/startup.html:9
-msgid "Note"
-msgstr "العلامة"
-
 #: templates/soutenances/publication_notes.html:17
 msgid "Procès-verbal"
 msgstr "المحضر"
@@ -9824,12 +10197,12 @@ msgstr "البرنامج غير منشور"
 #: templates/soutenances/soutenance.html:20
 #, python-format
 msgid "Encadrant : %(nom_complet)s"
-msgstr "المؤطر: %(nom_complet)s"
+msgstr "الأستاذ المشرف: %(nom_complet)s"
 
 #: templates/soutenances/soutenance.html:20
 #, python-format
 msgid "Co-encadrant : %(nom_complet)s"
-msgstr "المؤطر المساعد: %(nom_complet)s"
+msgstr "الأستاذ المشرف المساعد: %(nom_complet)s"
 
 #: templates/soutenances/soutenance.html:29
 msgid "Cette soutenance n'a pas eu lieu."
@@ -10138,7 +10511,7 @@ msgstr "لا توجد اتفاقية."
 
 #: templates/stages/demande.html:101
 msgid "Validé par l'encadrant académique"
-msgstr "صادق عليه المؤطر الأكاديمي"
+msgstr "صادق عليه الأستاذ المشرف الأكاديمي"
 
 #: templates/stages/demande.html:102
 msgid "À relire"
@@ -10528,7 +10901,7 @@ msgstr "يعدّ مسؤول التربّصات الاتفاقية بعد موا�
 
 #: templates/stages/etudiant/mon_stage.html:76
 msgid "Validé par votre encadrant académique."
-msgstr "صادق عليه مؤطرك الأكاديمي."
+msgstr "صادق عليه أستاذك المشرف الأكاديمي."
 
 #: templates/stages/etudiant/mon_stage.html:77
 msgid "En relecture"
@@ -10692,14 +11065,6 @@ msgstr "متابعة التوقيعات: الكلية ثم المؤسسة بال
 msgid "Type de document"
 msgstr "نوع الوثيقة"
 
-#: templates/stages/gestion/documents.html:14
-msgid "Conventions"
-msgstr "الاتفاقيات"
-
-#: templates/stages/gestion/documents.html:15
-msgid "Attestations"
-msgstr "الشهادات"
-
 #: templates/stages/gestion/documents.html:18 templates/stages/indemnisations.html:14 templates/suivi/projets.html:11
 msgid "Tous"
 msgstr "الكل"
@@ -10736,10 +11101,6 @@ msgstr "تعديل %(entreprise)s"
 #: templates/stages/gestion/entreprise_form.html:13
 msgid "Les comptes des contacts de l'entreprise se créent dans Administration › Utilisateurs (type « Contact entreprise »)."
 msgstr "تُنشأ حسابات جهات اتصال المؤسسة في الإدارة › المستخدمون (النوع «جهة اتصال المؤسسة»)."
-
-#: templates/stages/gestion/entreprises.html:7
-msgid "Entreprises d'accueil"
-msgstr "المؤسسات المستقبِلة"
 
 #: templates/stages/gestion/entreprises.html:8
 msgid "Organismes partenaires. Une entreprise sans compte est représentée par le responsable des stages, qui saisit ses réponses et signatures."
@@ -10788,10 +11149,6 @@ msgstr "ملفات أرسلها مسؤول التربّصات: المصادقة 
 #: templates/stages/indemnisations.html:10
 msgid "Total versé"
 msgstr "مجموع المدفوعات"
-
-#: templates/stages/indemnisations.html:20 templates/stages/liste_demandes.html:31 templates/suivi/projets.html:10 templates/suivi/projets.html:20
-msgid "Statut"
-msgstr "الحالة"
 
 #: templates/stages/indemnisations.html:29
 msgid "Traiter"
@@ -10913,7 +11270,7 @@ msgstr "سجل المتابعة"
 
 #: templates/suivi/_journal.html:4
 msgid "Le travail réalisé et les difficultés, entrée par entrée. Votre encadrant le consulte."
-msgstr "العمل المنجز والصعوبات، قيدًا بعد قيد. يطلع عليه مؤطرك."
+msgstr "العمل المنجز والصعوبات، قيدًا بعد قيد. يطلع عليه أستاذك المشرف."
 
 #: templates/suivi/_journal.html:14
 msgid "Ajouter l'entrée"
@@ -10937,7 +11294,7 @@ msgstr "يُشعر الثنائي."
 
 #: templates/suivi/_rencontres.html:12
 msgid "Votre encadrant confirme la date ou vous en propose une autre."
-msgstr "يؤكد مؤطرك التاريخ أو يقترح عليك تاريخًا آخر."
+msgstr "يؤكد أستاذك المشرف التاريخ أو يقترح عليك تاريخًا آخر."
 
 #: templates/suivi/_rencontres.html:20 templates/suivi/dossier.html:41
 msgid "Rencontres"
@@ -10975,7 +11332,7 @@ msgstr "المذكرات المؤرشفة في مكتبة الكلية، مع م
 
 #: templates/suivi/archives.html:13
 msgid "Titre, mot-clé, encadrant, cote…"
-msgstr "العنوان، الكلمة المفتاحية، المؤطر، الرمز…"
+msgstr "العنوان، الكلمة المفتاحية، الأستاذ المشرف، الرمز…"
 
 #: templates/suivi/archives.html:15
 msgid "Année"
@@ -10987,7 +11344,7 @@ msgstr "كل السنوات"
 
 #: templates/suivi/archives.html:30
 msgid "encadré par"
-msgstr "بتأطير"
+msgstr "بإشراف"
 
 #: templates/suivi/archives.html:35
 #, python-format
@@ -11008,7 +11365,7 @@ msgstr "عدّل بحثك أو اختر سنة أخرى."
 
 #: templates/suivi/bibliotheque/a_archiver.html:7
 msgid "Mémoires finaux validés par l'encadrant après la soutenance : contrôlez le format, puis archivez ou demandez une nouvelle soumission."
-msgstr "مذكرات نهائية صادق عليها المؤطر بعد المناقشة: راقب الصيغة ثم أرشف أو اطلب إيداعًا جديدًا."
+msgstr "مذكرات نهائية صادق عليها الأستاذ المشرف بعد المناقشة: راقب الصيغة ثم أرشف أو اطلب إيداعًا جديدًا."
 
 #: templates/suivi/bibliotheque/a_archiver.html:19
 msgid "Contrôler"
@@ -11080,10 +11437,6 @@ msgstr "اطلاع"
 msgid "Discussion"
 msgstr "المحادثة"
 
-#: templates/suivi/dossier.html:30 templates/suivi/partials/barre_avancement.html:3 templates/suivi/projets.html:20
-msgid "Avancement"
-msgstr "التقدم"
-
 #: templates/suivi/dossier.html:32
 msgid "Livrables en retard"
 msgstr "أعمال متأخرة"
@@ -11102,7 +11455,7 @@ msgstr "الأعمال المطلوبة"
 
 #: templates/suivi/dossier.html:51
 msgid "Déposez chaque livrable avant son échéance ; votre encadrant le valide ou demande des corrections."
-msgstr "أودع كل عمل قبل أجله؛ يصادق عليه مؤطرك أو يطلب تصحيحات."
+msgstr "أودع كل عمل قبل أجله؛ يصادق عليه أستاذك المشرف أو يطلب تصحيحات."
 
 #: templates/suivi/dossier.html:51
 msgid "Les livrables attendus du binôme et leur état."
@@ -11181,7 +11534,7 @@ msgstr "إيداع العمل"
 
 #: templates/suivi/livrable.html:47
 msgid "Votre encadrant et votre binôme sont notifiés."
-msgstr "يُشعر مؤطرك وزميلك في الثنائي."
+msgstr "يُشعر أستاذك المشرف وزميلك في الثنائي."
 
 #: templates/suivi/livrable.html:57
 msgid "Commentaires"
@@ -11221,7 +11574,7 @@ msgstr "عمل مطلوب جديد"
 
 #: templates/suivi/messagerie.html:6
 msgid "La discussion de votre projet avec votre binôme et vos encadrants, et vos conversations directes."
-msgstr "محادثة مشروعك مع زميلك ومؤطريك، ومحادثاتك المباشرة."
+msgstr "محادثة مشروعك مع زميلك وأساتذتك المشرفين، ومحادثاتك المباشرة."
 
 #: templates/suivi/messagerie.html:11
 msgid "Choisissez une conversation"
@@ -11233,7 +11586,7 @@ msgstr "أو ابحث عن مرسل إليه لبدء محادثة."
 
 #: templates/suivi/mon_projet_vide.html:6
 msgid "Livrables, journal de bord, rencontres et échanges avec votre encadrant."
-msgstr "الأعمال المطلوبة وسجل المتابعة واللقاءات والتواصل مع مؤطرك."
+msgstr "الأعمال المطلوبة وسجل المتابعة واللقاءات والتواصل مع أستاذك المشرف."
 
 #: templates/suivi/mon_projet_vide.html:10
 msgid "Votre espace projet s'ouvrira avec votre affectation"
@@ -11241,7 +11594,7 @@ msgstr "يُفتح فضاء مشروعك مع إسناد موضوعك"
 
 #: templates/suivi/mon_projet_vide.html:11
 msgid "Dès qu'un sujet de PFE est attribué à votre binôme (vœux classiques ou candidature Startup acceptée), vous retrouverez ici vos livrables et le suivi de votre encadrant."
-msgstr "فور إسناد موضوع مشروع تخرج إلى ثنائيك (رغبات كلاسيكية أو ترشح مؤسسة ناشئة مقبول)، ستجد هنا أعمالك المطلوبة ومتابعة مؤطرك."
+msgstr "فور إسناد موضوع مشروع تخرج إلى ثنائيك (رغبات كلاسيكية أو ترشح مؤسسة ناشئة مقبول)، ستجد هنا أعمالك المطلوبة ومتابعة أستاذك المشرف."
 
 #: templates/suivi/projets.html:20
 msgid "Activité"

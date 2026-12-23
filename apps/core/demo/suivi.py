@@ -1,4 +1,4 @@
-"""Suivi des projets de l'année : un projet actif bien rempli, et un projet en retard."""
+"""Suivi of projects of l'year : a project active bien rempli, and a project en delay."""
 
 import datetime
 
@@ -25,7 +25,7 @@ def remplir():
         return False
     _projet_actif(projet, ghiles, nihad)
     _projet_en_retard(en_retard, hana)
-    services.suivi_quotidien()  # commande quotidienne : signale les retards et rappelle les échéances
+    services.suivi_quotidien()  # commande quotidienne : signale the retards and rappelle the échéances
 
 
 def _projet_actif(projet, ghiles, nihad):
@@ -39,7 +39,7 @@ def _projet_actif(projet, ghiles, nihad):
         journaliser(encadrant, "DOSSIER_MODIFIE", projet.cible_audit,
                     f"co-encadrant : {co_encadrant} ; fin prévue : {projet.date_fin_prevue:%d/%m/%Y}")
 
-    # Journal de bord
+    # log of bord
     for decalage, auteur, taches, difficultes in [
         (-56, ghiles, "Visite de deux parkings du centre-ville et entretiens avec les gardiens.", ""),
         (-45, nihad, "Rédaction du cahier des charges et maquettes des trois écrans principaux.",
@@ -52,7 +52,7 @@ def _projet_actif(projet, ghiles, nihad):
         with horloge(jour(decalage), 18):
             services.ajouter_entree(projet, auteur, jour(decalage), taches, difficultes)
 
-    # Livrables : validé après correction, validé, en relecture, à corriger, à déposer, supprimé
+    # deliverables : validated after correction, validated, en relecture, à corriger, à déposer, supprimé
     with horloge(jour(-42)):
         services.deposer_version(cahier, document("cahier-des-charges-v1.pdf", "Cahier des charges — SmartParking", [
             "Objectif : afficher les places libres en temps réel."], ghiles), ghiles, "Première version.")
@@ -118,7 +118,7 @@ def _projet_actif(projet, ghiles, nihad):
     rencontre(-4, encadrant, 7, ModeRencontre.PRESENTIEL, BUREAU, "Démonstration du prototype")
     rencontre(-1, ghiles, 9, ModeRencontre.EN_LIGNE, VISIO, "Relecture du business plan")
 
-    # Discussion du projet
+    # Discussion of project
     for decalage, auteur, texte in [
         (-47, ghiles, "Bonjour, nous avons obtenu l'accord du parking de la gare pour les essais."),
         (-47, encadrant, "Excellente nouvelle. Pensez à demander un écrit au gestionnaire."),
@@ -133,7 +133,7 @@ def _projet_actif(projet, ghiles, nihad):
 
 
 def _projet_en_retard(projet, hana):
-    """Cahier des charges jamais déposé, aucune activité depuis sept semaines."""
+    """Cahier of charges never déposé, none activité depuis sept semaines."""
     with horloge(jour(-52), 18):
         services.ajouter_entree(projet, hana, jour(-52), "Lecture d'articles sur la reconnaissance d'images.",
                                 "Nous n'arrivons pas à constituer le jeu de photos.")

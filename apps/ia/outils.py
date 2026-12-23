@@ -1,12 +1,12 @@
 """
-Outils de l'assistant : ce qu'il peut consulter pour répondre.
+Outils of l'assistant : this qu'il can consulter for répondre.
 
-Chaque outil lit des données, n'en modifie aucune, et se limite à ce que l'utilisateur
-connecté voit déjà dans ses propres pages. Les résultats peuvent partir chez Google :
-ils ne contiennent ni nom de personne, ni email, ni note.
+each outil lit of data, n'en modifie none, and themselves limite à this that l'user
+connecté voit already in its propres pages. the results can partir chez Google :
+ils not contiennent ni name of personne, ni email, ni grade.
 
-Le même outil sert aux deux modes : Gemini le choisit et l'appelle, ou la réponse
-locale le reconnaît grâce à ses `exemples`.
+the same outil sert to the deux modes : Gemini the choisit and l'appelle, or the Response
+locale the reconnaît grâce à its `examples`.
 """
 
 from dataclasses import dataclass, field
@@ -29,7 +29,7 @@ LIGNES_MAX = 8
 class ResultatOutil:
     titre: str
     lignes: list = field(default_factory=list)
-    vide: str = ""  # phrase affichée quand il n'y a rien
+    vide: str = ""  # phrase affichée quand il n'y has rien
     lien: str = ""
     libelle_lien: str = ""
 
@@ -40,7 +40,7 @@ class ResultatOutil:
         return donnees
 
     def en_texte(self):
-        """Mise en forme de la réponse locale (Markdown simple)."""
+        """put en forme of the Response locale (Markdown simple)."""
         corps = "\n".join(f"- {ligne}" for ligne in self.lignes[:LIGNES_MAX]) if self.lignes else self.vide
         texte = f"**{self.titre}**\n{corps}" if self.lignes else corps
         return f"{texte}\n\n[{self.libelle_lien}]({self.lien})" if self.lien else texte
@@ -53,15 +53,15 @@ def _tous(user):
 @dataclass(frozen=True)
 class Outil:
     nom: str
-    libelle: str  # msgid affiché comme source de la réponse
-    description: str  # lue par le modèle
+    libelle: str  # msgid affiché as source of the Response
+    description: str  # lue by the model
     fonction: object
-    exemples: tuple  # questions types, pour la reconnaissance locale (français et arabe)
-    parametre: str = ""  # description du paramètre « recherche », si l'outil en accepte un
+    exemples: tuple  # questions types, for the reconnaissance locale (français and arabe)
+    parametre: str = ""  # description of parameter « search », if l'outil en accepte a
     disponible: object = _tous
 
     def declaration(self):
-        """Déclaration de fonction au format de l'API Gemini."""
+        """Déclaration of function at format of l'API Gemini."""
         declaration = {"name": self.nom, "description": self.description}
         if self.parametre:
             declaration["parameters"] = {
@@ -70,7 +70,7 @@ class Outil:
         return declaration
 
     def question_type(self, langue):
-        """Première question type dans la langue demandée, proposée quand la question n'a pas été comprise."""
+        """first question type in the langue demandée, proposée quand the question n'has not été comprise."""
         return next((e for e in self.exemples if est_arabe(e) == (langue == "ar")), self.exemples[0])
 
     def executer(self, user, recherche=""):
@@ -102,7 +102,7 @@ def _enseignant(user):
 
 
 def _plus_proches(recherche, objets, texte_de):
-    """Objets qui correspondent à la recherche, du plus proche au moins proche ; tous si elle est vide."""
+    """Objets which correspondent à the search, of more proche at less proche ; all if elle is empty."""
     objets = list(objets)
     if not mots(recherche):
         return objets
@@ -110,7 +110,7 @@ def _plus_proches(recherche, objets, texte_de):
     return [objets[i] for i, _score in base.rechercher_similaires(base.vectoriser(recherche), k=LIGNES_MAX)]
 
 
-# --- Pour tous ------------------------------------------------------------------------
+# --- for all ------------------------------------------------------------------------
 
 
 def campagnes(user):
@@ -163,11 +163,11 @@ def bibliotheque(user, recherche=""):
                          reverse("suivi:archives"), _("Bibliothèque des PFE"))
 
 
-# --- Étudiants --------------------------------------------------------------------------
+# --- students --------------------------------------------------------------------------
 
 
 def parcours_pfe(user):
-    """Où en est l'étudiant : binôme, vœux ou candidatures, sujet affecté."""
+    """where en is l'student : binôme, vœux or applications, topic affecté."""
     from apps.pfe.models import Candidature, TypeCandidature, TypeSujet
     from apps.pfe.services import binome_annee
     from apps.pfe.views import annee_courante
@@ -287,7 +287,7 @@ def offres_de_stage(user, recherche=""):
                          reverse("stages:offres"), _("Offres de stage"))
 
 
-# --- Enseignants --------------------------------------------------------------------------
+# --- teachers --------------------------------------------------------------------------
 
 
 def projets_encadres(user):
@@ -369,7 +369,7 @@ def outils_pour(user):
 
 
 def pages_de(user):
-    """[(libellé, adresse)] des pages de la barre latérale ouvertes à l'utilisateur."""
+    """[(libellé, adresse)] of pages of the barre latérale ouvertes à l'user."""
     from apps.core.navigation import menu_pour
 
     pages = {}

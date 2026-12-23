@@ -1,0 +1,22 @@
+{% load i18n ui %}{# Carte d'un graphique `g` (apps/dashboard/statistiques.py) : titre, légende, marques, note, tableau #}
+<figure class="card flex min-w-0 flex-col p-5 lg:last:odd:col-span-2">
+  <figcaption>
+    <h3 class="card-title">{{ g.titre }}</h3>
+    <p class="card-subtitle">{{ g.sous_titre }}</p>
+  </figcaption>
+  {% if g.vide %}
+    <p class="mt-5 rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">{% trans "Aucune donnée pour ce choix." %}</p>
+  {% else %}
+    {% if g.legende %}
+      <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600">
+        {% for pas, libelle, nombre in g.legende %}<li class="flex items-center gap-1.5"><span class="viz-pas-{{ pas }} h-2.5 w-2.5 rounded-xs" aria-hidden="true"></span>{{ libelle }} <span class="font-semibold text-slate-900">{{ nombre }}</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+    <div class="mt-5" role="group" aria-label="{{ g.titre }}" data-graphique>{% include g.template %}</div>
+    {% if g.note %}<p class="mt-4 text-sm text-slate-600">{{ g.note }}</p>{% endif %}
+    <details class="group mt-auto pt-4">
+      <summary class="link flex w-fit cursor-pointer items-center gap-1 rounded text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">{% trans "Voir le tableau" %}<span class="transition-transform group-open:rotate-180">{% icone "chevron-down" "h-4 w-4" %}</span></summary>
+      <div class="mt-3 max-h-96 overflow-auto rounded-lg ring-1 ring-slate-200">{% include "dashboard/graphiques/tableau.html" with entetes=g.entetes lignes=g.lignes titre=g.titre %}</div>
+    </details>
+  {% endif %}
+</figure>

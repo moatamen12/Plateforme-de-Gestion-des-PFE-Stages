@@ -1,6 +1,6 @@
 """
-Année 2025-2026 rejouée du début à la fin : campagnes, vœux, affectation par mérite, recours, suivi,
-soutenances (session de juin et rattrapage), résultats publiés et bibliothèque.
+year 2025-2026 rejouée of start à the end : campagnes, vœux, affectation by mérite, recours, suivi,
+defenses (session of juin and rattrapage), results publiés and bibliothèque.
 """
 
 import datetime
@@ -44,7 +44,7 @@ def remplir():
         for i, (nom, filiere, moyenne) in enumerate(ANCIENS, 1):
             compte(Etudiant, f"ancien{i}", nom, filiere=Filiere.objects.get(code=filiere), moyenne=Decimal(moyenne),
                    matricule=f"E2025{i:03d}")
-    # Valeurs de l'époque : la date de fin des PFE, surtout, fixe les échéances des livrables.
+    # values of l'époque : the date of end of PFE, surtout, fixe the échéances of deliverables.
     with parametres(date_fin_pfe="2026-06-15", delai_recours_jours="7", nb_max_voeux="5", taille_min_jury="2"):
         _classique(isi, rsd)
         _startup(isi)
@@ -61,7 +61,7 @@ def _campagne(type_, ouverture, cloture, capacite):
     return campagne
 
 
-# --- PFE classique : vœux, affectation par mérite, recours -----------------------------------------------------------
+# --- PFE classique : vœux, affectation by mérite, recours -----------------------------------------------------------
 
 def _classique(isi, rsd):
     a = {i: u(f"ancien{i}") for i in range(1, 10)}
@@ -114,7 +114,7 @@ def _classique(isi, rsd):
             classique.ajouter_voeu(b3, s, a[5])
         classique.retirer_voeu(b3, absences, a[5])
         essai = binome(campagne, a[6], a[7])
-        pfe.quitter_binome(essai, a[7])  # Tarek quitte le binôme, puis revient
+        pfe.quitter_binome(essai, a[7])  # Tarek quitte the binôme, puis revient
         pfe.repondre_invitation(pfe.inviter(essai, a[6], a[7]), a[7], True)
         b4 = essai
         classique.classer_voeux(b4, [anomalies, sentiments], a[6])
@@ -126,7 +126,7 @@ def _classique(isi, rsd):
         campagne.refresh_from_db()
     with horloge(d(12, 20, 2025)):
         classique.lancer_affectation(campagne, isi, resp_isi)
-        # Dounia et Tarek n'ont obtenu aucun vœu : le responsable essaie un sujet, le retire, puis en choisit un autre.
+        # Dounia and Tarek n'have obtenu none vœu : the responsable essaie a topic, the retire, puis en choisit a other.
         provisoire = classique.affecter_manuellement(b4, ged, resp_isi)
         classique.retirer_affectation(provisoire, resp_isi)
         classique.affecter_manuellement(b4, emplois, resp_isi)
@@ -147,7 +147,7 @@ def _classique(isi, rsd):
                                                            "binômes mieux classés ; votre affectation est maintenue.")
 
 
-# --- Startup : idée, avis de l'incubateur, formation -----------------------------------------------------------------
+# --- Startup : idée, avis of l'incubateur, training -----------------------------------------------------------------
 
 def _startup(isi):
     ilyes, maya, aymen = u("ancien10"), u("ancien11"), u("ancien12")
@@ -198,10 +198,10 @@ def _startup(isi):
         journaliser(incubateur, "FORMATION_CLOTUREE", f"Formation#{formation.pk}", formation.intitule)
 
 
-# --- Suivi : livrables, journal, rencontres --------------------------------------------------------------------------
+# --- Suivi : deliverables, log, rencontres --------------------------------------------------------------------------
 
 def _derouler(dossier):
-    """Un projet mené à son terme : chaque livrable déposé puis validé, journal tenu, rencontres faites."""
+    """a project mené à its terme : each deliverable déposé puis validated, log tenu, rencontres faites."""
     etudiants, encadrant = dossier.etudiants, dossier.encadrant
     auteur, nom = etudiants[0], etudiants[0].nom_complet.split()[-1].lower()
     for quand, taches, difficultes in [
@@ -236,7 +236,7 @@ def _derouler(dossier):
             suivi.valider_livrable(livrable, encadrant)
 
 
-# --- Soutenances : session de juin, absence, rattrapage --------------------------------------------------------------
+# --- defenses : session of juin, absence, rattrapage --------------------------------------------------------------
 
 def _grilles(chef):
     with horloge(d(4, 20)):
@@ -251,8 +251,8 @@ def _grilles(chef):
 
 
 def tenir(soutenance, date, heure, notes, note_bp=None, corrections="", date_limite=None):
-    """Séance ouverte, évaluée par tous les votants, puis délibérée par le président. `notes` : une par votant."""
-    soutenance = Soutenance.objects.get(pk=soutenance.pk)  # planning et jury à jour
+    """session ouverte, évaluée by all the votants, puis délibérée by the chair. `grades` : a by votant."""
+    soutenance = Soutenance.objects.get(pk=soutenance.pk)  # schedule and jury à day
     president = soutenance.jury.president()
     with horloge(date, heure):
         soutenances.marquer_tenue(soutenance, president)
@@ -316,7 +316,7 @@ def _soutenances(isi, rsd):
         soutenances.publier_resultats(juin_rsd, chef)
         soutenances.cloturer_session(juin_rsd, resp_rsd)
 
-    # Rapport corrigé demandé par le jury : déposé puis validé, il attend la bibliothèque.
+    # report corrigé demandé by the jury : déposé puis validated, il attend the bibliothèque.
     corrige, auteur = _dossier(5), u("ancien5")
     with horloge(d(7, 2)):
         suivi.deposer_version(corrige.rapport_final(), document("memoire-rezki-corrige.pdf", corrige.titre, [
@@ -324,7 +324,7 @@ def _soutenances(isi, rsd):
             "Corrections demandées par le jury.")
         suivi.valider_livrable(corrige.rapport_final(), corrige.encadrant)
 
-    # Le binôme absent en juin soutient en septembre.
+    # the binôme absent en juin soutient en septembre.
     with horloge(d(9, 1)):
         rattrapage = session(isi, "Session de rattrapage — septembre 2026", d(9, 10), d(9, 20), resp_isi)
         jury_d = jury(rattrapage, "Jury de rattrapage", [("enseignant5", P), ("resp.isi", R)], resp_isi)
@@ -342,7 +342,7 @@ def _soutenances(isi, rsd):
 # --- Bibliothèque ----------------------------------------------------------------------------------------------------
 
 def _bibliotheque():
-    """Quatre mémoires archivés, un renvoyé au binôme ; ceux de Nassim et de Dounia restent à contrôler."""
+    """Quatre mémoires archivés, a renvoyé at binôme ; ceux of Nassim and of Dounia restent à contrôler."""
     biblio = u("biblio")
     for numero, date, mots_cles in [
         (1, d(7, 6), "apprentissage non supervisé, anomalies, paiement électronique"),

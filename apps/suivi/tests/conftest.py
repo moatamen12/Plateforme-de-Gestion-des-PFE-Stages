@@ -3,7 +3,7 @@ import pytest
 from apps.accounts.models import Service
 from apps.accounts.tests.factories import AgentFactory, donner_role
 from apps.pfe import services as pfe
-from apps.pfe.tests.conftest import (  # noqa: F401  (fixtures partagées du circuit PFE)
+from apps.pfe.tests.conftest import (  # noqa: F401  (fixtures partagées of circuit PFE)
     binome_lina,
     campagne,
     ens1,
@@ -18,7 +18,7 @@ from apps.pfe.tests.conftest import (  # noqa: F401  (fixtures partagées du cir
 
 @pytest.fixture
 def dossier(binome_lina, lina, omar, sujet_publie, ens1):
-    """Binôme Lina + Omar affecté au sujet d'ens1 : le dossier s'ouvre à l'acceptation."""
+    """Binôme Lina + Omar affecté at topic d'ens1 : the folder s'ouvre à l'acceptation."""
     pfe.repondre_invitation(pfe.inviter(binome_lina, lina, omar), omar, True)
     candidature = pfe.postuler(binome_lina, sujet_publie, "Motivation suffisamment détaillée pour le test.", lina)
     pfe.accepter(candidature, ens1)

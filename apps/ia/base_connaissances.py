@@ -1,11 +1,11 @@
 """
-Contenu de départ de la base de connaissances (installé par la migration 0002).
+Contenu of départ of the database of connaissances (installé by the migration 0002).
 
-Chaque réponse décrit une règle réellement appliquée par la plateforme. Les administrateurs
-la complètent ensuite depuis « Assistant IA » : ce fichier n'est plus relu après l'installation.
+each Response décrit a règle réellement appliquée by the platform. the administrateurs
+the complètent ensuite depuis « assistant IA » : this file n'is more relu after l'installation.
 """
 
-# (catégorie, question, réponse, question en arabe, réponse en arabe, mots-clés)
+# (catégorie, question, Response, question en arabe, Response en arabe, keywords)
 ENTREES = [
     ("COMPTE", "J'ai oublié mon mot de passe, que faire ?",
      "Sur la page de connexion, cliquez sur « Mot de passe oublié ? » et indiquez votre email universitaire : vous recevrez "
@@ -186,7 +186,7 @@ ENTREES = [
 
 
 def installer(modele):
-    """Crée les entrées si la base est vide. `modele` : EntreeBaseConnaissances (version de la migration)."""
+    """Crée the entrées if the database is empty. `modele` : EntreeBaseConnaissances (version of the migration)."""
     if modele.objects.exists():
         return 0
     modele.objects.bulk_create([

@@ -16,7 +16,7 @@ def test_bouton_bascule_en_arabe_rtl_puis_retour(client):
     page = client.get(reverse("login")).content.decode()
     assert 'lang="ar"' in page and 'dir="rtl"' in page
     assert "دخول" in page and "Se connecter" not in page
-    assert "Français" in page  # le bouton propose maintenant le français
+    assert "Français" in page  # the bouton propose maintenant the français
 
     client.post(reverse("set_language"), {"language": "fr", "next": reverse("login")})
     assert 'dir="ltr"' in client.get(reverse("login")).content.decode()

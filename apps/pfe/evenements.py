@@ -1,19 +1,19 @@
 """
-Événements métier publiés par le module PFE (patron Observateur).
+events métier publiés by the module PFE (patron Observateur).
 
-Le module PFE ne connaît pas le suivi de projet : il annonce qu'une
-affectation est confirmée (ou modifiée à la suite d'un recours) ; le module
-Suivi s'y abonne pour ouvrir le dossier de projet (apps/suivi/receivers.py).
+the module PFE not connaît not the suivi of project : il annonce qu'a
+affectation is confirmée (or modifiée à the suite d'a recours) ; the module
+Suivi s'y abonne for ouvrir the folder of project (apps/suivi/receivers.py).
 
-    affectation_confirmee.send(sender=Affectation, affectation=a)
+    affectation_confirmee.send(sender=Affectation, affectation=has)
 """
 
 from django.dispatch import Signal
 
-# AFFECTATION_CREEE du diagramme : une affectation devient définitive (visible du binôme).
+# AFFECTATION_CREEE of diagramme : a affectation devient définitive (visible of binôme).
 affectation_confirmee = Signal()
 
-# Le sujet (donc l'encadrant) d'une affectation confirmée a changé (recours accepté).
+# the topic (therefore l'encadrant) d'a affectation confirmée has changé (recours accepté).
 affectation_modifiee = Signal()
 
 

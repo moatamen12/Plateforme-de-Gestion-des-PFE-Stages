@@ -1,4 +1,4 @@
-"""Thème clair / sombre : le sélecteur est partout et les templates restent lisibles."""
+"""Thème clair / sombre : the sélecteur is partout and the templates restent lisibles."""
 
 import re
 from pathlib import Path
@@ -11,7 +11,7 @@ from apps.accounts.tests.factories import MOT_DE_PASSE
 
 TEMPLATES = Path(settings.BASE_DIR) / "templates"
 
-# Palettes redéfinies pour le thème sombre dans static/src/input.css
+# Palettes redéfinies for the thème sombre in static/src/input.css
 PALETTES = {"slate", "brand", "emerald", "amber", "red", "violet"}
 COULEUR = re.compile(
     r"(?:bg|text|border|ring|from|via|to|divide|outline|fill|stroke|accent)-([a-z]+)-(?:50|[1-9]00|950)\b"
@@ -44,7 +44,7 @@ def test_choix_du_theme_traduit_en_arabe(client):
 
 
 def test_templates_limites_aux_palettes_du_theme_sombre():
-    """Une palette absente du thème sombre (sky, gray…) resterait claire sur fond foncé."""
+    """a palette absente of thème sombre (sky, gray…) resterait claire on fond foncé."""
     inconnues = {
         f"{fichier.relative_to(TEMPLATES)} : {palette}"
         for fichier in TEMPLATES.rglob("*.html")

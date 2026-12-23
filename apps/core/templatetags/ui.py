@@ -1,12 +1,12 @@
 """
-Outils d'interface pour les templates : {% load ui %}
+Outils d'interface for the templates : {% load ui %}
 
-    {% icone "users" %}                       icône Heroicons (h-5 w-5 par défaut)
+    {% icone "users" %}                       icône Heroicons (h-5 w-5 by default)
     {% icone "users" "h-4 w-4 text-slate-400" %}
-    {{ form.champ|tw }}                       widget stylé + attributs ARIA
+    {{ form.field|tw }}                       widget stylé + attributs ARIA
     {{ user|initiales }}                      « Lina Haddad » → « LH »
-    {{ notification.titre|relire }}           texte enregistré en français → langue du lecteur
-    {{ role.libelle|traduire }}               libellé en base (catalogue) → langue du lecteur
+    {{ notification.titre|relire }}           text enregistré en français → langue of lecteur
+    {{ role.libelle|traduire }}               libellé en database (catalogue) → langue of lecteur
 """
 
 from django import forms, template
@@ -31,20 +31,20 @@ def icone(nom, classes="h-5 w-5"):
         'stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false" '
         'class="{}">{}</svg>',
         classes,
-        mark_safe(interieur),  # contenu généré depuis Heroicons, pas une saisie utilisateur
+        mark_safe(interieur),  # contenu généré depuis Heroicons, not a saisie user
     )
 
 
 @register.filter
 def tw(champ):
-    """Rend le widget avec les classes du système de design et les attributs ARIA."""
+    """Rend the widget with the classes of système of design and the attributs ARIA."""
     widget = champ.field.widget
     if isinstance(widget, forms.CheckboxInput):
         classes = "checkbox"
     elif isinstance(widget, (forms.CheckboxSelectMultiple, forms.RadioSelect)):
         classes = ""
     elif isinstance(widget, forms.FileInput):
-        classes = "sr-only"  # le champ fichier est habillé par une zone de dépôt
+        classes = "sr-only"  # the field file is habillé by a zone of dépôt
     else:
         classes = "input"
     attrs = {"class": classes}
@@ -67,7 +67,7 @@ def est_case(champ):
 
 @register.filter
 def est_large(champ):
-    """Champs qui occupent toute la largeur d'une grille à 2 colonnes."""
+    """fields which occupent all the largeur d'a grille à 2 colonnes."""
     return isinstance(champ.field.widget, (forms.Textarea, forms.CheckboxSelectMultiple, forms.FileInput))
 
 
@@ -80,7 +80,7 @@ def initiales(utilisateur):
 
 @register.filter
 def get_item(dictionnaire, cle):
-    """{{ compteurs|get_item:code }} — lecture d'un dictionnaire par clé variable."""
+    """{{ compteurs|get_item:code }} — lecture d'a dictionary by key variable."""
     if not hasattr(dictionnaire, "get"):
         return None
     return dictionnaire.get(cle)
@@ -88,17 +88,17 @@ def get_item(dictionnaire, cle):
 
 @register.filter
 def libelle_action(code):
-    """Code d'audit (ECHEC_CONNEXION) → libellé lisible (« Échec de connexion »)."""
+    """code d'audit (ECHEC_CONNEXION) → libellé lisible (« failure of connexion »)."""
     return LIBELLES_ACTIONS.get(code, code)
 
 
 @register.filter
 def relire(texte):
-    """Texte enregistré par la plateforme (notification, journal, motif), dans la langue du lecteur."""
+    """text enregistré by the platform (notification, log, motif), in the langue of lecteur."""
     return relire_texte(texte)
 
 
 @register.filter
 def traduire(libelle):
-    """Libellé français connu du code mais lu en base ; utile là où {% trans variable %} ne va pas."""
+    """Libellé français connu of code but lu en database ; utile là where {% trans variable %} not va not."""
     return gettext(str(libelle)) if libelle else ""

@@ -48,11 +48,11 @@ from .services import (
     preparer_compte_sans_mot_de_passe,
 )
 
-# Permissions que le rôle Administrateur garde toujours (évite de se bloquer soi-même).
+# permissions that the role Administrateur garde always (évite of themselves bloquer soi-même).
 PERMISSIONS_VERROUILLEES_ADMIN = {"roles.configurer", "roles.attribuer", "comptes.gerer"}
 
 
-# --- Mon compte -------------------------------------------------------------
+# --- Mon Account -------------------------------------------------------------
 
 
 @login_required
@@ -66,7 +66,7 @@ def mon_compte(request):
     })
 
 
-# --- Portée de gestion des comptes ------------------------------------------
+# --- Portée of management of accounts ------------------------------------------
 
 
 def _gere_tous_les_comptes(user):
@@ -95,7 +95,7 @@ def peut_gerer_compte(user, compte):
 
 
 def _portee_formulaire(user):
-    """Choix de filières/départements proposés dans les formulaires de compte."""
+    """Choix of filières/départements proposés in the formulaires of Account."""
     if _gere_tous_les_comptes(user):
         return {}
     return {
@@ -115,7 +115,7 @@ def types_creables(user):
     return types
 
 
-# --- Utilisateurs -----------------------------------------------------------
+# --- users -----------------------------------------------------------
 
 
 @permission_requise("comptes.gerer", "profils.gerer")
@@ -247,7 +247,7 @@ def renvoyer_activation(request, pk):
     return redirect("accounts:fiche_utilisateur", pk=compte.pk)
 
 
-# --- Attributions de rôles ---------------------------------------------------
+# --- Attributions of roles ---------------------------------------------------
 
 
 @require_POST
@@ -275,7 +275,7 @@ def retirer_attribution(request, pk):
     aujourd_hui = timezone.localdate()
     libelle = en_francais(attribution.__str__)
     if attribution.date_debut >= aujourd_hui:
-        attribution.delete()  # jamais entrée en vigueur : rien à historiser
+        attribution.delete()  # never Input en vigueur : rien à historiser
     else:
         attribution.date_fin = aujourd_hui - datetime.timedelta(days=1)
         attribution.save(update_fields=["date_fin"])
@@ -366,7 +366,7 @@ def editer_filiere(request, pk=None):
     if filiere and not request.user.a_droit("referentiels.gerer", filiere):
         raise PermissionDenied
     departements = rbac.departements_couverts(request.user, "referentiels.gerer")
-    if filiere:  # un responsable à portée filière garde le département actuel
+    if filiere:  # a responsable à portée program garde the department current
         departements = departements | Departement.objects.filter(pk=filiere.departement_id)
     elif not departements.exists():
         raise PermissionDenied
@@ -415,14 +415,14 @@ def modele_csv(request, type_import):
     }
     reponse = HttpResponse(content_type="text/csv; charset=utf-8")
     reponse["Content-Disposition"] = f'attachment; filename="modele_{type_import}.csv"'
-    reponse.write("\ufeff")  # BOM : Excel ouvre correctement les accents
+    reponse.write("\ufeff")  # BOM : Excel ouvre correctement the accents
     ecrivain = csv.writer(reponse, delimiter=";")
     ecrivain.writerow(COLONNES[type_import])
     ecrivain.writerow(exemples[type_import])
     return reponse
 
 
-# --- Paramètres --------------------------------------------------------------
+# --- parameters --------------------------------------------------------------
 
 
 @permission_requise("parametres.gerer")
@@ -442,7 +442,7 @@ def parametres(request):
     })
 
 
-# --- Journal d'audit ---------------------------------------------------------
+# --- log d'audit ---------------------------------------------------------
 
 
 def _date_ou_none(texte):
@@ -468,7 +468,7 @@ def journal_audit(request):
         qs = qs.filter(Q(cible__icontains=q) | Q(utilisateur__email__icontains=q) | Q(details__icontains=q))
     date_du = _date_ou_none(du)
     date_au = _date_ou_none(au)
-    # Bornes calculées ici : « date__date » ne renvoie rien sur un MySQL sans tables de fuseaux horaires.
+    # Bornes calculées ici : « date__date » not renvoie rien on a MySQL without tables of fuseaux horaires.
     if date_du:
         qs = qs.filter(date__gte=_minuit(date_du))
     if date_au:

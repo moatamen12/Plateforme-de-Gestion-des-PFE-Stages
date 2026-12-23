@@ -1,8 +1,8 @@
 """
-Gestionnaire d'événements (patron Observateur du diagramme de classes) :
-le code métier publie un événement ; ServiceNotification le transforme en
-notification interne + email. Les envois échouent en silence pour ne jamais
-bloquer une action métier.
+manager d'events (patron Observateur of diagramme of classes) :
+the code métier publie a event ; ServiceNotification the transforme en
+notification internal + email. the envois échouent en silence for not never
+bloquer a action métier.
 """
 
 import logging
@@ -37,5 +37,5 @@ def service_notification(sender, destinataires, titre, message, lien, icone, **k
     for u in destinataires:
         try:
             send_mail(f"[{settings.PLATEFORME_NOM}] {titre}", corps, None, [u.email])
-        except Exception:  # pragma: no cover — le SMTP ne doit pas casser l'action
+        except Exception:  # pragma: no cover — the SMTP not must not casser l'action
             logger.exception("Envoi d'email impossible à %s", u.email)

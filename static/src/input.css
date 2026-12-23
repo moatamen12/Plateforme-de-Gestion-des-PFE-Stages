@@ -1,8 +1,8 @@
 /* =========================================================================
-   PFE-Connect — système de design
-   Tokens (couleurs, typo) + composants partagés. Les templates utilisent
-   ces classes (btn, card, input, badge, table…) plutôt que de répéter des
-   dizaines d'utilitaires : une seule source de vérité pour l'apparence.
+   PFE-Connect — système of design
+   Tokens (couleurs, typo) + composants partagés. the templates utilisent
+   these classes (btn, card, input, badge, table…) plutôt that of répéter of
+   dizaines d'utilitaires : a seule source of truth for l'apparence.
    Construction : npm run build:css   (développement : npm run watch:css)
    ========================================================================= */
 
@@ -12,7 +12,7 @@
 @source "../../apps";
 @source "../js";
 
-/* --- Polices auto-hébergées (aucun appel à un CDN externe) ---------------- */
+/* --- Polices auto-hébergées (none appel à a CDN external) ---------------- */
 
 @font-face {
   font-family: "Inter Variable";
@@ -49,7 +49,7 @@
   --font-sans: "Inter Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui,
     "Segoe UI", Tahoma, sans-serif;
 
-  /* Bleu académique : couleur de marque (actions, liens, sélection) */
+  /* Bleu académique : couleur of marque (actions, liens, sélection) */
   --color-brand-50: oklch(0.97 0.014 262);
   --color-brand-100: oklch(0.932 0.032 262);
   --color-brand-200: oklch(0.882 0.058 262);
@@ -62,10 +62,10 @@
   --color-brand-900: oklch(0.32 0.11 266);
   --color-brand-950: oklch(0.22 0.075 267);
 
-  /* Fonds à part de la couleur du même nom (espace --background-color-*, lu par
-     bg-*, from-*, to-*). En clair c'est la même couleur ; en sombre bg-white
-     devient la surface des cartes alors que text-white reste blanc, et
-     bg-brand-600 reste assez foncé pour un texte blanc. */
+  /* Fonds à part of the couleur of same name (espace --background-color-*, lu by
+     bg-*, from-*, to-*). En clair c'is the same couleur ; en sombre bg-white
+     devient the surface of cartes then that text-white reste blanc, and
+     bg-brand-600 reste assez foncé for a text blanc. */
   --background-color-white: var(--color-white);
   --background-color-brand-600: var(--color-brand-600);
   --background-color-brand-700: var(--color-brand-700);
@@ -78,40 +78,60 @@
 
 /* --- Thème sombre --------------------------------------------------------- */
 
-/* static/js/theme.js pose data-theme="dark" sur <html>. Les échelles sont
-   inversées (50 = fond, 900 = texte) : les templates gardent leurs classes
-   habituelles et n'ont presque jamais besoin de la variante dark:.
-   Palettes prévues : slate, brand, emerald, amber, red, violet. En utiliser une
-   autre dans un template oblige à l'ajouter ici.
-   « screen » seulement : une page imprimée sort toujours en clair. */
+/* static/js/theme.js pose data-theme="dark" on <html>. the échelles are
+   inversées (50 = fond, 900 = text) : the templates gardent leurs classes
+   habituelles and n'have presque never besoin of the variante dark:.
+   Palettes prévues : slate, brand, emerald, amber, red, violet. En use a
+   other in a template oblige à l'add ici.
+   « screen » only : a page imprimée sort always en clair. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
+
+  /* Graphiques (page Statistiques) : a teinte, of clair at foncé. En sombre the
+     rampe repart of foncé vers the clair : this are d'others not, choisis for this fond.
+     Contrastes and écarts vérifiés with the validateur of palette (HANDOFF.md, §8). */
+  --viz-serie: #255dda;
+  --viz-critique: #dc3c3d;
+  --viz-pas-1: #84adfb;
+  --viz-pas-2: #5e8ff5;
+  --viz-pas-3: #3a6ee3;
+  --viz-pas-4: #2350bd;
+  --viz-pas-5: #182d6a;
 }
 
 @media screen {
   :root[data-theme="dark"] {
-    color-scheme: dark; /* listes, dates, cases à cocher, barres de défilement */
+    color-scheme: dark; /* listes, dates, cases à cocher, barres of défilement */
 
-    --background-color-white: oklch(0.222 0.026 264); /* surface : cartes, champs, menus */
-    --ring-color-white: oklch(0.222 0.026 264);
+    --viz-serie: #5e8ff0;
+    --viz-critique: #eb6263;
+    --viz-pas-1: #2f5fc0;
+    --viz-pas-2: #4a7fe0;
+    --viz-pas-3: #74a2fb;
+    --viz-pas-4: #a6c5ff;
+    --viz-pas-5: #dbe8ff;
 
-    --color-slate-50: oklch(0.175 0.022 264);
-    --color-slate-100: oklch(0.275 0.027 264);
-    --color-slate-200: oklch(0.33 0.03 264);
-    --color-slate-300: oklch(0.42 0.032 264);
-    --color-slate-400: oklch(0.635 0.03 264);
-    --color-slate-500: oklch(0.715 0.028 264);
-    --color-slate-600: oklch(0.785 0.022 264);
-    --color-slate-700: oklch(0.865 0.016 264);
-    --color-slate-800: oklch(0.92 0.011 264);
-    --color-slate-900: oklch(0.965 0.006 264);
+    /* Gris neutres (sans teinte) ; le bleu reste aux boutons, liens et graphiques */
+    --background-color-white: oklch(0.262 0 0); /* surface : cartes, fields, menus */
+    --ring-color-white: oklch(0.262 0 0);
 
-    --color-brand-50: oklch(0.28 0.055 263);
-    --color-brand-100: oklch(0.33 0.075 263);
-    --color-brand-200: oklch(0.4 0.095 263);
-    --color-brand-300: oklch(0.48 0.12 263);
+    --color-slate-50: oklch(0.218 0 0);
+    --color-slate-100: oklch(0.312 0 0);
+    --color-slate-200: oklch(0.365 0 0);
+    --color-slate-300: oklch(0.45 0 0);
+    --color-slate-400: oklch(0.66 0 0);
+    --color-slate-500: oklch(0.74 0 0);
+    --color-slate-600: oklch(0.805 0 0);
+    --color-slate-700: oklch(0.875 0 0);
+    --color-slate-800: oklch(0.925 0 0);
+    --color-slate-900: oklch(0.965 0 0);
+
+    --color-brand-50: oklch(0.315 0.01 263);
+    --color-brand-100: oklch(0.365 0.014 263);
+    --color-brand-200: oklch(0.44 0.018 263);
+    --color-brand-300: oklch(0.52 0.04 263);
     --color-brand-400: oklch(0.58 0.15 263);
     --color-brand-500: oklch(0.66 0.155 263);
     --color-brand-600: oklch(0.735 0.13 263);
@@ -119,8 +139,8 @@
     --color-brand-800: oklch(0.85 0.08 263);
     --color-brand-900: oklch(0.905 0.05 263);
 
-    --color-emerald-50: oklch(0.275 0.042 163);
-    --color-emerald-100: oklch(0.325 0.055 163);
+    --color-emerald-50: oklch(0.305 0.042 163);
+    --color-emerald-100: oklch(0.355 0.055 163);
     --color-emerald-200: oklch(0.4 0.07 163);
     --color-emerald-300: oklch(0.49 0.09 163);
     --color-emerald-400: oklch(0.62 0.13 163);
@@ -130,8 +150,8 @@
     --color-emerald-800: oklch(0.87 0.1 163);
     --color-emerald-900: oklch(0.92 0.065 163);
 
-    --color-amber-50: oklch(0.285 0.042 75);
-    --color-amber-100: oklch(0.335 0.055 75);
+    --color-amber-50: oklch(0.315 0.042 75);
+    --color-amber-100: oklch(0.365 0.055 75);
     --color-amber-200: oklch(0.42 0.075 75);
     --color-amber-300: oklch(0.52 0.1 75);
     --color-amber-400: oklch(0.74 0.15 75);
@@ -141,8 +161,8 @@
     --color-amber-800: oklch(0.885 0.1 75);
     --color-amber-900: oklch(0.93 0.065 75);
 
-    --color-red-50: oklch(0.28 0.055 22);
-    --color-red-100: oklch(0.335 0.08 22);
+    --color-red-50: oklch(0.31 0.055 22);
+    --color-red-100: oklch(0.365 0.08 22);
     --color-red-200: oklch(0.42 0.105 22);
     --color-red-300: oklch(0.5 0.13 22);
     --color-red-400: oklch(0.64 0.18 22);
@@ -152,8 +172,8 @@
     --color-red-800: oklch(0.84 0.09 22);
     --color-red-900: oklch(0.9 0.05 22);
 
-    --color-violet-50: oklch(0.29 0.065 293);
-    --color-violet-100: oklch(0.345 0.09 293);
+    --color-violet-50: oklch(0.32 0.065 293);
+    --color-violet-100: oklch(0.375 0.09 293);
     --color-violet-200: oklch(0.42 0.11 293);
     --color-violet-300: oklch(0.5 0.13 293);
     --color-violet-400: oklch(0.61 0.16 293);
@@ -163,7 +183,7 @@
     --color-violet-800: oklch(0.85 0.08 293);
     --color-violet-900: oklch(0.9 0.05 293);
 
-    /* Fonds pleins sous un texte blanc : teintes du thème clair */
+    /* Fonds pleins sous a text blanc : teintes of thème clair */
     --background-color-brand-600: --theme(--color-brand-600 inline);
     --background-color-brand-700: --theme(--color-brand-700 inline);
     --background-color-emerald-600: --theme(--color-emerald-700 inline);
@@ -172,21 +192,21 @@
     --background-color-red-700: --theme(--color-red-700 inline);
   }
 
-  /* Barre latérale et panneau de connexion : déjà foncés en thème clair, ils
-     gardent les couleurs d'origine. */
+  /* Barre latérale and panneau of connexion : already foncés en thème clair, ils
+     gardent the couleurs d'origine. */
   :root[data-theme="dark"] .zone-sombre {
     --background-color-white: --theme(--color-white inline);
-    --color-slate-300: --theme(--color-slate-300 inline);
-    --color-slate-400: --theme(--color-slate-400 inline);
-    --color-slate-500: --theme(--color-slate-500 inline);
+    --color-slate-300: oklch(0.87 0 0);
+    --color-slate-400: oklch(0.72 0 0);
+    --color-slate-500: oklch(0.62 0 0);
     --color-brand-100: --theme(--color-brand-100 inline);
     --color-brand-300: --theme(--color-brand-300 inline);
     --color-brand-400: --theme(--color-brand-400 inline);
-    --color-brand-950: oklch(0.2 0.05 266); /* un peu moins vif à côté du fond sombre */
+    --color-brand-950: oklch(0.19 0 0); /* gris un peu plus foncé que la page */
   }
 }
 
-/* Arabe : police arabe en tête, interlignage plus aéré pour les diacritiques */
+/* Arabe : police arabe en tête, interlignage more aéré for the diacritiques */
 html[lang="ar"] {
   font-family: "Noto Sans Arabic Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -197,7 +217,7 @@ html[lang="ar"] body {
 /* --- Composants ----------------------------------------------------------- */
 
 @layer components {
-  /* Boutons : 1 primaire par zone ; secondaire pour le reste ; danger = destructif */
+  /* Boutons : 1 primaire by zone ; secondaire for the reste ; danger = destructif */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50;
   }
@@ -246,7 +266,7 @@ html[lang="ar"] body {
     @apply flex flex-wrap items-center justify-end gap-3 rounded-b-xl border-t border-slate-100 bg-slate-50/60 px-5 py-3;
   }
 
-  /* En-tête de page */
+  /* En-tête of page */
   .page-header {
     @apply mb-6 flex flex-wrap items-end justify-between gap-4;
   }
@@ -283,7 +303,7 @@ html[lang="ar"] body {
     @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600;
   }
 
-  /* Badges (identité ou état : toujours un texte, jamais la couleur seule) */
+  /* Badges (identity or status : always a text, never the couleur seule) */
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
   }
@@ -323,7 +343,7 @@ html[lang="ar"] body {
     @apply transition-colors hover:bg-slate-50/80;
   }
 
-  /* Contrôle segmenté (langue, thème, tri) : le choix actif ressort (bouton aria-pressed, lien aria-current) */
+  /* Contrôle segmenté (langue, thème, tri) : the choix active ressort (bouton aria-pressed, lien aria-current) */
   .segments {
     @apply flex items-center rounded-lg bg-slate-100 p-0.5 text-xs font-semibold;
   }
@@ -335,12 +355,75 @@ html[lang="ar"] body {
     @apply bg-white text-slate-900 shadow-xs dark:bg-slate-300;
   }
 
-  /* Liens et avatars */
+  /* Liens and avatars */
   .link {
     @apply font-medium text-brand-700 underline-offset-2 hover:text-brand-800 hover:underline;
   }
   .avatar {
     @apply inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 select-none;
+  }
+
+  /* Graphiques en HTML (templates/dashboard/graphiques) : barres fines, database right,
+     bout arrondi, sens of lecture respecté en arabe grâce to the propriétés logiques */
+  .viz-ligne {
+    @apply -mx-2 grid grid-cols-1 gap-x-4 gap-y-1 rounded-lg px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-brand-600 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] sm:items-center;
+  }
+  .viz-ligne[data-marque],
+  .viz-colonne {
+    @apply hover:bg-slate-50 dark:hover:bg-slate-100;
+  }
+  .viz-libelle {
+    @apply text-sm text-slate-700;
+  }
+  .viz-barre {
+    @apply h-4 shrink-0 rounded-e border-s border-slate-300;
+    /* 3rem réservés à the value : same échelle for all the barres d'a graphique */
+    width: calc((100% - 3rem) * var(--longueur) / 100);
+  }
+  .viz-piste {
+    @apply h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100;
+  }
+  .viz-jauge {
+    @apply block h-full rounded-full;
+  }
+  .viz-pile {
+    @apply flex h-4 min-w-0 flex-1 gap-0.5;
+  }
+  .viz-segment {
+    @apply min-w-1 last:rounded-e focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+  }
+  .viz-colonne {
+    @apply min-w-0 flex-1 rounded-lg px-0.5 pt-1 pb-1.5 focus-visible:outline-2 focus-visible:outline-brand-600;
+  }
+  .viz-serie {
+    background-color: var(--viz-serie);
+  }
+  .viz-critique {
+    background-color: var(--viz-critique);
+  }
+  .viz-pas-1 {
+    background-color: var(--viz-pas-1);
+  }
+  .viz-pas-2 {
+    background-color: var(--viz-pas-2);
+  }
+  .viz-pas-3 {
+    background-color: var(--viz-pas-3);
+  }
+  .viz-pas-4 {
+    background-color: var(--viz-pas-4);
+  }
+  .viz-pas-5 {
+    background-color: var(--viz-pas-5);
+  }
+  .viz-bulle {
+    @apply pointer-events-none fixed z-50 max-w-64 rounded-lg bg-white px-3 py-2 text-xs text-slate-600 shadow-lg ring-1 ring-slate-200;
+  }
+  .viz-bulle strong {
+    @apply block text-sm font-semibold text-slate-900;
+  }
+  .viz-bulle span {
+    @apply block;
   }
 
   /* Barre latérale */
@@ -360,7 +443,7 @@ html[lang="ar"] body {
 
 /* --- Comportements -------------------------------------------------------- */
 
-/* Tiroir de navigation mobile (ouvert par le bouton menu) */
+/* Tiroir of navigation mobile (ouvert by the bouton menu) */
 @media (max-width: 1023px) {
   #sidebar {
     display: none;
@@ -376,7 +459,7 @@ html[lang="ar"] body {
   }
 }
 
-/* Menus <details> : pas de marqueur natif */
+/* Menus <details> : not of marqueur natif */
 details > summary {
   list-style: none;
 }
@@ -384,10 +467,13 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 
-/* Boîte de dialogue de confirmation */
+/* Boîte of dialogue of confirmation */
 dialog::backdrop {
   background: rgb(15 23 42 / 0.5);
   backdrop-filter: blur(2px);
+}
+:root[data-theme="dark"] dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
 }
 
 /* Toasts : disparition douce */

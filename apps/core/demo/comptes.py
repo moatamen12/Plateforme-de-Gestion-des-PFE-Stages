@@ -1,4 +1,4 @@
-"""Gérer les comptes, les rôles et l'import CSV."""
+"""Gérer the accounts, the roles and l'import CSV."""
 
 import datetime
 from io import BytesIO
@@ -22,7 +22,7 @@ from .outils import DOMAINE, classer_promotion, compte, empreinte_mot_de_passe, 
 
 RENTREE = datetime.date(2025, 9, 15)
 
-ETUDIANTS = [  # (numéro, nom, filière, moyenne)
+ETUDIANTS = [  # (number, name, program, moyenne)
     (20, "Ghiles Amrouche", "M2-ISI", "14.70"), (21, "Nihad Bouzar", "M2-ISI", "14.20"),
     (22, "Abdelkader Sahli", "M2-ISI", "12.60"), (23, "Hana Mebrouk", "M2-ISI", "12.90"),
     (24, "Racim Touil", "M2-ISI", "13.40"), (25, "Lamia Cheikh", "M2-ISI", "13.00"),
@@ -52,7 +52,7 @@ def remplir():
         return False
     mi, pc = Departement.objects.get(code="MI"), Departement.objects.get(code="PC")
     filieres = {f.code: f for f in Filiere.objects.all()}
-    # Les comptes de démonstration étaient déjà en poste l'an dernier (l'année 2025-2026 est rejouée plus loin).
+    # the accounts of démonstration étaient already en poste l'an last (l'year 2025-2026 is rejouée more loin).
     AttributionRole.objects.filter(utilisateur__email__endswith=f"@{DOMAINE}", date_debut__gt=RENTREE).update(
         date_debut=RENTREE)
 
@@ -78,14 +78,14 @@ def remplir():
         for code in ("M2-ISI", "M2-RSD", "M2-PHY"):
             classer_promotion(filieres[code])
 
-    with horloge(jour(-2), 8):  # traces de connexion consultables dans le journal d'audit
+    with horloge(jour(-2), 8):  # traces of connexion consultables in the log d'audit
         for local in ("chef.mi", "resp.rsd", "etudiant20", "stages"):
             journaliser(u(local), "CONNEXION", f"{local}@{DOMAINE}", "ip=127.0.0.1")
         journaliser(None, "ECHEC_CONNEXION", f"etudiant21@{DOMAINE}", "ip=127.0.0.1")
 
 
 def _interim_et_depart(departement):
-    """Un intérim terminé (rôle retiré) et un agent parti (compte désactivé)."""
+    """a intérim terminé (role retiré) and a agent parti (Account disabled)."""
     admin, enseignant = u("admin"), u("enseignant5")
     interim = AttributionRole.objects.create(
         utilisateur=enseignant, role=Role.objects.get(code="CHEF_DEPARTEMENT"), portee=PorteeRole.DEPARTEMENT,
@@ -105,7 +105,7 @@ def _interim_et_depart(departement):
 
 
 def _import_csv():
-    """La scolarité importe la promotion de L3 depuis un fichier CSV."""
+    """the scolarité importe the cohort of L3 depuis a file CSV."""
     from django.core.exceptions import ValidationError
 
     from apps.accounts.services import importer_csv
@@ -117,5 +117,5 @@ def _import_csv():
                             Filiere.objects.all(), Departement.objects.all())
     if not resultat.ok:
         raise ValidationError([message for _ligne, message in resultat.erreurs])
-    # Un compte importé attend normalement son lien d'activation ; ici, le mot de passe de démonstration.
+    # a Account importé attend normalement its lien d'activation ; ici, the mot of passe of démonstration.
     Utilisateur.objects.filter(pk__in=[c.pk for c in resultat.crees]).update(password=empreinte_mot_de_passe())

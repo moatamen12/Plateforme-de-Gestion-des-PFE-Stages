@@ -1,4 +1,4 @@
-"""Outils communs aux vues : type de profil exigé, exécution d'une action de service."""
+"""Outils communs to the vues : type of profil exigé, exécution d'a action of service."""
 
 from functools import wraps
 
@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 
 
 def profil_requis(classe):
-    """Le compte doit être de ce type (Etudiant, Enseignant…) : request.profil est alors renseigné."""
+    """the Account must be of this type (Etudiant, teacher…) : request.profil is then renseigné."""
 
     def decorateur(vue):
         @wraps(vue)
@@ -24,7 +24,7 @@ def profil_requis(classe):
 
 
 def executer(request, action, message_succes):
-    """Exécute une action de service ; renvoie True si elle a réussi."""
+    """Exécute a action of service ; renvoie True if elle has successful."""
     try:
         action()
     except ValidationError as e:

@@ -1,10 +1,10 @@
 """
-Barre latérale : une section par rôle actif, plus les entrées soumises à permission.
+Barre latérale : a section by role active, more the entrées soumises à permission.
 
-Une entrée sans `url` est un module pas encore développé (affichée grisée).
-Une entrée est visible si l'utilisateur détient l'un des `roles` (quand précisé)
-ET l'une des `permissions` (quand précisé).
-Chaque phase remplace les `url=None` de son module par le vrai nom d'URL.
+a Input without `url` is a module not again developed (affichée grisée).
+a Input is visible if l'user détient l'a of `roles` (quand précisé)
+and l'a of `permissions` (quand précisé).
+each phase remplace the `url=None` of its module by the true name d'URL.
 """
 
 from dataclasses import dataclass
@@ -15,8 +15,8 @@ from django.utils.translation import gettext_noop as _
 
 @dataclass(frozen=True)
 class Entree:
-    libelle: str  # msgid français ; traduit à l'affichage
-    icone: str  # nom Heroicons (voir apps/core/icones.py)
+    libelle: str  # msgid français ; traduit for display
+    icone: str  # name Heroicons (voir apps/core/icones.py)
     url: str | None = None
     permissions: tuple = ()
 
@@ -58,7 +58,7 @@ PAR_ROLE = {
         Entree(_("Recours"), "hand-raised", "pfe:recours", ("affectation.lancer",)),
         Entree(_("Suivi des projets"), "folder-open", "suivi:projets_filiere", ("suivi.consulter",)),
         Entree(_("Planning des soutenances"), "calendar-days", "soutenances:sessions", ("soutenance.planifier",)),
-        Entree(_("Statistiques de filière"), "chart-bar"),
+        Entree(_("Statistiques de filière"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     ],
     "CHEF_DEPARTEMENT": [
         Entree(_("Campagnes PFE"), "megaphone", "pfe:campagnes", ("campagne.gerer",)),
@@ -68,6 +68,7 @@ PAR_ROLE = {
         Entree(_("Jurys à approuver"), "check-badge", "soutenances:jurys_a_approuver", ("jury.approuver",)),
         Entree(_("Publication des notes"), "clipboard-document-check", "soutenances:publication_notes", ("notes.publier",)),
         Entree(_("Grilles d'évaluation"), "scale", "soutenances:grilles", ("grille.gerer",)),
+        Entree(_("Statistiques du département"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     ],
     "VICE_DOYEN": [
         Entree(_("Plan d'action & quotas"), "adjustments-horizontal", "pfe:plan_action", ("quota.fixer",)),
@@ -75,17 +76,18 @@ PAR_ROLE = {
         Entree(_("Documents à signer"), "pencil-square", "stages:a_signer", ("convention.signer",)),
         Entree(_("Jurys à approuver"), "check-badge", "soutenances:jurys_a_approuver", ("jury.approuver",)),
         Entree(_("Grilles d'évaluation"), "scale", "soutenances:grilles", ("grille.gerer",)),
-        Entree(_("Statistiques"), "chart-bar"),
+        Entree(_("Statistiques"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     ],
     "DOYEN": [
         Entree(_("Attestations à signer"), "pencil-square", "stages:a_signer", ("attestation.signer",)),
-        Entree(_("Statistiques de la faculté"), "chart-bar"),
+        Entree(_("Statistiques de la faculté"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     ],
     "RESPONSABLE_STAGES": [
         Entree(_("Demandes de stage"), "inbox-arrow-down", "stages:demandes", ("stage.gerer",)),
         Entree(_("Conventions & attestations"), "document-duplicate", "stages:documents", ("stage.gerer",)),
         Entree(_("Indemnisations"), "banknotes", "stages:indemnisations", ("stage.gerer",)),
         Entree(_("Entreprises"), "building-office-2", "stages:entreprises", ("stage.gerer",)),
+        Entree(_("Statistiques des stages"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     ],
     "RESPONSABLE_INCUBATEUR": [
         Entree(_("Idées Startup"), "rocket-launch", "pfe:incubateur_idees", ("incubateur.evaluer",)), Entree(_("Formations"), "presentation-chart-line", "pfe:formations", ("formation.gerer",)),
@@ -107,12 +109,13 @@ ADMINISTRATION = [
     Entree(_("Départements & filières"), "building-library", "accounts:referentiels", ("referentiels.gerer",)),
     Entree(_("Rôles & permissions"), "shield-check", "accounts:matrice_roles", ("roles.configurer",)),
     Entree(_("Paramètres"), "cog-6-tooth", "accounts:parametres", ("parametres.gerer",)),
+    Entree(_("Statistiques"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     Entree(_("Assistant IA"), "sparkles", "ia:administration", ("ia.configurer",)),
     Entree(_("Journal d'audit"), "document-magnifying-glass", "accounts:journal_audit", ("audit.consulter",)),
 ]
 
-# Libellés de TypeRole (apps/accounts/models.py) affichés comme titres de section :
-# déclarés ici pour être extraits par makemessages.
+# Libellés of TypeRole (apps/accounts/models.py) affichés as titres of section :
+# déclarés ici for be extraits by makemessages.
 _TITRES_ROLES = [
     _("Enseignant"), _("Étudiant"), _("Chef de département"), _("Responsable de filière"),
     _("Vice-doyen chargé de la pédagogie"), _("Doyen"), _("Responsable des stages"),
@@ -122,7 +125,7 @@ _TITRES_ROLES = [
 
 
 def menu_pour(user):
-    """Liste de sections (titre, [Entree]) pour la barre latérale."""
+    """list of sections (titre, [Entree]) for the barre latérale."""
     if user is None or not user.is_authenticated:
         return []
     from apps.accounts.models import TypeRole
@@ -130,12 +133,13 @@ def menu_pour(user):
 
     sections = [("", GENERAL)]
     roles = codes_roles_actifs(user)
-    for code, libelle in TypeRole.choices:  # ordre stable des sections
+    for code, libelle in TypeRole.choices:  # ordre stable of sections
         if code in roles and code in PAR_ROLE:
             entrees = [e if not e.permissions or a_un_droit(user, e.permissions) else Entree(e.libelle, e.icone)
                        for e in PAR_ROLE[code]]
             sections.append((gettext(libelle), entrees))
-    admin = [e for e in ADMINISTRATION if a_un_droit(user, e.permissions)]
+    deja = {e.url for _titre, entrees in sections for e in entrees if e.url}  # ex. the statistiques of doyen
+    admin = [e for e in ADMINISTRATION if a_un_droit(user, e.permissions) and e.url not in deja]
     if admin:
         sections.append((gettext("Administration"), admin))
     return sections

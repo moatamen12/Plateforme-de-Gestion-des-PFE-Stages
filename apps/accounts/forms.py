@@ -17,17 +17,17 @@ from .models import (
 )
 
 CHAMPS_COMMUNS = ["matricule", "nom_complet", "email"]
-# Champs sans `verbose_name` : leur libellé viendrait du nom de l'attribut, donc sans traduction.
+# fields without `verbose_name` : leur libellé viendrait of name of l'attribut, therefore without traduction.
 LIBELLES_COMPTE = {
     "matricule": _("Matricule"), "moyenne": _("Moyenne"), "rang": _("Rang"), "grade": _("Grade"),
-    "email": pgettext_lazy("champ", "Email"),  # avec contexte : Django traduit « Email » seul par « Courriel »
+    "email": pgettext_lazy("champ", "Email"),  # with context : Django traduit « Email » seul by « Courriel »
     "service": _("Service"), "fonction": _("Fonction"), "entreprise": _("Entreprise"), "poste": _("Poste"),
     "organisme": _("Organisme"),
 }
 
 
 def libeller_listes(form):
-    """Remplace le « --------- » de Django par une invite claire dans les listes déroulantes."""
+    """Remplace the « --------- » of Django by a invite claire in the listes déroulantes."""
     for champ in form.fields.values():
         invite = _("Choisir…") if champ.required else _("— Aucun —")
         if isinstance(champ, forms.ModelChoiceField):
@@ -84,7 +84,7 @@ class RepresentantIncubateurForm(CompteFormBase):
         labels = LIBELLES_COMPTE
 
 
-# slug d'URL → (modèle, formulaire, libellé)
+# slug d'URL → (model, formulaire, libellé)
 TYPES_COMPTE = {
     "etudiant": (Etudiant, EtudiantForm, _("Étudiant")),
     "enseignant": (Enseignant, EnseignantForm, _("Enseignant")),
@@ -157,7 +157,7 @@ class ImportCSVForm(forms.Form):
 
 
 class ParametresForm(forms.Form):
-    """Un champ par paramètre existant."""
+    """a field by parameter existant."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

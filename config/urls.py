@@ -18,5 +18,5 @@ urlpatterns = [
     path("", include("apps.dashboard.urls")),
 ]
 
-# Les fichiers téléversés (MEDIA) ne sont volontairement PAS servis en accès direct :
-# chaque téléchargement passe par une vue qui vérifie les droits (voir apps/core/documents.py).
+# the files téléversés (MEDIA) not are volontairement not servis en accès direct :
+# each téléchargement passe by a vue which checks the droits (voir apps/core/documents.py).

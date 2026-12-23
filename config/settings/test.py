@@ -1,8 +1,8 @@
 """
-Paramètres des tests (pytest).
+parameters of tests (pytest).
 
-SQLite en mémoire par défaut pour des tests rapides sans serveur MySQL.
-Pour tester contre MySQL : TEST_DB=mysql pytest
+SQLite en mémoire by default for of tests rapides without serveur MySQL.
+for tester contre MySQL : TEST_DB=mysql pytest
 """
 
 import os
@@ -18,10 +18,10 @@ if os.environ.get("TEST_DB") != "mysql":
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
-# Fichiers téléversés pendant les tests : dossier temporaire, jamais le vrai media/
+# files téléversés pendant the tests : folder temporary, never the true media/
 import tempfile  # noqa: E402
 
 MEDIA_ROOT = tempfile.mkdtemp(prefix="pfe-tests-media-")
 
-# Les tests n'appellent jamais Gemini, même si .env contient une clé
+# the tests n'appellent never Gemini, same if .env contient a key
 GEMINI_API_KEY = ""

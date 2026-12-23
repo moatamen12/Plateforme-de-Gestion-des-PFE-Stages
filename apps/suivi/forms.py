@@ -1,4 +1,4 @@
-"""Formulaires du suivi de projet (pages partagées binôme / encadrant : libellés traduits)."""
+"""Formulaires of suivi of project (pages partagées binôme / encadrant : libellés traduits)."""
 
 from django import forms
 from django.utils import timezone

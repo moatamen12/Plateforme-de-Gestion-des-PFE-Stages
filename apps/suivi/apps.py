@@ -8,4 +8,4 @@ class SuiviConfig(AppConfig):
     verbose_name = "Suivi de projet"
 
     def ready(self):
-        from . import receivers  # noqa: F401  (affectation confirmée → dossier de projet)
+        from . import receivers  # noqa: F401  (affectation confirmée → folder of project)

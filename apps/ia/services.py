@@ -1,4 +1,4 @@
-"""Couche service de l'IA : alertes de risque, test de la connexion à Gemini, base de connaissances."""
+"""Couche service of l'IA : alertes of risk, test of the connexion à Gemini, database of connaissances."""
 
 from django.conf import settings
 from django.core.cache import cache
@@ -23,14 +23,14 @@ JOURS_ENTRE_ALERTES = 7
 
 def alerter_risques():
     """
-    Prévient les encadrants des projets dont le risque dépasse le seuil `ia_seuil_retard`.
-    Un même projet n'est signalé qu'une fois par semaine. Renvoie le nombre de projets signalés.
+    Prévient the encadrants of projects whose the risk dépasse the seuil `ia_seuil_retard`.
+    a same project n'is signalé qu'a fois by semaine. Renvoie the number of projects signalés.
     """
     facade = FacadeIA()
     depuis = timezone.now() - timezone.timedelta(days=JOURS_ENTRE_ALERTES)
     signales = 0
     for dossier in DossierProjet.objects.actifs().avec_avancement().charges():
-        with override("fr"):  # le texte est enregistré : il est écrit en français, puis traduit à l'affichage
+        with override("fr"):  # the text is enregistré : il is écrit en français, puis traduit for display
             risque = facade.predire_retard(dossier)
         if not risque.est_fiable():
             continue
@@ -48,7 +48,7 @@ def alerter_risques():
 
 def tester_fournisseur():
     """
-    Envoie une petite requête à chaque modèle configuré, sans tenir compte des pauses en cours.
+    sends a petite Request à each model configuré, without tenir Account of pauses en cours.
     Renvoie [{modele, reussi, message, detail, duree_ms}].
     """
     resultats = []
@@ -76,7 +76,7 @@ def tester_fournisseur():
 
 
 def usage(jours=7):
-    """Appels à Gemini : un total par jour, le plus récent en tête, puis la dernière erreur."""
+    """Appels à Gemini : a total by day, the more récent en tête, puis the last error."""
     aujourd_hui = timezone.localdate()
     minuit = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
     lignes = []
@@ -93,7 +93,7 @@ def usage(jours=7):
     return lignes
 
 
-# --- Base de connaissances ----------------------------------------------------------------
+# --- database of connaissances ----------------------------------------------------------------
 
 
 @transaction.atomic

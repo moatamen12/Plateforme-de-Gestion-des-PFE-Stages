@@ -1,4 +1,4 @@
-"""Messagerie directe entre services, et état de lecture des notifications."""
+"""Messagerie directe entre services, and status of lecture of notifications."""
 
 import datetime
 
@@ -10,7 +10,7 @@ from apps.suivi.models import Message
 
 from .outils import DOMAINE, horloge, jour, u
 
-FILS = [  # (ancienneté, expéditeur, destinataire, texte) ; les messages de plus de deux jours sont lus
+FILS = [  # (ancienneté, expéditeur, destinataire, text) ; the messages of more of deux days are lus
     (-20, "dahra", "stages", "Bonjour, pouvons-nous accueillir un deuxième stagiaire sur la même offre ?"),
     (-19, "stages", "dahra", "Bonjour, oui : modifiez le nombre de places de l'offre, puis acceptez la demande."),
     (-9, "etudiant24", "enseignant3", "Bonjour, je complète ma candidature cette semaine."),
@@ -31,6 +31,6 @@ def remplir():
             message = services.envoyer_message(u(expediteur), texte, destinataire=u(destinataire))
         if decalage < -2:
             message.remises.update(lu=True)
-    # Seules les notifications récentes restent non lues : l'année rejouée en a créé des centaines.
+    # Seules the notifications récentes restent no lues : l'year rejouée en has created of centaines.
     Notification.objects.filter(destinataire__email__endswith=f"@{DOMAINE}",
                                 date_creation__lt=timezone.now() - datetime.timedelta(days=7)).update(lu=True)

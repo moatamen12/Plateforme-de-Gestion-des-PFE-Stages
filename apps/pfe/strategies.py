@@ -1,15 +1,15 @@
 """
-Patron Stratégie du diagramme de classes : comment une campagne attribue ses sujets.
+Patron strategy of diagramme of classes : comment a campagne attribue its topics.
 
     strategie = FabriqueStrategieAffectation.creer(campagne.type)
     resultat = strategie.affecter(campagne, filiere)
 
-- AffectationParMerite (PFE classique) : affectation en lot, par ordre de mérite.
-- AffectationStartup : rien à lancer en lot, l'affectation se fait au fil des
-  acceptations des encadrants (voir services.accepter).
+- AffectationParMerite (PFE classique) : affectation en lot, by ordre of mérite.
+- AffectationStartup : rien à lancer en lot, l'affectation themselves makes at fil of
+  acceptations of encadrants (voir services.accepter).
 
-Les stratégies écrivent des affectations PROVISOIRES ; la publication (et les
-notifications) relève de services_classique.publier_affectation.
+the strategies écrivent of affectations PROVISOIRES ; the publication (and the
+notifications) relève of services_classique.publier_affectation.
 """
 
 from abc import ABC, abstractmethod
@@ -30,10 +30,10 @@ MOTIF_VOEUX_PRIS = "Aucun vœu encore disponible à son rang"
 class LigneClassement:
     rang: int
     binome: Binome
-    moyenne: object  # Decimal ou None
+    moyenne: object  # Decimal or None
     nb_voeux: int
     affectation: Affectation | None = None
-    motif: str = ""  # pourquoi le binôme n'est pas affecté
+    motif: str = ""  # pourquoi the binôme n'is not affecté
 
     @property
     def est_affecte(self):
@@ -41,7 +41,7 @@ class LigneClassement:
 
     @property
     def membres(self):
-        return [m.etudiant for m in self.binome.membres.all()]  # préchargés par binomes_par_merite
+        return [m.etudiant for m in self.binome.membres.all()]  # préchargés by binomes_par_merite
 
 
 @dataclass
@@ -57,7 +57,7 @@ class ResultatAffectation:
         return [ligne for ligne in self.lignes if not ligne.est_affecte]
 
     def par_rang_obtenu(self):
-        """{rang du vœu obtenu: nombre de binômes} — indicateur de satisfaction."""
+        """{rang of vœu obtenu: number of binômes} — indicateur of satisfaction."""
         compte = {}
         for ligne in self.affectes:
             cle = ligne.affectation.rang_voeu_obtenu
@@ -68,7 +68,7 @@ class ResultatAffectation:
 class StrategieAffectation(ABC):
     @abstractmethod
     def affecter(self, campagne, filiere):
-        """Crée les affectations de la filière et renvoie un ResultatAffectation."""
+        """Crée the affectations of the program and renvoie a ResultatAffectation."""
 
 
 def binomes_par_merite(campagne, filiere):
@@ -83,9 +83,9 @@ def voeux_actifs(binome):
 
 class AffectationParMerite(StrategieAffectation):
     """
-    Chaque binôme, du mieux classé au moins bien classé, reçoit le premier sujet
-    de ses vœux qui a encore une place ET dont l'encadrant n'a pas atteint sa charge.
-    Les binômes déjà affectés (affectation manuelle conservée) sont seulement reportés.
+    each binôme, of mieux classé at less bien classé, receives the first topic
+    of its vœux which has again a place and whose l'encadrant n'has not atteint its loads.
+    the binômes already affectés (affectation manuelle conservée) are only reportés.
     """
 
     def affecter(self, campagne, filiere):
@@ -138,7 +138,7 @@ class FabriqueStrategieAffectation:
 
 
 def marquer_si_complet(sujet):
-    """PUBLIE → AFFECTE quand la capacité est atteinte, et inversement quand une place se libère."""
+    """PUBLIE → AFFECTE quand the capacité is atteinte, and inversement quand a place themselves libère."""
     nb = sujet.affectations.count()
     if sujet.statut == StatutSujet.PUBLIE and nb >= sujet.capacite_max:
         sujet.statut = StatutSujet.AFFECTE

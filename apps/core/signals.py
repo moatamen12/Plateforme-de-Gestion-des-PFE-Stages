@@ -21,6 +21,6 @@ def deconnexion(sender, request, user, **kwargs):
 
 @receiver(user_login_failed)
 def echec_connexion(sender, credentials, request=None, **kwargs):
-    # Ne jamais journaliser le mot de passe : seulement l'identifiant saisi.
+    # not never journaliser the mot of passe : only l'identifier saisi.
     journaliser(None, "ECHEC_CONNEXION", cible=credentials.get("username", ""),
                 details=f"ip={_ip(request)}")

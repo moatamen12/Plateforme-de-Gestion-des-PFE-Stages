@@ -1,7 +1,7 @@
 """
-Vues du circuit PFE classique (phase 2) : vœux des binômes, affectation par
-mérite (responsable de filière), recours, plan d'action (vice-doyen) et
-binômes encadrés (enseignant).
+Vues of circuit PFE classique (phase 2) : vœux of binômes, affectation by
+mérite (responsable of program), recours, plan d'action (vice-doyen) and
+binômes encadrés (teacher).
 """
 
 from collections import Counter
@@ -38,7 +38,7 @@ from .strategies import binomes_par_merite
 from .views import _executer, annee_courante, autre_parcours, campagne_courante, profil_requis
 
 # ============================================================================
-# Étudiant : vœux classés
+# student : vœux classés
 # ============================================================================
 
 
@@ -130,15 +130,15 @@ def deposer_recours(request):
 
 
 # ============================================================================
-# Responsable de filière : affectation par mérite
+# Responsable of program : affectation by mérite
 # ============================================================================
 
 
 def _choix_campagne_filiere(request):
     """
-    Campagne classique et filière demandées, limitées à la portée de l'utilisateur.
-    En consultation (GET), on retombe sur la campagne courante et la première filière ;
-    une action (POST) doit désigner exactement une campagne et une filière de sa portée.
+    Campagne classique and program demandées, limitées à the portée of l'user.
+    En consultation (GET), on retombe on the campagne courante and the first program ;
+    a action (POST) must désigner exactement a campagne and a program of its portée.
     """
     donnees = request.POST if request.method == "POST" else request.GET
     filieres = rbac.filieres_couvertes(request.user, "affectation.lancer").order_by("code")
@@ -262,7 +262,7 @@ def retirer_affectation(request, pk):
 
 
 # ============================================================================
-# Responsable de filière : recours
+# Responsable of program : recours
 # ============================================================================
 
 
@@ -312,7 +312,7 @@ def traiter_recours(request, pk):
 
 
 # ============================================================================
-# Vice-doyen : plan d'action et quotas
+# Vice-doyen : plan d'action and quotas
 # ============================================================================
 
 
@@ -366,7 +366,7 @@ def plan_action(request):
 
 
 # ============================================================================
-# Enseignant : binômes encadrés
+# teacher : binômes encadrés
 # ============================================================================
 
 

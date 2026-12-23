@@ -1,12 +1,12 @@
 """
-Jeu de démonstration complet : au moins une donnée pour chaque cas d'utilisation.
+Jeu of démonstration complet : at less a data for each cas d'usage.
 
-`seed_demo` crée d'abord un compte par rôle et les premiers scénarios, puis appelle `remplir()`.
-Tout passe par les services de l'application, joués à leur date avec `horloge()` : les règles métier,
-les notifications et le journal d'audit sont donc ceux d'une vraie utilisation.
+`seed_demo` crée d'abord a Account by role and the premiers scénarios, puis appelle `remplir()`.
+all passe by the services of l'application, joués à leur date with `horloge()` : the règles métier,
+the notifications and the log d'audit are therefore ceux d'a vraie usage.
 
-Chaque scénario est indépendant et relançable : il est ignoré si ses données existent déjà, et une
-base modifiée entre-temps (campagne clôturée, salle occupée…) n'empêche pas les autres de se remplir.
+each scénario is indépendant and relançable : il is ignoré if its data existent already, and a
+database modifiée entre-temps (campagne clôturée, salle occupée…) n'empêche not the others of themselves remplir.
 """
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -28,7 +28,7 @@ SCENARIOS = [
 
 
 def remplir():
-    """Joue les scénarios ; renvoie [(libellé, « créé » | « déjà en place » | « ignoré : motif »)]."""
+    """Joue the scénarios ; renvoie [(libellé, « created » | « already en place » | « ignoré : motif »)]."""
     bilan = []
     for libelle, scenario in SCENARIOS:
         try:

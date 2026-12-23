@@ -1,13 +1,13 @@
 """
-Patron Constructeur du diagramme de classes : ConstructeurConvention.
+Patron Constructeur of diagramme of classes : ConstructeurConvention.
 
-Construit une convention pas à pas : à partir d'une demande acceptée, avec
-le modèle de la faculté (PDF généré) ou la convention propre de l'entreprise
+Construit a convention not à not : à partir d'a demande acceptée, with
+the model of the faculté (PDF généré) or the convention propre of l'company
 (document fourni — cas SONATRACH).
 
     convention = (ConstructeurConvention()
                   .avec_demande(demande)
-                  .avec_modele(ModeleConvention.ENTREPRISE, document=fichier_sonatrach)
+                  .avec_modele(ModeleConvention.company, document=fichier_sonatrach)
                   .construire(acteur))
 """
 
@@ -20,7 +20,7 @@ from .models import ConventionStage, ModeleConvention, StatutDemande
 
 
 def prochaine_reference(prefixe, modele):
-    """FSEI/ST/2026/0007 : numéro d'ordre dans l'année (la contrainte d'unicité protège des doublons)."""
+    """FSEI/ST/2026/0007 : number d'ordre in l'year (the contrainte d'unicité protège of duplicates)."""
     annee = timezone.localdate().year
     debut = f"{prefixe}/{annee}/"
     n = modele.objects.filter(reference__startswith=debut).count() + 1

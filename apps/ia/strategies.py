@@ -1,14 +1,14 @@
 """
-Les cinq modules d'IA de la plateforme (patron Stratégie, interface StrategieIA).
+The platform's five AI modules (Strategy pattern, StrategieIA interface).
 
-  StrategieChatbot               assistant conversationnel (Gemini avec outils, ou réponse locale)
-  StrategieResumeDocument        résumé et mots-clés d'un rapport
-  StrategieDetectionDoublons     sujets qui se ressemblent
-  StrategieClassementPertinence  aide à l'examen des candidatures Startup
-  StrategiePredictionRetard      risque de retard d'un projet
+  StrategieChatbot               conversational assistant (Gemini with tools, or local response)
+  StrategieResumeDocument        report summary and keywords
+  StrategieDetectionDoublons     similar topics
+  StrategieClassementPertinence  help with reviewing startup applications
+  StrategiePredictionRetard      project delay risk
 
-Seuls les deux premiers peuvent appeler Gemini. Les trois autres sont des calculs locaux,
-explicables et reproductibles : ils préparent une décision que l'utilisateur garde.
+Only the first two can call Gemini. The other three are local, explainable,
+and reproducible calculations: they prepare has decision that remains with the user.
 """
 
 import json
@@ -44,9 +44,9 @@ class StrategieIA(ABC):
         """EntreeIA → ResultatIA."""
 
 
-# ============================================================================
-# Assistant conversationnel
-# ============================================================================
+ 
+# assistant conversationnel
+ 
 
 CONSIGNE_ASSISTANT = """\
 Tu es l'assistant de {plateforme}, la plateforme qui gère les projets de fin d'études (PFE), les stages et les \
@@ -79,21 +79,21 @@ Extraits du règlement proches de la question :
 """
 
 
-# « Comment… ? » appelle une règle ; « Où en est mon… ? », la situation de la personne.
+# « Comment… ? » appelle a règle ; « where en is mon… ? », the situation of the personne.
 _DEMANDE_REGLE = re.compile(r"\b(comment|combien|pourquoi|qui|puis-je|peut-on|quoi|sert|servent|how)\b|كيف|لماذا|هل يمكن", re.IGNORECASE)
 _DEMANDE_SITUATION = re.compile(r"\b(mon|ma|mes|nos|notre|où|quand|quels?|quelles?)\b|متى|أين", re.IGNORECASE)
 _POLITESSES = frozenset(normaliser(m) for m in "bonjour bonsoir salut coucou hello hi salam slm merci السلام عليكم مرحبا شكرا".split())
 
 
 class StrategieChatbot(StrategieIA):
-    TOURS_MAX = 4  # appels à Gemini pour une même question, outils compris
-    DUREE_MAX = 25  # secondes au-delà desquelles on n'entame pas un nouvel appel
-    SEUIL_LOCAL = 0.45  # ressemblance minimale pour répondre sans Gemini
-    SEUIL_PROCHE = 0.2  # en dessous, une question du règlement n'est même pas suggérée
-    HISTORIQUE_MAX = 6  # messages précédents renvoyés au modèle
+    TOURS_MAX = 4  # appels à Gemini for a same question, outils compris
+    DUREE_MAX = 25  # secondes au-delà desquelles on n'entame not a nouvel appel
+    SEUIL_LOCAL = 0.45  # ressemblance minimale for répondre without Gemini
+    SEUIL_PROCHE = 0.2  # en dessous, a question of règlement n'is same not suggérée
+    HISTORIQUE_MAX = 6  # messages précédents renvoyés at model
 
     def __init__(self, llm, base_connaissances, outils):
-        """`base_connaissances` : entrées actives ; `outils` : ceux que l'utilisateur peut employer."""
+        """`base_connaissances` : entrées actives ; `outils` : ceux that l'user can employer."""
         self.llm = llm
         self.entrees = {e.pk: e for e in base_connaissances}
         self.outils = {o.nom: o for o in outils}
@@ -119,10 +119,10 @@ class StrategieChatbot(StrategieIA):
                 return resultat
         return self._reponse_locale(entree.contenu, user)
 
-    # --- Avec Gemini ---------------------------------------------------------------
+    # --- with Gemini ---------------------------------------------------------------
 
     def _proches(self, question):
-        """[((genre, clé), score)] triés : chaque règle ou outil vaut sa formulation la plus proche de la question."""
+        """[((genre, key), score)] triés : each règle or outil vaut its formulation the more proche of the question."""
         genre_attendu = "regle" if _DEMANDE_REGLE.search(question) else "outil" if _DEMANDE_SITUATION.search(question) else ""
         meilleurs = {}
         for (genre, cle, i), score in self.base.rechercher_similaires(self.base.vectoriser(question), k=len(self.poids)):
@@ -189,7 +189,7 @@ class StrategieChatbot(StrategieIA):
             partie["id"] = appel.id
         return {"functionResponse": partie}
 
-    # --- Sans Gemini -----------------------------------------------------------------
+    # --- without Gemini -----------------------------------------------------------------
 
     def _reponse_locale(self, question, user):
         langue = "ar" if get_language() == "ar" or est_arabe(question) else "fr"
@@ -217,14 +217,14 @@ class StrategieChatbot(StrategieIA):
 
     @staticmethod
     def _mots_recherches(question, outil):
-        """« Trouve-moi un sujet sur la santé » → « sante » : ce qui reste une fois ôtés les mots de la question type."""
+        """« Trouve-moi a topic on the santé » → « sante » : this which reste a fois ôtés the mots of the question type."""
         generiques = set(mots(" ".join(outil.exemples)))
         return " ".join(m for m in mots(question) if m not in generiques)
 
 
-# ============================================================================
-# Résumé de document
-# ============================================================================
+ 
+# summary of document
+ 
 
 SCHEMA_RESUME = {
     "type": "object",
@@ -270,7 +270,7 @@ class StrategieResumeDocument(StrategieIA):
         return ResultatIA(0.6, self.resumer(texte), self.mots_cles(texte))
 
     def extraire(self, document):
-        """Texte d'un PDF, ou None s'il n'est pas lisible."""
+        """text d'a PDF, or None s'il n'is not lisible."""
         if not document.est_pdf:
             return None
         try:
@@ -279,7 +279,7 @@ class StrategieResumeDocument(StrategieIA):
             with document.fichier.open("rb") as f:
                 pages = PdfReader(BytesIO(f.read())).pages
                 return "\n\n".join((p.extract_text() or "") for p in pages[:self.PAGES_MAX])
-        except Exception:  # fichier absent, corrompu ou chiffré
+        except Exception:  # file absent, corrompu or chiffré
             return None
 
     def _avec_modele(self, texte, noms):
@@ -296,10 +296,10 @@ class StrategieResumeDocument(StrategieIA):
             raise FournisseurIndisponible("vide")
         return ResultatIA(0.9, resume[:2 * self.longueur_max], cles, modele=self.llm.dernier_modele)
 
-    # --- Résumé extractif --------------------------------------------------------------
+    # --- summary extractif --------------------------------------------------------------
 
     def resumer(self, texte):
-        """Le résumé écrit par les auteurs s'il existe, sinon les phrases qui portent le plus de mots importants."""
+        """the summary écrit by the auteurs s'il existe, otherwise the phrases which portent the more of mots importants."""
         redige = self._resume_des_auteurs(texte)
         if redige:
             return self._couper(redige)
@@ -331,7 +331,7 @@ class StrategieResumeDocument(StrategieIA):
 
     @staticmethod
     def _resume_des_auteurs(texte):
-        """Paragraphe qui suit un titre « Résumé » ou « Abstract » seul sur sa ligne."""
+        """Paragraphe which suit a titre « summary » or « Abstract » seul on its line."""
         lignes = texte.replace("\r", "\n").split("\n")
         for i, ligne in enumerate(lignes):
             if normaliser(ligne.strip(" :.-\t")) in _TITRES_RESUME:
@@ -354,7 +354,7 @@ class StrategieResumeDocument(StrategieIA):
         return debut[:fin + 1] if fin > self.longueur_max / 2 else debut.rsplit(" ", 1)[0] + "…"
 
     def mots_cles(self, texte):
-        """Mots et groupes de deux mots les plus fréquents, écrits comme dans le document."""
+        """Mots and groups of deux mots the more fréquents, écrits as in the document."""
         formes, simples, doubles = {}, Counter(), Counter()
         for phrase in phrases(texte):
             precedent = None
@@ -388,16 +388,16 @@ class StrategieResumeDocument(StrategieIA):
         return retenus
 
 
-# ============================================================================
-# Doublons et similarité
-# ============================================================================
+ 
+# duplicates and similarity
+ 
 
 
 class StrategieDetectionDoublons(StrategieIA):
-    """Compare un sujet proposé aux sujets de la plateforme et aux mémoires archivés."""
+    """Compare a topic proposé to the topics of the platform and to the mémoires archivés."""
 
     def __init__(self, seuil_similarite, documents):
-        """`documents` : dictionnaires {cle, titre, texte, origine, precision}."""
+        """`documents` : dictionnaires {cle, titre, text, origine, precision}."""
         self.seuil = float(seuil_similarite)
         self.documents = {d["cle"]: d for d in documents}
         self.base = AdaptateurBaseVectorielle(((cle, d["texte"]) for cle, d in self.documents.items()), MOTS_BANALS_SUJETS)
@@ -416,15 +416,15 @@ class StrategieDetectionDoublons(StrategieIA):
                                  "%(n)d sujets similaires : vérifiez que le vôtre apporte autre chose.", n) % {"n": n})
 
 
-# ============================================================================
-# Pertinence des candidatures Startup
-# ============================================================================
+ 
+# relevance of applications Startup
+ 
 
 
 class StrategieClassementPertinence(StrategieIA):
     """
-    Note de 0 à 1 d'une candidature, moyenne pondérée des critères qui s'y appliquent.
-    Une aide à la lecture : elle n'accepte ni ne refuse rien.
+    grade of 0 à 1 d'a application, moyenne pondérée of critères which s'y appliquent.
+    a aide à the lecture : elle n'accepte ni not refuse rien.
     """
 
     CRITERES = {
@@ -435,7 +435,7 @@ class StrategieClassementPertinence(StrategieIA):
     }
 
     def __init__(self, textes_enseignant=()):
-        """`textes_enseignant` : textes des sujets de l'enseignant, son domaine."""
+        """`textes_enseignant` : textes of topics of l'teacher, its domaine."""
         self.textes = list(textes_enseignant)
 
     def executer(self, entree):
@@ -460,7 +460,7 @@ class StrategieClassementPertinence(StrategieIA):
             return None
         base = AdaptateurBaseVectorielle(enumerate(self.textes), MOTS_BANALS_SUJETS)
         proches = base.rechercher_similaires(base.vectoriser(texte), k=1)
-        # Deux textes du même domaine dépassent rarement 0,5 : l'échelle est ramenée à cette valeur.
+        # Deux textes of same domaine dépassent rarement 0,5 : l'échelle is ramenée à this value.
         note = min(1.0, (proches[0][1] if proches else 0.0) / 0.5)
         return note, _("forte") if note >= 0.6 else _("moyenne") if note >= 0.25 else _("faible")
 
@@ -492,13 +492,13 @@ class StrategieClassementPertinence(StrategieIA):
             "moyenne": number_format(moyenne, 2)}
 
 
-# ============================================================================
-# Risque de retard
-# ============================================================================
+ 
+# risk of delay
+ 
 
 
 class StrategiePredictionRetard(StrategieIA):
-    """Risque de 0 à 1 : somme pondérée de signaux d'activité, chacun expliqué."""
+    """risk of 0 à 1 : somme pondérée of signaux d'activité, chacun expliqué."""
 
     POIDS = {"echeances": 0.4, "rythme": 0.25, "activite": 0.2, "journal": 0.15}
 
@@ -525,7 +525,7 @@ class StrategiePredictionRetard(StrategieIA):
         retard = dossier.livrables_en_retard().count()
         if not retard:
             return 0.0, _("aucun livrable en retard")
-        # Un seul livrable en retard compte déjà ; tous en retard : signal maximal.
+        # a seul deliverable en delay Account already ; all en delay : signal maximal.
         niveau = min(1.0, 0.5 + 0.5 * retard / max(echues, 1) if retard < 3 else 1.0)
         return niveau, ngettext("%(n)d livrable en retard", "%(n)d livrables en retard", retard) % {"n": retard}
 

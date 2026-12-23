@@ -1,14 +1,14 @@
 """
-Protection des vues par permission RBAC.
+Protection of vues by permission RBAC.
 
-    @permission_requise("sujet.publier")
+    @permission_requise("topic.publier")
     def ma_vue(request): ...
 
     class MaVue(PermissionRequiseMixin, ListView):
-        permissions_requises = ("comptes.gerer", "profils.gerer")   # l'une OU l'autre
+        permissions_requises = ("accounts.gerer", "profils.gerer")   # l'a or l'other
 
-Non connecté → redirection vers la connexion ; connecté sans droit → 403.
-La portée fine (tel département, telle filière) se vérifie dans la vue avec
+no connecté → redirection vers the connexion ; connecté without droit → 403.
+the portée fine (tel department, telle program) themselves checks in the vue with
 request.user.a_droit(code, cible).
 """
 

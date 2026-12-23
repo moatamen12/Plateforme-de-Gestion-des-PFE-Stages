@@ -1,12 +1,12 @@
 """
-Paquetage ⑤ du diagramme de classes : soutenances et évaluation.
+Paquetage ⑤ of diagramme of classes : defenses and évaluation.
 
-  SessionSoutenance (racine d'agrégat) ◆— Soutenance —→ Salle, Jury, DossierProjet
-  Jury ◆— ParticipationJury [2..*] —→ Utilisateur
+  SessionSoutenance (racine d'agrégat) ◆— defense —→ Salle, jury, DossierProjet
+  jury ◆— ParticipationJury [2..*] —→ user
   GrilleEvaluation ◆— ElementGrille (patron Composite : Critere | GroupeCriteres)
-  Evaluation (une par membre du jury) ◆— NoteCritere ; note calculée par une
-  StrategieCalculNote (CalculPondere, voir calcul.py)
-  ProcesVerbal et ResultatFinal (publié par le chef de département)
+  Evaluation (a by member of jury) ◆— NoteCritere ; grade calculée by a
+  StrategieCalculNote (CalculPondere, voir calculation.py)
+  ProcesVerbal and ResultatFinal (publié by the chef of department)
 """
 
 import datetime
@@ -116,7 +116,7 @@ class Jury(models.Model):
         return f"Jury#{self.pk}"
 
     def membres(self):
-        """Président d'abord, puis rapporteurs, examinateurs et invités (exploite prefetch_related)."""
+        """chair d'abord, puis rapporteurs, examinateurs and invités (exploite prefetch_related)."""
         rang = RoleJury.values.index
         return sorted(self.participations.all(), key=lambda p: (rang(p.role_jury), p.utilisateur.nom_complet))
 
@@ -125,7 +125,7 @@ class Jury(models.Model):
         return p.utilisateur if p else None
 
     def est_complet(self):
-        """Au moins `taille_min_jury` membres (multiplicité [2..*]) et un seul président."""
+        """at less `taille_min_jury` members (multiplicité [2..*]) and a seul chair."""
         from apps.core.models import ParametrePlateforme
 
         minimum = ParametrePlateforme.lire_entier("taille_min_jury", 2)
@@ -151,7 +151,7 @@ class ParticipationJury(models.Model):
 
     @property
     def vote(self):
-        """Les invités assistent sans noter."""
+        """the invités assistent without noter."""
         return self.role_jury != RoleJury.INVITE
 
 
@@ -212,7 +212,7 @@ class Soutenance(models.Model):
 
     @property
     def peut_etre_tenue(self):
-        """Marquée « tenue » le jour même ou après."""
+        """Marquée « tenue » the day same or after."""
         return self.est_a_venir and self.date <= timezone.localdate()
 
     @property
@@ -236,7 +236,7 @@ class Soutenance(models.Model):
 
 
 def _pourcentage(elements):
-    """Total des pondérations, sans zéros inutiles : 110 ou 97,5."""
+    """Total of pondérations, without zéros inutiles : 110 or 97,5."""
     return f"{sum(e.ponderation for e in elements).normalize():f}".replace(".", ",")
 
 
@@ -262,7 +262,7 @@ class GrilleEvaluation(models.Model):
         return self.elements.filter(parent__isnull=True).order_by("ordre", "pk")
 
     def criteres(self):
-        """Toutes les feuilles de l'arbre, dans l'ordre d'affichage."""
+        """all the feuilles of l'arbre, in l'ordre d'display."""
         resultat = []
 
         def parcourir(elements):
@@ -279,7 +279,7 @@ class GrilleEvaluation(models.Model):
         return sum((e.ponderation for e in self.racines()), Decimal(0))
 
     def anomalies(self):
-        """Contrôles avant validation : chaque niveau pèse 100 %, chaque groupe a au moins un élément."""
+        """Contrôles before validation : each niveau pèse 100 %, each group has at less a item."""
         erreurs = []
         racines = list(self.racines())
         if not racines:
@@ -306,9 +306,9 @@ class GrilleEvaluation(models.Model):
 
 class ElementGrille(models.Model):
     """
-    Composant du Composite. Une racine appartient à la grille (`grille`), un
-    sous-élément à son groupe parent (`parent`) — {xor} du diagramme.
-    La pondération est un pourcentage de son niveau (les frères totalisent 100).
+    Composant of Composite. a racine appartient à the grille (`grille`), a
+    sous-élément à its group parent (`parent`) — {xor} of diagramme.
+    the pondération is a pourcentage of its niveau (the frères totalisent 100).
     """
 
     type_element = models.CharField(_("type"), max_length=8, choices=TypeElement.choices)
@@ -338,17 +338,17 @@ class ElementGrille(models.Model):
         return self.libelle
 
     def en_composant(self):
-        """Instance typée du Composite : Critere (feuille) ou GroupeCriteres."""
+        """Instance typée of Composite : Critere (feuille) or GroupeCriteres."""
         self.__class__ = Critere if self.type_element == TypeElement.CRITERE else GroupeCriteres
         return self
 
     def calculer_note(self, notes):
-        """Note normalisée entre 0 et 1 ; `notes` : {id du critère: valeur}. None si une note manque."""
+        """grade normalisée entre 0 and 1 ; `grades` : {id of critère: value}. None if a grade manque."""
         return self.en_composant().calculer_note(notes)
 
 
 class Critere(ElementGrille):
-    """Feuille du Composite : la note saisie rapportée à la note maximale."""
+    """Feuille of Composite : the grade saisie rapportée à the grade maximale."""
 
     class Meta:
         proxy = True
@@ -361,7 +361,7 @@ class Critere(ElementGrille):
 
 
 class GroupeCriteres(ElementGrille):
-    """Composite : moyenne pondérée de ses éléments (critères ou sous-groupes)."""
+    """Composite : moyenne pondérée of its items (critères or sous-groupes)."""
 
     class Meta:
         proxy = True
@@ -383,7 +383,7 @@ class GroupeCriteres(ElementGrille):
         return total / poids if poids else None
 
 
-# --- Évaluation et résultats ------------------------------------------------------------
+# --- Évaluation and results ------------------------------------------------------------
 
 
 class Evaluation(models.Model):
@@ -427,8 +427,8 @@ class NoteCritere(models.Model):
 
 class EvaluationBpBmc(models.Model):
     """
-    PFE Startup : l'incubateur désigne l'évaluateur du BP/BMC (souvent sans compte
-    sur la plateforme), puis transmet au jury sa note et sa fiche d'évaluation.
+    PFE Startup : l'incubateur désigne l'évaluateur of BP/BMC (souvent without Account
+    on the platform), puis transmet at jury its grade and its fiche d'évaluation.
     """
 
     soutenance = models.OneToOneField(Soutenance, on_delete=models.CASCADE, related_name="evaluation_bp_bmc")
@@ -474,7 +474,7 @@ class ProcesVerbal(models.Model):
         return self.reference
 
 
-# Mentions de `mention_pour` (apps/stages/models.py), déclarées ici pour makemessages : la page de l'étudiant les traduit.
+# Mentions of `mention_pour` (apps/internships/models.py), déclarées ici for makemessages : the page of l'student the traduit.
 MENTIONS = [_("Très bien"), _("Bien"), _("Assez bien"), _("Passable"), _("Insuffisant")]
 
 

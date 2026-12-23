@@ -1,22 +1,22 @@
-// Scripts communs de PFE-Connect (JavaScript vanilla, sans dépendance).
-// Chaque comportement s'active par un attribut data-* dans les templates.
+// Scripts communs of PFE-Connect (JavaScript vanilla, without dépendance).
+// each comportement s'active by a attribut data-* in the templates.
 window.PFE = window.PFE || {};
 
-/** Jeton CSRF pour les appels fetch() vers les endpoints JSON de Django. */
+/** Jeton CSRF for the appels fetch() vers the endpoints JSON of Django. */
 window.PFE.csrfToken = function () {
   const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
   return m ? decodeURIComponent(m[1]) : "";
 };
 
 document.addEventListener("DOMContentLoaded", function () {
-  // --- Tiroir de navigation (mobile) -------------------------------------
+  // --- Tiroir of navigation (mobile) -------------------------------------
   const ouvrirMenu = () => document.body.setAttribute("data-menu-ouvert", "");
   const fermerMenu = () => document.body.removeAttribute("data-menu-ouvert");
   document.querySelectorAll("[data-ouvrir-menu]").forEach((b) => b.addEventListener("click", ouvrirMenu));
   document.querySelectorAll("[data-fermer-menu]").forEach((b) => b.addEventListener("click", fermerMenu));
 
   // --- Menus déroulants <details data-menu-deroulant> ---------------------
-  // Fermeture au clic extérieur et à la touche Échap.
+  // Fermeture at clic extérieur and à the touche Échap.
   const menus = document.querySelectorAll("details[data-menu-deroulant]");
   document.addEventListener("click", (e) => {
     menus.forEach((m) => { if (m.open && !m.contains(e.target)) m.open = false; });
@@ -34,8 +34,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (t.hasAttribute("data-auto-fermer")) setTimeout(() => fermerToast(t), 5000);
   });
 
-  // --- Confirmation des actions sensibles ---------------------------------
-  // <form data-confirmer="Message" data-confirmer-bouton="Libellé du bouton">
+  // --- Confirmation of actions sensibles ---------------------------------
+  // <form data-confirmer="message" data-confirmer-bouton="Libellé of bouton">
   const dialogue = document.getElementById("dialogue-confirmation");
   if (dialogue && typeof dialogue.showModal === "function") {
     let formulaireEnAttente = null;
@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
     dialogue.addEventListener("click", (e) => { if (e.target === dialogue) dialogue.close(); });
   }
 
-  // --- Afficher / masquer un mot de passe ---------------------------------
+  // --- display / masquer a mot of passe ---------------------------------
   // <button data-basculer-mdp="id_password">
   document.querySelectorAll("[data-basculer-mdp]").forEach((b) => {
     const champ = document.getElementById(b.dataset.basculerMdp);
@@ -75,8 +75,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // --- Zone de dépôt de fichier -------------------------------------------
-  // <label data-zone-depot> contenant l'<input type="file"> et [data-nom-fichier]
+  // --- Zone of dépôt of file -------------------------------------------
+  // <label data-zone-depot> contenant l'<input type="file"> and [data-nom-fichier]
   document.querySelectorAll("[data-zone-depot]").forEach((zone) => {
     const champ = zone.querySelector("input[type=file]");
     const nom = zone.querySelector("[data-nom-fichier]");
@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // --- Remplissage des comptes de démonstration (page de connexion) -------
+  // --- Remplissage of accounts of démonstration (page of connexion) -------
   document.querySelectorAll("[data-compte-demo]").forEach((b) => {
     b.addEventListener("click", () => {
       const email = document.getElementById("id_username");
@@ -102,8 +102,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // --- Portée d'un rôle : n'afficher que le champ utile -----------------
-  // FACULTE → ni département ni filière ; DEPARTEMENT → département ; FILIERE → filière
+  // --- Portée d'a role : n'display that the field utile -----------------
+  // FACULTE → ni department ni program ; DEPARTEMENT → department ; FILIERE → program
   document.querySelectorAll("select[name=portee]").forEach((portee) => {
     const form = portee.closest("form");
     const champs = { departement: "DEPARTEMENT", filiere: "FILIERE" };
@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded", function () {
     appliquer();
   });
 
-  // --- Compteurs de la barre supérieure (notifications, messages) --------
-  // Relus toutes les 60 s quand l'onglet est visible ; aucune requête sinon.
+  // --- Compteurs of the barre supérieure (notifications, messages) --------
+  // Relus all the 60 s quand l'onglet is visible ; none Request otherwise.
   const sourceCompteurs = document.querySelector("[data-compteurs-url]");
   if (sourceCompteurs) {
     const majCompteur = (nom, valeur) => {
@@ -142,7 +142,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("visibilitychange", relire);
   }
 
-  // --- Recherche de contacts (messagerie) ----------------------------------
+  // --- search of contacts (messagerie) ----------------------------------
   // <input data-recherche-contacts="url"> + <ul data-resultats-contacts>
   document.querySelectorAll("[data-recherche-contacts]").forEach((champ) => {
     const liste = document.querySelector("[data-resultats-contacts]");
@@ -182,7 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // --- Résumé d'un document à la demande (assistant) -------------------------
+  // --- summary d'a document à the demande (assistant) -------------------------
   // <button data-resumer="url" data-cible="id-du-conteneur">
   document.querySelectorAll("[data-resumer]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -216,8 +216,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // --- Sujets similaires pendant la rédaction (assistant) ----------------------
-  // <div data-sujets-similaires="url" data-ignorer="pk"> dans le formulaire du sujet.
+  // --- topics similaires pendant the rédaction (assistant) ----------------------
+  // <div data-sujets-similaires="url" data-ignorer="pk"> in the formulaire of topic.
   document.querySelectorAll("[data-sujets-similaires]").forEach((zone) => {
     const champs = zone.closest("form").elements;
     let minuterie = null, derniere = 0;
@@ -225,7 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const corps = new FormData();
       ["titre", "description", "technologies"].forEach((nom) => corps.append(nom, champs[nom].value));
       corps.append("ignorer", zone.dataset.ignorer);
-      const numero = ++derniere; // une réponse dépassée par une saisie plus récente est ignorée
+      const numero = ++derniere; // a Response dépassée by a saisie more récente is ignorée
       fetch(zone.dataset.sujetsSimilaires, {
         method: "POST", body: corps, credentials: "same-origin", headers: { "X-CSRFToken": window.PFE.csrfToken() },
       })
@@ -251,9 +251,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (champs.titre.value) comparer();
   });
 
-  // --- Grille d'évaluation : note provisoire ----------------------------------
-  // <form data-grille> contenant des [data-element="poids"] imbriqués ; une feuille
-  // porte aussi data-note-max et son <input>. Même calcul que CalculPondere (serveur).
+  // --- Grille d'évaluation : grade provisoire ----------------------------------
+  // <form data-grille> contenant of [data-element="poids"] imbriqués ; a feuille
+  // porte aussi data-note-max and its <input>. same calculation that CalculPondere (serveur).
   document.querySelectorAll("form[data-grille]").forEach((form) => {
     const sortie = document.querySelector("[data-note-provisoire]");
     const enfants = (noeud) => [...noeud.querySelectorAll("[data-element]")]
@@ -285,7 +285,7 @@ document.addEventListener("DOMContentLoaded", function () {
     calculer();
   });
 
-  // --- Bouton « Retour » : page précédente du site, sinon l'accueil -------
+  // --- Bouton « return » : page précédente of site, otherwise l'accueil -------
   const retour = document.getElementById("btn-retour");
   if (retour) {
     retour.addEventListener("click", () => {

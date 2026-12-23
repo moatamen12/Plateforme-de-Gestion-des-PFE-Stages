@@ -14,7 +14,7 @@ class JournalAuditQuerySet(models.QuerySet):
 
 
 class JournalAudit(models.Model):
-    """Trace des actions sensibles. Ajout seul (remplace trg_audit_no_update)."""
+    """Trace of actions sensibles. addition seul (remplace trg_audit_no_update)."""
 
     date = models.DateTimeField(default=timezone.now, db_index=True)
     action = models.CharField(max_length=100, db_index=True)
@@ -44,7 +44,7 @@ class JournalAudit(models.Model):
         raise PermissionError("Le journal d'audit est en ajout seul.")
 
 
-# Paramètres créés au premier `migrate` s'ils n'existent pas : clé → (valeur, description)
+# parameters created at first `migrate` s'ils n'existent not : key → (value, description)
 PARAMETRES_PAR_DEFAUT = {
     "annee_universitaire": ("2026-2027", gettext_noop("Année universitaire courante")),
     "taille_max_fichier_mo": ("20", gettext_noop("Taille maximale d'un document téléversé (Mo)")),
@@ -54,13 +54,13 @@ PARAMETRES_PAR_DEFAUT = {
     ),
     "nb_max_voeux": ("5", gettext_noop("Nombre maximal de vœux classés par binôme (PFE classique)")),
     "delai_recours_jours": ("7", gettext_noop("Délai pour déposer un recours après la publication des affectations (jours)")),
-    # Phase 4 — stages
+    # Phase 4 — internships
     "indemnite_stage_jour_da": ("300", gettext_noop("Indemnité de stage par jour (DA), étudiants de L3 et M2")),
     "duree_max_stage_semaines": ("26", gettext_noop("Durée maximale d'un stage (semaines)")),
     # Phase 5 — suivi
     "date_fin_pfe": ("2027-06-15", gettext_noop("Date de fin prévue des PFE de l'année (AAAA-MM-JJ)")),
     "jours_inactivite_retard": ("21", gettext_noop("Jours sans activité au-delà desquels un projet est signalé en retard")),
-    # Phase 6 — soutenances
+    # Phase 6 — defenses
     "taille_min_jury": ("2", gettext_noop("Nombre minimal de membres d'un jury de soutenance")),
     "poids_note_bp_bmc": ("25", gettext_noop("Part (%) de la note BP/BMC de l'incubateur dans la note finale d'un PFE Startup (0 = aucune)")),
     # Phase 7 — IA
@@ -93,7 +93,7 @@ class ParametrePlateforme(models.Model):
 
     @classmethod
     def lire_entier(cls, cle, defaut):
-        """Valeur entière positive ; la valeur par défaut si le paramètre a été mal saisi dans la console."""
+        """value entière positive ; the value by default if the parameter has été mal saisi in the console."""
         try:
             valeur = int(str(cls.lire(cle, defaut)).strip())
         except (TypeError, ValueError):
@@ -102,7 +102,7 @@ class ParametrePlateforme(models.Model):
 
     @classmethod
     def lire_decimal(cls, cle, defaut):
-        """Nombre décimal positif (seuils, montants) ; la valeur par défaut si la saisie est invalide."""
+        """number décimal positif (seuils, montants) ; the value by default if the saisie is invalid."""
         from decimal import Decimal, InvalidOperation
 
         try:
@@ -113,7 +113,7 @@ class ParametrePlateforme(models.Model):
 
     @classmethod
     def lire_date(cls, cle, defaut=None):
-        """Date AAAA-MM-JJ ; `defaut` (date ou None) si la saisie est invalide."""
+        """date AAAA-MM-JJ ; `defaut` (date or None) if the saisie is invalid."""
         import datetime
 
         try:
@@ -133,11 +133,11 @@ def creer_parametres_par_defaut():
         )
 
 
-# --- Documents téléversés ------------------------------------------------------
+# --- documents téléversés ------------------------------------------------------
 
 
 def _chemin_document(instance, nom_fichier):
-    # Nom aléatoire : le nom d'origine (parfois personnel) n'apparaît pas sur le disque.
+    # name aléatoire : the name d'origine (parfois personnel) n'apparaît not on the disque.
     import uuid
     from pathlib import Path
 
@@ -145,7 +145,7 @@ def _chemin_document(instance, nom_fichier):
 
 
 class Document(models.Model):
-    """Fichier déposé sur la plateforme (BP, BMC, rapports…). Servi uniquement via des vues contrôlées."""
+    """file déposé on the platform (BP, BMC, reports…). Servi only via of vues contrôlées."""
 
     fichier = models.FileField(upload_to=_chemin_document)
     nom = models.CharField(_("nom d'origine"), max_length=255)
@@ -177,9 +177,9 @@ class Document(models.Model):
 
 class Signature(models.Model):
     """
-    Signature électronique d'un document (Document ◆— Signature du diagramme) :
-    qui a signé, en quelle qualité et quand. Les documents générés par la
-    plateforme reproduisent ces signatures dans leur pied de page.
+    Signature électronique d'a document (document ◆— Signature of diagramme) :
+    which has signé, en which qualité and quand. the documents générés by the
+    platform reproduisent these signatures in leur pied of page.
     """
 
     document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="signatures")
@@ -198,7 +198,7 @@ class Signature(models.Model):
         return f"{self.qualite} — {self.signataire} ({self.date_signature:%d/%m/%Y})"
 
     def verifier(self):
-        """La signature porte sur un document dont l'empreinte n'a pas changé depuis le dépôt."""
+        """the signature porte on a document whose l'empreinte n'has not changé depuis the dépôt."""
         import hashlib
 
         empreinte = hashlib.sha256()

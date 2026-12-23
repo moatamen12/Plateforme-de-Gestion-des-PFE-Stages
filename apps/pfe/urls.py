@@ -5,7 +5,7 @@ from . import views, views_classique
 app_name = "pfe"
 
 urlpatterns = [
-    # Étudiants
+    # students
     path("binome/", views.binome, name="binome"),
     path("binome/creer/", views.creer_binome, name="creer_binome"),
     path("binome/inviter/", views.inviter, name="inviter"),
@@ -24,7 +24,7 @@ urlpatterns = [
     path("voeux/", views_classique.voeux, name="voeux"),
     path("voeux/recours/", views_classique.deposer_recours, name="deposer_recours"),
     path("voeux/<str:action>/<int:pk>/", views_classique.modifier_voeux, name="modifier_voeux"),
-    # Enseignants
+    # teachers
     path("enseignant/sujets/", views.mes_sujets, name="mes_sujets"),
     path("enseignant/sujets/nouveau/", views.editer_sujet, name="creer_sujet"),
     path("enseignant/sujets/<int:pk>/", views.editer_sujet, name="modifier_sujet"),
@@ -32,7 +32,7 @@ urlpatterns = [
     path("enseignant/candidatures/", views.candidatures_recues, name="candidatures_recues"),
     path("enseignant/candidatures/<int:pk>/", views.decision, name="decision"),
     path("enseignant/binomes/", views_classique.binomes_encadres, name="binomes_encadres"),
-    # Responsables de filière
+    # Responsables of program
     path("validation/", views.validation_sujets, name="validation_sujets"),
     path("validation/publier-valides/", views.publier_valides, name="publier_valides"),
     path("validation/<int:pk>/<str:action>/", views.changer_statut_sujet, name="changer_statut_sujet"),
@@ -43,7 +43,7 @@ urlpatterns = [
     path("affectation/<int:pk>/retirer/", views_classique.retirer_affectation, name="retirer_affectation"),
     path("recours/", views_classique.recours_liste, name="recours"),
     path("recours/<int:pk>/", views_classique.traiter_recours, name="traiter_recours"),
-    # Campagnes et plan d'action
+    # Campagnes and plan d'action
     path("campagnes/", views.campagnes, name="campagnes"),
     path("campagnes/nouvelle/", views.editer_campagne, name="creer_campagne"),
     path("campagnes/<int:pk>/", views.editer_campagne, name="modifier_campagne"),

@@ -14,7 +14,7 @@ from apps.accounts.tests.factories import (
 
 @pytest.fixture(autouse=True)
 def langue_par_defaut():
-    """Une page demandée en arabe laisse l'arabe actif dans le processus : chaque test repart en français."""
+    """a page demandée en arabe laisse l'arabe active in the processus : each test repart en français."""
     translation.activate("fr")
     yield
     translation.activate("fr")

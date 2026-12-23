@@ -1,4 +1,4 @@
-"""PFE de l'année en cours : affectation publiée et recours (M2-RSD), sujets à traiter, candidatures Startup."""
+"""PFE of l'year en cours : affectation publiée and recours (M2-RSD), topics à traiter, applications Startup."""
 
 from apps.accounts.models import Filiere
 from apps.core.audit import journaliser
@@ -23,19 +23,19 @@ def campagne_de(type_):
 
 
 def ouvrir_plus_tot(campagne, date):
-    """La campagne de démonstration vient d'ouvrir : on avance son ouverture pour y placer un historique."""
+    """the campagne of démonstration vient d'ouvrir : on avance its ouverture for y placer a historique."""
     if campagne.date_ouverture > date:
         campagne.date_ouverture = date
         campagne.save(update_fields=["date_ouverture"])
         journaliser(u("chef.mi"), "CAMPAGNE_MODIFIEE", f"Campagne#{campagne.pk}", en_francais(campagne.__str__))
 
 
-# --- M2-RSD : résultats publiés, un recours à traiter, un binôme resté sans sujet --------------------------------------
+# --- M2-RSD : results publiés, a recours à traiter, a binôme resté without topic --------------------------------------
 
 def affectation_rsd():
     """
-    La filière M2-RSD a une avance sur M2-ISI : vœux, affectation et publication sont faits, puis la
-    campagne est prolongée pour les autres filières. Un recours attend `resp.rsd`, et Reda n'a pas de sujet.
+    the program M2-RSD has a avance on M2-ISI : vœux, affectation and publication are faits, puis the
+    campagne is prolongée for the others filières. a recours attend `resp.rsd`, and Reda n'has not of topic.
     """
     campagne, rsd = campagne_de(TypeSujet.CLASSIQUE), Filiere.objects.get(code="M2-RSD")
     if LancementAffectation.objects.filter(campagne=campagne, filiere=rsd).exists():
@@ -78,7 +78,7 @@ def affectation_rsd():
         journaliser(u("chef.mi"), "CAMPAGNE_MODIFIEE", f"Campagne#{campagne.pk}", en_francais(campagne.__str__))
 
 
-# --- Sujets dans tous leurs états, et la filière du département Physique et Chimie ------------------------------------
+# --- topics in all leurs états, and the program of department Physique and Chimie ------------------------------------
 
 def sujets_et_voeux():
     campagne = campagne_de(TypeSujet.CLASSIQUE)
@@ -88,12 +88,12 @@ def sujets_et_voeux():
     isi, rsd, phy = (Filiere.objects.get(code=c) for c in ("M2-ISI", "M2-RSD", "M2-PHY"))
     enseignant4, resp_phy = u("enseignant4"), u("resp.phy")
     with horloge(min(jour(-6), campagne.date_cloture)):
-        # Validé, mais pas encore publié ; corrigé une fois par l'enseignant
+        # validated, but not again publié ; corrigé a fois by l'teacher
         s = sujet(campagne, isi, u("enseignant5"), "Aide à la décision pour les emplois du temps",
                   "Construire des emplois du temps sans conflit de salle ni d'enseignant.", "OR-Tools, Django")
         s.description += " Le prototype sera essayé sur les données d'un semestre."
         services.changer_statut_sujet(services.soumettre_sujet(s, u("enseignant5")), "valider", u("resp.isi"))
-        # Très proche d'un sujet publié et d'un mémoire archivé : l'alerte de similarité s'affiche à la validation.
+        # very proche d'a topic publié and d'a mémoire archivé : l'alerte of similarity s'displays à the validation.
         sujet(campagne, isi, enseignant4, "Détection de la fraude bancaire par apprentissage automatique",
               "Comparer des modèles d'apprentissage (forêts aléatoires, XGBoost) sur des transactions anonymisées et "
               "proposer un tableau de bord d'alertes.", "Python, scikit-learn")
@@ -119,7 +119,7 @@ def sujets_et_voeux():
         classique.classer_voeux(binome(campagne, siham, anouar), [couches, alliages], siham)
 
 
-# --- Startup : chaque statut de candidature et chaque avis de l'incubateur --------------------------------------------
+# --- Startup : each status of application and each avis of l'incubateur --------------------------------------------
 
 def startup():
     campagne, isi = campagne_de(TypeSujet.STARTUP), Filiere.objects.get(code="M2-ISI")
@@ -141,7 +141,7 @@ def startup():
                          "Mettre en relation des diplômés et des étudiants autour d'un projet professionnel.",
                          "Django, React", valide_par=resp)
 
-    # Ghiles et Nihad : idée acceptée (le suivi du projet est rempli par le scénario suivant)
+    # Ghiles and Nihad : idée acceptée (the suivi of project is rempli by the scénario next)
     with horloge(jour(-72)):
         b = binome(campagne, e[20], e[21])
         idee = services.proposer_idee(b, {
@@ -159,13 +159,13 @@ def startup():
     with horloge(jour(-64)):
         services.accepter(idee, enseignant3)
 
-    # Abdelkader et Hana : sujet obtenu, mais projet à l'arrêt (retard signalé)
+    # Abdelkader and Hana : topic obtenu, but project à l'arrêt (delay signalé)
     with horloge(jour(-63)):
         c = services.postuler(binome(campagne, e[22], e[23]), dechets, "Le tri nous tient à cœur.", e[22])
     with horloge(jour(-61)):
         services.accepter(c, enseignant4)
 
-    # Lamia et Mounir : refus, avis défavorable, retrait, puis une nouvelle idée que personne n'a encore examinée
+    # Lamia and Mounir : refus, avis défavorable, retrait, puis a new idée that personne n'has again examinée
     with horloge(jour(-30)):
         b = binome(campagne, e[25], e[26])
         c = services.postuler(b, telemedecine, "Nous voulons travailler dans la santé numérique.", e[25])
@@ -193,14 +193,14 @@ def startup():
             bmc=document("bmc-edukit.pdf", "Business model canvas — EduKit", [
                 "Segments : collèges, associations.", "Revenus : location trimestrielle."], e[25]))
 
-    # Racim : modifications demandées par l'encadrant
+    # Racim : modifications demandées by l'encadrant
     with horloge(jour(-8)):
         c = services.postuler(binome(campagne, e[24]), telemedecine, "Je suis motivé par ce sujet.", e[24])
     with horloge(jour(-6)):
         services.demander_modification(c, enseignant3, "Précisez vos compétences en développement web et votre "
                                                        "disponibilité pour les tests sur le terrain.")
 
-    # Asma a annulé une première invitation et attend la réponse de Yacine ; Billel (etudiant29) reste sans binôme
+    # Asma has annulé a first invitation and attend the Response of Yacine ; Billel (etudiant29) reste without binôme
     with horloge(jour(-2)):
         b = services.creer_binome(e[27], campagne)
         invitation = services.inviter(b, e[27], u("etudiant29"))

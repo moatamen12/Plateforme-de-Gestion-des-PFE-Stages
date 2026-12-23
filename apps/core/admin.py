@@ -5,7 +5,7 @@ from .models import JournalAudit, ParametrePlateforme
 
 @admin.register(JournalAudit)
 class JournalAuditAdmin(admin.ModelAdmin):
-    """Lecture seule : le journal est en ajout seul."""
+    """Lecture seule : the log is en addition seul."""
 
     list_display = ["date", "action", "cible", "utilisateur"]
     list_filter = ["action"]

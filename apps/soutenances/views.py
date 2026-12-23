@@ -1,10 +1,10 @@
 """
-Vues des soutenances : planification (sessions, salles, jurys, planning),
+Vues of defenses : planification (sessions, salles, juries, schedule),
 déroulement (évaluation, délibération, procès-verbal), incubateur (BP/BMC),
-publication des résultats, grilles d'évaluation et page de l'étudiant.
+publication of results, grilles d'évaluation and page of l'student.
 
-Les vues contrôlent l'accès puis délèguent aux services ; une ValidationError
-métier devient un message d'erreur.
+the vues contrôlent l'accès puis délèguent to the services ; a ValidationError
+métier devient a message d'error.
 """
 
 from itertools import groupby
@@ -67,12 +67,12 @@ def _charger(qs):
 
 
 def roles_sur(user, soutenance):
-    """Sous-ensemble de {planificateur, publication, approbation, jury, president, incubateur, encadrant}."""
+    """Sous-ensemble of {planificateur, publication, approbation, jury, president, incubateur, encadrant}."""
     filiere = soutenance.session.filiere
     roles = {role for role, code in [("planificateur", "soutenance.planifier"), ("publication", "notes.publier"),
                                      ("approbation", "jury.approuver")] if user.a_droit(code, filiere)}
     if not roles and not soutenance.session.planning_publie:
-        return set()  # rien n'est communiqué avant la publication du planning
+        return set()  # rien n'is communiqué before the publication of schedule
     participation = services.participation_de(soutenance, user)
     if participation is not None:
         roles.add("jury")
@@ -141,7 +141,7 @@ def editer_session(request, pk=None):
 
 
 def _projets_a_planifier(session):
-    """Projets de la filière sans soutenance (à planifier) et projets dont la soutenance n'a pas eu lieu."""
+    """projects of the program without defense (à planifier) and projects whose the defense n'has not eu lieu."""
     dossiers = (DossierProjet.objects.filter(affectation__sujet__filiere=session.filiere)
                 .exclude(statut=StatutDossier.SOUTENU).charges())
     return (dossiers.filter(soutenance__isnull=True),
@@ -224,7 +224,7 @@ def editer_jury(request, session_pk=None, pk=None):
 
 
 # ============================================================================
-# Approbation des jurys
+# Approbation of juries
 # ============================================================================
 
 
@@ -247,7 +247,7 @@ def approuver_jury(request, pk):
 
 
 # ============================================================================
-# Fiche d'une soutenance
+# Fiche d'a defense
 # ============================================================================
 
 
@@ -260,7 +260,7 @@ def soutenance(request, pk):
     participation = services.participation_de(s, request.user) if "jury" in roles else None
     mon_evaluation = s.evaluations.filter(evaluateur=participation).first() if participation else None
     etat = services.etat_deliberation(s)
-    # Avant la délibération, seul le président voit les notes déjà validées ; chacun note en indépendance.
+    # before the délibération, seul the chair voit the grades already validées ; chacun grade en indépendance.
     voit_notes = "president" in roles or (pv is not None and roles - {"encadrant", "incubateur"})
     lignes = [{"p": p, "evaluation": etat["validees"].get(p.pk),
                "note": etat["validees"][p.pk].note_finale if voit_notes and p.pk in etat["validees"] else None}
@@ -285,7 +285,7 @@ def soutenance(request, pk):
         and s.statut != StatutSoutenance.ANNULEE else None,
         "voit_bp_bmc": roles != {"encadrant"},
         "poids_bp_bmc": int(services.poids_bp_bmc() * 100),
-        # Sans les évaluations : leurs détails révéleraient les notes individuelles avant la délibération
+        # without the évaluations : leurs détails révéleraient the grades individuelles before the délibération
         "historique": JournalAudit.objects.filter(cible=s.cible_audit).exclude(action__startswith="EVALUATION_")
         .select_related("utilisateur")[:12]
         if planificateur else [],
@@ -335,7 +335,7 @@ def action_soutenance(request, pk, action):
 
 
 # ============================================================================
-# Jury : évaluation, délibération, procès-verbal
+# jury : évaluation, délibération, procès-verbal
 # ============================================================================
 
 
@@ -412,7 +412,7 @@ def _peut_lire_pv(s, roles):
 
 @login_required
 def telecharger_pv(request, pk):
-    """Le PDF est rendu à la volée pour reproduire la signature électronique du président."""
+    """the PDF is rendu à the volée for reproduire the signature électronique of chair."""
     s, roles = _soutenance(request, pk)
     pv = s.proces_verbal_ou_none()
     if pv is None:
@@ -467,7 +467,7 @@ def fiche_bp_bmc(request, pk):
 
 
 # ============================================================================
-# Publication des résultats
+# Publication of results
 # ============================================================================
 
 
@@ -553,14 +553,14 @@ def action_grille(request, pk, action):
 
 
 # ============================================================================
-# Étudiant
+# student
 # ============================================================================
 
 
 @login_required
 @profil_requis(Etudiant)
 def ma_soutenance(request):
-    """Date, salle et jury une fois le planning publié ; note et mention une fois les résultats publiés."""
+    """date, salle and jury a fois the schedule publié ; grade and mention a fois the results publiés."""
     dossier = DossierProjet.objects.de_etudiant(request.profil).charges().first()
     s = _charger(Soutenance.objects.filter(dossier=dossier, session__planning_publie=True)).first() if dossier else None
     pv = s.proces_verbal_ou_none() if s else None

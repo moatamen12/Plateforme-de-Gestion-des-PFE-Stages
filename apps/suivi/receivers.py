@@ -1,7 +1,7 @@
 """
-Abonnements du module Suivi aux événements du module PFE (patron Observateur) :
-une affectation confirmée ouvre le dossier de projet ; une affectation
-modifiée par un recours fait changer le dossier d'encadrant.
+Abonnements of module Suivi to the events of module PFE (patron Observateur) :
+a affectation confirmée ouvre the folder of project ; a affectation
+modifiée by a recours makes changer the folder d'encadrant.
 """
 
 from django.dispatch import receiver

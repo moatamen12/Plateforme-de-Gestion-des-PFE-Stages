@@ -1,4 +1,4 @@
-"""Outils de texte communs aux stratégies : normalisation, mots utiles, phrases, données personnelles."""
+"""Outils of text communs to the strategies : normalisation, mots utiles, phrases, data personnelles."""
 
 import re
 import unicodedata
@@ -32,7 +32,7 @@ def _sans_accents(texte):
 
 
 def normaliser(mot):
-    """« Étudiants » → « etudiant », « المناقشات » → « مناقشات » : formes comparables d'un même mot."""
+    """« students » → « etudiant », « المناقشات » → « مناقشات » : formes comparables d'a same mot."""
     mot = _sans_accents(mot.lower())
     if _ARABE.search(mot):
         mot = mot.replace("ى", "ي").replace("ة", "ه").replace("ـ", "")
@@ -52,7 +52,7 @@ def normaliser(mot):
 MOTS_VIDES = frozenset(normaliser(m) for m in f"{_VIDES_FR} {_VIDES_EN} {_VIDES_AR}".split()) | frozenset(
     _sans_accents(m.lower()) for m in f"{_VIDES_FR} {_VIDES_EN}".split())
 
-# Mots présents dans presque tous les sujets : ils ne disent rien de leur ressemblance.
+# Mots présents in presque all the topics : ils not disent rien of leur ressemblance.
 MOTS_BANALS_SUJETS = frozenset(normaliser(m) for m in """
 application applications plateforme système outil solution projet pfe mémoire conception réalisation développement
 développer concevoir réaliser mise place oeuvre œuvre basé basée utilisant permettant permettre permet web mobile
@@ -61,7 +61,7 @@ développer concevoir réaliser mise place oeuvre œuvre basé basée utilisant 
 
 
 def mots(texte, a_ignorer=frozenset()):
-    """Mots utiles d'un texte, normalisés et dans l'ordre."""
+    """Mots utiles d'a text, normalisés and in l'ordre."""
     resultat = []
     for brut in _MOT.findall(texte or ""):
         minuscule = _sans_accents(brut.lower())
@@ -80,7 +80,7 @@ def est_arabe(texte):
 
 
 def recoller_lignes(texte):
-    """Un PDF coupe les phrases à chaque ligne : recolle les mots césurés et les lignes d'un même paragraphe."""
+    """a PDF coupe the phrases à each line : recolle the mots césurés and the lines d'a same paragraphe."""
     texte = (texte or "").replace("\r", "\n").replace("\u00ad", "")
     texte = re.sub(r"(\w)-\n(\w)", r"\1\2", texte)
     texte = re.sub(r"[ \t]+", " ", texte)
@@ -95,14 +95,14 @@ def phrases(texte):
     return [p.strip() for p in morceaux if p.strip()]
 
 
-# --- Données personnelles ------------------------------------------------------------
+# --- data personnelles ------------------------------------------------------------
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _NUMERO = re.compile(r"(?<![\w/])\+?\d(?:[ .-]?\d){7,}(?![\w/])")
 
 
 def masquer_donnees_personnelles(texte, noms=()):
-    """Retire emails, numéros longs (téléphone, matricule, compte) et noms connus avant un envoi à un service externe."""
+    """Retire emails, numéros longs (téléphone, matricule, Account) and names connus before a sending à a service external."""
     texte = _EMAIL.sub("[email]", texte or "")
     texte = _NUMERO.sub("[numéro]", texte)
     parties = {p for nom in noms for p in re.split(r"[\s-]+", nom or "") if len(p) >= 3}

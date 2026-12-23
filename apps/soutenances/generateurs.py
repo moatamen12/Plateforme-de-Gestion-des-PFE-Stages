@@ -1,4 +1,4 @@
-"""Procès-verbal de soutenance en PDF (sous-classe de GenerateurDocument, patron Méthode de gabarit)."""
+"""Procès-verbal of defense en PDF (sous-classe of GenerateurDocument, patron method of gabarit)."""
 
 from apps.core.generateurs import GenerateurDocument
 

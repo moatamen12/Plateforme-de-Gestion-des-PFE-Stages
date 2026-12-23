@@ -1,9 +1,9 @@
 """
-Spécifications du circuit PFE (patron Spécification, base dans apps/core) :
-capacité d'un sujet et charge d'un encadrant.
+Spécifications of circuit PFE (patron Spécification, database in apps/core) :
+capacité d'a topic and loads d'a encadrant.
 
     spec = SpecCapaciteDisponible() & ...
-    if not spec.est_satisfaite_par(sujet): raise ValidationError(spec.message)
+    if not spec.est_satisfaite_par(topic): raise ValidationError(spec.message)
 """
 
 from django.utils.translation import gettext_lazy as _
@@ -12,7 +12,7 @@ from apps.core.specifications import Specification, _Et  # noqa: F401  (réexpor
 
 
 class SpecCapaciteDisponible(Specification):
-    """Le sujet est publié et n'a pas atteint sa capacité (en binômes)."""
+    """the topic is publié and n'has not atteint its capacité (en binômes)."""
 
     message = _("Ce sujet n'a plus de place disponible.")
 
@@ -23,7 +23,7 @@ class SpecCapaciteDisponible(Specification):
 
 
 class SpecChargeEncadrant(Specification):
-    """L'enseignant encadre moins de projets que sa charge maximale (sur l'année universitaire)."""
+    """L'teacher encadre less of projects that its loads maximale (on l'year universitaire)."""
 
     def __init__(self, annee_universitaire):
         self.annee = annee_universitaire

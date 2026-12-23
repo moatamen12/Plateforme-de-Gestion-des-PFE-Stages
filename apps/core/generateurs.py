@@ -1,15 +1,15 @@
 """
-Génération des documents officiels en PDF (patron « Méthode de gabarit » du
-diagramme de classes : GenerateurDocument<T> ← GenerateurConvention,
+Génération of documents officiels en PDF (patron « method of gabarit » of
+diagramme of classes : GenerateurDocument<T> ← GenerateurConvention,
 GenerateurAttestation, GenerateurPV…).
 
-La classe de base fixe les étapes ; chaque sous-classe ne fournit que son
-gabarit HTML et ses données :
+the class of database fixe the étapes ; each sous-classe not fournit that its
+gabarit HTML and its data :
 
-    charger_modele()  →  remplir(source)  →  produire(contexte)  →  finaliser(pdf)
+    charger_modele()  →  remplir(source)  →  produire(context)  →  finaliser(pdf)
 
-    document = GenerateurConvention().generer(convention, request.user)   # Document enregistré
-    octets = GenerateurConvention().rendre_pdf(convention)                # PDF à la volée
+    document = GenerateurConvention().generer(convention, request.user)   # document enregistré
+    octets = GenerateurConvention().rendre_pdf(convention)                # PDF à the volée
 """
 
 import hashlib
@@ -28,13 +28,13 @@ class ErreurGeneration(Exception):
 
 
 class GenerateurDocument:
-    modele = None  # chemin du gabarit HTML (templates/…)
+    modele = None  # chemin of gabarit HTML (templates/…)
     prefixe_fichier = "document"
 
-    # --- Méthode de gabarit -----------------------------------------------------
+    # --- method of gabarit -----------------------------------------------------
 
     def generer(self, source, utilisateur=None):
-        """Produit le PDF et l'enregistre comme Document (étapes fixes, non redéfinies)."""
+        """Produit the PDF and l'saves as document (étapes fixes, no redéfinies)."""
         return self.finaliser(self.rendre_pdf(source), source, utilisateur)
 
     def rendre_pdf(self, source):
@@ -57,7 +57,7 @@ class GenerateurDocument:
         }
 
     def remplir(self, source):
-        """Données propres au document : à fournir par chaque sous-classe."""
+        """data propres at document : à fournir by each sous-classe."""
         raise NotImplementedError
 
     def produire(self, contexte):

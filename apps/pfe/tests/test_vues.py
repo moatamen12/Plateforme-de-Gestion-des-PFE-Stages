@@ -1,4 +1,4 @@
-"""Accès aux écrans et parcours de bout en bout via HTTP."""
+"""Accès to the écrans and parcours of bout en bout via HTTP."""
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -53,9 +53,9 @@ def test_document_protege(client, binome_lina, lina, omar, ens1, ens2, incubateu
     client.logout()
     assert connecter(client, incubateur).get(url).status_code == 200
     client.logout()
-    assert connecter(client, ens2).get(url).status_code == 403     # enseignant non sollicité
+    assert connecter(client, ens2).get(url).status_code == 403     # teacher no sollicité
     client.logout()
-    assert connecter(client, omar).get(url).status_code == 403     # autre étudiant
+    assert connecter(client, omar).get(url).status_code == 403     # other student
     client.logout()
     assert client.get(url).status_code == 403                      # anonyme
 

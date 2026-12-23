@@ -1,9 +1,9 @@
 """
-Paquetage ① du diagramme de classes : utilisateurs, organisation et RBAC.
+Paquetage ① of diagramme of classes : users, organisation and RBAC.
 
-Héritage Utilisateur → Etudiant / Enseignant / AgentAdministratif /
+Héritage user → Etudiant / teacher / AgentAdministratif /
 ContactEntreprise / RepresentantIncubateur : héritage multi-table
-(une table par classe, PK = FK vers accounts_utilisateur), comme le schéma SQL.
+(a table by class, PK = FK vers accounts_utilisateur), as the schéma SQL.
 """
 
 
@@ -88,11 +88,11 @@ class Filiere(models.Model):
         return f"{self.code} ({self.niveau})"
 
 
-# --- Utilisateurs -----------------------------------------------------------
+# --- users -----------------------------------------------------------
 
 
 class UtilisateurManager(BaseUserManager):
-    """Hérité par les sous-classes : Etudiant.objects.create_user(...) crée les deux lignes."""
+    """Hérité by the sous-classes : Etudiant.objects.create_user(...) crée the deux lines."""
 
     use_in_migrations = True
 
@@ -112,9 +112,9 @@ class UtilisateurManager(BaseUserManager):
 
 
 class Utilisateur(AbstractBaseUser, PermissionsMixin):
-    """Classe abstraite du diagramme (concrète ici pour l'héritage multi-table)."""
+    """class abstraite of diagramme (concrète ici for l'héritage multi-table)."""
 
-    TYPE = None  # redéfini par chaque sous-classe
+    TYPE = None  # redéfini by each sous-classe
 
     matricule = models.CharField(max_length=30, unique=True, null=True, blank=True)
     nom_complet = models.CharField(_("nom complet"), max_length=150)
@@ -147,7 +147,7 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
         if self.TYPE and not self.type_utilisateur:
             self.type_utilisateur = self.TYPE
         if self.matricule == "":
-            self.matricule = None  # unicité : plusieurs comptes sans matricule
+            self.matricule = None  # unicité : multiple accounts without matricule
         super().save(*args, **kwargs)
 
     def get_full_name(self):
@@ -156,7 +156,7 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
     def get_short_name(self):
         return self.nom_complet.split(" ")[0] if self.nom_complet else self.email
 
-    # Méthodes du diagramme
+    # methods of diagramme
     def s_authentifier(self, mdp):
         return self.is_active and self.check_password(mdp)
 
@@ -177,7 +177,7 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
 
     @property
     def profil(self):
-        """L'objet de la sous-classe (Etudiant, Enseignant…) ou None."""
+        """L'object of the sous-classe (Etudiant, teacher…) or None."""
         attribut = {
             TypeUtilisateur.ETUDIANT: "etudiant",
             TypeUtilisateur.ENSEIGNANT: "enseignant",
@@ -258,7 +258,7 @@ class RepresentantIncubateur(Utilisateur):
 
 
 class Permission(models.Model):
-    """Droit fonctionnel (ex. « sujet.publier »). Distinct de auth.Permission."""
+    """Droit fonctionnel (ex. « topic.publier »). Distinct of auth.permission."""
 
     code = models.CharField(max_length=80, unique=True)
     description = models.CharField(max_length=255, blank=True)
@@ -294,8 +294,8 @@ class AttributionRoleQuerySet(models.QuerySet):
 
 class AttributionRole(models.Model):
     """
-    Un rôle détenu par un utilisateur, sur une portée, pendant une période.
-    {xor} portée : FACULTE → aucun lien ; DEPARTEMENT → departement ; FILIERE → filiere.
+    a role détenu by a user, on a portée, pendant a period.
+    {xor} portée : FACULTE → none lien ; DEPARTEMENT → departement ; FILIERE → filiere.
     """
 
     utilisateur = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name="attributions")

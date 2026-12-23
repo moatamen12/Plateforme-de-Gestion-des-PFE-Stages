@@ -1,10 +1,10 @@
 """
-Couche service du suivi de projet (unité de travail = transaction.atomic).
+Couche service of suivi of project (unité of travail = transaction.atomic).
 
-Rôles : les membres du binôme déposent, écrivent le journal et demandent des
-rencontres ; l'encadrant (et le co-encadrant) organise les livrables, valide
-ou demande des corrections, planifie les rencontres ; la bibliothèque archive
-les rapports finaux.
+roles : the members of binôme déposent, écrivent the log and demandent of
+rencontres ; l'encadrant (and the co-encadrant) organise the deliverables, valid
+or demande of corrections, planifie the rencontres ; the bibliothèque archive
+the reports finaux.
 """
 
 import datetime
@@ -41,8 +41,8 @@ from .models import (
     VersionLivrable,
 )
 
-# Livrables prévus à l'ouverture d'un dossier : (titre, type, échéance, rapport final)
-# Échéance : "debut+N" = N jours après l'ouverture ; "fin-N" = N jours avant la fin prévue.
+# deliverables prévus à l'ouverture d'a folder : (titre, type, échéance, report final)
+# Échéance : "debut+N" = N days after l'ouverture ; "fin-N" = N days before the end prévue.
 LIVRABLES_PAR_DEFAUT = [
     (gettext_noop("Cahier des charges"), TypeLivrable.AUTRE, "debut+30", False),
     (gettext_noop("Rapport d'avancement"), TypeLivrable.RAPPORT, "milieu", False),
@@ -68,7 +68,7 @@ def _date_fin_prevue(affectation):
 
 
 def _echeance(regle, debut, fin):
-    """« debut+30 », « fin-15 » ou « milieu » → date, toujours comprise entre `debut` et `fin`."""
+    """« debut+30 », « fin-15 » or « milieu » → date, always comprise entre `debut` and `end`."""
     if regle == "milieu":
         return debut + (fin - debut) / 2
     if regle.startswith("debut+"):
@@ -77,13 +77,13 @@ def _echeance(regle, debut, fin):
 
 
 # ============================================================================
-# Ouverture du dossier (abonné à l'événement « affectation confirmée »)
+# Ouverture of folder (abonné à l'event « affectation confirmée »)
 # ============================================================================
 
 
 @transaction.atomic
 def ouvrir_dossier(affectation):
-    """Crée le dossier de projet, son journal de bord et les livrables prévus (idempotent)."""
+    """Crée the folder of project, its log of bord and the deliverables prévus (idempotent)."""
     existant = DossierProjet.objects.filter(affectation=affectation).first()
     if existant is not None:
         return existant
@@ -107,7 +107,7 @@ def ouvrir_dossier(affectation):
 
 @transaction.atomic
 def changer_encadrant(affectation):
-    """Recours accepté : le dossier suit le nouveau sujet et son encadrant."""
+    """Recours accepté : the folder suit the new topic and its encadrant."""
     dossier = DossierProjet.objects.select_for_update().filter(affectation=affectation).first()
     if dossier is None:
         return ouvrir_dossier(affectation)
@@ -151,13 +151,13 @@ def _autres(dossier, user):
 
 
 # ============================================================================
-# Livrables
+# deliverables
 # ============================================================================
 
 
 @transaction.atomic
 def enregistrer_livrable(livrable, acteur):
-    """Création ou modification d'un livrable par l'encadrant."""
+    """creation or change d'a deliverable by l'encadrant."""
     _verifier_encadrant(livrable.dossier, acteur)
     creation = livrable.pk is None
     if creation:
@@ -188,7 +188,7 @@ def deposer_version(livrable, document, acteur, note=""):
     livrable = Livrable.objects.select_for_update().select_related("dossier").get(pk=livrable.pk)
     dossier = livrable.dossier
     _verifier_membre(dossier, acteur)
-    if not livrable.est_rapport_final:  # après la soutenance, seul le mémoire corrigé peut encore être déposé
+    if not livrable.est_rapport_final:  # after the defense, seul the mémoire corrigé can again be déposé
         _verifier_actif(dossier)
     if not livrable.deposable:
         raise ValidationError(_("Ce livrable est validé : il ne peut plus être modifié."))
@@ -255,7 +255,7 @@ def commenter(livrable, acteur, texte):
 
 
 # ============================================================================
-# Journal de bord
+# log of bord
 # ============================================================================
 
 
@@ -279,7 +279,7 @@ def ajouter_entree(dossier, acteur, date, taches, difficultes=""):
 
 @transaction.atomic
 def planifier_rencontre(dossier, acteur, donnees):
-    """L'encadrant planifie ; un étudiant demande (la rencontre est alors à confirmer par l'encadrant)."""
+    """L'encadrant planifie ; a student demande (the rencontre is then à confirmer by l'encadrant)."""
     _verifier_participant(dossier, acteur)
     _verifier_actif(dossier)
     if donnees["date"] < timezone.now():
@@ -357,7 +357,7 @@ def rediger_compte_rendu(rencontre, acteur, compte_rendu):
 
 
 def interlocuteurs_possibles(user):
-    """Comptes qu'un utilisateur peut contacter directement : tout compte actif sauf lui-même."""
+    """accounts qu'a user can contacter directement : all Account active sauf lui-même."""
     from apps.accounts.models import Utilisateur
 
     return Utilisateur.objects.filter(is_active=True).exclude(pk=user.pk)
@@ -365,7 +365,7 @@ def interlocuteurs_possibles(user):
 
 @transaction.atomic
 def envoyer_message(expediteur, contenu, dossier=None, destinataire=None):
-    """Discussion de projet (dossier) ou conversation directe (destinataire)."""
+    """Discussion of project (folder) or conversation directe (destinataire)."""
     contenu = (contenu or "").strip()
     if not contenu:
         raise ValidationError(_("Le message est vide."))
@@ -395,8 +395,8 @@ def nb_messages_non_lus(user):
 
 def conversations(user):
     """
-    Fils de discussion de l'utilisateur, du plus récent au plus ancien :
-    [{"type": "dossier"|"direct", "dossier"|"interlocuteur", "dernier", "non_lus"}].
+    Fils of discussion of l'user, of more récent at more old :
+    [{"type": "folder"|"direct", "folder"|"interlocuteur", "last", "non_lus"}].
     """
     from apps.accounts.models import Utilisateur
 
@@ -441,12 +441,12 @@ def messages_directs(user, autre):
 
 
 # ============================================================================
-# Suivi des retards (commande quotidienne)
+# Suivi of retards (commande quotidienne)
 # ============================================================================
 
 
 def suivi_quotidien(date=None):
-    """Statut EN_RETARD / EN_COURS des dossiers actifs, rappels d'échéance à J-3 et J-1. Renvoie un résumé."""
+    """status EN_RETARD / EN_COURS of folders actifs, rappels d'échéance à J-3 and J-1. Renvoie a summary."""
     date = date or timezone.localdate()
     seuil = ParametrePlateforme.lire_entier("jours_inactivite_retard", 21)
     resume = {"en_retard": 0, "retablis": 0, "rappels": 0}
@@ -476,12 +476,12 @@ def suivi_quotidien(date=None):
 
 
 # ============================================================================
-# Archivage des rapports finaux (bibliothèque)
+# Archivage of reports finaux (bibliothèque)
 # ============================================================================
 
 
 def verifier_format(document):
-    """Contrôles automatiques avant archivage : liste des problèmes détectés (vide = conforme)."""
+    """Contrôles automatiques before archivage : list of problèmes détectés (empty = conforme)."""
     from io import BytesIO
 
     problemes = []
@@ -494,7 +494,7 @@ def verifier_format(document):
             lecteur = PdfReader(BytesIO(f.read()))
         nb_pages = len(lecteur.pages)
         texte = "".join((p.extract_text() or "") for p in lecteur.pages[:3])
-    except Exception:  # fichier corrompu ou chiffré
+    except Exception:  # file corrompu or chiffré
         return [_("Le PDF est illisible ou protégé.")]
     if not texte.strip():
         problemes.append(_("Le PDF ne contient pas de texte (document scanné ?) : il ne pourra pas être indexé."))
@@ -504,7 +504,7 @@ def verifier_format(document):
 
 
 def rapports_a_archiver():
-    """Dossiers soutenus ou terminés dont le rapport final validé n'est pas encore archivé."""
+    """folders soutenus or terminés whose the report final validated n'is not again archivé."""
     archives = ArchiveRapport.objects.filter(conforme=True).values("dossier_id")
     return (DossierProjet.objects.filter(statut__in=[StatutDossier.SOUTENU, StatutDossier.TERMINE],
                                          livrables__est_rapport_final=True,

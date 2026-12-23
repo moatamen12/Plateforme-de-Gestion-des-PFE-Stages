@@ -1,4 +1,4 @@
-"""Dépôt et service sécurisé des documents."""
+"""Dépôt and service sécurisé of documents."""
 
 import hashlib
 import mimetypes
@@ -21,7 +21,7 @@ def taille_max_octets():
 
 
 def valider_fichier(fichier):
-    """Lève ValidationError si l'extension ou la taille n'est pas acceptée."""
+    """Lève ValidationError if l'extension or the taille n'is not acceptée."""
     extension = Path(fichier.name).suffix.lower()
     if extension not in EXTENSIONS_AUTORISEES:
         raise ValidationError(
@@ -48,6 +48,6 @@ def enregistrer_document(fichier, utilisateur):
 
 
 def reponse_document(document):
-    """Téléchargement avec le nom d'origine. L'appelant DOIT avoir vérifié les droits."""
+    """Téléchargement with the name d'origine. L'appelant must have vérifié the droits."""
     return FileResponse(document.fichier.open("rb"), as_attachment=True, filename=document.nom,
                         content_type=document.type_mime)

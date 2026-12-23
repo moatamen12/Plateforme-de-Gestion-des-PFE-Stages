@@ -15,5 +15,5 @@ class AccountsConfig(AppConfig):
     verbose_name = "Comptes et habilitations"
 
     def ready(self):
-        # Après chaque migrate : 13 rôles + permissions du catalogue.
+        # After every migrate : 13 roles + permissions of catalogue.
         post_migrate.connect(_synchroniser_rbac, sender=self)

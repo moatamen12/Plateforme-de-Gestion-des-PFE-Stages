@@ -1,10 +1,10 @@
-"""Gabarits PDF des documents de stage (sous-classes de GenerateurDocument)."""
+"""Gabarits PDF of documents of internship (sous-classes of GenerateurDocument)."""
 
 from apps.core.generateurs import GenerateurDocument
 
 
 def _signatures(document):
-    """Signatures du document, rangées par signataire attendu : vice-doyen, doyen, entreprise."""
+    """Signatures of document, rangées by signataire attendu : vice-doyen, doyen, company."""
     from .services import QUALITE_DOYEN, QUALITE_VICE_DOYEN
 
     signatures = list(document.signatures.select_related("signataire")) if document is not None else []

@@ -1,16 +1,16 @@
 """
-Contrôle d'accès par rôles (RBAC) avec portée.
+Contrôle d'accès by roles (RBAC) with portée.
 
-Une AttributionRole active donne les permissions de son rôle sur sa portée :
-  • FACULTE      → toute la faculté
-  • DEPARTEMENT  → ce département et toutes ses filières
-  • FILIERE      → cette filière uniquement
+a AttributionRole active donne the permissions of its role on its portée :
+  • FACULTE      → all the faculté
+  • DEPARTEMENT  → this department and all its filières
+  • FILIERE      → this program only
 
-`cible` (paramètre de a_droit) précise sur quoi porte l'action :
-  • None         → peu importe la portée (le droit existe quelque part)
-  • "FACULTE"    → action faculté entière (seule une portée FACULTE convient)
-  • Departement  → action sur ce département
-  • Filiere      → action sur cette filière
+`cible` (parameter of a_droit) précise on quoi porte l'action :
+  • None         → little importe the portée (the droit existe quelque part)
+  • "FACULTE"    → action faculté entière (seule a portée FACULTE convient)
+  • Departement  → action on this department
+  • Filiere      → action on this program
 """
 
 from dataclasses import dataclass
@@ -37,7 +37,7 @@ def attributions_actives(user, date=None):
 
 
 def _droits(user):
-    """Attributions actives de l'utilisateur, chargées une fois par instance (= par requête)."""
+    """Attributions actives of l'user, chargées a fois by instance (= by Request)."""
     if not getattr(user, "is_authenticated", False) or not user.is_active:
         return []
     cache = getattr(user, "_rbac_cache", None)
@@ -90,7 +90,7 @@ def a_un_droit(user, codes, cible=None):
 
 
 def departements_couverts(user, code_permission):
-    """Départements sur lesquels l'utilisateur détient la permission."""
+    """Départements on lesquels l'user détient the permission."""
     droits = [d for d in _droits(user) if code_permission in d.permissions]
     if getattr(user, "is_superuser", False) or any(d.portee == PorteeRole.FACULTE for d in droits):
         return Departement.objects.all()
@@ -98,9 +98,9 @@ def departements_couverts(user, code_permission):
     return Departement.objects.filter(pk__in=ids)
 
 
-def filieres_couvertes(user, code_permission):
-    """Filières sur lesquelles l'utilisateur détient la permission."""
-    droits = [d for d in _droits(user) if code_permission in d.permissions]
+def filieres_couvertes(user, code_permission, sauf_roles=()):
+    """Filières on lesquelles l'user détient the permission (without compter celle venant of `sauf_roles`)."""
+    droits = [d for d in _droits(user) if code_permission in d.permissions and d.role not in sauf_roles]
     if getattr(user, "is_superuser", False) or any(d.portee == PorteeRole.FACULTE for d in droits):
         return Filiere.objects.all()
     dep_ids = {d.departement_id for d in droits if d.portee == PorteeRole.DEPARTEMENT}
@@ -110,7 +110,7 @@ def filieres_couvertes(user, code_permission):
 
 @transaction.atomic
 def synchroniser_rbac():
-    """Crée les 13 rôles et les permissions manquantes du catalogue (idempotent)."""
+    """Crée the 13 roles and the permissions manquantes of catalogue (idempotent)."""
     for code, libelle in TypeRole.choices:
         Role.objects.get_or_create(code=code, defaults={"libelle": libelle})
 
@@ -128,7 +128,7 @@ def synchroniser_rbac():
 
 
 def utilisateurs_avec_role(*codes_roles):
-    """Utilisateurs actifs détenant l'un de ces rôles (ex. destinataires « responsable des stages »)."""
+    """users actifs détenant l'a of these roles (ex. destinataires « responsable of internships »)."""
     from .models import Utilisateur
 
     ids = (AttributionRole.objects.actives().filter(role__code__in=codes_roles, utilisateur__is_active=True)
@@ -137,7 +137,7 @@ def utilisateurs_avec_role(*codes_roles):
 
 
 def utilisateurs_avec_droit(code_permission, cible=None):
-    """Utilisateurs actifs détenant la permission sur la cible (destinataires de notifications)."""
+    """users actifs détenant the permission on the cible (destinataires of notifications)."""
     from .models import Utilisateur
 
     attributions = (

@@ -1,4 +1,4 @@
-"""Tâches en attente par rôle, affichées en tête du tableau de bord."""
+"""tasks en attente by role, affichées en tête of array of bord."""
 
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -81,7 +81,7 @@ def taches_pour(user):
 
 
 def _taches_classique(user, profil):
-    """Circuit classique : vœux à classer, affectation à lancer ou publier, recours, quotas."""
+    """Circuit classique : vœux à classer, affectation à lancer or publier, recours, quotas."""
     from .services_classique import lancement_de
     from .views import annee_courante
 

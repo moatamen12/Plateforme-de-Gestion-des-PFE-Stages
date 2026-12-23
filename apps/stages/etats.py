@@ -1,15 +1,15 @@
 """
-Patron État du diagramme de classes : EtatConvention ← ConventionEnAttente,
+Patron status of diagramme of classes : EtatConvention ← ConventionEnAttente,
 ConventionValidee, ConventionSignee (+ ConventionResiliee).
 
-Chaque état décide des actions permises ; une action interdite lève
-TransitionInterdite. Remplace le trigger trg_convention_etat du schéma SQL :
+each status décide of actions permises ; a action interdite lève
+TransitionInterdite. Remplace the trigger trg_convention_etat of schéma SQL :
 
-    EN_ATTENTE ──valider()──▶ VALIDEE ──signer()──▶ SIGNEE
-         └──────────── resilier() (tant que le stage n'est pas clôturé) ──▶ RESILIEE
+    EN_ATTENTE ──validate()──▶ VALIDEE ──signer()──▶ SIGNEE
+         └──────────── resilier() (while that the internship n'is not clôturé) ──▶ RESILIEE
 
-L'objet État modifie la convention en mémoire ; le service l'enregistre,
-journalise et notifie (unité de travail).
+L'object status modifie the convention en mémoire ; the service l'saves,
+journalise and notifie (unité of travail).
 """
 
 from django.core.exceptions import ValidationError

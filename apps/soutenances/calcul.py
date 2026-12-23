@@ -1,9 +1,9 @@
 """
-Patron Stratégie du diagramme : StrategieCalculNote ← CalculPondere.
+Patron strategy of diagramme : StrategieCalculNote ← CalculPondere.
 
-La note d'une évaluation se calcule en parcourant la grille (Composite) :
-chaque critère est rapporté à sa note maximale, chaque groupe fait la moyenne
-pondérée de ses éléments ; le résultat est ramené sur 20.
+the grade d'a évaluation themselves calcule en parcourant the grille (Composite) :
+each critère is rapporté à its grade maximale, each group makes the moyenne
+pondérée of its items ; the Result is ramené on 20.
 """
 
 from decimal import ROUND_HALF_UP, Decimal
@@ -21,7 +21,7 @@ class StrategieCalculNote:
 
 
 class CalculPondere(StrategieCalculNote):
-    """Moyenne pondérée de l'arbre de critères, sur 20. None tant qu'une note manque."""
+    """Moyenne pondérée of l'arbre of critères, on 20. None while qu'a grade manque."""
 
     def calculer(self, evaluation):
         notes = evaluation.notes_par_critere()
@@ -36,7 +36,7 @@ class CalculPondere(StrategieCalculNote):
 
 
 def note_du_jury(evaluations, strategie=None):
-    """Délibération : moyenne des notes des évaluations validées des membres votants."""
+    """Délibération : moyenne of grades of évaluations validées of members votants."""
     strategie = strategie or CalculPondere()
     notes = [strategie.calculer(e) for e in evaluations]
     notes = [n for n in notes if n is not None]

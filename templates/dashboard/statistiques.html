@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static i18n ui %}
+{% block title %}{% trans "Statistiques" %}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Statistiques" %}</h1>
+    <p class="page-subtitle"><bdi>{{ t.portee }}</bdi> · {% trans "Année universitaire" %} <bdi dir="ltr">{{ t.annee }}</bdi></p>
+  </div>
+  {# Une seule rangée de filtres : ils s'appliquent à toute la page #}
+  <form method="get" class="flex flex-wrap items-end gap-3">
+    <div>
+      <label for="annee" class="label">{% trans "Année universitaire" %}</label>
+      <select id="annee" name="annee" class="input mt-1.5">{% for a in t.annees %}<option value="{{ a }}"{% if a == t.annee %} selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+    </div>
+    {% if t.filieres|length > 1 %}
+      <div>
+        <label for="filiere" class="label">{% trans "Filière" %}</label>
+        <select id="filiere" name="filiere" class="input mt-1.5"><option value="">{% trans "Toutes" %}</option>{% for f in t.filieres %}<option value="{{ f.code }}"{% if f == t.filiere %} selected{% endif %}>{{ f.code }}</option>{% endfor %}</select>
+      </div>
+    {% endif %}
+    <button class="btn btn-secondary">{% icone "funnel" "h-4 w-4" %}{% trans "Filtrer" %}</button>
+  </form>
+</div>
+
+<section aria-label="{% trans 'Indicateurs' %}" class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 {% if t.montre_pfe %}lg:grid-cols-3 xl:grid-cols-6{% else %}xl:grid-cols-4{% endif %}">
+  {% for tuile in t.tuiles %}
+    <div class="card flex flex-col p-4">
+      <div class="flex items-start justify-between gap-2"><p class="text-sm font-medium text-slate-500">{{ tuile.libelle }}</p><span class="shrink-0 text-slate-400">{% icone tuile.icone %}</span></div>
+      <p class="mt-auto pt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"><bdi>{{ tuile.valeur }}</bdi></p>
+      <p class="mt-1 text-xs text-slate-500">{{ tuile.detail }}</p>
+    </div>
+  {% endfor %}
+</section>
+
+{% if t.sections|length > 1 %}
+  <nav aria-label="{% trans 'Rubriques' %}" class="mb-6 flex flex-wrap gap-2">
+    {% for s in t.sections %}<a href="#{{ s.ancre }}" class="btn btn-secondary btn-sm">{{ s.titre }}</a>{% endfor %}
+    {% if t.comparaison %}<a href="#comparaison" class="btn btn-secondary btn-sm">{% trans "Comparaison des filières" %}</a>{% endif %}
+  </nav>
+{% endif %}
+
+{% for s in t.sections %}
+  <section id="{{ s.ancre }}" aria-labelledby="titre-{{ s.ancre }}" class="mb-10 scroll-mt-20">
+    <h2 id="titre-{{ s.ancre }}" class="mb-3 text-lg font-semibold text-slate-900">{{ s.titre }}</h2>
+    <div class="grid gap-4 lg:grid-cols-2">
+      {% for g in s.graphiques %}{% include "dashboard/graphiques/carte.html" %}{% endfor %}
+    </div>
+  </section>
+{% endfor %}
+
+{% if t.comparaison %}
+  <section id="comparaison" aria-labelledby="titre-comparaison" class="mb-10 scroll-mt-20">
+    <h2 id="titre-comparaison" class="mb-3 text-lg font-semibold text-slate-900">{% trans "Comparaison des filières" %}</h2>
+    <div class="card overflow-hidden">{% include "dashboard/graphiques/tableau.html" with entetes=t.comparaison.entetes lignes=t.comparaison.lignes %}</div>
+  </section>
+{% endif %}
+
+<p class="text-xs text-slate-500">{% trans "Chiffres calculés à l'ouverture de la page. Survolez une barre, ou parcourez-la au clavier avec les flèches, pour voir le détail." %}</p>
+
+<div data-bulle-graphique role="tooltip" hidden class="viz-bulle"><strong data-bulle-valeur></strong><span data-bulle-libelle></span><span data-bulle-detail></span></div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/statistiques.js' %}" defer></script>{% endblock %}

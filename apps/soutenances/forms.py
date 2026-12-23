@@ -1,4 +1,4 @@
-"""Formulaires des soutenances (écrans du personnel)."""
+"""Formulaires of defenses (écrans of personnel)."""
 
 from django import forms
 from django.utils import timezone
@@ -40,7 +40,7 @@ class SalleForm(forms.ModelForm):
 
 
 class JuryForm(forms.Form):
-    """Désignation + jusqu'à 5 membres (enseignant, rôle)."""
+    """Désignation + jusqu'à 5 members (teacher, role)."""
 
     NB_MEMBRES = 5
     designation = forms.CharField(label=_("Désignation"), max_length=150)
@@ -96,7 +96,7 @@ def _libelle_jury(jury):
 
 
 class ReprogrammationForm(forms.Form):
-    """Le jury choisi détermine la session : une soutenance non tenue peut passer à la session suivante."""
+    """the jury choisi détermine the session : a defense no tenue can passer à the session suivante."""
 
     salle = forms.ModelChoiceField(label=_("Salle"), queryset=Salle.objects.all())
     jury = forms.ModelChoiceField(label=_("Jury"), queryset=None)
@@ -125,7 +125,7 @@ class ElementForm(forms.Form):
     libelle = forms.CharField(label=_("Libellé"), max_length=200)
     ponderation = forms.DecimalField(label=_("Pondération (%)"), min_value=0.01, max_value=100, decimal_places=2)
     note_max = forms.DecimalField(label=_("Note max."), min_value=0.5, max_value=100, decimal_places=2, required=False)
-    parent = forms.IntegerField(required=False)  # liste des groupes, rendue par le template
+    parent = forms.IntegerField(required=False)  # list of groups, rendue by the template
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -136,7 +136,7 @@ class ElementForm(forms.Form):
 
 
 class EvaluationForm(forms.Form):
-    """Un champ par critère de la grille ; `arbre()` restitue le Composite pour l'affichage."""
+    """a field by critère of the grille ; `arbre()` restitue the Composite for l'display."""
 
     appreciation = forms.CharField(label=_("Appréciation générale"), required=False,
                                    widget=forms.Textarea(attrs={"rows": 3}))
@@ -176,7 +176,7 @@ class BpBmcForm(forms.Form):
         if bp:
             kwargs.setdefault("initial", {"evaluateur": bp.evaluateur, "note": bp.note, "appreciation": bp.appreciation})
         super().__init__(*args, **kwargs)
-        if soutenance.date > timezone.localdate():  # avant la soutenance, seul l'évaluateur est communiqué
+        if soutenance.date > timezone.localdate():  # before the defense, seul l'évaluateur is communiqué
             for nom in ("note", "appreciation", "fiche"):
                 del self.fields[nom]
 

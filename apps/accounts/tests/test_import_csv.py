@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.models import Enseignant, Etudiant
 
-from .factories import MOT_DE_PASSE, EtudiantFactory
+from .factories import MOT_DE_PASSE, EnseignantFactory, EtudiantFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -51,7 +51,7 @@ def test_mise_a_jour_par_matricule(client_admin, isi):
                           "E1,Lina Haddad,lina@test.local,M2-ISI,16,1\n")
     assert Etudiant.objects.count() == 1
     assert Etudiant.objects.get(matricule="E1").moyenne == 16
-    assert len(mail.outbox) == 0  # pas de lien pour un compte existant
+    assert len(mail.outbox) == 0  # not of lien for a Account existant
 
 
 def test_colonnes_manquantes(client_admin, isi):
@@ -73,6 +73,37 @@ def test_chef_ne_peut_pas_importer_hors_departement(client, chef_mi, isi, phy):
                         "E9,Hors Portee,e9@test.local,M2-PHY,12,1\n")
     assert "hors de votre portée" in r.content.decode()
     assert not Etudiant.objects.exists()
+
+
+def test_chef_ne_peut_pas_reprendre_un_compte_d_un_autre_departement(client, chef_mi, isi, phy, pc):
+    """Le matricule d'un compte de PC, avec une filière de MI et un nouvel email : rien ne change."""
+    etudiant = EtudiantFactory(matricule="E7", filiere=phy, email="e7@test.local")
+    enseignant = EnseignantFactory(matricule="P7", departement=pc, email="p7@test.local")
+    client.login(username=chef_mi.email, password=MOT_DE_PASSE)
+    for type_import, contenu in (
+        ("etudiants", "matricule,nom_complet,email,filiere,moyenne,rang\nE7,Pris,pris@test.local,M2-ISI,12,1\n"),
+        ("enseignants", "matricule,nom_complet,email,departement,grade,charge_max\nP7,Pris,pris@test.local,MI,,\n"),
+    ):
+        assert "appartient à un compte hors de votre portée" in envoyer(client, contenu, type_import).content.decode()
+    etudiant.refresh_from_db()
+    enseignant.refresh_from_db()
+    assert (etudiant.email, etudiant.filiere) == ("e7@test.local", phy)
+    assert (enseignant.email, enseignant.departement) == ("p7@test.local", pc)
+
+
+def test_chef_met_a_jour_les_comptes_de_son_departement(client, chef_mi, isi):
+    etudiant = EtudiantFactory(matricule="E8", filiere=isi, moyenne=10)
+    client.login(username=chef_mi.email, password=MOT_DE_PASSE)
+    envoyer(client, f"matricule,nom_complet,email,filiere,moyenne,rang\nE8,Lina,{etudiant.email},M2-ISI,16,1\n")
+    etudiant.refresh_from_db()
+    assert etudiant.moyenne == 16
+
+
+def test_admin_peut_changer_la_filiere_d_un_etudiant(client_admin, isi, phy):
+    etudiant = EtudiantFactory(matricule="E9", filiere=phy)
+    envoyer(client_admin, f"matricule,nom_complet,email,filiere,moyenne,rang\nE9,Lina,{etudiant.email},M2-ISI,12,1\n")
+    etudiant.refresh_from_db()
+    assert etudiant.filiere == isi
 
 
 def test_modele_csv_telechargeable(client_admin):

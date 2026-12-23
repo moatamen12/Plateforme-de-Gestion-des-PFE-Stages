@@ -1,15 +1,15 @@
 """
-Couche service du circuit PFE classique (phase 2).
+Couche service of circuit PFE classique (phase 2).
 
-1. Les binômes classent leurs vœux tant que la campagne est ouverte.
-2. Après la clôture, le responsable de filière lance l'affectation par mérite
-   (stratégie AffectationParMerite) : les résultats sont PROVISOIRES.
-3. Il les vérifie, affecte à la main les binômes restés sans sujet, puis publie :
-   affectations confirmées, vœux statués, binômes et encadrants notifiés.
-4. Pendant le délai de recours, un binôme peut contester ; le responsable
-   rejette ou réaffecte.
+1. the binômes classent leurs vœux while that the campagne is ouverte.
+2. after the clôture, the responsable of program lance l'affectation by mérite
+   (strategy AffectationParMerite) : the results are PROVISOIRES.
+3. Il the checks, affecte à the main the binômes restés without topic, puis publie :
+   affectations confirmées, vœux statués, binômes and encadrants notifiés.
+4. Pendant the délai of recours, a binôme can contester ; the responsable
+   rejette or réaffecte.
 
-Le vice-doyen fixe le plan d'action (quota de sujets publiés par filière).
+the vice-doyen fixe the plan d'action (quota of topics publiés by program).
 """
 
 from django.core.exceptions import ValidationError
@@ -54,7 +54,7 @@ from .strategies import (
     voeux_actifs,
 )
 
-# Motifs enregistrés en français ; marqués pour être traduits à l'affichage ({% trans v.motif_decision %}).
+# Motifs enregistrés en français ; marqués for be traduits for display ({% trans v.motif_decision %}).
 MOTIF_VOEU_COMPLET = gettext_noop("Plus de place disponible à votre rang de mérite.")
 MOTIF_VOEU_SUPERIEUR = gettext_noop("Un vœu mieux classé vous a été attribué.")
 MOTIF_REMPLACE = gettext_noop("Sujet remplacé à la suite de votre recours.")
@@ -75,7 +75,7 @@ def _binomes_filiere(campagne, filiere):
 
 
 # ============================================================================
-# Vœux (étudiants)
+# Vœux (students)
 # ============================================================================
 
 
@@ -99,7 +99,7 @@ def _verifier_sujet_eligible(binome, sujet):
 
 @transaction.atomic
 def classer_voeux(binome, sujets, acteur=None):
-    """Binome.classerVoeux : remplace la liste ordonnée des vœux (le 1er est le préféré)."""
+    """Binome.classerVoeux : remplace the list ordonnée of vœux (the 1er is the préféré)."""
     binome = Binome.objects.select_for_update().select_related("campagne").get(pk=binome.pk)
     _verifier_voeux_modifiables(binome)
     sujets = list(sujets)
@@ -146,7 +146,7 @@ def ajouter_voeu(binome, sujet, acteur):
 
 @transaction.atomic
 def deplacer_voeu(binome, sujet, sens, acteur):
-    """sens : -1 pour monter (meilleure priorité), +1 pour descendre."""
+    """sens : -1 for monter (meilleure priorité), +1 for descendre."""
     Binome.objects.select_for_update().get(pk=binome.pk)
     ordre = _ordre_actuel(binome)
     index = next((i for i, s in enumerate(ordre) if s.pk == sujet.pk), None)
@@ -173,7 +173,7 @@ def retirer_voeu(binome, sujet, acteur):
 
 
 # ============================================================================
-# Affectation par mérite (responsable de filière)
+# Affectation by mérite (responsable of program)
 # ============================================================================
 
 
@@ -186,7 +186,7 @@ def _verifier_lancement_possible(campagne):
 
 
 def simuler_affectation(campagne, filiere):
-    """Aperçu sans effet : l'algorithme s'exécute dans une transaction aussitôt annulée."""
+    """Aperçu without effet : l'algorithme s'exécute in a transaction aussitôt annulée."""
     strategie = FabriqueStrategieAffectation.creer(campagne.type)
     with transaction.atomic():
         resultat = strategie.affecter(campagne, filiere)
@@ -195,7 +195,7 @@ def simuler_affectation(campagne, filiere):
 
 
 def classement(campagne, filiere):
-    """Situation enregistrée (après lancement) : binômes par mérite et leur affectation."""
+    """Situation enregistrée (after lancement) : binômes by mérite and leur affectation."""
     binomes = list(binomes_par_merite(campagne, filiere))
     ids = [b.pk for b in binomes]
     affectations = {a.binome_id: a for a in Affectation.objects.filter(campagne=campagne, binome_id__in=ids)
@@ -222,7 +222,7 @@ def lancer_affectation(campagne, filiere, acteur):
         raise ValidationError(_("Les résultats de cette filière sont déjà publiés."))
 
     relance = lancement is not None
-    if relance:  # on recalcule les affectations automatiques ; les manuelles sont conservées
+    if relance:  # on recalcule the affectations automatiques ; the manuelles are conservées
         provisoires = Affectation.objects.filter(campagne=campagne, confirmee=False, manuelle=False,
                                                  binome__in=_binomes_filiere(campagne, filiere))
         sujet_ids = set(provisoires.values_list("sujet_id", flat=True))
@@ -255,7 +255,7 @@ def _verifier_sujet_attribuable(sujet, campagne, filiere):
 
 @transaction.atomic
 def affecter_manuellement(binome, sujet, acteur):
-    """Affectation décidée par le responsable (binôme resté sans sujet)."""
+    """Affectation décidée by the responsable (binôme resté without topic)."""
     binome = Binome.objects.select_for_update().select_related("campagne").get(pk=binome.pk)
     campagne, filiere = binome.campagne, binome.filiere
     lancement = lancement_de(campagne, filiere)
@@ -272,7 +272,7 @@ def affecter_manuellement(binome, sujet, acteur):
     )
     marquer_si_complet(sujet)
     journaliser(acteur, "AFFECTATION_MANUELLE", f"Binome#{binome.pk}", f"{binome.nom} → {sujet.titre}")
-    if lancement.est_publie:  # résultats déjà publiés : la décision est immédiatement effective
+    if lancement.est_publie:  # results already publiés : the décision is immédiatement effective
         _statuer_voeux(binome, affectation)
         _notifier_binome_affecte(affectation, lancement)
         notifier([sujet.enseignant], f"Nouveau binôme affecté : « {sujet.titre} »",
@@ -284,7 +284,7 @@ def affecter_manuellement(binome, sujet, acteur):
 
 @transaction.atomic
 def retirer_affectation(affectation, acteur):
-    """Libère une place avant publication (pour une affectation manuelle d'un autre binôme)."""
+    """Libère a place before publication (for a affectation manuelle d'a other binôme)."""
     affectation = Affectation.objects.select_for_update().select_related("sujet", "binome", "campagne").get(
         pk=affectation.pk)
     if affectation.campagne.type != TypeSujet.CLASSIQUE:
@@ -298,7 +298,7 @@ def retirer_affectation(affectation, acteur):
 
 
 def _statuer_voeux(binome, affectation):
-    """Fixe le statut de chaque vœu d'après l'affectation obtenue (ou son absence)."""
+    """Fixe the status of each vœu d'after l'affectation obtenue (or its absence)."""
     maintenant = timezone.now()
     rang_obtenu = affectation.rang_voeu_obtenu if affectation else None
     for voeu in VoeuClassique.objects.filter(binome=binome):
@@ -326,7 +326,7 @@ def _notifier_binome_affecte(affectation, lancement):
 
 @transaction.atomic
 def publier_affectation(campagne, filiere, acteur):
-    """Confirme les affectations de la filière, statue les vœux et notifie (événement AFFECTATION_CREEE)."""
+    """Confirme the affectations of the program, statue the vœux and notifie (event AFFECTATION_CREEE)."""
     campagne = CampagneAffectation.objects.select_for_update().get(pk=campagne.pk)
     lancement = lancement_de(campagne, filiere)
     if lancement is None:
@@ -359,7 +359,7 @@ def publier_affectation(campagne, filiere, acteur):
         notifier([enseignant], f"{len(liste)} binôme(s) affecté(s) à vos sujets",
                  " ; ".join(f"{a.binome.nom} → {a.sujet.titre}" for a in liste),
                  reverse("pfe:binomes_encadres"), icone="user-group")
-    publier_confirmation(affectations.values())  # ouverture des dossiers de projet
+    publier_confirmation(affectations.values())  # ouverture of folders of project
     journaliser(acteur, "AFFECTATION_PUBLIEE", f"Lancement#{lancement.pk}",
                 f"{filiere.code} — {len(affectations)} binôme(s) affecté(s), "
                 f"{len(binomes) - len(affectations)} sans sujet")
@@ -425,7 +425,7 @@ def traiter_recours(recours, acteur, accepter, reponse, nouveau_sujet=None):
         marquer_si_complet(SujetPFE.objects.get(pk=ancien.pk))
         marquer_si_complet(sujet)
         _statuer_voeux(binome, affectation)
-        publier_modification(affectation)  # le dossier de projet change d'encadrant
+        publier_modification(affectation)  # the folder of project change d'encadrant
         recours.nouveau_sujet = sujet
         recours.statut = StatutRecours.ACCEPTE
         message = f"{reponse}\nNouveau sujet : « {sujet.titre} » (encadrant : {sujet.enseignant.nom_complet})."
@@ -456,7 +456,7 @@ def traiter_recours(recours, acteur, accepter, reponse, nouveau_sujet=None):
 
 @transaction.atomic
 def fixer_quotas(campagne, quotas, acteur):
-    """`quotas` : {filiere: nombre de sujets, ou None pour ne pas plafonner}."""
+    """`quotas` : {filiere: number of topics, or None for not not plafonner}."""
     changements = []
     for filiere, nb in quotas.items():
         existant = QuotaFiliere.objects.filter(campagne=campagne, filiere=filiere).first()
