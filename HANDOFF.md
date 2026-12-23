@@ -24,9 +24,9 @@ PFE-Connect is a Django platform for managing PFE (final-year projects) and inte
 | 7 | **AI module**: Gemini assistant with local fallback, similar subjects, relevance, summaries, late risk | **Done** (see §7). Not yet tried with a real Gemini key |
 | 8 | Statistics dashboards, deployment, final tests | **Statistics done** (see §8). Deployment not started |
 
-**Git state.** Branch `moatamen`. Last commit: `e72480f` (statistics, أستاذ مشرف wording, CSV import fix, gray dark theme). The private messages fix for MySQL (`marquer_lus`) is in the working tree, **not committed**: the user commits.
+**Git state.** Branch `moatamen`. Last commit: `fa8cfdd` (private messages fix for MySQL). The new top bar and the one-line footer are in the working tree, **not committed**: the user commits.
 
-**Tests: 299 passed** on SQLite, and all of them also pass on MySQL 8 (`TEST_DB=mysql`).
+**Tests: 301 passed** on SQLite. The 299 written before the top bar also pass on MySQL 8 (`TEST_DB=mysql`).
 
 ---
 
@@ -134,6 +134,7 @@ Follow these patterns; every module uses them.
   - Still in French on purpose: official PDFs, notification and activation emails, technical codes, and whatever people typed (subjects, companies, programs, juries).
 - **RTL.** Ratios and date ranges go in `<bdi dir="ltr">a / b</bdi>`, otherwise they read backwards in Arabic. Latin names and titles inside translated pages go in `<span dir="auto">…</span>` on an inner span, not on the whole block. Mirror directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`.
 - **Sidebar.** Entries are defined in `apps/core/navigation.py` as `Entree(libellé, icône, "app:url", ("perm", ...))`. An entry without a URL renders greyed out with "bientôt" (coming soon).
+- **Top bar and footer.** `partials/topbar.html` is `h-14`, like the header of `partials/sidebar.html`: change both together. Start side: menu button, back, breadcrumb (home › role › menu page). End side: language and theme, then messages and notifications, then the account. On phones the language and the theme move into the account menu. The breadcrumb comes from `PAGE_ACTIVE` (`page_active` in `apps/core/navigation.py`): the menu entry whose address is the longest prefix of the current one, so a new page needs nothing. The language form is `partials/choix_langue.html`. The footer in `base.html` is one line (33 px); the assistant button must stay clear of the last content at the bottom of a page.
 - **Dashboard to-do items.** Each app has a `taches.py`. They are concatenated in `apps/dashboard/views.py` as `taches_pour(user) + taches_stages(user) + taches_suivi(user)`.
 
 ### Shared building blocks in `apps/core` (some moved there in Phase 4)
@@ -349,7 +350,7 @@ The user asked for an AI agent on Gemini's free API. Gemini is optional: without
   - Tests: `apps/dashboard/tests/test_statistiques.py` (17), with figures worked out by hand.
 - **Deployment:** `config/settings/prod.py` (security headers, HSTS, secure cookies, `ALLOWED_HOSTS` from env, `manage.py check --deploy` clean), a `Dockerfile` (gunicorn), `docker-compose.yml` (web + MySQL 8 + nginx for static and media), `collectstatic`, and the daily `suivi_quotidien` via cron.
 - **Arabic translations.** Done for every page (2682 messages). The wording was written by Claude: have a native speaker check the official terms. The user chose **أستاذ مشرف** for "encadrant" (and الإشراف for "encadrement"): do not use مؤطر. After adding a text, run `makemessages -l ar` with the ignore list from §3, translate the new `msgid`, compile, and check that `msgfmt --check` passes. `apps/core/tests/test_textes.py` fails on an empty or fuzzy entry.
-- **Phone width (390 px).** Pages with a wide table scroll sideways as a whole, in French and Arabic, because the `sr-only` labels inside `.overflow-x-auto` are positioned against the page (`position: relative` on the container fixes it). The public top bar, `/pfe/candidatures/` and the assistant administration page also overflow.
+- **Phone width (390 px).** Pages with a wide table scroll sideways as a whole, in French and Arabic, because the `sr-only` labels inside `.overflow-x-auto` are positioned against the page (`position: relative` on the container fixes it). `/pfe/candidatures/` and the assistant administration page also overflow.
 - **Visual check** of every new screen, French and Arabic, desktop and 390 px wide.
 - **README:** add sections for Phases 4 to 8 (the demo accounts and the use-case table are up to date). The login page's demo-account list is `COMPTES_DEMO` in `core/context_processors.py`.
 - **MySQL.** I have not applied the new migrations to the user's MySQL database (`core 0003`, `stages 0002`, `suivi 0001`, `soutenances 0001`, `ia 0001` and `0002`). Tell the user to run `migrate`, `seed_demo` and `npm run build:css`.

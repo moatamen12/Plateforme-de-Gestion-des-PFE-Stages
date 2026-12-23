@@ -9,6 +9,7 @@ each phase remplace the `url=None` of its module by the true name d'URL.
 
 from dataclasses import dataclass
 
+from django.urls import reverse
 from django.utils.translation import gettext
 from django.utils.translation import gettext_noop as _
 
@@ -122,6 +123,27 @@ _TITRES_ROLES = [
     _("Responsable de la bibliothèque"), _("Responsable de l'incubateur"), _("Agent de scolarité"),
     _("Agent de comptabilité"), _("Administrateur"), _("Entreprise d'accueil"), _("Administration"),
 ]
+
+
+def page_active(menu, chemin):
+    """Entrée du menu à laquelle appartient `chemin`, pour le fil d'Ariane de la barre du haut.
+
+    Une page de détail (…/utilisateurs/12/) se rattache à l'entrée dont l'adresse est le plus
+    long préfixe de la sienne. None si aucune entrée ne convient.
+    """
+    accueil = reverse("dashboard:accueil")
+    trouvee = None
+    for section, entrees in menu:
+        for entree in entrees:
+            if not entree.url:
+                continue
+            lien = reverse(entree.url)
+            if chemin != lien and (lien == accueil or not chemin.startswith(lien)):
+                continue
+            if trouvee is None or len(lien) > len(trouvee["lien"]):
+                trouvee = {"section": section, "libelle": entree.libelle_traduit, "lien": lien,
+                           "accueil": lien == accueil}
+    return trouvee
 
 
 def menu_pour(user):

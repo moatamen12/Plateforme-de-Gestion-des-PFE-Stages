@@ -44,3 +44,26 @@ def test_bouton_retour_present_et_traduit(client):
     assert 'id="btn-retour"' in client.get(reverse("login")).content.decode()
     client.post(reverse("set_language"), {"language": "ar", "next": "/"})
     assert "رجوع" in client.get(reverse("login")).content.decode()
+
+
+def test_fil_d_ariane_rattache_les_pages_de_detail_a_leur_menu():
+    from apps.core.navigation import ADMINISTRATION, GENERAL, page_active
+
+    menu = [("", GENERAL), ("Administration", ADMINISTRATION)]
+    utilisateurs = reverse("accounts:utilisateurs")
+    for chemin in (utilisateurs, f"{utilisateurs}12/"):
+        page = page_active(menu, chemin)
+        assert (page["section"], page["libelle"], page["lien"]) == ("Administration", "Utilisateurs", utilisateurs)
+    assert page_active(menu, "/")["accueil"]
+    # L'accueil « / » est le préfixe de tout : il ne doit pas capter les pages sans entrée de menu
+    assert page_active(menu, reverse("password_change")) is None
+
+
+def test_fil_d_ariane_affiche_et_traduit(client, admin_plateforme):
+    from apps.accounts.tests.factories import MOT_DE_PASSE
+    client.login(username=admin_plateforme.email, password=MOT_DE_PASSE)
+    page = client.get(reverse("accounts:utilisateurs")).content.decode()
+    fil = page[page.index('aria-label="Vous êtes ici"'):page.index("</nav>", page.index('aria-label="Vous êtes ici"'))]
+    assert "Administration" in fil and "Utilisateurs" in fil and 'aria-current="page"' in fil
+    client.post(reverse("set_language"), {"language": "ar", "next": "/"})
+    assert 'aria-label="أنت هنا"' in client.get(reverse("password_change")).content.decode()

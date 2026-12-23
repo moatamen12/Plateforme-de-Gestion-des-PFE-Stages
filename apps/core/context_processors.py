@@ -3,7 +3,7 @@ from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext
 from django.utils.translation import gettext_noop as _
 
-from .navigation import menu_pour
+from .navigation import menu_pour, page_active
 
 
 def _annee_universitaire():
@@ -44,6 +44,7 @@ def _messages_non_lus(user):
 
 def plateforme(request):
     """Variables disponibles in all the templates."""
+    menu = menu_pour(getattr(request, "user", None))
     return {
         "PLATEFORME_NOM": settings.PLATEFORME_NOM,
         "PLATEFORME_ETABLISSEMENT": gettext(settings.PLATEFORME_ETABLISSEMENT),
@@ -52,7 +53,8 @@ def plateforme(request):
         # Aide à the démonstration (accounts of test on the page of connexion), never en production
         "MODE_DEMO": settings.DEBUG,
         "comptes_demo": [(e, gettext(l)) for e, l in COMPTES_DEMO] if settings.DEBUG else [],
-        "menu": menu_pour(getattr(request, "user", None)),
+        "menu": menu,
+        "PAGE_ACTIVE": SimpleLazyObject(lambda: page_active(menu, request.path)),
         "NB_NOTIFICATIONS": SimpleLazyObject(lambda: _non_lues(request.user)) if hasattr(request, "user") else 0,
         "NB_MESSAGES": SimpleLazyObject(lambda: _messages_non_lus(request.user)) if hasattr(request, "user") else 0,
     }

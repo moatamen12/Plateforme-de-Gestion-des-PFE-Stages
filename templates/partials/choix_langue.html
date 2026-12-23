@@ -1,0 +1,8 @@
+{% load i18n %}{% get_current_language as LANGUE %}
+{# Choix de la langue ; `court` : libellés abrégés de la barre du haut, le nom complet reste lu et en infobulle #}
+<form method="post" action="{% url 'set_language' %}" class="segments" aria-label="{% trans 'Langue' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="language" value="fr" lang="fr" title="Français" aria-label="Français" aria-pressed="{% if LANGUE == 'fr' %}true{% else %}false{% endif %}" class="segment {% if not court %}flex-1{% endif %}">{% if court %}FR{% else %}Français{% endif %}</button>
+  <button type="submit" name="language" value="ar" lang="ar" title="العربية" aria-label="العربية" aria-pressed="{% if LANGUE == 'ar' %}true{% else %}false{% endif %}" class="segment py-1 {% if not court %}flex-1{% endif %}">{% if court %}عربي{% else %}العربية{% endif %}</button>
+</form>

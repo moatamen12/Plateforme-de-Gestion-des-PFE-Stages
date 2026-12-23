@@ -20,18 +20,19 @@
   <div class="flex min-h-full flex-col {% if user.is_authenticated %}lg:ps-72{% endif %}">
     {% include "partials/topbar.html" %}
 
-    <main id="contenu" class="flex-1 {% block main_classes %}px-4 py-6 sm:px-6 lg:px-8 lg:py-8{% endblock %}" tabindex="-1">
+    <main id="contenu" class="flex-1 {% block main_classes %}px-4 pt-6 pb-8 sm:px-6 lg:px-8 lg:pt-8{% endblock %}" tabindex="-1">
       <div class="{% block conteneur %}mx-auto max-w-7xl{% endblock %}">
         {% block content %}{% endblock %}
       </div>
     </main>
 
     {% block footer %}
-    <footer class="border-t border-slate-200 bg-white px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8 {% if user.is_authenticated %}pe-20 sm:pe-24 lg:pe-24{% endif %}">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-        <span>{{ PLATEFORME_ETABLISSEMENT }}</span>
-        <span>{{ PLATEFORME_NOM }} · {% trans "Année universitaire" %} {{ ANNEE_UNIVERSITAIRE }}</span>
-      </div>
+    {# Une seule ligne ; la marge de fin laisse la place au bouton de l'assistant #}
+    <footer class="border-t border-slate-200 bg-white px-4 py-2 text-[11px] leading-4 text-slate-500 sm:px-6 lg:px-8 {% if user.is_authenticated %}pe-20 sm:pe-24 lg:pe-24{% endif %}">
+      <p class="mx-auto flex max-w-7xl items-center justify-between gap-4 whitespace-nowrap">
+        <span class="truncate"><span class="font-semibold">{{ PLATEFORME_NOM }}</span><span class="hidden sm:inline"> · {{ PLATEFORME_ETABLISSEMENT }}</span></span>
+        <span class="shrink-0" title="{% trans "Année universitaire" %}">{{ ANNEE_UNIVERSITAIRE }}</span>
+      </p>
     </footer>
     {% endblock %}
   </div>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PFE-Connect\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 01:10+0100\n"
+"POT-Creation-Date: 2026-12-23 02:32+0100\n"
 "PO-Revision-Date: 2026-12-22 01:30+0100\n"
 "Last-Translator: Equipe PFE-Connect\n"
 "Language-Team: Arabic\n"
@@ -198,11 +198,11 @@ msgstr "اختر…"
 msgid "— Aucun —"
 msgstr "— لا شيء —"
 
-#: apps/accounts/forms.py:89 apps/accounts/models.py:23 apps/accounts/models.py:32 apps/core/context_processors.py:21 apps/core/navigation.py:120 templates/soutenances/publication_notes.html:17 templates/stages/gestion/documents.html:29 templates/stages/indemnisations.html:20 templates/stages/liste_demandes.html:31 templates/suivi/dossier.html:93
+#: apps/accounts/forms.py:89 apps/accounts/models.py:23 apps/accounts/models.py:32 apps/core/context_processors.py:21 apps/core/navigation.py:121 templates/soutenances/publication_notes.html:17 templates/stages/gestion/documents.html:29 templates/stages/indemnisations.html:20 templates/stages/liste_demandes.html:31 templates/suivi/dossier.html:93
 msgid "Étudiant"
 msgstr "طالب"
 
-#: apps/accounts/forms.py:90 apps/accounts/models.py:24 apps/accounts/models.py:31 apps/core/context_processors.py:20 apps/core/navigation.py:120 apps/dashboard/statistiques.py:412
+#: apps/accounts/forms.py:90 apps/accounts/models.py:24 apps/accounts/models.py:31 apps/core/context_processors.py:20 apps/core/navigation.py:121 apps/dashboard/statistiques.py:412
 msgid "Enseignant"
 msgstr "أستاذ"
 
@@ -270,47 +270,47 @@ msgstr "يجب أن يكون الملف بصيغة ‎.csv"
 msgid "Fichier trop volumineux (5 Mo maximum)."
 msgstr "الملف كبير جدًا (5 ميغابايت كحد أقصى)."
 
-#: apps/accounts/models.py:33 apps/core/context_processors.py:18 apps/core/navigation.py:120
+#: apps/accounts/models.py:33 apps/core/context_processors.py:18 apps/core/navigation.py:121
 msgid "Chef de département"
 msgstr "رئيس القسم"
 
-#: apps/accounts/models.py:34 apps/core/context_processors.py:19 apps/core/navigation.py:120
+#: apps/accounts/models.py:34 apps/core/context_processors.py:19 apps/core/navigation.py:121
 msgid "Responsable de filière"
 msgstr "مسؤول الشعبة"
 
-#: apps/accounts/models.py:35 apps/core/context_processors.py:26 apps/core/navigation.py:121 apps/core/textes.py:156
+#: apps/accounts/models.py:35 apps/core/context_processors.py:26 apps/core/navigation.py:122 apps/core/textes.py:156
 msgid "Vice-doyen chargé de la pédagogie"
 msgstr "نائب العميد المكلف بالبيداغوجيا"
 
-#: apps/accounts/models.py:36 apps/core/navigation.py:121
+#: apps/accounts/models.py:36 apps/core/navigation.py:122
 msgid "Doyen"
 msgstr "العميد"
 
-#: apps/accounts/models.py:37 apps/core/context_processors.py:27 apps/core/navigation.py:121
+#: apps/accounts/models.py:37 apps/core/context_processors.py:27 apps/core/navigation.py:122
 msgid "Responsable des stages"
 msgstr "مسؤول التربّصات"
 
-#: apps/accounts/models.py:38 apps/core/context_processors.py:29 apps/core/navigation.py:122
+#: apps/accounts/models.py:38 apps/core/context_processors.py:29 apps/core/navigation.py:123
 msgid "Responsable de la bibliothèque"
 msgstr "مسؤول المكتبة"
 
-#: apps/accounts/models.py:39 apps/core/context_processors.py:25 apps/core/navigation.py:122
+#: apps/accounts/models.py:39 apps/core/context_processors.py:25 apps/core/navigation.py:123
 msgid "Responsable de l'incubateur"
 msgstr "مسؤول الحاضنة"
 
-#: apps/accounts/models.py:40 apps/core/navigation.py:122
+#: apps/accounts/models.py:40 apps/core/navigation.py:123
 msgid "Agent de scolarité"
 msgstr "عون مصلحة التمدرس"
 
-#: apps/accounts/models.py:41 apps/core/navigation.py:123
+#: apps/accounts/models.py:41 apps/core/navigation.py:124
 msgid "Agent de comptabilité"
 msgstr "عون المحاسبة"
 
-#: apps/accounts/models.py:42 apps/core/context_processors.py:17 apps/core/navigation.py:123
+#: apps/accounts/models.py:42 apps/core/context_processors.py:17 apps/core/navigation.py:124
 msgid "Administrateur"
 msgstr "المدير"
 
-#: apps/accounts/models.py:43 apps/core/context_processors.py:28 apps/core/navigation.py:123 apps/stages/forms.py:19
+#: apps/accounts/models.py:43 apps/core/context_processors.py:28 apps/core/navigation.py:124 apps/stages/forms.py:19
 msgid "Entreprise d'accueil"
 msgstr "المؤسسة المستقبِلة"
 
@@ -650,11 +650,11 @@ msgstr "تم حفظ الإعدادات."
 msgid "Paramètres de la plateforme"
 msgstr "إعدادات المنصة"
 
-#: apps/core/audit.py:9 templates/partials/topbar.html:78 templates/registration/login.html:3 templates/registration/login.html:30
+#: apps/core/audit.py:9 templates/partials/topbar.html:111 templates/registration/login.html:3 templates/registration/login.html:30
 msgid "Connexion"
 msgstr "تسجيل الدخول"
 
-#: apps/core/audit.py:10 templates/partials/topbar.html:72
+#: apps/core/audit.py:10 templates/partials/topbar.html:105
 msgid "Déconnexion"
 msgstr "تسجيل الخروج"
 
@@ -698,7 +698,7 @@ msgstr "تعديل الصلاحيات"
 msgid "Paramètre modifié"
 msgstr "تعديل إعداد"
 
-#: apps/core/audit.py:21 apps/core/navigation.py:108 templates/accounts/admin/import_csv.html:3 templates/accounts/admin/import_csv.html:11
+#: apps/core/audit.py:21 apps/core/navigation.py:109 templates/accounts/admin/import_csv.html:3 templates/accounts/admin/import_csv.html:11
 msgid "Import CSV"
 msgstr "استيراد CSV"
 
@@ -1146,7 +1146,7 @@ msgstr "طالب (المناقشة)"
 msgid "Étudiant (projet en cours)"
 msgstr "طالب (مشروع قيد الإنجاز)"
 
-#: apps/core/context_processors.py:62
+#: apps/core/context_processors.py:64
 msgid "Faculté des Sciences Exactes et de l'Informatique — UMAB"
 msgstr "كلية العلوم الدقيقة والإعلام الآلي — جامعة مستغانم"
 
@@ -1298,223 +1298,223 @@ msgstr "تاريخ التوقيع"
 msgid "signature"
 msgstr "التوقيع"
 
-#: apps/core/navigation.py:29 apps/ia/outils.py:150 templates/dashboard/tableau_de_bord.html:3
+#: apps/core/navigation.py:30 apps/ia/outils.py:150 templates/dashboard/tableau_de_bord.html:3 templates/partials/topbar.html:23 templates/partials/topbar.html:38
 msgid "Tableau de bord"
 msgstr "لوحة القيادة"
 
-#: apps/core/navigation.py:30 templates/accounts/mon_compte.html:3 templates/partials/topbar.html:67
+#: apps/core/navigation.py:31 templates/accounts/mon_compte.html:3 templates/partials/topbar.html:94
 msgid "Mon compte"
 msgstr "حسابي"
 
-#: apps/core/navigation.py:31 templates/notifications/liste.html:3 templates/notifications/liste.html:7 templates/partials/topbar.html:48
+#: apps/core/navigation.py:32 templates/notifications/liste.html:3 templates/notifications/liste.html:7 templates/partials/topbar.html:72
 msgid "Notifications"
 msgstr "الإشعارات"
 
-#: apps/core/navigation.py:32 templates/partials/topbar.html:44 templates/suivi/discussion.html:3 templates/suivi/discussion.html:5 templates/suivi/messagerie.html:3 templates/suivi/messagerie.html:5
+#: apps/core/navigation.py:33 templates/partials/topbar.html:68 templates/suivi/discussion.html:3 templates/suivi/discussion.html:5 templates/suivi/messagerie.html:3 templates/suivi/messagerie.html:5
 msgid "Messagerie"
 msgstr "المراسلة"
 
-#: apps/core/navigation.py:33 apps/ia/outils.py:163 apps/ia/outils.py:322 templates/suivi/archives.html:3 templates/suivi/archives.html:6
+#: apps/core/navigation.py:34 apps/ia/outils.py:163 apps/ia/outils.py:322 templates/suivi/archives.html:3 templates/suivi/archives.html:6
 msgid "Bibliothèque des PFE"
 msgstr "مكتبة مشاريع التخرج"
 
-#: apps/core/navigation.py:38 apps/ia/outils.py:179 templates/pfe/etudiant/binome.html:3 templates/pfe/etudiant/binome.html:7 templates/pfe/etudiant/voeux.html:38
+#: apps/core/navigation.py:39 apps/ia/outils.py:179 templates/pfe/etudiant/binome.html:3 templates/pfe/etudiant/binome.html:7 templates/pfe/etudiant/voeux.html:38
 msgid "Mon binôme"
 msgstr "ثنائيّي"
 
-#: apps/core/navigation.py:39 apps/ia/outils.py:196 apps/ia/outils.py:215 templates/pfe/etudiant/candidatures.html:22 templates/pfe/etudiant/recours.html:7 templates/pfe/etudiant/sujets.html:17 templates/pfe/etudiant/voeux.html:3 templates/pfe/etudiant/voeux.html:7 templates/suivi/mon_projet_vide.html:13
+#: apps/core/navigation.py:40 apps/ia/outils.py:196 apps/ia/outils.py:215 templates/pfe/etudiant/candidatures.html:22 templates/pfe/etudiant/recours.html:7 templates/pfe/etudiant/sujets.html:17 templates/pfe/etudiant/voeux.html:3 templates/pfe/etudiant/voeux.html:7 templates/suivi/mon_projet_vide.html:13
 msgid "Mes vœux"
 msgstr "رغباتي"
 
-#: apps/core/navigation.py:40 apps/ia/outils.py:215 templates/pfe/etudiant/postuler.html:7 templates/pfe/etudiant/sujets.html:3 templates/pfe/etudiant/sujets.html:7
+#: apps/core/navigation.py:41 apps/ia/outils.py:215 templates/pfe/etudiant/postuler.html:7 templates/pfe/etudiant/sujets.html:3 templates/pfe/etudiant/sujets.html:7
 msgid "Sujets Startup"
 msgstr "مواضيع المؤسسات الناشئة"
 
-#: apps/core/navigation.py:41 apps/ia/outils.py:200 templates/pfe/etudiant/candidature.html:6 templates/pfe/etudiant/candidatures.html:3 templates/pfe/etudiant/candidatures.html:7 templates/pfe/etudiant/idee_form.html:7 templates/pfe/etudiant/voeux.html:29 templates/suivi/mon_projet_vide.html:14
+#: apps/core/navigation.py:42 apps/ia/outils.py:200 templates/pfe/etudiant/candidature.html:6 templates/pfe/etudiant/candidatures.html:3 templates/pfe/etudiant/candidatures.html:7 templates/pfe/etudiant/idee_form.html:7 templates/pfe/etudiant/voeux.html:29 templates/suivi/mon_projet_vide.html:14
 msgid "Mes candidatures"
 msgstr "ترشحاتي"
 
-#: apps/core/navigation.py:42 apps/ia/outils.py:287 apps/ia/outils.py:354 templates/stages/entreprise/offre_form.html:6 templates/stages/entreprise/offres.html:7 templates/stages/etudiant/offres.html:3 templates/stages/etudiant/offres.html:7
+#: apps/core/navigation.py:43 apps/ia/outils.py:287 apps/ia/outils.py:354 templates/stages/entreprise/offre_form.html:6 templates/stages/entreprise/offres.html:7 templates/stages/etudiant/offres.html:3 templates/stages/etudiant/offres.html:7
 msgid "Offres de stage"
 msgstr "عروض التربص"
 
-#: apps/core/navigation.py:43 apps/ia/outils.py:277 templates/stages/etudiant/demande_form.html:7 templates/stages/etudiant/mes_stages.html:3 templates/stages/etudiant/mes_stages.html:7 templates/stages/etudiant/mon_stage.html:6
+#: apps/core/navigation.py:44 apps/ia/outils.py:277 templates/stages/etudiant/demande_form.html:7 templates/stages/etudiant/mes_stages.html:3 templates/stages/etudiant/mes_stages.html:7 templates/stages/etudiant/mon_stage.html:6
 msgid "Mes stages"
 msgstr "تربّصاتي"
 
-#: apps/core/navigation.py:44 apps/ia/outils.py:190 apps/ia/outils.py:221 templates/soutenances/ma_soutenance.html:8 templates/suivi/mon_projet_vide.html:3 templates/suivi/mon_projet_vide.html:5
+#: apps/core/navigation.py:45 apps/ia/outils.py:190 apps/ia/outils.py:221 templates/soutenances/ma_soutenance.html:8 templates/suivi/mon_projet_vide.html:3 templates/suivi/mon_projet_vide.html:5
 msgid "Mon projet"
 msgstr "مشروعي"
 
-#: apps/core/navigation.py:45 apps/ia/outils.py:246 templates/soutenances/ma_soutenance.html:3 templates/soutenances/ma_soutenance.html:6
+#: apps/core/navigation.py:46 apps/ia/outils.py:246 templates/soutenances/ma_soutenance.html:3 templates/soutenances/ma_soutenance.html:6
 msgid "Ma soutenance"
 msgstr "مناقشتي"
 
-#: apps/core/navigation.py:48 templates/pfe/enseignant/mes_sujets.html:3 templates/pfe/enseignant/mes_sujets.html:7 templates/pfe/enseignant/sujet_form.html:6
+#: apps/core/navigation.py:49 templates/pfe/enseignant/mes_sujets.html:3 templates/pfe/enseignant/mes_sujets.html:7 templates/pfe/enseignant/sujet_form.html:6
 msgid "Mes sujets"
 msgstr "مواضيعي"
 
-#: apps/core/navigation.py:49 templates/pfe/enseignant/candidatures.html:3 templates/pfe/enseignant/candidatures.html:7 templates/pfe/enseignant/decision.html:6
+#: apps/core/navigation.py:50 templates/pfe/enseignant/candidatures.html:3 templates/pfe/enseignant/candidatures.html:7 templates/pfe/enseignant/decision.html:6
 msgid "Candidatures reçues"
 msgstr "الترشحات المستلمة"
 
-#: apps/core/navigation.py:50 apps/ia/outils.py:306 apps/ia/outils.py:359 apps/suivi/views.py:122 templates/suivi/dossier.html:7
+#: apps/core/navigation.py:51 apps/ia/outils.py:306 apps/ia/outils.py:359 apps/suivi/views.py:122 templates/suivi/dossier.html:7
 msgid "Projets encadrés"
 msgstr "المشاريع تحت الإشراف"
 
-#: apps/core/navigation.py:51 templates/pfe/enseignant/binomes_encadres.html:3 templates/pfe/enseignant/binomes_encadres.html:7
+#: apps/core/navigation.py:52 templates/pfe/enseignant/binomes_encadres.html:3 templates/pfe/enseignant/binomes_encadres.html:7
 msgid "Binômes encadrés"
 msgstr "الثنائيات تحت الإشراف"
 
-#: apps/core/navigation.py:52 apps/stages/views.py:630 templates/stages/demande.html:8
+#: apps/core/navigation.py:53 apps/stages/views.py:630 templates/stages/demande.html:8
 msgid "Stagiaires encadrés"
 msgstr "المتربصون تحت الإشراف"
 
-#: apps/core/navigation.py:53 apps/dashboard/views.py:31 templates/soutenances/evaluer.html:6 templates/soutenances/mes_soutenances.html:3 templates/soutenances/mes_soutenances.html:5 templates/soutenances/planning/salles.html:13 templates/soutenances/planning/sessions.html:28 templates/soutenances/soutenance.html:7 templates/soutenances/soutenance.html:9
+#: apps/core/navigation.py:54 apps/dashboard/views.py:31 templates/soutenances/evaluer.html:6 templates/soutenances/mes_soutenances.html:3 templates/soutenances/mes_soutenances.html:5 templates/soutenances/planning/salles.html:13 templates/soutenances/planning/sessions.html:28 templates/soutenances/soutenance.html:7 templates/soutenances/soutenance.html:9
 msgid "Soutenances"
 msgstr "المناقشات"
 
-#: apps/core/navigation.py:56 templates/pfe/filiere/validation.html:3 templates/pfe/filiere/validation.html:7
+#: apps/core/navigation.py:57 templates/pfe/filiere/validation.html:3 templates/pfe/filiere/validation.html:7
 msgid "Validation des sujets"
 msgstr "المصادقة على المواضيع"
 
-#: apps/core/navigation.py:57 apps/core/navigation.py:65 templates/pfe/campagnes/liste.html:32 templates/pfe/filiere/recours.html:10
+#: apps/core/navigation.py:58 apps/core/navigation.py:66 templates/pfe/campagnes/liste.html:32 templates/pfe/filiere/recours.html:10
 msgid "Affectation"
 msgstr "التوزيع"
 
-#: apps/core/navigation.py:58 templates/pfe/etudiant/recours.html:9 templates/pfe/filiere/affectation.html:52 templates/pfe/filiere/affectation.html:90 templates/pfe/filiere/recours.html:3 templates/pfe/filiere/recours.html:7 templates/pfe/filiere/traiter_recours.html:6
+#: apps/core/navigation.py:59 templates/pfe/etudiant/recours.html:9 templates/pfe/filiere/affectation.html:52 templates/pfe/filiere/affectation.html:90 templates/pfe/filiere/recours.html:3 templates/pfe/filiere/recours.html:7 templates/pfe/filiere/traiter_recours.html:6
 msgid "Recours"
 msgstr "الطعون"
 
-#: apps/core/navigation.py:59 apps/core/navigation.py:66 apps/dashboard/statistiques.py:327 apps/suivi/views.py:140 templates/suivi/dossier.html:7
+#: apps/core/navigation.py:60 apps/core/navigation.py:67 apps/dashboard/statistiques.py:327 apps/suivi/views.py:140 templates/suivi/dossier.html:7
 msgid "Suivi des projets"
 msgstr "متابعة المشاريع"
 
-#: apps/core/navigation.py:60 apps/core/navigation.py:67 templates/soutenances/planning/jury_form.html:6 templates/soutenances/planning/salles.html:6 templates/soutenances/planning/session.html:6 templates/soutenances/planning/session_form.html:6 templates/soutenances/planning/sessions.html:3 templates/soutenances/planning/sessions.html:7
+#: apps/core/navigation.py:61 apps/core/navigation.py:68 templates/soutenances/planning/jury_form.html:6 templates/soutenances/planning/salles.html:6 templates/soutenances/planning/session.html:6 templates/soutenances/planning/session_form.html:6 templates/soutenances/planning/sessions.html:3 templates/soutenances/planning/sessions.html:7
 msgid "Planning des soutenances"
 msgstr "برنامج المناقشات"
 
-#: apps/core/navigation.py:61
+#: apps/core/navigation.py:62
 msgid "Statistiques de filière"
 msgstr "إحصائيات الشعبة"
 
-#: apps/core/navigation.py:64 apps/core/navigation.py:75 templates/pfe/campagnes/liste.html:3 templates/pfe/campagnes/liste.html:7
+#: apps/core/navigation.py:65 apps/core/navigation.py:76 templates/pfe/campagnes/liste.html:3 templates/pfe/campagnes/liste.html:7
 msgid "Campagnes PFE"
 msgstr "حملات مشاريع التخرج"
 
-#: apps/core/navigation.py:68 apps/core/navigation.py:77 templates/soutenances/jurys_a_approuver.html:3 templates/soutenances/jurys_a_approuver.html:5
+#: apps/core/navigation.py:69 apps/core/navigation.py:78 templates/soutenances/jurys_a_approuver.html:3 templates/soutenances/jurys_a_approuver.html:5
 msgid "Jurys à approuver"
 msgstr "لجان في انتظار المصادقة"
 
-#: apps/core/navigation.py:69 templates/soutenances/publication_notes.html:3 templates/soutenances/publication_notes.html:5
+#: apps/core/navigation.py:70 templates/soutenances/publication_notes.html:3 templates/soutenances/publication_notes.html:5
 msgid "Publication des notes"
 msgstr "نشر النقاط"
 
-#: apps/core/navigation.py:70 apps/core/navigation.py:78 templates/soutenances/grilles/grille.html:5 templates/soutenances/grilles/liste.html:3 templates/soutenances/grilles/liste.html:5
+#: apps/core/navigation.py:71 apps/core/navigation.py:79 templates/soutenances/grilles/grille.html:5 templates/soutenances/grilles/liste.html:3 templates/soutenances/grilles/liste.html:5
 msgid "Grilles d'évaluation"
 msgstr "شبكات التقييم"
 
-#: apps/core/navigation.py:71
+#: apps/core/navigation.py:72
 msgid "Statistiques du département"
 msgstr "إحصائيات القسم"
 
-#: apps/core/navigation.py:74
+#: apps/core/navigation.py:75
 msgid "Plan d'action & quotas"
 msgstr "خطة العمل والحصص"
 
-#: apps/core/navigation.py:76 templates/stages/demande.html:10 templates/stages/signatures.html:3 templates/stages/signatures.html:7
+#: apps/core/navigation.py:77 templates/stages/demande.html:10 templates/stages/signatures.html:3 templates/stages/signatures.html:7
 msgid "Documents à signer"
 msgstr "وثائق في انتظار التوقيع"
 
-#: apps/core/navigation.py:79 apps/core/navigation.py:112 templates/dashboard/statistiques.html:3 templates/dashboard/statistiques.html:8
+#: apps/core/navigation.py:80 apps/core/navigation.py:113 templates/dashboard/statistiques.html:3 templates/dashboard/statistiques.html:8
 msgid "Statistiques"
 msgstr "الإحصائيات"
 
-#: apps/core/navigation.py:82 templates/stages/signatures.html:42
+#: apps/core/navigation.py:83 templates/stages/signatures.html:42
 msgid "Attestations à signer"
 msgstr "شهادات في انتظار التوقيع"
 
-#: apps/core/navigation.py:83
+#: apps/core/navigation.py:84
 msgid "Statistiques de la faculté"
 msgstr "إحصائيات الكلية"
 
-#: apps/core/navigation.py:86 apps/dashboard/statistiques.py:290 apps/dashboard/statistiques.py:462 apps/stages/views.py:598 templates/stages/demande.html:6
+#: apps/core/navigation.py:87 apps/dashboard/statistiques.py:290 apps/dashboard/statistiques.py:462 apps/stages/views.py:598 templates/stages/demande.html:6
 msgid "Demandes de stage"
 msgstr "طلبات التربّص"
 
-#: apps/core/navigation.py:87 templates/stages/gestion/documents.html:3 templates/stages/gestion/documents.html:7
+#: apps/core/navigation.py:88 templates/stages/gestion/documents.html:3 templates/stages/gestion/documents.html:7
 msgid "Conventions & attestations"
 msgstr "الاتفاقيات والشهادات"
 
-#: apps/core/navigation.py:88 apps/core/navigation.py:97 templates/stages/demande.html:9 templates/stages/indemnisations.html:3
+#: apps/core/navigation.py:89 apps/core/navigation.py:98 templates/stages/demande.html:9 templates/stages/indemnisations.html:3
 msgid "Indemnisations"
 msgstr "التعويضات"
 
-#: apps/core/navigation.py:89 templates/stages/gestion/entreprise_form.html:6 templates/stages/gestion/entreprises.html:3
+#: apps/core/navigation.py:90 templates/stages/gestion/entreprise_form.html:6 templates/stages/gestion/entreprises.html:3
 msgid "Entreprises"
 msgstr "المؤسسات"
 
-#: apps/core/navigation.py:90
+#: apps/core/navigation.py:91
 msgid "Statistiques des stages"
 msgstr "إحصائيات التربّصات"
 
-#: apps/core/navigation.py:93 templates/pfe/incubateur/idee.html:5 templates/pfe/incubateur/idees.html:3 templates/pfe/incubateur/idees.html:7
+#: apps/core/navigation.py:94 templates/pfe/incubateur/idee.html:5 templates/pfe/incubateur/idees.html:3 templates/pfe/incubateur/idees.html:7
 msgid "Idées Startup"
 msgstr "أفكار المؤسسات الناشئة"
 
-#: apps/core/navigation.py:93
+#: apps/core/navigation.py:94
 msgid "Formations"
 msgstr "التكوينات"
 
-#: apps/core/navigation.py:94 templates/soutenances/soutenance.html:8 templates/soutenances/startup.html:3 templates/soutenances/startup.html:5
+#: apps/core/navigation.py:95 templates/soutenances/soutenance.html:8 templates/soutenances/startup.html:3 templates/soutenances/startup.html:5
 msgid "Soutenances Startup"
 msgstr "مناقشات المشاريع الناشئة"
 
-#: apps/core/navigation.py:96 templates/suivi/bibliotheque/a_archiver.html:3 templates/suivi/bibliotheque/a_archiver.html:6 templates/suivi/bibliotheque/archiver.html:5
+#: apps/core/navigation.py:97 templates/suivi/bibliotheque/a_archiver.html:3 templates/suivi/bibliotheque/a_archiver.html:6 templates/suivi/bibliotheque/archiver.html:5
 msgid "Rapports à archiver"
 msgstr "تقارير للأرشفة"
 
-#: apps/core/navigation.py:98
+#: apps/core/navigation.py:99
 msgid "Dossiers étudiants"
 msgstr "ملفات الطلبة"
 
-#: apps/core/navigation.py:100 templates/stages/entreprise/offres.html:3
+#: apps/core/navigation.py:101 templates/stages/entreprise/offres.html:3
 msgid "Mes offres"
 msgstr "عروضي"
 
-#: apps/core/navigation.py:101 apps/stages/views.py:614 templates/stages/demande.html:7
+#: apps/core/navigation.py:102 apps/stages/views.py:614 templates/stages/demande.html:7
 msgid "Demandes reçues"
 msgstr "الطلبات المستلمة"
 
-#: apps/core/navigation.py:102 apps/stages/views.py:623
+#: apps/core/navigation.py:103 apps/stages/views.py:623
 msgid "Stagiaires"
 msgstr "المتربّصون"
 
-#: apps/core/navigation.py:107 templates/accounts/admin/fiche_utilisateur.html:8 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/import_csv.html:9 templates/accounts/admin/utilisateurs.html:3 templates/accounts/admin/utilisateurs.html:7
+#: apps/core/navigation.py:108 templates/accounts/admin/fiche_utilisateur.html:8 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/import_csv.html:9 templates/accounts/admin/utilisateurs.html:3 templates/accounts/admin/utilisateurs.html:7
 msgid "Utilisateurs"
 msgstr "المستخدمون"
 
-#: apps/core/navigation.py:109 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/referentiels.html:3 templates/accounts/admin/referentiels.html:7
+#: apps/core/navigation.py:110 templates/accounts/admin/form_simple.html:11 templates/accounts/admin/referentiels.html:3 templates/accounts/admin/referentiels.html:7
 msgid "Départements & filières"
 msgstr "الأقسام والشعب"
 
-#: apps/core/navigation.py:110 templates/accounts/admin/matrice_roles.html:3 templates/accounts/admin/matrice_roles.html:8
+#: apps/core/navigation.py:111 templates/accounts/admin/matrice_roles.html:3 templates/accounts/admin/matrice_roles.html:8
 msgid "Rôles & permissions"
 msgstr "الأدوار والصلاحيات"
 
-#: apps/core/navigation.py:111
+#: apps/core/navigation.py:112
 msgid "Paramètres"
 msgstr "الإعدادات"
 
-#: apps/core/navigation.py:113 templates/ia/administration.html:3 templates/ia/administration.html:7 templates/ia/entree_form.html:6
+#: apps/core/navigation.py:114 templates/ia/administration.html:3 templates/ia/administration.html:7 templates/ia/entree_form.html:6
 msgid "Assistant IA"
 msgstr "المساعد الذكي"
 
-#: apps/core/navigation.py:114 templates/accounts/admin/journal_audit.html:3 templates/accounts/admin/journal_audit.html:7
+#: apps/core/navigation.py:115 templates/accounts/admin/journal_audit.html:3 templates/accounts/admin/journal_audit.html:7
 msgid "Journal d'audit"
 msgstr "سجل التدقيق"
 
-#: apps/core/navigation.py:123 apps/core/navigation.py:144 apps/dashboard/views.py:37 templates/accounts/admin/form_simple.html:9
+#: apps/core/navigation.py:124 apps/core/navigation.py:166 apps/dashboard/views.py:37 templates/accounts/admin/form_simple.html:9
 msgid "Administration"
 msgstr "الإدارة"
 
@@ -4680,7 +4680,7 @@ msgstr "عولج الطعن: أُشعر الثنائي."
 msgid "Plan d'action enregistré (%(valeur)s quota(s) modifié(s)) ; les responsables de filière sont notifiés."
 msgstr "حُفظت خطة العمل (عدد الحصص المعدلة: %(valeur)s)؛ أُشعر مسؤولو الشعب."
 
-#: apps/soutenances/forms.py:25 templates/base.html:33 templates/dashboard/accueil.html:13 templates/dashboard/statistiques.html:9 templates/dashboard/statistiques.html:14 templates/partials/sidebar.html:49
+#: apps/soutenances/forms.py:25 templates/base.html:34 templates/dashboard/accueil.html:13 templates/dashboard/statistiques.html:9 templates/dashboard/statistiques.html:14 templates/partials/sidebar.html:49
 msgid "Année universitaire"
 msgstr "السنة الجامعية"
 
@@ -6579,35 +6579,35 @@ msgstr "الرسالة طويلة جدًا (5000 حرف كحد أقصى)."
 msgid "Choisissez un destinataire."
 msgstr "اختر مرسلًا إليه."
 
-#: apps/suivi/services.py:489
+#: apps/suivi/services.py:491
 msgid "Le rapport final doit être déposé au format PDF."
 msgstr "يجب إيداع التقرير النهائي بصيغة PDF."
 
-#: apps/suivi/services.py:498
+#: apps/suivi/services.py:500
 msgid "Le PDF est illisible ou protégé."
 msgstr "ملف PDF غير مقروء أو محمي."
 
-#: apps/suivi/services.py:500
+#: apps/suivi/services.py:502
 msgid "Le PDF ne contient pas de texte (document scanné ?) : il ne pourra pas être indexé."
 msgstr "لا يحتوي ملف PDF على نص (وثيقة ممسوحة ضوئيًا؟): لا يمكن فهرسته."
 
-#: apps/suivi/services.py:502
+#: apps/suivi/services.py:504
 msgid "Le PDF ne contient aucune page."
 msgstr "لا يحتوي ملف PDF على أي صفحة."
 
-#: apps/suivi/services.py:530
+#: apps/suivi/services.py:532
 msgid "L'archivage est réalisé par un agent de la bibliothèque."
 msgstr "ينجز الأرشفة عون من المكتبة."
 
-#: apps/suivi/services.py:533
+#: apps/suivi/services.py:535
 msgid "Le rapport de ce projet est déjà archivé."
 msgstr "سبقت أرشفة تقرير هذا المشروع."
 
-#: apps/suivi/services.py:537
+#: apps/suivi/services.py:539
 msgid "Le rapport final doit être déposé et validé par l'encadrant."
 msgstr "يجب إيداع التقرير النهائي ومصادقة الأستاذ المشرف عليه."
 
-#: apps/suivi/services.py:540
+#: apps/suivi/services.py:542
 msgid "Indiquez le motif de non-conformité : il est transmis au binôme."
 msgstr "أدخل سبب عدم المطابقة: يُرسل إلى الثنائي."
 
@@ -6764,7 +6764,7 @@ msgstr "حدثت مشكلة من جهتنا. أعد المحاولة بعد لح
 msgid "Fil d'Ariane"
 msgstr "مسار التنقل"
 
-#: templates/accounts/admin/fiche_utilisateur.html:17 templates/accounts/admin/fiche_utilisateur.html:59 templates/accounts/mon_compte.html:12 templates/accounts/mon_compte.html:30 templates/dashboard/tableau_de_bord.html:111 templates/partials/topbar.html:58
+#: templates/accounts/admin/fiche_utilisateur.html:17 templates/accounts/admin/fiche_utilisateur.html:59 templates/accounts/mon_compte.html:12 templates/accounts/mon_compte.html:30 templates/dashboard/tableau_de_bord.html:111 templates/partials/topbar.html:90
 msgid "Compte technique"
 msgstr "حساب تقني"
 
@@ -7211,7 +7211,7 @@ msgstr "لا يوجد أي مستخدم"
 msgid "Créez un premier compte ou importez une liste depuis un fichier CSV."
 msgstr "أنشئ أول حساب أو استورد قائمة من ملف CSV."
 
-#: templates/accounts/mon_compte.html:16 templates/accounts/mon_compte.html:75 templates/partials/topbar.html:68 templates/registration/password_change_form.html:3 templates/registration/password_change_form.html:5 templates/registration/password_change_form.html:12
+#: templates/accounts/mon_compte.html:16 templates/accounts/mon_compte.html:75 templates/partials/topbar.html:95 templates/registration/password_change_form.html:3 templates/registration/password_change_form.html:5 templates/registration/password_change_form.html:12
 msgid "Changer le mot de passe"
 msgstr "تغيير كلمة المرور"
 
@@ -7710,7 +7710,11 @@ msgstr "ستُبلَّغ هنا بالقرارات والآجال."
 msgid "Actif"
 msgstr "نشط"
 
-#: templates/partials/choix_theme.html:3 templates/partials/choix_theme.html:4 templates/partials/topbar.html:34
+#: templates/partials/choix_langue.html:3 templates/partials/topbar.html:98
+msgid "Langue"
+msgstr "اللغة"
+
+#: templates/partials/choix_theme.html:3 templates/partials/choix_theme.html:4 templates/partials/topbar.html:56
 msgid "Thème"
 msgstr "المظهر"
 
@@ -7778,33 +7782,33 @@ msgstr "إغلاق القائمة"
 msgid "Bientôt disponible"
 msgstr "متاح قريبًا"
 
-#: templates/partials/topbar.html:4
+#: templates/partials/topbar.html:6
 msgid "Ouvrir le menu"
 msgstr "فتح القائمة"
 
-#: templates/partials/topbar.html:10
+#: templates/partials/topbar.html:12
 msgid "Page précédente"
 msgstr "الصفحة السابقة"
 
-#: templates/partials/topbar.html:12
+#: templates/partials/topbar.html:14
 msgid "Retour"
 msgstr "رجوع"
 
-#: templates/partials/topbar.html:24
-msgid "Langue"
-msgstr "اللغة"
+#: templates/partials/topbar.html:19
+msgid "Vous êtes ici"
+msgstr "أنت هنا"
 
-#: templates/partials/topbar.html:44
+#: templates/partials/topbar.html:68
 #, python-format
 msgid "Messagerie (%(n)s non lus)"
 msgstr "الرسائل (%(n)s غير مقروءة)"
 
-#: templates/partials/topbar.html:48
+#: templates/partials/topbar.html:72
 #, python-format
 msgid "Notifications (%(n)s non lues)"
 msgstr "الإشعارات (%(n)s غير مقروءة)"
 
-#: templates/partials/topbar.html:54
+#: templates/partials/topbar.html:80
 msgid "Menu du compte"
 msgstr "قائمة الحساب"
 

@@ -1,72 +1,105 @@
-{% load i18n ui %}{% get_current_language as LANGUE %}
-<header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:gap-3 sm:px-6 lg:px-8">
+{% load i18n ui %}
+{# Barre du haut. Début : où je suis (menu, retour, page). Fin : réglages, puis messages, puis compte. #}
+{# Même hauteur (h-14) que l'en-tête de partials/sidebar.html, pour que les deux traits se rejoignent. #}
+<header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-slate-200 bg-white/90 px-3 backdrop-blur sm:gap-2 sm:px-6 lg:px-8">
   {% if user.is_authenticated %}
-    <button type="button" class="btn-icon lg:hidden" data-ouvrir-menu aria-controls="sidebar" aria-label="{% trans 'Ouvrir le menu' %}">
+    <button type="button" class="btn-icon shrink-0 lg:hidden" data-ouvrir-menu aria-controls="sidebar" aria-label="{% trans 'Ouvrir le menu' %}">
       {% icone "bars-3" %}
     </button>
   {% endif %}
 
   {# Retour à la page précédente (à défaut : accueil) #}
-  <button type="button" id="btn-retour" data-accueil="{% url 'dashboard:accueil' %}" class="btn btn-ghost btn-sm" title="{% trans 'Page précédente' %}">
-    <span class="inline-flex rtl:rotate-180">{% icone "arrow-left" "h-4 w-4" %}</span>
-    <span class="hidden sm:inline">{% trans "Retour" %}</span>
+  <button type="button" id="btn-retour" data-accueil="{% url 'dashboard:accueil' %}" class="btn-icon shrink-0 lg:-ms-2" title="{% trans 'Page précédente' %}">
+    <span class="inline-flex rtl:rotate-180">{% icone "arrow-left" %}</span>
+    <span class="sr-only">{% trans "Retour" %}</span>
   </button>
 
-  {% if not user.is_authenticated %}
-    <a href="{% url 'dashboard:accueil' %}" class="ms-1 flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
-      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">{% icone "academic-cap" "h-5 w-5" %}</span>
-      <span class="text-sm font-bold text-slate-900">{{ PLATEFORME_NOM }}</span>
+  {% if user.is_authenticated %}
+    {# Fil d'Ariane : accueil › rôle › page du menu ; sur téléphone, la page seule #}
+    <nav class="min-w-0 flex-1 text-sm" aria-label="{% trans 'Vous êtes ici' %}">
+      <ol class="flex items-center gap-1.5">
+        {% if PAGE_ACTIVE and not PAGE_ACTIVE.accueil %}
+          <li class="hidden shrink-0 sm:flex">
+            <a href="{% url 'dashboard:accueil' %}" class="rounded text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" title="{% trans 'Tableau de bord' %}" aria-label="{% trans 'Tableau de bord' %}">{% icone "home" "h-4 w-4" %}</a>
+          </li>
+          {% if PAGE_ACTIVE.section %}
+            <li class="hidden min-w-0 items-center gap-1.5 text-slate-500 xl:flex">
+              <span class="shrink-0 text-slate-300 rtl:rotate-180" aria-hidden="true">{% icone "chevron-right" "h-3.5 w-3.5" %}</span>
+              <span class="truncate">{{ PAGE_ACTIVE.section }}</span>
+            </li>
+          {% endif %}
+          <li class="flex min-w-0 items-center gap-1.5">
+            <span class="hidden shrink-0 text-slate-300 sm:inline-flex rtl:rotate-180" aria-hidden="true">{% icone "chevron-right" "h-3.5 w-3.5" %}</span>
+            <a href="{{ PAGE_ACTIVE.lien }}" {% if request.path == PAGE_ACTIVE.lien %}aria-current="page"{% endif %} class="truncate rounded font-semibold text-slate-900 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">{{ PAGE_ACTIVE.libelle }}</a>
+          </li>
+        {% else %}
+          <li class="min-w-0">
+            <a href="{% url 'dashboard:accueil' %}" {% if PAGE_ACTIVE %}aria-current="page"{% endif %} class="flex items-center gap-2 rounded font-semibold text-slate-900 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+              <span class="hidden shrink-0 text-slate-400 sm:inline-flex">{% icone "home" "h-4 w-4" %}</span><span class="truncate">{% trans "Tableau de bord" %}</span>
+            </a>
+          </li>
+        {% endif %}
+      </ol>
+    </nav>
+  {% else %}
+    <a href="{% url 'dashboard:accueil' %}" class="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">{% icone "academic-cap" "h-5 w-5" %}</span>
+      <span class="truncate text-sm font-bold text-slate-900">{{ PLATEFORME_NOM }}</span>
     </a>
   {% endif %}
 
-  <div class="ms-auto flex items-center gap-2 sm:gap-3">
-    {# Langue : contrôle segmenté, la langue active est visible d'un coup d'œil #}
-    <form method="post" action="{% url 'set_language' %}" class="segments" aria-label="{% trans 'Langue' %}">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <span class="hidden px-1.5 text-slate-400 sm:inline-flex">{% icone "language" "h-4 w-4" %}</span>
-      <button type="submit" name="language" value="fr" lang="fr" aria-pressed="{% if LANGUE == 'fr' %}true{% else %}false{% endif %}" class="segment">Français</button>
-      <button type="submit" name="language" value="ar" lang="ar" aria-pressed="{% if LANGUE == 'ar' %}true{% else %}false{% endif %}" class="segment py-1">العربية</button>
-    </form>
-
-    {# Thème : sur téléphone, une fois connecté, le choix est dans le menu du compte #}
-    <details class="relative {% if user.is_authenticated %}hidden sm:block{% endif %}" data-menu-deroulant>
-      <summary class="btn-icon cursor-pointer" title="{% trans 'Thème' %}" aria-label="{% trans 'Thème' %}">
-        <span class="dark:hidden">{% icone "sun" %}</span>
-        <span class="hidden dark:block">{% icone "moon" %}</span>
-      </summary>
-      <div class="absolute end-0 z-40 mt-2 w-64 rounded-xl bg-white p-3 shadow-lg ring-1 ring-slate-900/10 dark:shadow-black/50 dark:ring-slate-900/15">
-        {% include "partials/choix_theme.html" %}
-      </div>
-    </details>
+  <div class="ms-auto flex shrink-0 items-center gap-1">
+    {# Réglages d'affichage : sur téléphone, une fois connecté, ils sont dans le menu du compte #}
+    <div class="{% if user.is_authenticated %}hidden sm:flex{% else %}flex{% endif %} items-center gap-1">
+      {% include "partials/choix_langue.html" with court=True %}
+      <details class="relative" data-menu-deroulant>
+        <summary class="btn-icon cursor-pointer" title="{% trans 'Thème' %}" aria-label="{% trans 'Thème' %}">
+          <span class="dark:hidden">{% icone "sun" %}</span>
+          <span class="hidden dark:block">{% icone "moon" %}</span>
+        </summary>
+        <div class="absolute end-0 z-40 mt-2 w-64 rounded-xl bg-white p-3 shadow-lg ring-1 ring-slate-900/10 dark:shadow-black/50 dark:ring-slate-900/15">
+          {% include "partials/choix_theme.html" %}
+        </div>
+      </details>
+    </div>
 
     {% if user.is_authenticated %}
+      <span class="mx-1.5 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
       <a href="{% url 'suivi:messagerie' %}" class="btn-icon relative" title="{% trans 'Messagerie' %}" aria-label="{% blocktrans with n=NB_MESSAGES %}Messagerie ({{ n }} non lus){% endblocktrans %}">
         {% icone "chat-bubble-left-right" %}
-        <span data-compteur="messages" class="absolute end-1 top-1 h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-white {% if NB_MESSAGES %}flex{% else %}hidden{% endif %}">{{ NB_MESSAGES }}</span>
+        <span data-compteur="messages" class="absolute end-0.5 top-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-white {% if NB_MESSAGES %}flex{% else %}hidden{% endif %}">{{ NB_MESSAGES }}</span>
       </a>
       <a href="{% url 'notifications:liste' %}" class="btn-icon relative" title="{% trans 'Notifications' %}" aria-label="{% blocktrans with n=NB_NOTIFICATIONS %}Notifications ({{ n }} non lues){% endblocktrans %}"
          data-compteurs-url="{% url 'notifications:compteurs' %}">
         {% icone "bell" %}
-        <span data-compteur="notifications" class="absolute end-1 top-1 h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white {% if NB_NOTIFICATIONS %}flex{% else %}hidden{% endif %}">{{ NB_NOTIFICATIONS }}</span>
+        <span data-compteur="notifications" class="absolute end-0.5 top-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white {% if NB_NOTIFICATIONS %}flex{% else %}hidden{% endif %}">{{ NB_NOTIFICATIONS }}</span>
       </a>
+      <span class="mx-1.5 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
+
       <details class="relative" data-menu-deroulant>
-        <summary class="flex cursor-pointer items-center gap-2.5 rounded-lg p-1 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600" aria-label="{% trans 'Menu du compte' %}">
+        <summary class="flex cursor-pointer items-center gap-2 rounded-full p-1 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 md:pe-2.5" aria-label="{% trans 'Menu du compte' %}">
           <span class="avatar h-8 w-8 text-xs">{{ user|initiales }}</span>
-          <span class="hidden text-start leading-tight md:block">
-            <span class="block max-w-40 truncate text-sm font-semibold text-slate-800" dir="auto">{{ user.get_full_name|default:user.get_username }}</span>
-            <span class="block max-w-40 truncate text-xs text-slate-500">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</span>
-          </span>
+          <span class="hidden max-w-44 truncate text-sm font-semibold text-slate-800 md:block" dir="auto">{{ user.get_full_name|default:user.get_username }}</span>
           <span class="hidden text-slate-400 md:inline-flex">{% icone "chevron-down" "h-4 w-4" %}</span>
         </summary>
-        <div class="absolute end-0 z-40 mt-2 w-64 origin-top rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10 dark:shadow-black/50 dark:ring-slate-900/15">
-          <div class="border-b border-slate-100 px-3 py-2.5">
-            <p class="truncate text-sm font-semibold text-slate-900" dir="auto">{{ user.get_full_name }}</p>
-            <p class="truncate text-xs text-slate-500" dir="ltr">{{ user.email }}</p>
+        <div class="absolute end-0 z-40 mt-2 w-72 origin-top rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10 dark:shadow-black/50 dark:ring-slate-900/15">
+          <div class="flex items-center gap-3 border-b border-slate-100 px-3 py-3">
+            <span class="avatar h-10 w-10 text-sm">{{ user|initiales }}</span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-slate-900">{{ user.get_full_name|default:user.get_username }}</p>
+              <p class="truncate text-xs text-slate-500">{{ user.get_type_utilisateur_display|default:_("Compte technique") }}</p>
+              <p class="truncate text-xs text-slate-500"><bdi dir="ltr">{{ user.email }}</bdi></p>
+            </div>
           </div>
           <a href="{% url 'accounts:mon_compte' %}" class="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{% icone "user-circle" "h-4 w-4 text-slate-400" %}{% trans "Mon compte" %}</a>
           <a href="{% url 'password_change' %}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{% icone "key" "h-4 w-4 text-slate-400" %}{% trans "Changer le mot de passe" %}</a>
-          <div class="mt-1 border-t border-slate-100 px-3 py-2.5 sm:hidden">{% include "partials/choix_theme.html" %}</div>
+          <div class="mt-1 space-y-3 border-t border-slate-100 px-3 py-3 sm:hidden">
+            <div>
+              <p class="mb-2 text-xs font-medium text-slate-500">{% trans "Langue" %}</p>
+              {% include "partials/choix_langue.html" with court=False %}
+            </div>
+            <div>{% include "partials/choix_theme.html" %}</div>
+          </div>
           <form method="post" action="{% url 'logout' %}" class="mt-1 border-t border-slate-100 pt-1">{% csrf_token %}
             <button type="submit" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-700 hover:bg-red-50">
               <span class="inline-flex rtl:rotate-180">{% icone "arrow-right-start-on-rectangle" "h-4 w-4" %}</span>{% trans "Déconnexion" %}
@@ -75,7 +108,7 @@
         </div>
       </details>
     {% elif request.resolver_match.url_name != "login" %}
-      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">{% trans "Connexion" %}</a>
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm ms-1">{% trans "Connexion" %}</a>
     {% endif %}
   </div>
 </header>
