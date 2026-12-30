@@ -10,18 +10,18 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 #http ngix hesaders
 
 HTTPS = env.bool("HTTPS", default=True)
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "Https")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = HTTPS
 SESSION_COOKIE_SECURE = HTTPS
 CSRF_COOKIE_SECURE = HTTPS
 
 # MAIL SERVER
 
-EMAIL_TIMOUT = 10
+EMAIL_TIMEOUT = 10
 
 #THE REALLADDRESS FOR LOG
 
-MIDDLEWARE = ["config.midlleware.RealAddress", *MIDDLEWARE]
+MIDDLEWARE = ["config.middleware.RealAddress", *MIDDLEWARE]
 
 #DEBUG RIGHTS IN THE SERER JOURNAL
 
@@ -29,7 +29,7 @@ LOGGING = {
     "version" : 1,
     "disable_existing_loggers" : False,
     "handlers" : {
-        "comsole" : {
+        "console" : {
             "class" : "logging.StreamHandler", 
             "level": "ERROR"
         }
