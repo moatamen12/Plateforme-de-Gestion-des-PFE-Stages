@@ -169,3 +169,8 @@ GEMINI_DELAI = env.int("GEMINI_DELAI", default=20)  # secondes
 
 PLATEFORME_NOM = "PFE-Connect"
 PLATEFORME_ETABLISSEMENT = "Faculté des Sciences Exactes et de l'Informatique — UMAB"
+
+
+
+# Address of the site, for the links inside emails
+SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000")

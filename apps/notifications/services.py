@@ -33,7 +33,8 @@ def service_notification(sender, destinataires, titre, message, lien, icone, **k
         Notification(destinataire=u, titre=titre[:200], message=message, lien=lien[:300], icone=icone)
         for u in destinataires
     )
-    corps = message + (f"\n\nOuvrir sur la plateforme : {lien}" if lien else "")
+    #corps = message + (f"\n\nOuvrir sur la plateforme : {lien}" if lien else "")
+    corps = message + (f"\n\nOuvrir sur la plateforme : {settings.SITE_URL}{lien}" if lien else "")
     for u in destinataires:
         try:
             send_mail(f"[{settings.PLATEFORME_NOM}] {titre}", corps, None, [u.email])
