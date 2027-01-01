@@ -10,11 +10,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from pypdf import PdfReader
 
-from apps.accounts.tests.factories import MOT_DE_PASSE
+from apps.accounts.tests.factories import MOT_DE_PASSE, EtudiantFactory
 from apps.core.models import JournalAudit, ParametrePlateforme
 from apps.notifications.models import Notification
+from apps.pfe import services as pfe
 from apps.pfe.evenements import publier_confirmation
-from apps.pfe.models import Affectation, Binome, MembreBinome, StatutSujet, SujetPFE
+from apps.pfe.models import Affectation, Binome, MembreBinome, StatutSujet, SujetPFE, TailleGroupe
 from apps.soutenances import services
 from apps.soutenances.generateurs import GenerateurPV
 from apps.soutenances.models import (
@@ -121,6 +122,17 @@ def test_reprogrammer_annuler_replanifier_dans_une_autre_session(publiee, salle,
 
 
 # --- juries and publication of schedule ------------------------------------------------------
+
+
+def test_groupe_fige_quand_la_soutenance_est_planifiee(soutenance, dossier, ens1, resp_isi, isi):
+    """Une fois la soutenance planifiée, l'encadrant n'ajoute plus d'étudiant ; son annulation rouvre le groupe."""
+    TailleGroupe.objects.update_or_create(type="STARTUP", defaults={"minimum": 1, "maximum": 3})
+    nouveau = EtudiantFactory(filiere=isi)
+    with pytest.raises(ValidationError, match="soutenance est en préparation"):
+        pfe.ajouter_etudiant(dossier.binome, nouveau, ens1)
+    services.annuler(soutenance, resp_isi, "Salle indisponible")
+    pfe.ajouter_etudiant(Binome.objects.get(pk=dossier.binome.pk), nouveau, ens1)
+    assert nouveau in dossier.etudiants
 
 
 def test_regles_du_jury(session, ens1, ens2, ens3, resp_isi):

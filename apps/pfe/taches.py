@@ -48,6 +48,18 @@ def taches_pour(user):
             taches.append(_tache("document-text", _("L'incubateur demande de corriger votre BP/BMC"),
                                  reverse("pfe:mes_candidatures"), "warning"))
 
+    if isinstance(profil, Enseignant):
+        from .services import demandes_pour, projet_de
+
+        demandes = list(demandes_pour(profil).select_related("binome"))
+        if demandes:
+            projets = {d.binome_id: projet_de(d.binome) for d in demandes}
+            url = (reverse("suivi:dossier", args=[next(iter(projets.values())).pk]) if len(projets) == 1
+                   else reverse("pfe:binomes_encadres"))
+            taches.append(_tache("user-group", ngettext("%(n)d étudiant veut rejoindre un de vos projets",
+                                                         "%(n)d étudiants veulent rejoindre vos projets", len(demandes))
+                                 % {"n": len(demandes)}, url))
+
     if isinstance(profil, Enseignant) and user.a_droit("sujet.proposer"):
         from .views import a_traiter_par
 

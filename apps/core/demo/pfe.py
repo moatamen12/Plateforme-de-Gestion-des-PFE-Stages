@@ -1,6 +1,8 @@
 """PFE of l'year en cours : affectation publiée and recours (M2-RSD), topics à traiter, applications Startup."""
 
-from apps.accounts.models import Filiere
+import datetime
+
+from apps.accounts.models import Etudiant, Filiere
 from apps.core.audit import journaliser
 from apps.core.textes import en_francais
 from apps.pfe import services
@@ -15,7 +17,19 @@ from apps.pfe.models import (
     TypeSujet,
 )
 
-from .outils import ANNEE, binome, document, horloge, jour, parametres, sujet, u
+from .outils import (
+    ANNEE,
+    binome,
+    classer_promotion,
+    compte,
+    document,
+    existe,
+    horloge,
+    jour,
+    parametres,
+    sujet,
+    u,
+)
 
 
 def campagne_de(type_):
@@ -207,3 +221,29 @@ def startup():
     with horloge(jour(-1)):
         services.annuler_invitation(invitation, e[27])
         services.inviter(b, e[27], e[28])
+
+
+def arrivee_a_accepter():
+    """Selma est seule sur un projet accepté : elle a invité Idir, qui a dit oui. `enseignant5` doit répondre."""
+    if existe("etudiant50"):
+        return False
+    campagne, isi = campagne_de(TypeSujet.STARTUP), Filiere.objects.get(code="M2-ISI")
+    enseignant5 = u("enseignant5")
+    with horloge(datetime.date(2026, 9, 20)):
+        selma, idir = (
+            compte(Etudiant, f"etudiant{numero}", nom, filiere=isi, moyenne=moyenne, matricule=f"E2026{numero:03d}")
+            for numero, nom, moyenne in [(50, "Selma Ghezali", "13.10"), (51, "Idir Benamara", "12.30")])
+        classer_promotion(isi)
+    with horloge(jour(-20)):
+        covoiturage = sujet(campagne, isi, enseignant5, "Covoiturage entre les campus",
+                            "Partager les trajets quotidiens entre les sites de l'université, avec un partage des frais.",
+                            "Flutter, Django", valide_par=u("resp.isi"))
+    with horloge(jour(-15)):
+        candidature = services.postuler(binome(campagne, selma), covoiturage,
+                                        "Je fais ce trajet tous les jours et plusieurs camarades sont intéressés.", selma)
+    with horloge(jour(-12)):
+        services.accepter(candidature, enseignant5)
+    with horloge(jour(-2)):
+        invitation = services.inviter(services.binome_de(selma, campagne), selma, idir)
+    with horloge(jour(-1)):
+        services.repondre_invitation(invitation, idir, True)

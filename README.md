@@ -42,6 +42,7 @@ Les noms, entreprises et notes sont fictifs.
 | Cas d'utilisation | Compte | Où regarder |
 |---|---|---|
 | Former un groupe, répondre à une invitation | etudiant28 (invité), etudiant29 (seul) | *Mon groupe* |
+| Ajouter un étudiant à un projet déjà accepté | etudiant51 (invité par etudiant50), enseignant5 | *Mon groupe* ; *Projets encadrés* |
 | Classer ses vœux | etudiant4 (forme d'abord son groupe), etudiant5 (déjà classés) | *Mon groupe* ; *Mes vœux* |
 | Déposer un recours, le traiter | etudiant32, puis resp.rsd | *Mes vœux* ; *Recours* |
 | Groupe resté sans sujet, affectation manuelle | etudiant34, resp.rsd | *Affectation* |
@@ -164,6 +165,9 @@ Le **doyen** ou le **vice-doyen** fixe un minimum et un maximum pour chaque type
 
 - Les valeurs vont de 1 à 10 et s'appliquent aussitôt. Un groupe déjà formé garde ses membres, même au-dessus du maximum.
 - Un groupe sous le minimum ne peut ni classer de nouveaux vœux, ni postuler, ni proposer une idée.
+- **Projet déjà accepté** : tant que le maximum n'est pas atteint, l'encadrant peut ajouter un étudiant depuis la page du
+  projet (*Projets encadrés*). Un membre peut aussi inviter un camarade depuis *Mon groupe* : quand celui-ci a dit oui,
+  l'encadrant l'accepte ou le refuse. Ce n'est plus possible une fois la soutenance planifiée.
 - **Stage à plusieurs** : un étudiant choisit ses camarades dans sa demande. L'entreprise ne la reçoit qu'une fois tous
   d'accord, et répond pour tout le groupe. Chacun garde sa convention, son rapport et son attestation.
 - Si deux personnes modifient ces valeurs en même temps, la seconde est prévenue et rien n'est écrasé.

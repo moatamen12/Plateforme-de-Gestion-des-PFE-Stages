@@ -35,6 +35,12 @@
             </li>
           {% endfor %}
         </ul>
+        {% if a.dossier %}
+          <div class="card-footer justify-between">
+            <span class="text-sm text-slate-500">{% if a.nb_demandes %}<span class="badge badge-warning">{% blocktrans count n=a.nb_demandes %}{{ n }} étudiant à accepter{% plural %}{{ n }} étudiants à accepter{% endblocktrans %}</span>{% elif a.places %}{% blocktrans count n=a.places %}Il reste {{ n }} place.{% plural %}Il reste {{ n }} places.{% endblocktrans %}{% endif %}</span>
+            <a href="{% url 'suivi:dossier' a.dossier.pk %}" class="btn btn-secondary btn-sm">{% trans "Ouvrir le projet" %}</a>
+          </div>
+        {% endif %}
       </article>
     {% endfor %}
   </div>

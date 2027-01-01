@@ -23,6 +23,8 @@ LIBELLES_ACTIONS = {
     # Circuit PFE
     "BINOME_CREE": _("Groupe créé"),
     "BINOME_QUITTE": _("Groupe quitté"),
+    "MEMBRE_AJOUTE": _("Étudiant ajouté au groupe par l'encadrant"),
+    "AJOUT_REFUSE": _("Étudiant refusé dans le groupe par l'encadrant"),
     "INVITATION_ENVOYEE": _("Invitation de groupe envoyée"),
     "INVITATION_ACCEPTEE": _("Invitation de groupe acceptée"),
     "INVITATION_REFUSEE": _("Invitation de groupe déclinée"),

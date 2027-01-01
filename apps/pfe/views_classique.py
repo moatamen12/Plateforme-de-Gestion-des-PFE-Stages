@@ -34,6 +34,7 @@ from .models import (
     SujetPFE,
     TypeSujet,
 )
+from .services import demandes_pour, motif_projet_ferme
 from .strategies import binomes_par_merite
 from .views import _executer, annee_courante, autre_parcours, campagne_courante, profil_requis
 
@@ -375,9 +376,14 @@ def plan_action(request):
 def binomes_encadres(request):
     membres = Prefetch("binome__membres", queryset=MembreBinome.objects.select_related("etudiant__filiere"))
     affectations = (Affectation.objects.confirmees().filter(sujet__enseignant=request.profil)
-                    .select_related("sujet", "campagne", "binome").prefetch_related(membres)
+                    .select_related("sujet", "campagne", "binome", "dossier").prefetch_related(membres)
                     .order_by("-campagne__annee_universitaire", "sujet__titre"))
     annee = annee_courante()
+    attente = Counter(demandes_pour(request.profil).values_list("binome_id", flat=True))
+    for a in affectations:
+        a.nb_demandes = attente[a.binome_id]
+        ouvert = hasattr(a, "dossier") and not motif_projet_ferme(a.dossier)
+        a.places = max(0, a.binome.taille.maximum - len(a.binome.membres.all())) if ouvert else 0
     return render(request, "pfe/enseignant/binomes_encadres.html", {
         "affectations": affectations, "charge_max": request.profil.charge_max, "annee": annee,
         "charge_actuelle": sum(1 for a in affectations if a.campagne.annee_universitaire == annee),

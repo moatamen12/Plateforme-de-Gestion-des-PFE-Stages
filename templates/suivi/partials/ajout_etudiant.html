@@ -1,0 +1,30 @@
+{% load i18n ui %}
+{# Encadrant : demandes reçues du groupe, puis ajout direct d'un étudiant tant qu'il reste des places. #}
+{% for demande in demandes %}
+  <div class="border-t border-slate-100 px-5 py-4">
+    <div class="flex items-start gap-3">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-slate-400">{% icone "clock" "h-4 w-4" %}</span>
+      <div class="min-w-0 text-sm">
+        <p class="font-medium text-slate-900"><bdi>{{ demande.invite.nom_complet }}</bdi></p>
+        <p class="text-amber-700">{% trans "Veut rejoindre le groupe" %}</p>
+        <p class="text-slate-500">{% blocktrans with nom=demande.invite_par.nom_complet %}Invité par {{ nom }}{% endblocktrans %}{% if demande.invite.moyenne %} · {% trans "moyenne" %} {{ demande.invite.moyenne }}{% endif %}</p>
+      </div>
+    </div>
+    <div class="mt-3 flex gap-2">
+      <form method="post" action="{% url 'suivi:decider_ajout' d.pk demande.pk 'refuser' %}">{% csrf_token %}<button class="btn btn-secondary btn-sm">{% trans "Refuser" %}</button></form>
+      <form method="post" action="{% url 'suivi:decider_ajout' d.pk demande.pk 'accepter' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">{% icone "check" "h-4 w-4" %}{% trans "Accepter" %}</button></form>
+    </div>
+  </div>
+{% endfor %}
+{% if form_ajout %}
+  <form method="post" action="{% url 'suivi:ajouter_etudiant' d.pk %}" class="border-t border-slate-100 px-5 py-4" data-confirmer="{% trans 'Ajouter cet étudiant au groupe ? Il rejoint le projet tout de suite.' %}" data-confirmer-bouton="{% trans 'Ajouter' %}">{% csrf_token %}
+    <label for="{{ form_ajout.etudiant.id_for_label }}" class="label">{{ form_ajout.etudiant.label }}</label>
+    <div class="mt-1.5">{{ form_ajout.etudiant|tw }}</div>
+    <p class="mt-2 text-xs text-slate-500">{% blocktrans count n=places %}Il reste {{ n }} place.{% plural %}Il reste {{ n }} places.{% endblocktrans %} {% blocktrans with filiere=d.sujet.filiere.code %}La liste montre les étudiants de {{ filiere }} encore sans groupe ni choix en cours.{% endblocktrans %}</p>
+    <button class="btn btn-secondary btn-sm mt-3">{% icone "plus" "h-4 w-4" %}{% trans "Ajouter" %}</button>
+  </form>
+{% elif places and motif_ferme and actif %}
+  <p class="border-t border-slate-100 px-5 py-4 text-sm text-slate-500">{{ motif_ferme }}</p>
+{% elif not places %}
+  <p class="border-t border-slate-100 px-5 py-4 text-sm text-slate-500">{% trans "Groupe complet." %}</p>
+{% endif %}

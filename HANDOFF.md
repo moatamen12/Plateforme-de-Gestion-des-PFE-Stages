@@ -235,9 +235,11 @@ Follow these patterns; every module uses them.
 - **Saving.** `pfe.services.fixer_tailles(nouvelles, acteur, empreinte)` locks the three rows and refuses if they changed since the page was opened. The rows must exist before (hence the migration): creating them on the fly caused a deadlock on MySQL.
 - **PFE groups.** The model is still called `Binome`; the interface says "groupe" (فريق). Use `binome.taille`, `est_complet`, `places_libres` (a pending invitation takes a place) and `nb_manquants`, never a fixed 2. Existing groups keep their members. A group under the minimum can't add wishes, apply or propose an idea; applications already filed stay valid.
 - **Who can be invited.** Every student of the filière who is not in `membres_engages(annee)`: a student alone in a group with no wish, application or subject can still be invited, and accepting deletes that empty group. `repondre_invitation` locks both groups in id order, because two students can invite each other. The page shows how many students are left out of the list.
+- **Adding a student to an accepted project** (user's request, 2027-01-01). Once the subject is assigned and published (`services.projet_de(binome)`), the group can still grow up to the maximum, even after the campaign closes, and the supervisor or co-supervisor decides. `ajouter_etudiant`: the teacher picks a free student on the project page, effective at once. Or a member invites, the classmate says yes (`InvitationBinome` becomes `A_VALIDER`), and `decider_ajout` accepts or refuses. `motif_projet_ferme` closes the door when the project is finished, belongs to another year, or has a defense that is not cancelled. An assignment that is not published yet stays locked and is never revealed.
+- **Lock order** for anything that puts a student in a group: groups in id order, then the student (`_verrouiller_arrivee`), then the invitation. Checked on MySQL 8 with simultaneous actions.
 - **Group internships.** One `DemandeStage` per student with the same `groupe` UUID, so each has an agreement, a report and a certificate. Status `A_CONFIRMER` until every classmate agrees (`repondre_groupe`); only then does the company see the requests and get one notification. `decider_demande` answers for the whole group. `_charger_groupe` locks the requests in a fixed order: use it for any new action on a group.
 - **Wording.** Texts stored before the change may say "binôme": `core/textes.py` translates them on display, and `ia 0004` rewrites only the official answers that nobody edited.
-- **Tests:** `apps/pfe/tests/test_tailles_groupes.py` (18), `apps/stages/tests/test_groupes.py` (14). 374 tests in total.
+- **Tests:** `apps/pfe/tests/test_tailles_groupes.py` (18), `apps/stages/tests/test_groupes.py` (14), `apps/suivi/tests/test_ajout_etudiant.py` (14). 389 tests in total.
 
 ### Phase 5: Project follow-up (`apps/suivi`)
 
@@ -297,7 +299,7 @@ The command creates the base accounts and the first scenarios of each phase (bel
 | `outils.py` | `horloge(date)` replays real services at a past date (rules, notifications and audit log see that date); `parametres()` changes platform settings for one scenario, then restores them; `sans_emails()`; small PDFs |
 | `comptes.py` | teachers `enseignant3` to `5`, `resp.rsd`, `chef.pc`, `resp.phy`, students `etudiant20` to `49`, `stagiaire1` to `13` through the CSV import, an ended interim role, a disabled account |
 | `annee_passee.py` | the whole 2025-2026 year with students `ancien1` to `14`: campaigns, appeals, follow-up, defenses, make-up session, library |
-| `pfe.py` | M2-RSD assignment published with a pending appeal, subjects in every state, Startup applications in every state |
+| `pfe.py` | M2-RSD assignment published with a pending appeal, subjects in every state, Startup applications in every state, a student waiting for the supervisor's yes (`etudiant50` invited `etudiant51`, `enseignant5` decides) |
 | `suivi.py`, `soutenances.py`, `stages.py`, `echanges.py` | an active project and a late one; defenses in every state; one internship per step; messages and read notifications |
 
 - Each scenario runs in its own savepoint. A business rule that refuses it (for example a campaign the user closed) is reported as "ignoré : …" and does not stop the others.

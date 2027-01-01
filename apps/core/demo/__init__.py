@@ -20,6 +20,7 @@ SCENARIOS = [
     ("Affectation publiée et recours (M2-RSD)", pfe.affectation_rsd),
     ("Sujets à valider, refusés et campagne du département PC", pfe.sujets_et_voeux),
     ("Candidatures et idées Startup", pfe.startup),
+    ("Étudiant à accepter dans un projet en cours", pfe.arrivee_a_accepter),
     ("Suivi de projet", suivi.remplir),
     ("Soutenances en cours", soutenances.remplir),
     ("Stages", stages.remplir),

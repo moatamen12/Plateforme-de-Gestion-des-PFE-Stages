@@ -8,6 +8,7 @@ from apps.accounts.models import Enseignant, Etudiant
 from apps.core.forms import ChampDocument, DateHeureInput, DateInput  # noqa: F401  (réexport)
 
 from .models import (
+    STATUTS_INVITATION_EN_COURS,
     TAILLE_GROUPE_PLAFOND,
     Binome,
     CampagneAffectation,
@@ -18,7 +19,7 @@ from .models import (
     StatutInvitation,
     SujetPFE,
 )
-from .services import membres_engages
+from .services import etudiants_libres
 
 
 # --- teachers ---------------------------------------------------------------
@@ -71,15 +72,26 @@ class InvitationForm(forms.Form):
         super().__init__(*args, **kwargs)
         if etudiant is not None:
             self.fields["etudiant"].queryset = (
-                Etudiant.objects.filter(filiere=etudiant.filiere, is_active=True)
-                .exclude(pk=etudiant.pk)
                 # un seul groupe par an, tous parcours confondus
-                .exclude(pk__in=membres_engages(campagne.annee_universitaire).values("etudiant_id"))
+                etudiants_libres(etudiant.filiere, campagne.annee_universitaire)
+                .exclude(pk=etudiant.pk)
                 .exclude(pk__in=InvitationBinome.objects.filter(  # déjà invités par ce groupe
-                    binome=binome, statut=StatutInvitation.EN_ATTENTE).values("invite_id"))
-                .order_by("nom_complet")
+                    binome=binome, statut__in=STATUTS_INVITATION_EN_COURS).values("invite_id"))
             )
         self.fields["etudiant"].empty_label = _("Choisir un étudiant de votre filière…")
+
+
+class AjoutEtudiantForm(forms.Form):
+    """L'encadrant ajoute un étudiant au groupe d'un projet en cours."""
+
+    etudiant = forms.ModelChoiceField(queryset=Etudiant.objects.none(), label=_("Étudiant à ajouter"))
+
+    def __init__(self, *args, binome, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["etudiant"].queryset = (
+            etudiants_libres(binome.filiere, binome.campagne.annee_universitaire)
+            .exclude(pk__in=binome.invitations.filter(statut=StatutInvitation.A_VALIDER).values("invite_id")))
+        self.fields["etudiant"].empty_label = _("Choisir un étudiant…")
 
 
 class PostulerForm(forms.Form):

@@ -51,6 +51,14 @@ ENTREES = [
      "نعم، ما دام لا يوجد ترشح قيد الدراسة ولم يُسند إليكم أي موضوع. اسحبوا أولا ترشحاتكم الجارية ثم استعملوا «مغادرة الفريق». في "
      "المسار الكلاسيكي، تُجمّد تركيبة الفريق عند إغلاق الحملة.",
      "binôme, séparer, changer de partenaire"),
+    ("BINOME", "Peut-on ajouter un étudiant à un projet déjà accepté ?",
+     "Oui, tant que le groupe n'a pas atteint le nombre maximal d'étudiants et que la soutenance n'est pas en préparation. "
+     "Un membre invite un camarade depuis « Mon groupe » ; quand le camarade a dit oui, l'encadrant l'accepte ou le refuse. "
+     "L'encadrant peut aussi ajouter lui-même un étudiant depuis la page du projet.",
+     "هل يمكن إضافة طالب إلى مشروع تم قبوله؟",
+     "نعم، ما دام الفريق لم يبلغ العدد الأقصى من الطلبة ولم يبدأ التحضير للمناقشة. يدعو أحد الأعضاء زميلا من صفحة «فريقي»، "
+     "وبعد موافقة الزميل يقبله الأستاذ المشرف أو يرفضه. ويمكن للأستاذ المشرف أيضا أن يضيف طالبا بنفسه من صفحة المشروع.",
+     "ajouter un membre, nouvel étudiant, rejoindre un projet, place libre, groupe incomplet, projet en cours"),
     ("BINOME", "Puis-je suivre le parcours classique et le parcours Startup la même année ?",
      "Non. Un étudiant suit un seul parcours PFE par année universitaire : classique ou Startup.",
      "هل يمكنني الجمع بين المسار الكلاسيكي ومسار المؤسسات الناشئة في نفس السنة؟",

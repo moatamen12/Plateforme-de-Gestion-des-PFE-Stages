@@ -43,6 +43,7 @@ from .forms import (
 )
 from .models import (
     STATUTS_ACTIFS,
+    STATUTS_INVITATION_EN_COURS,
     Affectation,
     Binome,
     CampagneAffectation,
@@ -146,10 +147,15 @@ def binome(request):
     invitations = (InvitationBinome.objects.filter(invite=etudiant, binome__campagne__annee_universitaire=annee,
                                                    statut=StatutInvitation.EN_ATTENTE)
                    .select_related("invite_par", "binome__campagne"))
+    demandes = (InvitationBinome.objects.filter(invite=etudiant, statut=StatutInvitation.A_VALIDER,
+                                                binome__campagne__annee_universitaire=annee).select_related("binome"))
     invitations_envoyees = (
-        mon_binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).select_related("invite").order_by("date")
+        mon_binome.invitations.filter(statut__in=STATUTS_INVITATION_EN_COURS).select_related("invite").order_by("date")
         if mon_binome else []
     )
+    projet = services.projet_de(mon_binome) if mon_binome else None  # déjà accepté : l'encadrant valide les arrivées
+    motif_ferme = services.motif_projet_ferme(projet) if projet else ""
+    verrouille = services.composition_verrouillee(mon_binome) if mon_binome else ""
     form = (InvitationForm(etudiant=etudiant, campagne=campagne, binome=mon_binome)
             if mon_binome and mon_binome.places_libres else None)
     parcours = [] if mon_binome else list(CampagneAffectation.objects.filter(annee_universitaire=annee).order_by("type"))
@@ -160,9 +166,12 @@ def binome(request):
         nb_masques = (services.membres_engages(annee).filter(etudiant__filiere=etudiant.filiere, etudiant__is_active=True)
                       .exclude(binome=mon_binome).count())
     return render(request, "pfe/etudiant/binome.html", {
-        "campagne": campagne, "binome": mon_binome, "invitations": invitations,
+        "campagne": campagne, "binome": mon_binome,
+        "invitations": [(i, services.projet_de(i.binome)) for i in invitations],
         "invitations_envoyees": invitations_envoyees, "form": form,
-        "verrouille": services.composition_verrouillee(mon_binome) if mon_binome else "",
+        "verrouille": verrouille, "projet": projet, "motif_ferme": motif_ferme,
+        "peut_inviter": not motif_ferme if projet else bool(mon_binome and not verrouille and campagne.est_ouverte()),
+        "demandes": [(d, services.projet_de(d.binome)) for d in demandes],
         "parcours": parcours, "nb_masques": nb_masques,
         "groupe_remplace": bool(mon_binome and invitations and not services.est_engage(etudiant, annee)),
         "annee": annee,
@@ -214,8 +223,13 @@ def inviter(request):
 def repondre_invitation(request, pk, reponse):
     invitation = get_object_or_404(InvitationBinome, pk=pk, invite=request.profil)
     accepter = reponse == "accepter"
-    _executer(request, lambda: services.repondre_invitation(invitation, request.profil, accepter),
-              _("Vous avez rejoint le groupe.") if accepter else _("Invitation déclinée."))
+    if not accepter:
+        succes = _("Invitation déclinée.")
+    elif services.projet_de(invitation.binome):
+        succes = _("Votre accord est envoyé : l'encadrant du projet doit maintenant vous accepter.")
+    else:
+        succes = _("Vous avez rejoint le groupe.")
+    _executer(request, lambda: services.repondre_invitation(invitation, request.profil, accepter), succes)
     return redirect("pfe:binome")
 
 
@@ -223,7 +237,9 @@ def repondre_invitation(request, pk, reponse):
 @permission_requise("candidature.deposer")
 @profil_requis(Etudiant)
 def annuler_invitation(request, pk):
-    invitation = get_object_or_404(InvitationBinome, pk=pk, binome__membres__etudiant=request.profil)
+    invitation = get_object_or_404(InvitationBinome, pk=pk)
+    if invitation.invite_id != request.profil.pk and not invitation.binome.membres.filter(etudiant=request.profil).exists():
+        raise Http404
     _executer(request, lambda: services.annuler_invitation(invitation, request.profil), _("Invitation annulée."))
     return redirect("pfe:binome")
 

@@ -9,11 +9,12 @@ ValidationError with a message destiné à l'user.
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.accounts.models import Etudiant
 from apps.accounts.rbac import utilisateurs_avec_droit
 from apps.core.audit import journaliser
 from apps.core.textes import en_francais
@@ -21,6 +22,7 @@ from apps.notifications.services import notifier
 
 from .models import (
     STATUTS_ACTIFS,
+    STATUTS_INVITATION_EN_COURS,
     TAILLES_PAR_DEFAUT,
     Affectation,
     AvisIncubateur,
@@ -118,6 +120,14 @@ def binome_annee(etudiant, annee_universitaire):
     return membre.binome if membre else None
 
 
+def verrouiller_binome(binome):
+    """Le groupe a pu disparaître entre-temps : l'encadrant d'un autre projet vient d'y prendre le seul membre."""
+    verrouille = Binome.objects.select_for_update().filter(pk=binome.pk).first()
+    if verrouille is None:
+        raise ValidationError(_("Votre groupe vient de changer : rechargez la page et réessayez."))
+    return verrouille
+
+
 def membres_engages(annee_universitaire):
     """
     Membres qui ne peuvent plus rejoindre un autre groupe cette année : ils sont plusieurs, ou leur groupe a déjà
@@ -132,6 +142,12 @@ def membres_engages(annee_universitaire):
 
 def est_engage(etudiant, annee_universitaire):
     return membres_engages(annee_universitaire).filter(etudiant=etudiant).exists()
+
+
+def etudiants_libres(filiere, annee_universitaire):
+    """Étudiants de la filière qu'un groupe peut encore inviter ou accueillir cette année."""
+    return (Etudiant.objects.filter(filiere=filiere, is_active=True)
+            .exclude(pk__in=membres_engages(annee_universitaire).values("etudiant_id")).order_by("nom_complet"))
 
 
 def _verifier_sans_binome_cette_annee(etudiant, campagne, vous=True):
@@ -172,9 +188,78 @@ def composition_verrouillee(binome):
     return ""
 
 
+# --- Projet déjà accepté : le groupe peut encore s'agrandir, avec l'accord de l'encadrant ---
+
+
+def projet_de(binome):
+    """Dossier de projet du groupe une fois son sujet affecté et publié, sinon None."""
+    return getattr(binome.affectation(), "dossier", None)
+
+
+def motif_projet_ferme(dossier):
+    """Pourquoi ce projet ne peut plus accueillir d'étudiant, ou chaîne vide."""
+    from .views import annee_courante
+
+    if not dossier.est_actif or dossier.affectation.campagne.annee_universitaire != annee_courante():
+        return _("Le projet est terminé : le groupe ne peut plus changer.")
+    soutenance = getattr(dossier, "soutenance", None)
+    if soutenance is not None and soutenance.statut != "ANNULEE":
+        return _("La soutenance est en préparation : le groupe ne peut plus changer.")
+    return ""
+
+
+def _verifier_ajout_possible(binome):
+    """
+    Sans sujet affecté : la campagne doit être ouverte et la composition libre. Projet en cours : renvoie son
+    dossier, car l'arrivée d'un étudiant dépend alors de l'encadrant.
+    """
+    dossier = projet_de(binome)
+    if dossier is None:
+        _verifier_campagne_ouverte(binome.campagne)
+        _verifier_composition_modifiable(binome)
+    elif motif := motif_projet_ferme(dossier):
+        raise ValidationError(motif)
+    return dossier
+
+
+def _verrouiller_etudiant(etudiant):
+    """Un étudiant n'entre que dans un groupe à la fois, même si plusieurs personnes l'ajoutent au même moment."""
+    list(Etudiant.objects.select_for_update().filter(pk=etudiant.pk).order_by().values_list("pk", flat=True))
+
+
+def _verrouiller_arrivee(binome_id, etudiant, annee):
+    """
+    Verrouille les groupes (celui qui accueille et celui que l'étudiant quitterait), puis l'étudiant, toujours dans
+    cet ordre. Renvoie (groupe qui accueille, groupe actuel de l'étudiant ou None).
+    """
+    actuel = binome_annee(etudiant, annee)
+    groupes = {b.pk: b for b in Binome.objects.select_for_update().order_by("pk").filter(
+        pk__in=[binome_id, *([actuel.pk] if actuel else [])])}
+    _verrouiller_etudiant(etudiant)
+    actuel = binome_annee(etudiant, annee)
+    if binome_id not in groupes:
+        raise ValidationError(_("Cette invitation n'est plus valable."))
+    if actuel and actuel.pk not in groupes:
+        raise ValidationError(_("Le groupe de cet étudiant vient de changer : rechargez la page et réessayez."))
+    return groupes[binome_id], actuel
+
+
+def _integrer(binome, etudiant, actuel):
+    """Ajoute l'étudiant au groupe. Le groupe où il était seul et ses autres invitations disparaissent."""
+    if actuel:
+        journaliser(etudiant, "BINOME_QUITTE", f"Binome#{actuel.pk}")
+        actuel.delete()
+    MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=binome.campagne)
+    en_cours = InvitationBinome.objects.filter(statut__in=STATUTS_INVITATION_EN_COURS)
+    en_cours.filter(binome=binome, invite=etudiant).update(statut=StatutInvitation.ACCEPTEE)
+    en_cours.filter(invite=etudiant, binome__campagne__annee_universitaire=binome.campagne.annee_universitaire
+                    ).update(statut=StatutInvitation.ANNULEE)
+
+
 @transaction.atomic
 def creer_binome(etudiant, campagne):
     _verifier_campagne_ouverte(campagne)
+    _verrouiller_etudiant(etudiant)
     _verifier_sans_binome_cette_annee(etudiant, campagne)
     binome = Binome.objects.create(campagne=campagne)
     MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=campagne)
@@ -184,14 +269,14 @@ def creer_binome(etudiant, campagne):
 
 @transaction.atomic
 def inviter(binome, invite_par, invite):
-    binome = Binome.objects.select_for_update().get(pk=binome.pk)
-    _verifier_campagne_ouverte(binome.campagne)
-    _verifier_composition_modifiable(binome)
+    binome = verrouiller_binome(binome)
+    _verrouiller_etudiant(invite)
+    dossier = _verifier_ajout_possible(binome)
     if binome.est_complet:
         raise ValidationError(_("Le groupe est déjà complet."))
     if binome.places_libres < 1:
         raise ValidationError(_("Toutes les places sont déjà proposées : attendez une réponse ou annulez une invitation."))
-    if binome.invitations.filter(invite=invite, statut=StatutInvitation.EN_ATTENTE).exists():
+    if binome.invitations.filter(invite=invite, statut__in=STATUTS_INVITATION_EN_COURS).exists():
         raise ValidationError(_("%(nom)s a déjà reçu votre invitation.") % {"nom": invite.nom_complet})
     if invite.pk == invite_par.pk:
         raise ValidationError(_("Vous ne pouvez pas vous inviter vous-même."))
@@ -201,49 +286,57 @@ def inviter(binome, invite_par, invite):
         _verifier_sans_binome_cette_annee(invite, binome.campagne, vous=False)
     invitation = InvitationBinome.objects.create(binome=binome, invite=invite, invite_par=invite_par)
     journaliser(invite_par, "INVITATION_ENVOYEE", f"Binome#{binome.pk}", invite.email)
+    if dossier is not None:
+        notifier([invite], f"{invite_par.nom_complet} vous invite à rejoindre son projet",
+                 f"Projet : « {dossier.titre} ». Répondez depuis la page « Mon groupe » ; l'encadrant devra ensuite vous accepter.",
+                 reverse("pfe:binome"), icone="user-group")
+        return invitation
     notifier([invite], f"{invite_par.nom_complet} vous invite à former un groupe",
              f"Campagne : {en_francais(binome.campagne.__str__)}. Acceptez ou refusez l'invitation depuis la page « Mon groupe ».",
              reverse("pfe:binome"), icone="user-group")
     return invitation
 
 
+def _charger_invitation(pk, statut):
+    invitation = InvitationBinome.objects.select_for_update().filter(pk=pk).first()
+    if invitation is None or invitation.statut != statut:
+        raise ValidationError(_("Cette invitation n'est plus valable."))
+    return invitation
+
+
 @transaction.atomic
 def repondre_invitation(invitation, etudiant, accepter):
-    annee = invitation.binome.campagne.annee_universitaire
-    actuel = binome_annee(etudiant, annee)
-    # Les groupes d'abord, toujours dans le même ordre : deux étudiants peuvent s'inviter l'un l'autre
-    groupes = {b.pk: b for b in Binome.objects.select_for_update().order_by("pk").filter(
-        pk__in=[invitation.binome_id, *([actuel.pk] if actuel else [])])}
-    invitation = InvitationBinome.objects.select_for_update().filter(pk=invitation.pk).first()
-    if invitation is None or invitation.invite_id != etudiant.pk or invitation.statut != StatutInvitation.EN_ATTENTE:
+    """Renvoie le groupe rejoint, ou None : invitation déclinée, ou accord de l'encadrant encore attendu."""
+    if invitation.invite_id != etudiant.pk:
         raise ValidationError(_("Cette invitation n'est plus valable."))
-    binome = groupes[invitation.binome_id]
     if not accepter:
+        invitation = _charger_invitation(invitation.pk, StatutInvitation.EN_ATTENTE)
         invitation.statut = StatutInvitation.REFUSEE
         invitation.save(update_fields=["statut"])
-        journaliser(etudiant, "INVITATION_REFUSEE", f"Binome#{binome.pk}")
+        journaliser(etudiant, "INVITATION_REFUSEE", f"Binome#{invitation.binome_id}")
         notifier([invitation.invite_par], f"{etudiant.nom_complet} a décliné votre invitation",
                  "Vous pouvez inviter un autre camarade ou travailler seul.", reverse("pfe:binome"), icone="user-group")
         return None
-    _verifier_campagne_ouverte(binome.campagne)
-    actuel = binome_annee(etudiant, annee)
-    if actuel and (actuel.pk not in groupes or est_engage(etudiant, annee)):
+    annee = invitation.binome.campagne.annee_universitaire
+    binome, actuel = _verrouiller_arrivee(invitation.binome_id, etudiant, annee)
+    invitation = _charger_invitation(invitation.pk, StatutInvitation.EN_ATTENTE)
+    if actuel and est_engage(etudiant, annee):
         raise ValidationError(_("Quittez d'abord votre groupe actuel pour accepter cette invitation."))
-    _verifier_composition_modifiable(binome)
+    dossier = _verifier_ajout_possible(binome)
     if binome.est_complet:
         raise ValidationError(_("Ce groupe est déjà complet."))
-    if actuel:  # il y était seul, sans vœu ni candidature
-        journaliser(etudiant, "BINOME_QUITTE", f"Binome#{actuel.pk}")
-        actuel.delete()
-    anciens = binome.etudiants
-    MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=binome.campagne)
-    invitation.statut = StatutInvitation.ACCEPTEE
-    invitation.save(update_fields=["statut"])
-    InvitationBinome.objects.filter(  # the others invitations reçues for l'year deviennent caduques
-        invite=etudiant, binome__campagne__annee_universitaire=binome.campagne.annee_universitaire,
-        statut=StatutInvitation.EN_ATTENTE,
-    ).update(statut=StatutInvitation.ANNULEE)
     journaliser(etudiant, "INVITATION_ACCEPTEE", f"Binome#{binome.pk}")
+    if dossier is not None:
+        invitation.statut = StatutInvitation.A_VALIDER
+        invitation.save(update_fields=["statut"])
+        notifier(dossier.encadrants(), f"Étudiant à accepter : « {dossier.titre} »",
+                 f"{etudiant.nom_complet} veut rejoindre le groupe {binome.nom}. Acceptez ou refusez sur la page du projet.",
+                 reverse("suivi:dossier", args=[dossier.pk]), icone="user-group")
+        notifier([invitation.invite_par], f"{etudiant.nom_complet} a accepté votre invitation",
+                 "Votre encadrant doit maintenant accepter son arrivée.", reverse("pfe:binome"), icone="user-group")
+        return None
+    anciens = binome.etudiants
+    _integrer(binome, etudiant, actuel)
     notifier(anciens, f"{etudiant.nom_complet} a rejoint votre groupe",
              "Vous pouvez maintenant postuler ensemble.", reverse("pfe:binome"), icone="user-group")
     return binome
@@ -251,18 +344,85 @@ def repondre_invitation(invitation, etudiant, accepter):
 
 @transaction.atomic
 def annuler_invitation(invitation, etudiant):
-    """Tout membre du groupe peut annuler une invitation : son auteur a pu partir."""
+    """Tout membre du groupe peut annuler une invitation : son auteur a pu partir. L'invité peut retirer son accord."""
     invitation = InvitationBinome.objects.select_for_update().get(pk=invitation.pk)
     est_membre = MembreBinome.objects.filter(binome=invitation.binome_id, etudiant=etudiant).exists()
-    if not est_membre or invitation.statut != StatutInvitation.EN_ATTENTE:
+    attend_encadrant = invitation.invite_id == etudiant.pk and invitation.statut == StatutInvitation.A_VALIDER
+    if not (attend_encadrant or (est_membre and invitation.statut in STATUTS_INVITATION_EN_COURS)):
         raise ValidationError(_("Cette invitation ne peut plus être annulée."))
     invitation.statut = StatutInvitation.ANNULEE
     invitation.save(update_fields=["statut"])
 
 
+def demandes_pour(enseignant):
+    """Étudiants qui attendent l'accord de cet encadrant (ou co-encadrant) pour rejoindre un de ses projets."""
+    return (InvitationBinome.objects.filter(statut=StatutInvitation.A_VALIDER, binome__affectations__confirmee=True)
+            .filter(Q(binome__affectations__dossier__encadrant=enseignant)
+                    | Q(binome__affectations__dossier__co_encadrant=enseignant)).distinct())
+
+
+def _projet_encadre(binome, enseignant):
+    dossier = projet_de(binome)
+    if dossier is None or not dossier.est_encadrant(enseignant):
+        raise ValidationError(_("Vous n'encadrez pas ce projet."))
+    return dossier
+
+
+def _accueillir(dossier, binome, etudiant, actuel, enseignant):
+    """L'encadrant fait entrer l'étudiant ; le groupe et l'étudiant sont déjà verrouillés."""
+    if motif := motif_projet_ferme(dossier):
+        raise ValidationError(motif)
+    if binome.est_complet:
+        raise ValidationError(_("Ce groupe est déjà complet."))
+    if etudiant.filiere_id != binome.filiere.pk:
+        raise ValidationError(_("Tous les membres d'un groupe doivent être de la même filière."))
+    if actuel and est_engage(etudiant, binome.campagne.annee_universitaire):
+        _verifier_sans_binome_cette_annee(etudiant, binome.campagne, vous=False)
+    autres = [u for u in dossier.participants() if u.pk != enseignant.pk]
+    _integrer(binome, etudiant, actuel)
+    journaliser(enseignant, "MEMBRE_AJOUTE", f"Binome#{binome.pk}", etudiant.email)
+    lien = reverse("suivi:dossier", args=[dossier.pk])
+    notifier([etudiant], f"Vous avez rejoint un projet : « {dossier.titre} »",
+             f"{enseignant.nom_complet} vous a ajouté au groupe.", lien, icone="user-group")
+    notifier(autres, f"Nouvel étudiant dans le projet « {dossier.titre} »",
+             f"{etudiant.nom_complet} a rejoint le groupe.", lien, icone="user-group")
+    if binome.est_complet:
+        restantes = list(binome.invitations.filter(statut__in=STATUTS_INVITATION_EN_COURS).select_related("invite"))
+        binome.invitations.filter(pk__in=[i.pk for i in restantes]).update(statut=StatutInvitation.ANNULEE)
+        notifier([i.invite for i in restantes], f"Arrivée refusée : « {dossier.titre} »", "Le groupe est complet.",
+                 reverse("pfe:binome"), icone="x-circle")
+
+
+@transaction.atomic
+def ajouter_etudiant(binome, etudiant, enseignant):
+    """L'encadrant ajoute lui-même un étudiant à un projet en cours, dans la limite du maximum."""
+    binome, actuel = _verrouiller_arrivee(binome.pk, etudiant, binome.campagne.annee_universitaire)
+    _accueillir(_projet_encadre(binome, enseignant), binome, etudiant, actuel, enseignant)
+
+
+@transaction.atomic
+def decider_ajout(invitation, enseignant, accepter):
+    """L'encadrant accepte ou refuse l'étudiant que le groupe a invité et qui a déjà dit oui."""
+    etudiant = invitation.invite
+    if accepter:
+        binome, actuel = _verrouiller_arrivee(invitation.binome_id, etudiant,
+                                              invitation.binome.campagne.annee_universitaire)
+        dossier = _projet_encadre(binome, enseignant)
+        _charger_invitation(invitation.pk, StatutInvitation.A_VALIDER)
+        return _accueillir(dossier, binome, etudiant, actuel, enseignant)
+    dossier = _projet_encadre(invitation.binome, enseignant)
+    invitation = _charger_invitation(invitation.pk, StatutInvitation.A_VALIDER)
+    invitation.statut = StatutInvitation.REFUSEE
+    invitation.save(update_fields=["statut"])
+    journaliser(enseignant, "AJOUT_REFUSE", f"Binome#{invitation.binome_id}", etudiant.email)
+    notifier([etudiant, invitation.invite_par], f"Arrivée refusée : « {dossier.titre} »",
+             f"{enseignant.nom_complet} n'a pas accepté {etudiant.nom_complet} dans le groupe.",
+             reverse("pfe:binome"), icone="x-circle")
+
+
 @transaction.atomic
 def quitter_binome(binome, etudiant):
-    binome = Binome.objects.select_for_update().get(pk=binome.pk)
+    binome = verrouiller_binome(binome)
     _verifier_composition_modifiable(binome)
     membre = binome.membres.filter(etudiant=etudiant).first()
     if membre is None:
@@ -310,7 +470,7 @@ def _deciseurs_incubateur():
 
 @transaction.atomic
 def postuler(binome, sujet, motivation, acteur):
-    binome = Binome.objects.select_for_update().get(pk=binome.pk)
+    binome = verrouiller_binome(binome)
     _verifier_peut_candidater(binome)
     if sujet.campagne_id != binome.campagne_id:
         raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre groupe."))
@@ -332,7 +492,7 @@ def postuler(binome, sujet, motivation, acteur):
 @transaction.atomic
 def proposer_idee(binome, donnees, encadrants, acteur, business_plan=None, bmc=None):
     """`encadrants` : 1 à 3 teachers in l'ordre of préférence."""
-    binome = Binome.objects.select_for_update().get(pk=binome.pk)
+    binome = verrouiller_binome(binome)
     _verifier_peut_candidater(binome)
     if binome.candidatures.filter(type_candidature=TypeCandidature.IDEE_STARTUP, statut__in=STATUTS_ACTIFS).exists():
         raise ValidationError(_("Votre groupe a déjà une idée Startup en cours d'examen."))

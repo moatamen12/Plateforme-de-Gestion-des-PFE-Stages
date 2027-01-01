@@ -86,17 +86,19 @@
       </section>
     {% endif %}
     <section class="card">
-      <div class="card-header"><h2 class="card-title">{% trans "Équipe" %}</h2></div>
+      <div class="card-header"><div><h2 class="card-title">{% trans "Équipe" %}</h2>
+        {% if encadrant or membre %}<p class="card-subtitle">{% trans "Étudiants" %} : <bdi dir="ltr">{{ membres|length }} / {{ taille_max }}</bdi></p>{% endif %}</div></div>
       <ul class="divide-y divide-slate-100">
         {% for e in membres %}
           <li class="flex items-center gap-3 px-5 py-3"><span class="avatar h-8 w-8 text-xs">{{ e|initiales }}</span>
-            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900" dir="auto">{{ e.nom_complet }}</p><p class="text-slate-500">{% trans "Étudiant" %} · {{ e.filiere.code }}</p></div></li>
+            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900"><bdi>{{ e.nom_complet }}</bdi></p><p class="text-slate-500">{% trans "Étudiant" %} · {{ e.filiere.code }}</p></div></li>
         {% endfor %}
         {% for e in d.encadrants %}
           <li class="flex items-center gap-3 px-5 py-3"><span class="avatar h-8 w-8 bg-violet-100 text-xs text-violet-700">{{ e|initiales }}</span>
-            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900" dir="auto">{{ e.nom_complet }}</p><p class="text-slate-500">{% if forloop.first %}{% trans "Encadrant" %}{% else %}{% trans "Co-encadrant" %}{% endif %}{% if e.grade %} · {{ e.grade }}{% endif %}</p></div></li>
+            <div class="min-w-0 text-sm"><p class="font-medium text-slate-900"><bdi>{{ e.nom_complet }}</bdi></p><p class="text-slate-500">{% if forloop.first %}{% trans "Encadrant" %}{% else %}{% trans "Co-encadrant" %}{% endif %}{% if e.grade %} · {{ e.grade }}{% endif %}</p></div></li>
         {% endfor %}
       </ul>
+      {% if encadrant %}{% include "suivi/partials/ajout_etudiant.html" %}{% endif %}
     </section>
     {% if form_dossier %}
       <form method="post" action="{% url 'suivi:modifier_dossier' d.pk %}" class="card" novalidate>{% csrf_token %}

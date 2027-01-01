@@ -16,18 +16,32 @@
 </div>
 
 {# --- Invitations reçues -------------------------------------------- #}
-{% for inv in invitations %}
+{% for inv, projet_invite in invitations %}
   <div class="card mb-6 flex flex-wrap items-center gap-4 p-5 ring-brand-200">
     <span class="avatar h-11 w-11">{{ inv.invite_par|initiales }}</span>
     <div class="min-w-0 flex-1">
-      <p class="font-semibold text-slate-900" dir="auto">{% blocktrans with nom=inv.invite_par.nom_complet %}{{ nom }} vous invite à former un groupe{% endblocktrans %}</p>
+      <p class="font-semibold text-slate-900" dir="auto">{% if projet_invite %}{% blocktrans with nom=inv.invite_par.nom_complet %}{{ nom }} vous invite à rejoindre son projet{% endblocktrans %}{% else %}{% blocktrans with nom=inv.invite_par.nom_complet %}{{ nom }} vous invite à former un groupe{% endblocktrans %}{% endif %}</p>
+      {% if projet_invite %}<p class="text-sm text-slate-700"><span dir="auto">{{ projet_invite.titre }}</span> · {% trans "Encadrant" %} : <span dir="auto">{{ projet_invite.encadrant.nom_complet }}</span></p>{% endif %}
       <p class="text-sm text-slate-500">{% blocktrans with date=inv.date|date:"d/m/Y" %}Invitation reçue le {{ date }}{% endblocktrans %} · {{ inv.binome.campagne }}</p>
       {% if groupe_remplace %}<p class="mt-1 text-sm text-slate-600">{% trans "Vous êtes seul dans votre groupe actuel : il sera supprimé si vous acceptez." %}</p>{% endif %}
+      {% if projet_invite %}<p class="mt-1 text-sm text-slate-600">{% trans "Après votre accord, l'encadrant devra encore vous accepter." %}</p>{% endif %}
     </div>
     <div class="flex gap-2">
       <form method="post" action="{% url 'pfe:repondre_invitation' inv.pk 'refuser' %}">{% csrf_token %}<button class="btn btn-secondary">{% trans "Décliner" %}</button></form>
       <form method="post" action="{% url 'pfe:repondre_invitation' inv.pk 'accepter' %}">{% csrf_token %}<button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Accepter" %}</button></form>
     </div>
+  </div>
+{% endfor %}
+
+{# --- Accord donné, l'encadrant n'a pas encore répondu ------------------ #}
+{% for demande, projet_demande in demandes %}
+  <div class="card mb-6 flex flex-wrap items-center gap-4 p-5">
+    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-slate-400">{% icone "clock" "h-5 w-5" %}</span>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold text-slate-900"><bdi>{{ projet_demande.titre|default:demande.binome.nom }}</bdi></p>
+      <p class="text-sm text-amber-700">{% trans "Vous avez accepté l'invitation : l'encadrant doit maintenant vous accepter." %}</p>
+    </div>
+    <form method="post" action="{% url 'pfe:annuler_invitation' demande.pk %}">{% csrf_token %}<button class="btn btn-secondary">{% trans "Retirer ma demande" %}</button></form>
   </div>
 {% endfor %}
 
@@ -86,20 +100,21 @@
             <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-slate-400">{% icone "clock" "h-5 w-5" %}</span>
             <div class="min-w-0 flex-1">
               <p class="font-medium text-slate-700" dir="auto">{{ invitation.invite.nom_complet }}</p>
-              <p class="text-sm text-amber-700">{% trans "Invitation en attente de réponse" %}</p>
+              <p class="text-sm text-amber-700">{% if invitation.statut == "A_VALIDER" %}{% trans "A accepté, en attente de votre encadrant" %}{% else %}{% trans "Invitation en attente de réponse" %}{% endif %}</p>
             </div>
             <form method="post" action="{% url 'pfe:annuler_invitation' invitation.pk %}">{% csrf_token %}
               <button class="btn btn-ghost btn-sm">{% trans "Annuler l'invitation" %}</button></form>
           </li>
         {% endfor %}
       </ul>
-      {% if form and not verrouille and campagne.est_ouverte %}
+      {% if form and peut_inviter %}
         <form method="post" action="{% url 'pfe:inviter' %}" class="card-footer justify-start">{% csrf_token %}
           <div class="min-w-64 flex-1">
             <label for="{{ form.etudiant.id_for_label }}" class="sr-only">{{ form.etudiant.label }}</label>
             {{ form.etudiant|tw }}
           </div>
           <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Inviter" %}</button>
+          {% if projet %}<p class="w-full text-sm text-slate-600">{% trans "Votre projet est déjà accepté : après l'accord de l'étudiant invité, votre encadrant devra l'accepter aussi." %}</p>{% endif %}
           {% if nb_masques %}<p class="w-full text-sm text-slate-500">{% blocktrans count n=nb_masques %}{{ n }} autre étudiant de votre filière a déjà un groupe ou un choix en cours : il n'apparaît pas dans la liste.{% plural %}{{ n }} autres étudiants de votre filière ont déjà un groupe ou un choix en cours : ils n'apparaissent pas dans la liste.{% endblocktrans %}</p>{% endif %}
         </form>
       {% endif %}
@@ -107,10 +122,10 @@
 
     <aside class="space-y-6">
       {% if binome.nb_manquants and not verrouille %}{% include "pfe/etudiant/_groupe_trop_petit.html" %}{% endif %}
-      {% if verrouille %}
+      {% if projet and motif_ferme or verrouille and not projet %}
         <div class="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           {% icone "lock-closed" "h-5 w-5 shrink-0 text-amber-600" %}
-          <p>{% trans "La composition est verrouillée : un sujet est affecté, une candidature est en cours d'examen ou les vœux sont clôturés." %}</p>
+          <p>{% if projet %}{{ motif_ferme }}{% else %}{% trans "La composition est verrouillée : un sujet est affecté, une candidature est en cours d'examen ou les vœux sont clôturés." %}{% endif %}</p>
         </div>
       {% endif %}
       <section class="card">

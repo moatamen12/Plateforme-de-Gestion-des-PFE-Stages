@@ -68,9 +68,13 @@ class DecisionAvis(models.TextChoices):
 
 class StatutInvitation(models.TextChoices):
     EN_ATTENTE = "EN_ATTENTE", _("En attente")
+    A_VALIDER = "A_VALIDER", _("En attente de l'encadrant")  # l'étudiant a accepté, le projet est déjà en cours
     ACCEPTEE = "ACCEPTEE", _("Acceptée")
     REFUSEE = "REFUSEE", _("Refusée")
     ANNULEE = "ANNULEE", _("Annulée")
+
+
+STATUTS_INVITATION_EN_COURS = (StatutInvitation.EN_ATTENTE, StatutInvitation.A_VALIDER)
 
 
 # --- Taille des groupes ------------------------------------------------------------
@@ -334,8 +338,8 @@ class Binome(models.Model):
 
     @property
     def places_libres(self):
-        """Places qui restent à proposer : une invitation en attente occupe déjà la sienne."""
-        attente = self.invitations.filter(statut=StatutInvitation.EN_ATTENTE).count()
+        """Places qui restent à proposer : une invitation en cours occupe déjà la sienne."""
+        attente = self.invitations.filter(statut__in=STATUTS_INVITATION_EN_COURS).count()
         return max(0, self.taille.maximum - self.membres.count() - attente)
 
     @property

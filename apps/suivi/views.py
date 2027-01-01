@@ -11,7 +11,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -24,6 +24,9 @@ from apps.core.documents import enregistrer_document, reponse_document
 from apps.core.generateurs import GenerateurDocument
 from apps.core.vues import executer, profil_requis
 from apps.ia.facade import FacadeIA
+from apps.pfe import services as services_pfe
+from apps.pfe.forms import AjoutEtudiantForm
+from apps.pfe.models import InvitationBinome, StatutInvitation
 
 from . import services
 from .forms import (
@@ -90,6 +93,21 @@ def _soutenance_du_dossier(user, dossier, membre):
     else:
         lien = reverse("soutenances:soutenance", args=[soutenance.pk]) if roles_sur(user, soutenance) else ""
     return {"soutenance": soutenance, "lien_soutenance": lien}
+
+
+def _equipe(dossier, encadrant):
+    """Membres du groupe, avec pour l'encadrant les demandes reçues et l'ajout d'un étudiant."""
+    binome, membres = dossier.binome, dossier.etudiants
+    contexte = {"membres": membres, "taille_max": binome.taille.maximum}
+    if encadrant:
+        contexte["motif_ferme"] = services_pfe.motif_projet_ferme(dossier)
+        contexte["places"] = max(0, contexte["taille_max"] - len(membres))
+        if not contexte["motif_ferme"]:
+            contexte["demandes"] = (binome.invitations.filter(statut=StatutInvitation.A_VALIDER)
+                                    .select_related("invite__filiere", "invite_par").order_by("date"))
+            if contexte["places"]:
+                contexte["form_ajout"] = AjoutEtudiantForm(binome=binome)
+    return contexte
 
 
 def _erreurs(request, form):
@@ -160,7 +178,7 @@ def dossier(request, pk):
         "livrables": d.livrables.prefetch_related("versions"),
         "avancement": d.calculer_avancement(),
         "nb_retard": d.livrables_en_retard().count(),
-        "membres": d.etudiants, "peut_lister": request.user.a_droit("suivi.consulter"),
+        "peut_lister": request.user.a_droit("suivi.consulter"), **_equipe(d, encadrant),
         **_soutenance_du_dossier(request.user, d, membre),
     }
     if onglet == "journal":
@@ -193,6 +211,40 @@ def modifier_dossier(request, pk):
         messages.success(request, _("Dossier mis à jour."))
     else:
         _erreurs(request, form)
+    return redirect("suivi:dossier", pk)
+
+
+def _dossier_encadre(request, pk):
+    d, role = _dossier(request, pk)
+    if role != "encadrant":
+        raise PermissionDenied
+    return d
+
+
+@require_POST
+@login_required
+def ajouter_etudiant(request, pk):
+    d = _dossier_encadre(request, pk)
+    form = AjoutEtudiantForm(request.POST, binome=d.binome)
+    if form.is_valid():
+        etudiant = form.cleaned_data["etudiant"]
+        executer(request, lambda: services_pfe.ajouter_etudiant(d.binome, etudiant, request.user),
+                 _("%(nom)s fait maintenant partie du groupe.") % {"nom": etudiant.nom_complet})
+    else:
+        messages.error(request, _("Choisissez dans la liste un étudiant encore disponible."))
+    return redirect("suivi:dossier", pk)
+
+
+@require_POST
+@login_required
+def decider_ajout(request, pk, invitation_pk, reponse):
+    d = _dossier_encadre(request, pk)
+    invitation = get_object_or_404(InvitationBinome, pk=invitation_pk, binome=d.binome)
+    if reponse not in ("accepter", "refuser"):
+        raise Http404
+    nom, accepter = {"nom": invitation.invite.nom_complet}, reponse == "accepter"
+    executer(request, lambda: services_pfe.decider_ajout(invitation, request.user, accepter),
+             _("%(nom)s fait maintenant partie du groupe.") % nom if accepter else _("Demande de %(nom)s refusée.") % nom)
     return redirect("suivi:dossier", pk)
 
 

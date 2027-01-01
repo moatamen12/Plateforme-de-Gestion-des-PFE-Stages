@@ -41,7 +41,7 @@ from .models import (
     VoeuClassique,
 )
 from .evenements import publier_confirmation, publier_modification
-from .services import _verifier_campagne_ouverte, _verifier_taille_minimale, sujets_publies
+from .services import _verifier_campagne_ouverte, _verifier_taille_minimale, sujets_publies, verrouiller_binome
 from .specifications import SpecCapaciteDisponible, SpecChargeEncadrant
 from .strategies import (
     MOTIF_SANS_VOEU,
@@ -100,7 +100,7 @@ def _verifier_sujet_eligible(binome, sujet):
 @transaction.atomic
 def classer_voeux(binome, sujets, acteur=None):
     """Binome.classerVoeux : remplace the list ordonnée of vœux (the 1er is the préféré)."""
-    binome = Binome.objects.select_for_update().select_related("campagne").get(pk=binome.pk)
+    binome = verrouiller_binome(binome)
     _verifier_voeux_modifiables(binome)
     sujets = list(sujets)
     if len({s.pk for s in sujets}) != len(sujets):

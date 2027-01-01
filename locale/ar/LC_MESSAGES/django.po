@@ -11913,3 +11913,199 @@ msgstr[2] "طالبان آخران من شعبتك لديهما فريق أو ا
 msgstr[3] "%(n)s طلبة آخرين من شعبتك لديهم فريق أو اختيار قيد المعالجة، لذلك لا يظهرون في القائمة."
 msgstr[4] "%(n)s طالبًا آخر من شعبتك لديهم فريق أو اختيار قيد المعالجة، لذلك لا يظهرون في القائمة."
 msgstr[5] "%(n)s طالب آخر من شعبتك لديهم فريق أو اختيار قيد المعالجة، لذلك لا يظهرون في القائمة."
+
+#: apps/core/audit.py:26
+msgid "Étudiant ajouté au groupe par l'encadrant"
+msgstr "إضافة طالب إلى الفريق من طرف الأستاذ المشرف"
+
+#: apps/core/audit.py:27
+msgid "Étudiant refusé dans le groupe par l'encadrant"
+msgstr "رفض انضمام طالب إلى الفريق من طرف الأستاذ المشرف"
+
+#: apps/core/textes.py:30 templates/pfe/etudiant/binome.html:23
+#, python-format
+msgid "%(nom)s vous invite à rejoindre son projet"
+msgstr "%(nom)s يدعوك للانضمام إلى مشروعه"
+
+#: apps/core/textes.py:31
+#, python-format
+msgid "Projet : « %(titre)s ». Répondez depuis la page « Mon groupe » ; l'encadrant devra ensuite vous accepter."
+msgstr "المشروع: «%(titre)s». أجب من صفحة «فريقي»، ثم يجب أن يقبلك الأستاذ المشرف."
+
+#: apps/core/textes.py:32
+#, python-format
+msgid "Étudiant à accepter : « %(titre)s »"
+msgstr "طالب في انتظار قبولك: «%(titre)s»"
+
+#: apps/core/textes.py:33
+#, python-format
+msgid "%(nom)s veut rejoindre le groupe %(groupe)s. Acceptez ou refusez sur la page du projet."
+msgstr "يريد %(nom)s الانضمام إلى الفريق %(groupe)s. اقبل أو ارفض من صفحة المشروع."
+
+#: apps/core/textes.py:34
+#, python-format
+msgid "%(nom)s a accepté votre invitation"
+msgstr "قبل %(nom)s دعوتك"
+
+#: apps/core/textes.py:35
+msgid "Votre encadrant doit maintenant accepter son arrivée."
+msgstr "يجب الآن أن يوافق الأستاذ المشرف على انضمامه."
+
+#: apps/core/textes.py:36
+#, python-format
+msgid "Vous avez rejoint un projet : « %(titre)s »"
+msgstr "لقد انضممت إلى مشروع: «%(titre)s»"
+
+#: apps/core/textes.py:37
+#, python-format
+msgid "%(nom)s vous a ajouté au groupe."
+msgstr "أضافك %(nom)s إلى الفريق."
+
+#: apps/core/textes.py:38
+#, python-format
+msgid "Nouvel étudiant dans le projet « %(titre)s »"
+msgstr "طالب جديد في المشروع «%(titre)s»"
+
+#: apps/core/textes.py:39
+#, python-format
+msgid "%(nom)s a rejoint le groupe."
+msgstr "انضم %(nom)s إلى الفريق."
+
+#: apps/core/textes.py:40
+#, python-format
+msgid "Arrivée refusée : « %(titre)s »"
+msgstr "رُفض الانضمام: «%(titre)s»"
+
+#: apps/core/textes.py:41
+#, python-format
+msgid "%(nom)s n'a pas accepté %(etudiant)s dans le groupe."
+msgstr "لم يقبل %(nom)s انضمام %(etudiant)s إلى الفريق."
+
+#: apps/core/textes.py:42
+msgid "Le groupe est complet."
+msgstr "الفريق مكتمل."
+
+#: apps/pfe/forms.py:87
+msgid "Étudiant à ajouter"
+msgstr "الطالب المراد إضافته"
+
+#: apps/pfe/forms.py:94
+msgid "Choisir un étudiant…"
+msgstr "اختر طالبا…"
+
+#: apps/pfe/models.py:71
+msgid "En attente de l'encadrant"
+msgstr "في انتظار الأستاذ المشرف"
+
+#: apps/pfe/services.py:196
+msgid "Le projet est terminé : le groupe ne peut plus changer."
+msgstr "انتهى المشروع: لم يعد من الممكن تغيير الفريق."
+
+#: apps/pfe/services.py:199
+msgid "La soutenance est en préparation : le groupe ne peut plus changer."
+msgstr "المناقشة قيد التحضير: لم يعد من الممكن تغيير الفريق."
+
+#: apps/pfe/services.py:235
+msgid "Le groupe de cet étudiant vient de changer : rechargez la page et réessayez."
+msgstr "تغيّر فريق هذا الطالب للتو: أعد تحميل الصفحة ثم حاول مجددا."
+
+#: apps/pfe/services.py:359
+msgid "Vous n'encadrez pas ce projet."
+msgstr "أنت لا تشرف على هذا المشروع."
+
+#: apps/pfe/views.py:229
+msgid "Votre accord est envoyé : l'encadrant du projet doit maintenant vous accepter."
+msgstr "أُرسلت موافقتك: يجب الآن أن يقبلك الأستاذ المشرف على المشروع."
+
+#: apps/suivi/views.py:232 apps/suivi/views.py:247
+#, python-format
+msgid "%(nom)s fait maintenant partie du groupe."
+msgstr "أصبح %(nom)s عضوا في الفريق."
+
+#: apps/suivi/views.py:234
+msgid "Choisissez dans la liste un étudiant encore disponible."
+msgstr "اختر من القائمة طالبا لا يزال متاحا."
+
+#: apps/suivi/views.py:247
+#, python-format
+msgid "Demande de %(nom)s refusée."
+msgstr "رُفض طلب %(nom)s."
+
+#: templates/pfe/enseignant/binomes_encadres.html:41
+msgid "Ouvrir le projet"
+msgstr "فتح المشروع"
+
+#: templates/pfe/etudiant/binome.html:27
+msgid "Après votre accord, l'encadrant devra encore vous accepter."
+msgstr "بعد موافقتك، يجب أن يقبلك الأستاذ المشرف أيضا."
+
+#: templates/pfe/etudiant/binome.html:42
+msgid "Vous avez accepté l'invitation : l'encadrant doit maintenant vous accepter."
+msgstr "لقد قبلت الدعوة: يجب الآن أن يقبلك الأستاذ المشرف."
+
+#: templates/pfe/etudiant/binome.html:44
+msgid "Retirer ma demande"
+msgstr "سحب طلبي"
+
+#: templates/pfe/etudiant/binome.html:103
+msgid "A accepté, en attente de votre encadrant"
+msgstr "وافق، في انتظار الأستاذ المشرف"
+
+#: templates/pfe/etudiant/binome.html:117
+msgid "Votre projet est déjà accepté : après l'accord de l'étudiant invité, votre encadrant devra l'accepter aussi."
+msgstr "مشروعكم مقبول بالفعل: بعد موافقة الطالب المدعو، يجب أن يقبله الأستاذ المشرف أيضا."
+
+#: templates/suivi/partials/ajout_etudiant.html:9
+msgid "Veut rejoindre le groupe"
+msgstr "يريد الانضمام إلى الفريق"
+
+#: templates/suivi/partials/ajout_etudiant.html:10
+#, python-format
+msgid "Invité par %(nom)s"
+msgstr "بدعوة من %(nom)s"
+
+#: templates/suivi/partials/ajout_etudiant.html:20
+msgid "Ajouter cet étudiant au groupe ? Il rejoint le projet tout de suite."
+msgstr "هل تريد إضافة هذا الطالب إلى الفريق؟ سينضم إلى المشروع فورا."
+
+#: templates/suivi/partials/ajout_etudiant.html:23
+#, python-format
+msgid "La liste montre les étudiants de %(filiere)s encore sans groupe ni choix en cours."
+msgstr "تعرض القائمة طلبة %(filiere)s الذين ليس لديهم بعد فريق ولا اختيار قيد الدراسة."
+
+#: apps/pfe/taches.py:59
+#, python-format
+msgid "%(n)d étudiant veut rejoindre un de vos projets"
+msgid_plural "%(n)d étudiants veulent rejoindre vos projets"
+msgstr[0] "لا يوجد طلبة في انتظار قبولك"
+msgstr[1] "طالب واحد يريد الانضمام إلى أحد مشاريعك"
+msgstr[2] "طالبان يريدان الانضمام إلى مشاريعك"
+msgstr[3] "%(n)d طلبة يريدون الانضمام إلى مشاريعك"
+msgstr[4] "%(n)d طالبا يريدون الانضمام إلى مشاريعك"
+msgstr[5] "%(n)d طالب يريدون الانضمام إلى مشاريعك"
+
+#: templates/pfe/enseignant/binomes_encadres.html:40
+#, python-format
+msgid "%(n)s étudiant à accepter"
+msgid_plural "%(n)s étudiants à accepter"
+msgstr[0] "لا يوجد طلبة في انتظار القبول"
+msgstr[1] "طالب واحد في انتظار القبول"
+msgstr[2] "طالبان في انتظار القبول"
+msgstr[3] "%(n)s طلبة في انتظار القبول"
+msgstr[4] "%(n)s طالبا في انتظار القبول"
+msgstr[5] "%(n)s طالب في انتظار القبول"
+
+#: templates/suivi/partials/ajout_etudiant.html:23
+#, python-format
+msgid "Il reste %(n)s place."
+msgid_plural "Il reste %(n)s places."
+msgstr[0] "لم يبق أي مكان."
+msgstr[1] "بقي مكان واحد."
+msgstr[2] "بقي مكانان."
+msgstr[3] "بقيت %(n)s أماكن."
+msgstr[4] "بقي %(n)s مكانا."
+msgstr[5] "بقي %(n)s مكان."
+
+#: apps/pfe/services.py
+msgid "Votre groupe vient de changer : rechargez la page et réessayez."
+msgstr "تغيّر فريقك للتو: أعد تحميل الصفحة ثم حاول مجددا."
