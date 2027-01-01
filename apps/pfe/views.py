@@ -16,7 +16,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from apps.accounts import rbac
-from apps.accounts.models import Enseignant, Etudiant, RepresentantIncubateur
+from apps.accounts.models import Enseignant, Etudiant
 from apps.accounts.permissions import permission_requise
 from apps.core.audit import journaliser
 from apps.core.documents import enregistrer_document, reponse_document
@@ -658,7 +658,7 @@ def incubateur_idees(request):
 @permission_requise("incubateur.evaluer")
 def incubateur_idee(request, pk):
     idee = get_object_or_404(CandidatureStartup.objects.select_related("binome__campagne", "encadrant_pressenti"), pk=pk)
-    representant = request.user.profil if isinstance(request.user.profil, RepresentantIncubateur) else None
+    representant = request.user if request.user.a_role("RESPONSABLE_INCUBATEUR") else None
     form = AvisForm(request.POST or None)
     if request.method == "POST":
         if representant is None:
@@ -693,7 +693,7 @@ def formations(request):
 
 @permission_requise("formation.gerer")
 def editer_formation(request, pk=None):
-    if not isinstance(request.user.profil, RepresentantIncubateur):
+    if not request.user.a_role("RESPONSABLE_INCUBATEUR"):
         raise PermissionDenied
     formation = get_object_or_404(FormationStartup, pk=pk) if pk else None
     form = FormationForm(request.POST or None, instance=formation)
@@ -704,7 +704,7 @@ def editer_formation(request, pk=None):
     if request.method == "POST" and form.is_valid() and participants.is_valid():
         objet = form.save(commit=False)
         if formation is None:
-            objet.representant = request.user.profil
+            objet.representant = request.user
         objet.save()
         services.inscrire_participants(objet, list(participants.cleaned_data["binomes"]), request.user)
         journaliser(request.user, "FORMATION_MODIFIEE" if formation else "FORMATION_CREEE", f"Formation#{objet.pk}", objet.intitule)

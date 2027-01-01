@@ -67,18 +67,19 @@
       <div class="card-header"><h2 class="card-title">{% trans "Rôles" %}</h2></div>
       <ul class="divide-y divide-slate-100">
         {% for a, active in attributions %}
+          {% trans a.role.libelle as role %}
           <li class="flex items-start gap-3 px-5 py-3.5">
             <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {% if active %}bg-brand-50 text-brand-700{% else %}bg-slate-100 text-slate-400{% endif %}">{% icone "shield-check" "h-4 w-4" %}</span>
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium {% if active %}text-slate-900{% else %}text-slate-500{% endif %}">{{ a.role }}</p>
+              <p class="text-sm font-medium {% if active %}text-slate-900{% else %}text-slate-500{% endif %}">{{ role }}</p>
               <p class="text-xs text-slate-500">{{ a.libelle_portee }} · {% blocktrans with date_debut=a.date_debut|date:"d/m/Y" %}depuis le {{ date_debut }}{% endblocktrans %}{% if a.date_fin %} · {% blocktrans with date_fin=a.date_fin|date:"d/m/Y" %}jusqu'au {{ date_fin }}{% endblocktrans %}{% endif %}</p>
               {% if not active %}<span class="badge badge-neutral mt-1">{% trans "Inactif" %}</span>{% endif %}
             </div>
-            {% if peut_attribuer and active %}
+            {% if peut_attribuer and not a.est_terminee %}
               <form method="post" action="{% url 'accounts:retirer_attribution' a.pk %}"
-                    data-confirmer="{% blocktrans with role=a.role libelle_portee=a.libelle_portee nom_complet=compte.nom_complet %}Retirer le rôle « {{ role }} » ({{ libelle_portee }}) à {{ nom_complet }} ?{% endblocktrans %}"
+                    data-confirmer="{% blocktrans with role=role libelle_portee=a.libelle_portee nom_complet=compte.nom_complet %}Retirer le rôle « {{ role }} » ({{ libelle_portee }}) à {{ nom_complet }} ?{% endblocktrans %}"
                     data-confirmer-bouton="{% trans 'Retirer le rôle' %}">{% csrf_token %}
-                <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="{% blocktrans with role=a.role %}Retirer le rôle {{ role }}{% endblocktrans %}">{% icone "trash" "h-4 w-4" %}</button>
+                <button class="btn-icon h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label="{% blocktrans with role=role %}Retirer le rôle {{ role }}{% endblocktrans %}">{% icone "trash" "h-4 w-4" %}</button>
               </form>
             {% endif %}
           </li>
@@ -98,6 +99,11 @@
           <div class="card-footer"><button class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Attribuer" %}</button></div>
         </form>
       </section>
+    {% elif peut_attribuer %}
+      <p class="flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-slate-200">
+        {% icone "information-circle" "h-5 w-5 shrink-0 text-slate-400" %}
+        {% trans "Ce compte ne peut avoir qu'un seul rôle. Seul un enseignant peut en avoir plusieurs." %}
+      </p>
     {% endif %}
 
     {% if audit is not None %}

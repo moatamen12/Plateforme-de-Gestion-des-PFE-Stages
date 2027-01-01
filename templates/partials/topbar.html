@@ -70,7 +70,7 @@
         <span data-compteur="messages" class="absolute end-0.5 top-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-white {% if NB_MESSAGES %}flex{% else %}hidden{% endif %}">{{ NB_MESSAGES }}</span>
       </a>
       <a href="{% url 'notifications:liste' %}" class="btn-icon relative" title="{% trans 'Notifications' %}" aria-label="{% blocktrans with n=NB_NOTIFICATIONS %}Notifications ({{ n }} non lues){% endblocktrans %}"
-         data-compteurs-url="{% url 'notifications:compteurs' %}">
+         data-compteurs-url="{% url 'notifications:compteurs' %}" data-connexion-url="{% url 'login' %}">
         {% icone "bell" %}
         <span data-compteur="notifications" class="absolute end-0.5 top-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white {% if NB_NOTIFICATIONS %}flex{% else %}hidden{% endif %}">{{ NB_NOTIFICATIONS }}</span>
       </a>

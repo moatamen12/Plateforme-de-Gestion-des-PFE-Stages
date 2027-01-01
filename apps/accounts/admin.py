@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from .models import (
@@ -15,6 +16,7 @@ from .models import (
     Permission,
     RepresentantIncubateur,
     Role,
+    TypeRole,
     Utilisateur,
 )
 
@@ -23,9 +25,17 @@ admin.site.unregister(Group)
 
 
 class AttributionInline(admin.TabularInline):
+    """Lecture seule : les rôles se donnent et se retirent dans la plateforme, qui contrôle et journalise."""
+
     model = AttributionRole
     extra = 0
-    autocomplete_fields = ["role"]
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 class CreationForm(UserCreationForm):
@@ -38,6 +48,15 @@ class ModificationForm(UserChangeForm):
     class Meta:
         model = Utilisateur
         fields = "__all__"
+
+    def clean(self):
+        donnees = super().clean()
+        compte = self.instance
+        if donnees.get("is_superuser") or donnees.get("is_staff"):
+            autres = compte.attributions.non_terminees().exclude(role__code=TypeRole.ADMINISTRATEUR)
+            if TypeRole.ADMINISTRATEUR not in compte.roles_permis() or autres.exists():
+                raise ValidationError(_("Seul un compte administrateur, sans autre rôle, peut avoir ces accès."))
+        return donnees
 
 
 @admin.register(Utilisateur)
@@ -62,7 +81,8 @@ class UtilisateurAdmin(UserAdmin):
 
 class ProfilAdmin(admin.ModelAdmin):
     search_fields = ["nom_complet", "email", "matricule"]
-    exclude = ["password", "last_login", "groups", "user_permissions", "is_superuser", "type_utilisateur"]
+    exclude = ["password", "last_login", "groups", "user_permissions", "is_superuser", "is_staff",
+               "type_utilisateur"]
 
 
 @admin.register(Etudiant)
@@ -124,4 +144,9 @@ class AttributionRoleAdmin(admin.ModelAdmin):
     list_display = ["utilisateur", "role", "portee", "departement", "filiere", "date_debut", "date_fin"]
     list_filter = ["role", "portee"]
     search_fields = ["utilisateur__nom_complet", "utilisateur__email"]
-    autocomplete_fields = ["utilisateur", "role"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

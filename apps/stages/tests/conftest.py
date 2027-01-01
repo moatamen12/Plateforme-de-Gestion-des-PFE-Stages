@@ -84,8 +84,8 @@ def encadrant(mi):
 
 
 @pytest.fixture
-def resp_stages(db):
-    a = AgentFactory(service=Service.STAGES, nom_complet="Hakim Brahimi")
+def resp_stages(mi):
+    a = EnseignantFactory(departement=mi, nom_complet="Hakim Brahimi")
     donner_role(a, "RESPONSABLE_STAGES")
     return a
 

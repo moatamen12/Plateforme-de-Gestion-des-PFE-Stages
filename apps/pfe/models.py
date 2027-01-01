@@ -432,7 +432,7 @@ class ChoixEncadrant(models.Model):
 
 class AvisIncubateur(models.Model):
     candidature = models.ForeignKey(CandidatureStartup, on_delete=models.CASCADE, related_name="avis")
-    representant = models.ForeignKey("accounts.RepresentantIncubateur", on_delete=models.PROTECT, related_name="avis")
+    representant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="avis")
     decision = models.CharField(max_length=12, choices=DecisionAvis.choices)
     remarques = models.TextField(blank=True)
     date = models.DateTimeField(default=timezone.now)
@@ -450,7 +450,7 @@ class FormationStartup(models.Model):
     date_fin = models.DateTimeField(_("fin"))
     lieu = models.CharField(max_length=200, help_text=_("Salle, ou lien de visioconférence."))
     representant = models.ForeignKey(
-        "accounts.RepresentantIncubateur", on_delete=models.PROTECT, related_name="formations", verbose_name=_("organisateur")
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="formations", verbose_name=_("organisateur")
     )
     participants = models.ManyToManyField(Binome, blank=True, related_name="formations")
     cloturee = models.BooleanField(_("clôturée"), default=False)

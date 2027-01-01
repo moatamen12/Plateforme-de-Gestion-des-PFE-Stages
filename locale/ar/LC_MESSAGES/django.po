@@ -11612,3 +11612,39 @@ msgstr "الأعمال المصادق عليها: ⁦%(nb_valides)s/%(nb_livrabl
 #: templates/suivi/projets.html:39
 msgid "Les dossiers s'ouvrent dès que les affectations sont confirmées."
 msgstr "تُفتح الملفات فور تأكيد الإسنادات."
+
+#: apps/accounts/middleware.py
+msgid "Votre compte a été modifié : vous avez été déconnecté. Connectez-vous à nouveau."
+msgstr "تم تعديل حسابك، لذلك تم تسجيل خروجك. سجّل الدخول من جديد."
+
+#: apps/accounts/models.py
+msgid "Cet utilisateur a déjà ce rôle sur cette portée."
+msgstr "هذا المستخدم لديه هذا الدور بالفعل ضمن هذا النطاق."
+
+#: apps/accounts/views.py
+msgid "Ce rôle a déjà été retiré."
+msgstr "تم سحب هذا الدور من قبل."
+
+#: apps/accounts/views.py
+msgid "Impossible : c'est le dernier administrateur de la plateforme."
+msgstr "غير ممكن: هذا آخر مدير للمنصة."
+
+#: apps/accounts/models.py
+msgid "Ce type de compte ne peut pas avoir ce rôle."
+msgstr "هذا النوع من الحسابات لا يمكن أن يأخذ هذا الدور."
+
+#: apps/accounts/models.py
+msgid "Seul un enseignant peut avoir plusieurs rôles : retirez d'abord le rôle actuel."
+msgstr "الأستاذ وحده يمكن أن تكون له عدة أدوار: اسحب الدور الحالي أولًا."
+
+#: apps/accounts/forms.py
+msgid "Ce compte ne peut pas recevoir ce rôle."
+msgstr "لا يمكن منح هذا الدور لهذا الحساب."
+
+#: apps/accounts/admin.py
+msgid "Seul un compte administrateur, sans autre rôle, peut avoir ces accès."
+msgstr "هذه الصلاحيات لحساب المدير فقط، دون أي دور آخر."
+
+#: templates/accounts/admin/fiche_utilisateur.html
+msgid "Ce compte ne peut avoir qu'un seul rôle. Seul un enseignant peut en avoir plusieurs."
+msgstr "لا يمكن أن يكون لهذا الحساب إلا دور واحد. الأستاذ وحده يمكن أن تكون له عدة أدوار."

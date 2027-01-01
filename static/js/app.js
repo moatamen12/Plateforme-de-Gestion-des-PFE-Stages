@@ -133,8 +133,12 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     const relire = () => {
       if (document.visibilityState !== "visible") return;
-      fetch(sourceCompteurs.dataset.compteursUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
-        .then((r) => (r.ok ? r.json() : null))
+      fetch(sourceCompteurs.dataset.compteursUrl, { headers: { Accept: "application/json" }, credentials: "same-origin", redirect: "manual" })
+        .then((r) => {
+          // Session fermée par le serveur (compte modifié, désactivé…) : la page ouverte part à la connexion
+          if (r.status === 401 || r.type === "opaqueredirect") window.location.assign(sourceCompteurs.dataset.connexionUrl);
+          return r.ok ? r.json() : null;
+        })
         .then((d) => { if (d) { majCompteur("notifications", d.notifications); majCompteur("messages", d.messages); } })
         .catch(() => {});
     };

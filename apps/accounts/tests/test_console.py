@@ -5,7 +5,7 @@ from django.urls import reverse
 from apps.accounts.models import AttributionRole, Etudiant, Utilisateur
 from apps.core.models import JournalAudit
 
-from .factories import MOT_DE_PASSE, EtudiantFactory
+from .factories import MOT_DE_PASSE, AgentFactory, EtudiantFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -81,15 +81,16 @@ def test_chef_ne_peut_pas_creer_hors_portee(client, chef_mi, isi, phy):
     assert not Etudiant.objects.filter(matricule="X1").exists()
 
 
-def test_attribuer_puis_retirer_un_role(client, admin_plateforme, etudiant, isi):
+def test_attribuer_puis_retirer_un_role(client, admin_plateforme):
+    agent = AgentFactory()
     connecter(client, admin_plateforme)
-    client.post(reverse("accounts:ajouter_attribution", args=[etudiant.pk]), {
+    client.post(reverse("accounts:ajouter_attribution", args=[agent.pk]), {
         "role": admin_plateforme.roles_actifs().get().pk, "portee": "FACULTE", "date_debut": "2026-01-01",
     })
-    attribution = AttributionRole.objects.get(utilisateur=etudiant, role__code="ADMINISTRATEUR")
-    assert Utilisateur.objects.get(pk=etudiant.pk).a_droit("comptes.gerer")
+    attribution = AttributionRole.objects.get(utilisateur=agent, role__code="ADMINISTRATEUR")
+    assert Utilisateur.objects.get(pk=agent.pk).a_droit("comptes.gerer")
     client.post(reverse("accounts:retirer_attribution", args=[attribution.pk]))
-    assert not Utilisateur.objects.get(pk=etudiant.pk).a_droit("comptes.gerer")
+    assert not Utilisateur.objects.get(pk=agent.pk).a_droit("comptes.gerer")
 
 
 def test_attribution_portee_invalide_refusee(client, admin_plateforme, etudiant):

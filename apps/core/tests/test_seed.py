@@ -13,6 +13,7 @@ pytestmark = pytest.mark.django_db
 
 # values qu'none scénario not can produire honnêtement
 SANS_DEMO = {
+    "accounts.AgentAdministratif.service",  # stages et scolarité : rôles tenus par des enseignants
     "ia.AppelIA.fonction",  # the appels réels à Gemini : the démo n'en invente not
     "stages.PieceJustificative.type",  # pièces facultatives
     "suivi.DossierProjet.statut",  # « Terminé » n'is posé by none traitement

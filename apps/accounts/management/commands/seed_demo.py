@@ -114,6 +114,8 @@ class Command(BaseCommand):
                 user.save(update_fields=["password"])
                 attribuer_role_de_base(user)
             for code_role, portee, cible in roles:
+                if code_role not in user.roles_permis():
+                    continue  # compte créé par une ancienne version des données de démo
                 AttributionRole.objects.get_or_create(
                     utilisateur=user, role=Role.objects.get(code=code_role), portee=portee,
                     departement=cible if portee == PorteeRole.DEPARTEMENT else None,
@@ -149,14 +151,14 @@ class Command(BaseCommand):
             compte(Etudiant, f"etudiant{i}", nom, filiere=filieres["M2-ISI"],
                    moyenne=Decimal(moyenne), matricule=f"E2026{i:03d}")
         classer_promotion(filieres["M2-ISI"])
-        compte(AgentAdministratif, "stages", "Hakim Brahimi", service=Service.STAGES, matricule="A0002",
-               fonction="Responsable des stages", roles=[("RESPONSABLE_STAGES", F, None)])
+        compte(Enseignant, "stages", "Hakim Brahimi", departement=mi, grade="MCB", matricule="P0007",
+               roles=[("RESPONSABLE_STAGES", F, None)])
         compte(AgentAdministratif, "biblio", "Fatima Zerrouki", service=Service.BIBLIOTHEQUE, matricule="A0003",
                fonction="Responsable de la bibliothèque", roles=[("RESPONSABLE_BIBLIOTHEQUE", F, None)])
         compte(AgentAdministratif, "compta", "Mourad Touati", service=Service.COMPTABILITE, matricule="A0004",
                fonction="Agent de comptabilité", roles=[("AGENT_COMPTABILITE", F, None)])
-        compte(AgentAdministratif, "scolarite", "Souad Belkacem", service=Service.SCOLARITE, matricule="A0005",
-               fonction="Agent de scolarité", roles=[("AGENT_SCOLARITE", F, None)])
+        compte(Enseignant, "scolarite", "Souad Belkacem", departement=mi, grade="MAA", matricule="P0008",
+               roles=[("AGENT_SCOLARITE", F, None)])
         compte(RepresentantIncubateur, "incubateur", "Sofiane Rahmani", organisme="Incubateur UMAB")
         compte(ContactEntreprise, "entreprise", "Djamel Ouali", entreprise=sonatrach, poste="Chargé des stages")
         numidia = Entreprise.objects.get(raison_sociale="Numidia Soft")

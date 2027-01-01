@@ -98,6 +98,7 @@ Follow these patterns; every module uses them.
   - `utilisateurs_avec_droit(code, cible)` gives notification recipients by permission. It includes administrators;
   - `utilisateurs_avec_role("RESPONSABLE_STAGES", ...)` gives recipients by role, without administrator noise. It was added in Phase 4.
 - **The 13 roles** are listed in `TypeRole` in `apps/accounts/models.py`. User subtypes use multi-table inheritance: Etudiant, Enseignant, AgentAdministratif, ContactEntreprise, RepresentantIncubateur. `user.profil` returns the subclass instance.
+- **Who may hold which role** (user's decision, 2027-01-01): `ROLES_PAR_TYPE` in `models.py`. Only a teacher can hold several roles. Administrator, student and company accounts hold only their own role; library and accounting are for office staff only. It is enforced in `AttributionRole.clean`; `manage.py verifier_roles [--corriger]` finds and fixes older accounts. Roles are read-only in `/admin/`.
 
 ### UI
 - **Templates.** All pages extend `templates/base.html`. Design-system classes live in `static/src/input.css`: `page-header`, `page-title`, `page-subtitle`, `card`, `card-header`, `card-title`, `card-body`, `card-footer`, `btn btn-primary|secondary|ghost|danger|danger-soft|success btn-sm`, `badge badge-neutral|brand|success|warning|danger|violet`, `table`, `input`, `label`, `help`, `error-text`, `avatar`, `breadcrumb`, `link`.

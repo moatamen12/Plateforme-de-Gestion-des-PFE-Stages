@@ -10,7 +10,6 @@ from django.utils import timezone
 from apps.accounts.models import AttributionRole, PorteeRole
 from apps.accounts.tests.factories import (
     MOT_DE_PASSE,
-    AgentFactory,
     EnseignantFactory,
     EtudiantFactory,
     FiliereFactory,
@@ -259,7 +258,7 @@ def test_chef_de_departement_limite_a_son_departement(donnees, chef_mi):
 
 
 def test_responsable_des_stages_ne_voit_que_les_stages(donnees, client):
-    agent = AgentFactory(email="stages@test.local")
+    agent = EnseignantFactory(email="stages@test.local")
     donner_role(agent, "RESPONSABLE_STAGES")
     t = tableau(agent)
     assert [s.ancre for s in t.sections] == ["stages"] and t.comparaison is None
@@ -276,7 +275,7 @@ def test_responsable_des_stages_ne_voit_que_les_stages(donnees, client):
 
 def test_responsable_des_stages_et_de_filiere(donnees, isi):
     """the role « internships » couvre the faculté, but n'ouvre not the PFE of others filières."""
-    agent = AgentFactory()
+    agent = EnseignantFactory()
     donner_role(agent, "RESPONSABLE_STAGES")
     donner_role(agent, "RESPONSABLE_FILIERE", PorteeRole.FILIERE, isi)
     t = tableau(agent)

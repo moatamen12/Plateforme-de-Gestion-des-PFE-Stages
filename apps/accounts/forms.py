@@ -105,7 +105,10 @@ class DateInput(forms.DateInput):
 class AttributionRoleForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["role"].label_from_instance = lambda role: gettext(role.libelle)
+        role = self.fields["role"]
+        role.label_from_instance = lambda r: gettext(r.libelle)
+        role.queryset = role.queryset.filter(code__in=self.instance.utilisateur.roles_attribuables())
+        role.error_messages["invalid_choice"] = _("Ce compte ne peut pas recevoir ce rôle.")
         libeller_listes(self)
 
     class Meta:
