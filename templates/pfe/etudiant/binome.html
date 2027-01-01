@@ -22,6 +22,7 @@
     <div class="min-w-0 flex-1">
       <p class="font-semibold text-slate-900" dir="auto">{% blocktrans with nom=inv.invite_par.nom_complet %}{{ nom }} vous invite à former un groupe{% endblocktrans %}</p>
       <p class="text-sm text-slate-500">{% blocktrans with date=inv.date|date:"d/m/Y" %}Invitation reçue le {{ date }}{% endblocktrans %} · {{ inv.binome.campagne }}</p>
+      {% if groupe_remplace %}<p class="mt-1 text-sm text-slate-600">{% trans "Vous êtes seul dans votre groupe actuel : il sera supprimé si vous acceptez." %}</p>{% endif %}
     </div>
     <div class="flex gap-2">
       <form method="post" action="{% url 'pfe:repondre_invitation' inv.pk 'refuser' %}">{% csrf_token %}<button class="btn btn-secondary">{% trans "Décliner" %}</button></form>
@@ -99,6 +100,7 @@
             {{ form.etudiant|tw }}
           </div>
           <button class="btn btn-primary">{% icone "paper-airplane" "h-4 w-4 rtl:-scale-x-100" %}{% trans "Inviter" %}</button>
+          {% if nb_masques %}<p class="w-full text-sm text-slate-500">{% blocktrans count n=nb_masques %}{{ n }} autre étudiant de votre filière a déjà un groupe ou un choix en cours : il n'apparaît pas dans la liste.{% plural %}{{ n }} autres étudiants de votre filière ont déjà un groupe ou un choix en cours : ils n'apparaissent pas dans la liste.{% endblocktrans %}</p>{% endif %}
         </form>
       {% endif %}
     </section>

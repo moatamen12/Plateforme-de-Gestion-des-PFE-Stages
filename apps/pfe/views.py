@@ -155,11 +155,16 @@ def binome(request):
     parcours = [] if mon_binome else list(CampagneAffectation.objects.filter(annee_universitaire=annee).order_by("type"))
     for c in parcours:
         c.taille = TailleGroupe.pour(c.type)
+    nb_masques = 0  # camarades absents de la liste, pour que l'étudiant comprenne pourquoi
+    if form is not None:
+        nb_masques = (services.membres_engages(annee).filter(etudiant__filiere=etudiant.filiere, etudiant__is_active=True)
+                      .exclude(binome=mon_binome).count())
     return render(request, "pfe/etudiant/binome.html", {
         "campagne": campagne, "binome": mon_binome, "invitations": invitations,
         "invitations_envoyees": invitations_envoyees, "form": form,
         "verrouille": services.composition_verrouillee(mon_binome) if mon_binome else "",
-        "parcours": parcours,
+        "parcours": parcours, "nb_masques": nb_masques,
+        "groupe_remplace": bool(mon_binome and invitations and not services.est_engage(etudiant, annee)),
         "annee": annee,
     })
 

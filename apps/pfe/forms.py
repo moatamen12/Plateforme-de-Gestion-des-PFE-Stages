@@ -18,6 +18,7 @@ from .models import (
     StatutInvitation,
     SujetPFE,
 )
+from .services import membres_engages
 
 
 # --- teachers ---------------------------------------------------------------
@@ -72,8 +73,8 @@ class InvitationForm(forms.Form):
             self.fields["etudiant"].queryset = (
                 Etudiant.objects.filter(filiere=etudiant.filiere, is_active=True)
                 .exclude(pk=etudiant.pk)
-                # a seul binôme by year, all parcours confondus
-                .exclude(appartenances__campagne__annee_universitaire=campagne.annee_universitaire)
+                # un seul groupe par an, tous parcours confondus
+                .exclude(pk__in=membres_engages(campagne.annee_universitaire).values("etudiant_id"))
                 .exclude(pk__in=InvitationBinome.objects.filter(  # déjà invités par ce groupe
                     binome=binome, statut=StatutInvitation.EN_ATTENTE).values("invite_id"))
                 .order_by("nom_complet")

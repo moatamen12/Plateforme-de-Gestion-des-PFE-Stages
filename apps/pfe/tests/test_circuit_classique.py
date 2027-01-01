@@ -126,8 +126,9 @@ def test_voeux_figes_apres_cloture(classique, isi, sujets):
         sc.ajouter_voeu(b, sujets["fraude"], yasmine)
 
 
-def test_un_seul_parcours_par_annee(campagne, classique, lina, omar):
-    services.creer_binome(lina, campagne)  # parcours Startup
+def test_un_seul_parcours_par_annee(campagne, classique, lina, omar, meriem):
+    startup = services.creer_binome(lina, campagne)  # parcours Startup, à deux
+    services.repondre_invitation(services.inviter(startup, lina, meriem), meriem, True)
     with pytest.raises(ValidationError, match="seul parcours"):
         services.creer_binome(lina, classique)
     b = services.creer_binome(omar, classique)

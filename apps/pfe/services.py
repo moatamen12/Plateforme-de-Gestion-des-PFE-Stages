@@ -9,6 +9,7 @@ ValidationError with a message destiné à l'user.
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -117,6 +118,22 @@ def binome_annee(etudiant, annee_universitaire):
     return membre.binome if membre else None
 
 
+def membres_engages(annee_universitaire):
+    """
+    Membres qui ne peuvent plus rejoindre un autre groupe cette année : ils sont plusieurs, ou leur groupe a déjà
+    un vœu, une candidature ou un sujet. Un étudiant seul dans un groupe vide reste donc libre.
+    """
+    autres = MembreBinome.objects.filter(binome=OuterRef("binome")).exclude(pk=OuterRef("pk"))
+    candidatures = Candidature.objects.filter(binome=OuterRef("binome")).exclude(statut=StatutCandidature.ANNULEE)
+    affectations = Affectation.objects.filter(binome=OuterRef("binome"))
+    return MembreBinome.objects.filter(campagne__annee_universitaire=annee_universitaire).filter(
+        Exists(autres) | Exists(candidatures) | Exists(affectations))
+
+
+def est_engage(etudiant, annee_universitaire):
+    return membres_engages(annee_universitaire).filter(etudiant=etudiant).exists()
+
+
 def _verifier_sans_binome_cette_annee(etudiant, campagne, vous=True):
     existant = binome_annee(etudiant, campagne.annee_universitaire)
     if existant is not None:
@@ -180,7 +197,8 @@ def inviter(binome, invite_par, invite):
         raise ValidationError(_("Vous ne pouvez pas vous inviter vous-même."))
     if invite.filiere_id != invite_par.filiere_id:
         raise ValidationError(_("Tous les membres d'un groupe doivent être de la même filière."))
-    _verifier_sans_binome_cette_annee(invite, binome.campagne, vous=False)
+    if est_engage(invite, binome.campagne.annee_universitaire):
+        _verifier_sans_binome_cette_annee(invite, binome.campagne, vous=False)
     invitation = InvitationBinome.objects.create(binome=binome, invite=invite, invite_par=invite_par)
     journaliser(invite_par, "INVITATION_ENVOYEE", f"Binome#{binome.pk}", invite.email)
     notifier([invite], f"{invite_par.nom_complet} vous invite à former un groupe",
@@ -191,10 +209,15 @@ def inviter(binome, invite_par, invite):
 
 @transaction.atomic
 def repondre_invitation(invitation, etudiant, accepter):
-    invitation = InvitationBinome.objects.select_for_update().select_related("binome__campagne").get(pk=invitation.pk)
-    if invitation.invite_id != etudiant.pk or invitation.statut != StatutInvitation.EN_ATTENTE:
+    annee = invitation.binome.campagne.annee_universitaire
+    actuel = binome_annee(etudiant, annee)
+    # Les groupes d'abord, toujours dans le même ordre : deux étudiants peuvent s'inviter l'un l'autre
+    groupes = {b.pk: b for b in Binome.objects.select_for_update().order_by("pk").filter(
+        pk__in=[invitation.binome_id, *([actuel.pk] if actuel else [])])}
+    invitation = InvitationBinome.objects.select_for_update().filter(pk=invitation.pk).first()
+    if invitation is None or invitation.invite_id != etudiant.pk or invitation.statut != StatutInvitation.EN_ATTENTE:
         raise ValidationError(_("Cette invitation n'est plus valable."))
-    binome = Binome.objects.select_for_update().get(pk=invitation.binome_id)
+    binome = groupes[invitation.binome_id]
     if not accepter:
         invitation.statut = StatutInvitation.REFUSEE
         invitation.save(update_fields=["statut"])
@@ -203,11 +226,15 @@ def repondre_invitation(invitation, etudiant, accepter):
                  "Vous pouvez inviter un autre camarade ou travailler seul.", reverse("pfe:binome"), icone="user-group")
         return None
     _verifier_campagne_ouverte(binome.campagne)
-    if binome_annee(etudiant, binome.campagne.annee_universitaire):
+    actuel = binome_annee(etudiant, annee)
+    if actuel and (actuel.pk not in groupes or est_engage(etudiant, annee)):
         raise ValidationError(_("Quittez d'abord votre groupe actuel pour accepter cette invitation."))
     _verifier_composition_modifiable(binome)
     if binome.est_complet:
         raise ValidationError(_("Ce groupe est déjà complet."))
+    if actuel:  # il y était seul, sans vœu ni candidature
+        journaliser(etudiant, "BINOME_QUITTE", f"Binome#{actuel.pk}")
+        actuel.delete()
     anciens = binome.etudiants
     MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=binome.campagne)
     invitation.statut = StatutInvitation.ACCEPTEE
