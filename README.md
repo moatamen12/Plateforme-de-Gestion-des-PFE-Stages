@@ -34,30 +34,6 @@ python manage.py seed_demo        # facultatif : un compte par rôle et des donn
 python manage.py runserver        # http://127.0.0.1:8000
 ```
 
-### Comptes de démonstration (`seed_demo`, mot de passe `demo1234`)
-
-| Email | Rôle |
-|---|---|
-| admin@pfe.local | Administrateur (+ accès /admin/) |
-| doyen@pfe.local · vicedoyen@pfe.local | Doyen · Vice-doyen |
-| chef.mi@pfe.local | Chef du département MI |
-| resp.isi@pfe.local | Responsable de la filière M2-ISI |
-| enseignant1@pfe.local · enseignant2@pfe.local | Enseignants |
-| etudiant1@pfe.local … etudiant4@pfe.local | Étudiants M2-ISI — parcours Startup (etudiant4 : sans binôme) |
-| etudiant5@pfe.local … etudiant10@pfe.local | Étudiants M2-ISI — parcours PFE classique (vœux déjà classés) |
-| etudiant14@ · etudiant15@pfe.local | Startup, soutenance planifiée le jour du `seed_demo` |
-| etudiant16@ · etudiant17@pfe.local | Startup, soutenance à planifier |
-| etudiant18@ · etudiant19@pfe.local | M2-RSD, soutenance délibérée, note à publier |
-| enseignant3@ · enseignant4@ · enseignant5@pfe.local | Enseignants (projets suivis, jurys, candidatures reçues) |
-| resp.rsd@ · chef.pc@ · resp.phy@pfe.local | Responsable M2-RSD · chef du département PC · responsable M2-PHY |
-| etudiant20@ … etudiant29@ · etudiant48@ · etudiant49@pfe.local | Startup, à chaque étape (invitation, avis, projet, soutenance) |
-| etudiant30@ … etudiant34@ · etudiant37@ … etudiant47@pfe.local | M2-RSD : affectation publiée, recours, soutenances |
-| etudiant35@ · etudiant36@pfe.local | M2-PHY, vœux classés |
-| etudiant11@ … etudiant13@ · stagiaire1@ … stagiaire13@pfe.local | Stagiaires, un par étape |
-| ancien1@ … ancien14@pfe.local | Promotion 2025-2026 : résultats publiés, mémoires archivés |
-| stages@ · biblio@ · compta@ · scolarite@ · incubateur@pfe.local | Services et incubateur |
-| entreprise@ · numidia@ · dahra@pfe.local | SONATRACH · Numidia Soft · Dahra Télécom |
-
 `seed_demo` est relançable : rien n'est supprimé, et un scénario déjà en place n'est pas rejoué. Aucun email n'est envoyé.
 Les noms, entreprises et notes sont fictifs.
 
