@@ -8,7 +8,7 @@
   <div class="min-w-0">
     {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
     <h1 class="page-title mt-2">{{ c.titre_idee }}</h1>
-    <p class="page-subtitle">{% blocktrans with nom=c.binome.nom %}Binôme {{ nom }}{% endblocktrans %} · {% blocktrans with nom_complet=c.encadrant_pressenti.nom_complet %}encadrant sollicité : {{ nom_complet }}{% endblocktrans %}</p>
+    <p class="page-subtitle">{% blocktrans with nom=c.binome.nom %}Groupe {{ nom }}{% endblocktrans %} · {% blocktrans with nom_complet=c.encadrant_pressenti.nom_complet %}encadrant sollicité : {{ nom_complet }}{% endblocktrans %}</p>
   </div>
 </div>
 <div class="grid gap-6 lg:grid-cols-3">
@@ -26,7 +26,7 @@
   <aside class="space-y-6">
     {% if peut_evaluer %}
       <form method="post" class="card ring-brand-200" novalidate>{% csrf_token %}
-        <div class="card-header"><div><h2 class="card-title">{% trans "Votre avis" %}</h2><p class="card-subtitle">{% trans "Transmis au binôme et à l'encadrant." %}</p></div></div>
+        <div class="card-header"><div><h2 class="card-title">{% trans "Votre avis" %}</h2><p class="card-subtitle">{% trans "Transmis au groupe et à l'encadrant." %}</p></div></div>
         <div class="card-body space-y-4">
           <fieldset><legend class="sr-only">{% trans "Avis" %}</legend>
             <div class="space-y-2">
@@ -45,7 +45,7 @@
         <div class="card-footer"><button class="btn btn-primary w-full">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer l'avis" %}</button></div>
       </form>
     {% endif %}
-    <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Binôme" %}</h2></div>
+    <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Groupe" %}</h2></div>
       <ul class="divide-y divide-slate-100">{% for e in membres %}<li class="flex items-center gap-3 px-5 py-3"><span class="avatar h-8 w-8 text-xs">{{ e|initiales }}</span><span class="text-sm"><span class="block font-medium text-slate-900">{{ e.nom_complet }}</span><span class="text-slate-500">{{ e.filiere.code }}</span></span></li>{% endfor %}</ul></section>
     <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Historique" %}</h2></div><div class="p-5">{% include "pfe/partials/historique.html" %}</div></section>
   </aside>

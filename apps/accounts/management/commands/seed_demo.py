@@ -43,7 +43,7 @@ A_ESSAYER = [
     ("enseignant3", "projet suivi de bout en bout, candidature à examiner, notes à saisir"),
     ("etudiant20", "projet actif : livrables, rencontres, discussion, journal"),
     ("etudiant24", "candidature à modifier"),
-    ("etudiant28", "invitation à rejoindre un binôme"),
+    ("etudiant28", "invitation à rejoindre un groupe"),
     ("incubateur", "avis à donner, formation, note BP/BMC"),
     ("dahra", "entreprise : offres, demandes, convention et attestation à signer"),
     ("stages", "conventions, attestations et indemnisations à préparer"),

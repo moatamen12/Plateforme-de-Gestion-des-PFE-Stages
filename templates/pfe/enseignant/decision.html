@@ -21,7 +21,7 @@
 <div class="grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
     <section class="card">
-      <div class="card-header"><h2 class="card-title">{% trans "Binôme" %}</h2>
+      <div class="card-header"><h2 class="card-title">{% trans "Groupe" %}</h2>
         {% if c.binome.moyenne %}<span class="badge badge-neutral">{% blocktrans with moyenne=c.binome.moyenne|floatformat:2 %}Moyenne : {{ moyenne }}{% endblocktrans %}</span>{% endif %}</div>
       <ul class="grid gap-3 p-5 sm:grid-cols-2">
         {% for e in membres %}
@@ -58,7 +58,7 @@
   <aside class="space-y-6">
     {% if peut_decider %}
       <form method="post" class="card ring-brand-200" novalidate>{% csrf_token %}
-        <div class="card-header"><div><h2 class="card-title">{% trans "Votre décision" %}</h2><p class="card-subtitle">{% trans "Le binôme est notifié immédiatement." %}</p></div></div>
+        <div class="card-header"><div><h2 class="card-title">{% trans "Votre décision" %}</h2><p class="card-subtitle">{% trans "Le groupe est notifié immédiatement." %}</p></div></div>
         <div class="card-body space-y-4">
           <fieldset>
             <legend class="sr-only">{% trans "Décision" %}</legend>
@@ -67,7 +67,7 @@
                 <label class="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
                   <input type="radio" name="action" value="{{ valeur }}" class="mt-0.5 accent-brand-600" {% if form.action.value == valeur %}checked{% endif %} required>
                   <span class="text-sm"><span class="block font-medium text-slate-900">{{ libelle }}</span>
-                    <span class="block text-xs text-slate-500">{% if valeur == "accepter" %}{% trans "Vous encadrerez ce binôme ; ses autres candidatures seront annulées." %}{% elif valeur == "modifier" %}{% trans "Le binôme corrige puis vous renvoie sa candidature." %}{% elif est_idee %}{% trans "La fiche passe à l'encadrant suivant de son classement, s'il y en a un." %}{% else %}{% trans "Le binôme reçoit votre motif." %}{% endif %}</span></span>
+                    <span class="block text-xs text-slate-500">{% if valeur == "accepter" %}{% trans "Vous encadrerez ce groupe ; ses autres candidatures seront annulées." %}{% elif valeur == "modifier" %}{% trans "Le groupe corrige puis vous renvoie sa candidature." %}{% elif est_idee %}{% trans "La fiche passe à l'encadrant suivant de son classement, s'il y en a un." %}{% else %}{% trans "Le groupe reçoit votre motif." %}{% endif %}</span></span>
                 </label>
               {% endfor %}
             </div>

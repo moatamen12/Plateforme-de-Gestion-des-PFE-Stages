@@ -22,6 +22,14 @@
     </section>
   {% endif %}
 
+  {% if taille.maximum > 1 %}
+    <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900 ring-1 ring-brand-100">
+      {% icone "user-group" "h-5 w-5 shrink-0 text-brand-600" %}
+      <div><p class="font-medium">{% trans "Étudiants par stage" %} : <bdi dir="ltr">{{ taille.intervalle }}</bdi></p>
+        <p class="mt-1">{% trans "Pour un stage à plusieurs, choisissez vos camarades de la même filière : la demande part quand tous ont donné leur accord. Chacun garde ensuite sa convention, son rapport et son attestation." %}</p></div>
+    </div>
+  {% endif %}
+
   <form method="post" class="card" novalidate>{% csrf_token %}
     <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div>
     <div class="card-footer">

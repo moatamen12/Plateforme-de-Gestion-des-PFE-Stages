@@ -44,7 +44,7 @@
     {% if form_version %}
       <form method="post" action="{% url 'suivi:deposer_version' l.pk %}" enctype="multipart/form-data" class="card" novalidate>{% csrf_token %}
         <div class="card-header"><div><h2 class="card-title">{% if versions %}{% trans "Déposer une nouvelle version" %}{% else %}{% trans "Déposer le livrable" %}{% endif %}</h2>
-          <p class="card-subtitle">{% trans "Votre encadrant et votre binôme sont notifiés." %}</p></div></div>
+          <p class="card-subtitle">{% trans "Votre encadrant et votre groupe sont notifiés." %}</p></div></div>
         <div class="card-body space-y-4">
           {% include "partials/zone_depot.html" with field=form_version.fichier %}
           <div><label for="{{ form_version.note.id_for_label }}" class="label">{{ form_version.note.label }}</label><div class="mt-1.5">{{ form_version.note|tw }}</div><p class="help">{{ form_version.note.help_text }}</p></div>

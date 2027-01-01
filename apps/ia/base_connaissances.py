@@ -29,25 +29,28 @@ ENTREES = [
      "النهائي ملف PDF يحتوي على نص حقيقي وليس صفحات ممسوحة ضوئيا، حتى يمكن أرشفته.",
      "taille maximale, pdf, word, upload, déposer un document, format du rapport, fichier trop volumineux"),
 
-    ("BINOME", "Comment former un binôme ?",
-     "Ouvrez « Mon binôme » pendant la campagne, choisissez votre parcours (classique ou Startup) puis invitez un camarade de "
-     "votre filière. Le binôme est formé quand il accepte. Vous pouvez aussi rester seul.",
-     "كيف أشكل ثنائيا؟",
-     "افتح صفحة «ثنائيّي» خلال فترة الحملة، واختر مسارك (كلاسيكي أو مؤسسة ناشئة)، ثم ادع زميلا من نفس شعبتك. يتشكل الثنائي عندما "
-     "يقبل الدعوة. يمكنك أيضا العمل بمفردك.",
-     "groupe, partenaire, camarade, inviter, invitation, faire un binôme, travailler seul, être seul, monôme"),
-    ("BINOME", "Puis-je faire un binôme avec un étudiant d'une autre filière ?",
-     "Non. Les deux membres d'un binôme doivent être inscrits dans la même filière.",
-     "هل يمكنني تشكيل ثنائي مع طالب من شعبة أخرى؟",
-     "لا. يجب أن يكون عضوا الثنائي مسجلين في نفس الشعبة.",
-     "autre spécialité, département"),
-    ("BINOME", "Puis-je changer ou quitter mon binôme ?",
+    ("BINOME", "Comment former un groupe ?",
+     "Ouvrez « Mon groupe » pendant la campagne, choisissez votre parcours (classique ou Startup) puis invitez des camarades de "
+     "votre filière. Chacun rejoint le groupe quand il accepte. Nombre d'étudiants par groupe : {taille_classique} en PFE "
+     "classique, {taille_startup} en PFE Startup.",
+     "كيف أشكل فريقا؟",
+     "افتح صفحة «فريقي» خلال فترة الحملة، واختر مسارك (كلاسيكي أو مؤسسة ناشئة)، ثم ادع زملاء من نفس شعبتك. ينضم كل زميل إلى "
+     "الفريق عندما يقبل الدعوة. عدد الطلبة في الفريق: \u2066{taille_classique}\u2069 في المشروع الكلاسيكي، و\u2066{taille_startup}\u2069 "
+     "في مشروع المؤسسة الناشئة.",
+     "binôme, partenaire, camarade, inviter, invitation, faire un binôme, former un binôme, travailler seul, être seul, "
+     "monôme, combien d'étudiants par projet, nombre maximal d'étudiants, ثنائي"),
+    ("BINOME", "Puis-je faire un groupe avec un étudiant d'une autre filière ?",
+     "Non. Tous les membres d'un groupe doivent être inscrits dans la même filière.",
+     "هل يمكنني تشكيل فريق مع طالب من شعبة أخرى؟",
+     "لا. يجب أن يكون جميع أعضاء الفريق مسجلين في نفس الشعبة.",
+     "binôme, autre spécialité, département"),
+    ("BINOME", "Puis-je changer ou quitter mon groupe ?",
      "Oui, tant qu'aucune candidature n'est en cours d'examen et qu'aucun sujet n'est affecté. Retirez d'abord vos candidatures "
-     "en cours, puis utilisez « Quitter le binôme ». Dans le parcours classique, la composition est figée à la clôture de la campagne.",
-     "هل يمكنني تغيير الثنائي أو مغادرته؟",
-     "نعم، ما دام لا يوجد ترشح قيد الدراسة ولم يُسند إليكم أي موضوع. اسحبوا أولا ترشحاتكم الجارية ثم استعملوا «مغادرة الثنائي». في "
-     "المسار الكلاسيكي، تُجمّد تركيبة الثنائي عند إغلاق الحملة.",
-     "séparer, changer de partenaire"),
+     "en cours, puis utilisez « Quitter le groupe ». Dans le parcours classique, la composition est figée à la clôture de la campagne.",
+     "هل يمكنني تغيير الفريق أو مغادرته؟",
+     "نعم، ما دام لا يوجد ترشح قيد الدراسة ولم يُسند إليكم أي موضوع. اسحبوا أولا ترشحاتكم الجارية ثم استعملوا «مغادرة الفريق». في "
+     "المسار الكلاسيكي، تُجمّد تركيبة الفريق عند إغلاق الحملة.",
+     "binôme, séparer, changer de partenaire"),
     ("BINOME", "Puis-je suivre le parcours classique et le parcours Startup la même année ?",
      "Non. Un étudiant suit un seul parcours PFE par année universitaire : classique ou Startup.",
      "هل يمكنني الجمع بين المسار الكلاسيكي ومسار المؤسسات الناشئة في نفس السنة؟",
@@ -61,17 +64,17 @@ ENTREES = [
      "في صفحة «رغباتي»، أضف حتى {nb_max_voeux} مواضيع من شعبتك ورتبها حسب الأفضلية. يمكنك تعديل القائمة إلى غاية إغلاق الحملة.",
      "choix, préférence, liste, nombre de vœux, vœux max, vœux maximum, ordre"),
     ("CLASSIQUE", "Comment les sujets classiques sont-ils attribués ?",
-     "Par ordre de mérite. Après la clôture, les binômes sont classés selon la moyenne de leurs membres, et chacun reçoit le "
+     "Par ordre de mérite. Après la clôture, les groupes sont classés selon la moyenne de leurs membres, et chacun reçoit le "
      "premier de ses vœux encore disponible. Le responsable de filière vérifie puis publie les résultats.",
      "كيف يتم إسناد المواضيع الكلاسيكية؟",
-     "حسب الاستحقاق. بعد إغلاق الحملة، تُرتب الثنائيات حسب معدل أعضائها، ويحصل كل ثنائي على أول رغبة لا تزال متاحة. يتحقق مسؤول "
+     "حسب الاستحقاق. بعد إغلاق الحملة، تُرتب الفرق حسب معدل أعضائها، ويحصل كل فريق على أول رغبة لا تزال متاحة. يتحقق مسؤول "
      "التخصص من النتائج ثم ينشرها.",
-     "affectation par mérite, affecter un sujet, sujets affectés, moyenne, classement des binômes, résultat d'affectation"),
+     "affectation par mérite, affecter un sujet, sujets affectés, moyenne, classement des groupes, résultat d'affectation"),
     ("CLASSIQUE", "Comment déposer un recours ?",
      "Après la publication des affectations, ouvrez « Mes vœux » et expliquez votre motif. Vous avez {delai_recours_jours} jours, "
-     "et un binôme ne peut déposer qu'un seul recours par campagne. Le responsable de filière vous répond sur la plateforme.",
+     "et un groupe ne peut déposer qu'un seul recours par campagne. Le responsable de filière vous répond sur la plateforme.",
      "كيف أقدم طعنا؟",
-     "بعد نشر نتائج الإسناد، افتح صفحة «رغباتي» واشرح سبب الطعن. لديك {delai_recours_jours} أيام، ولا يمكن للثنائي تقديم أكثر من "
+     "بعد نشر نتائج الإسناد، افتح صفحة «رغباتي» واشرح سبب الطعن. لديك {delai_recours_jours} أيام، ولا يمكن للفريق تقديم أكثر من "
      "طعن واحد في كل حملة. يرد عليك مسؤول التخصص عبر المنصة.",
      "contester, réclamation, pas d'accord, délai de recours, تظلم, احتجاج"),
 
@@ -106,6 +109,14 @@ ENTREES = [
      "أجب على عرض في صفحة «عروض التربص»، أو أنشئ طلبا تلقائيا في صفحة «تربصاتي» مع ذكر المؤسسة والموضوع والتواريخ. لا تتجاوز مدة "
      "التربص {duree_max_stage_semaines} أسبوعا، ولا يمكن أن يبدأ في تاريخ سابق.",
      "entreprise, offre, demande spontanée, durée du stage, durée maximale, trouver un stage"),
+    ("STAGE", "Peut-on faire un stage à plusieurs ?",
+     "Nombre d'étudiants autorisé par stage : {taille_stage}. Pour un stage à plusieurs, choisissez vos camarades de la même "
+     "filière dans la demande : elle part à l'entreprise quand tous ont donné leur accord. Chacun garde sa convention, son "
+     "rapport et son attestation.",
+     "هل يمكن إجراء التربص ضمن فريق؟",
+     "عدد الطلبة المسموح به في كل تربص: \u2066{taille_stage}\u2069. للتربص مع زملاء، اخترهم من نفس شعبتك عند تقديم الطلب: يُرسل الطلب إلى "
+     "المؤسسة بعد موافقة الجميع. ولكل طالب اتفاقيته وتقريره وشهادته.",
+     "stage en groupe, stage en binôme, avec un camarade, combien d'étudiants par stage, تربص جماعي"),
     ("STAGE", "Comment obtenir ma convention de stage ?",
      "Une fois votre demande acceptée par l'entreprise, le responsable des stages établit la convention. Elle est signée par la "
      "faculté, puis par l'entreprise. Vous suivez chaque étape et téléchargez le document dans « Mes stages ».",
@@ -157,7 +168,7 @@ ENTREES = [
      "retard, échéance dépassée, inactivité, avertissement"),
 
     ("SOUTENANCE", "Comment se déroule la soutenance ?",
-     "Présentez-vous en binôme quinze minutes avant l'heure indiquée dans « Ma soutenance ». Vous exposez votre travail devant le jury, "
+     "Présentez-vous en groupe quinze minutes avant l'heure indiquée dans « Ma soutenance ». Vous exposez votre travail devant le jury, "
      "puis vous répondez aux questions. Chaque membre du jury note selon une grille commune, et le jury délibère.",
      "كيف تجري المناقشة؟",
      "احضرا قبل الموعد المبين في صفحة «مناقشتي» بخمس عشرة دقيقة. تعرضان عملكما أمام اللجنة ثم تجيبان على الأسئلة. يقيّم كل عضو في "

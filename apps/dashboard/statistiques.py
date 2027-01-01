@@ -303,7 +303,7 @@ class TableauStatistiques:
         notes = self._notes()
         return [
             Tuile(_("Étudiants avec un sujet"), _pct(servis, etudiants),
-                  _("%(nombre)s sur %(total)s en binôme") % {"nombre": servis, "total": etudiants}, "user-group"),
+                  _("%(nombre)s sur %(total)s en groupe") % {"nombre": servis, "total": etudiants}, "user-group"),
             Tuile(_("Sujets encore libres"), str(libres.count()),
                   _("sur %(total)s sujets de l'année") % {"total": sum(self._sujets.values())}, "document-text"),
             Tuile(_("Projets actifs"), str(actifs),
@@ -365,20 +365,20 @@ class TableauStatistiques:
         hors_voeux = rangs.pop(None, 0)
         comptes = [(_("Vœu n° %(rang)s") % {"rang": rang}, rangs[rang]) for rang in range(1, max([3, *rangs]) + 1)]
         comptes.append((_("Hors vœux"), hors_voeux))
-        graphique = _barres(_("Vœu obtenu par les binômes"), _("PFE classiques, affectations publiées"),
+        graphique = _barres(_("Vœu obtenu par les groupes"), _("PFE classiques, affectations publiées"),
                             _("Vœu obtenu"), comptes)
         if not graphique.vide:
-            graphique.note = _("Premier vœu obtenu : %(part)s des binômes.") % {
+            graphique.note = _("Premier vœu obtenu : %(part)s des groupes.") % {
                 "part": _pct(rangs[1], sum(rangs.values()) + hors_voeux)}
         return graphique
 
     def _taux_affectation(self):
         lignes = [(f, *self._etudiants[f.pk]) for f in self.filieres_pfe if f.pk in self._etudiants]
         return Graphique(
-            "jauges", _("Étudiants avec un sujet, par filière"), _("Parmi les étudiants inscrits dans un binôme"),
+            "jauges", _("Étudiants avec un sujet, par filière"), _("Parmi les étudiants inscrits dans un groupe"),
             [Marque(f.code, servis, _longueur(servis, total), affichage=_pct(servis, total),
                     detail=f"{servis} / {total}") for f, servis, total in lignes],
-            [_("Filière"), _("Avec un sujet"), _("En binôme"), _("Part")],
+            [_("Filière"), _("Avec un sujet"), _("En groupe"), _("Part")],
             [[f.code, servis, total, _pct(servis, total)] for f, servis, total in lignes],
             vide=not lignes,
         )

@@ -223,7 +223,7 @@ def test_le_jury_garde_la_meme_grille(tenue, grille, ens1, ens2, chef_mi):
 
 def test_binome_absent(publiee, ens2, resp_isi, lina, chef_mi, salle, aujourd_hui):
     services.constater_absence(publiee, ens2, "aucune justification")
-    assert publiee.statut == StatutSoutenance.ANNULEE and publiee.motif == "Binôme absent : aucune justification"
+    assert publiee.statut == StatutSoutenance.ANNULEE and publiee.motif == "Groupe absent : aucune justification"
     assert Notification.objects.filter(destinataire=resp_isi, titre__startswith="Soutenance non tenue").exists()
     assert Notification.objects.filter(destinataire=lina, titre="Soutenance non tenue").exists()
     assert JournalAudit.objects.filter(action="SOUTENANCE_NON_TENUE").exists()

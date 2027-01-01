@@ -5,11 +5,11 @@
 <nav class="breadcrumb" aria-label="{% trans 'Fil d’Ariane' %}">
   <a href="{% url 'pfe:recours' %}">{% trans "Recours" %}</a>
   <span class="inline-flex">{% icone "chevron-right" "h-4 w-4 text-slate-400" %}</span>
-  <span class="text-slate-700">{% blocktrans with nom=r.binome.nom %}Binôme {{ nom }}{% endblocktrans %}</span>
+  <span class="text-slate-700">{% blocktrans with nom=r.binome.nom %}Groupe {{ nom }}{% endblocktrans %}</span>
 </nav>
 <div class="page-header">
   <div>
-    <h1 class="page-title">{% blocktrans with nom=r.binome.nom %}Recours du binôme {{ nom }}{% endblocktrans %}</h1>
+    <h1 class="page-title">{% blocktrans with nom=r.binome.nom %}Recours du groupe {{ nom }}{% endblocktrans %}</h1>
     <p class="page-subtitle">{% blocktrans with date_depot=r.date_depot|date:_("d/m/Y à H:i") %}Déposé le {{ date_depot }}{% endblocktrans %} · {{ r.binome.campagne }}</p>
   </div>
   {% include "pfe/partials/badge_recours.html" with statut=r.statut libelle=r.get_statut_display %}
@@ -35,7 +35,7 @@
     {% else %}
       <form method="post" class="card" novalidate>{% csrf_token %}
         <div class="card-header"><div><h2 class="card-title">{% trans "Décision" %}</h2>
-          <p class="card-subtitle">{% trans "La réponse est envoyée au binôme ; en cas d'acceptation, les encadrants concernés sont notifiés." %}</p></div></div>
+          <p class="card-subtitle">{% trans "La réponse est envoyée au groupe ; en cas d'acceptation, les encadrants concernés sont notifiés." %}</p></div></div>
         <div class="card-body space-y-5">
           <fieldset>
             <legend class="label">{% trans "Décision" %}</legend>
@@ -44,7 +44,7 @@
                 <label class="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
                   <input type="radio" name="decision" value="{{ valeur }}" class="mt-0.5 accent-brand-600" {% if form.decision.value == valeur %}checked{% endif %} required>
                   <span class="text-sm"><span class="block font-medium text-slate-900">{{ libelle }}</span>
-                    <span class="block text-xs text-slate-500">{% if valeur == "accepter" %}{% trans "Le binôme change de sujet ; l'ancien et le nouvel encadrant sont notifiés." %}{% else %}{% trans "L'affectation est maintenue ; le binôme reçoit votre réponse." %}{% endif %}</span></span>
+                    <span class="block text-xs text-slate-500">{% if valeur == "accepter" %}{% trans "Le groupe change de sujet ; l'ancien et le nouvel encadrant sont notifiés." %}{% else %}{% trans "L'affectation est maintenue ; le groupe reçoit votre réponse." %}{% endif %}</span></span>
                 </label>
               {% endfor %}
             </div>
@@ -72,7 +72,7 @@
 
   <aside class="space-y-6">
     <section class="card">
-      <div class="card-header"><h2 class="card-title">{% trans "Binôme" %}</h2>
+      <div class="card-header"><h2 class="card-title">{% trans "Groupe" %}</h2>
         {% if rang_merite %}<span class="badge badge-neutral">{% blocktrans %}Rang {{ rang_merite }} / {{ nb_binomes }}{% endblocktrans %}</span>{% endif %}</div>
       <ul class="divide-y divide-slate-100">
         {% for e in membres %}
@@ -82,7 +82,7 @@
           </li>
         {% endfor %}
       </ul>
-      {% if moyenne %}<p class="card-footer justify-start text-sm text-slate-600">{% trans "Moyenne du binôme :" %} <span class="font-semibold text-slate-900">{{ moyenne|floatformat:2 }}</span></p>{% endif %}
+      {% if moyenne %}<p class="card-footer justify-start text-sm text-slate-600">{% trans "Moyenne du groupe :" %} <span class="font-semibold text-slate-900">{{ moyenne|floatformat:2 }}</span></p>{% endif %}
     </section>
     <section class="card">
       <div class="card-header"><h2 class="card-title">{% trans "Vœux classés" %}</h2></div>

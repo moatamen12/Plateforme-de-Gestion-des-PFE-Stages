@@ -17,7 +17,7 @@ class LivrableForm(forms.ModelForm):
         fields = ["titre", "type", "date_limite", "description", "est_rapport_final"]
         labels = {"titre": _("Titre"), "type": _("Type"), "date_limite": _("Échéance"),
                   "description": _("Consignes"), "est_rapport_final": _("Rapport final (mémoire)")}
-        help_texts = {"description": _("Facultatif : ce que vous attendez du binôme."),
+        help_texts = {"description": _("Facultatif : ce que vous attendez du groupe."),
                       "est_rapport_final": _("Le mémoire transmis à la bibliothèque après la soutenance.")}
         widgets = {"date_limite": DateInput(), "description": forms.Textarea(attrs={"rows": 2})}
 
@@ -91,5 +91,5 @@ class ArchivageForm(forms.Form):
     def clean(self):
         donnees = super().clean()
         if donnees.get("conforme") is False and not (donnees.get("motif") or "").strip():
-            self.add_error("motif", _("Indiquez ce que le binôme doit corriger."))
+            self.add_error("motif", _("Indiquez ce que le groupe doit corriger."))
         return donnees

@@ -539,7 +539,7 @@ def archiver_rapport(dossier, acteur, conforme, motif="", resume="", mots_cles="
         raise ValidationError(_("Le rapport final doit être déposé et validé par l'encadrant."))
     motif = (motif or "").strip()
     if not conforme and not motif:
-        raise ValidationError(_("Indiquez le motif de non-conformité : il est transmis au binôme."))
+        raise ValidationError(_("Indiquez le motif de non-conformité : il est transmis au groupe."))
 
     archive = ArchiveRapport.objects.create(
         dossier=dossier, document=version.document, agent=agent, conforme=conforme,

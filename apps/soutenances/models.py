@@ -172,7 +172,7 @@ class Soutenance(models.Model):
     heure_debut = models.TimeField(_("heure"))
     duree = models.PositiveSmallIntegerField(_("durée (minutes)"), default=45, validators=[MinValueValidator(15)])
     statut = models.CharField(max_length=10, choices=StatutSoutenance.choices, default=StatutSoutenance.PLANIFIEE)
-    motif = models.CharField(max_length=500, blank=True, help_text=_("Raison de l'annulation ou de l'absence du binôme."))
+    motif = models.CharField(max_length=500, blank=True, help_text=_("Raison de l'annulation ou de l'absence du groupe."))
 
     objects = SoutenanceQuerySet.as_manager()
 

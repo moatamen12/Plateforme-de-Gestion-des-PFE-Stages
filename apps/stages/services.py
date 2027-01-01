@@ -6,6 +6,7 @@ signature éventuelle, log d'audit and notifications. a violation of
 règle lève ValidationError with a message destiné à l'user.
 """
 
+import uuid
 from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -21,6 +22,7 @@ from apps.core.audit import journaliser
 from apps.core.models import ParametrePlateforme, Signature
 from apps.core.textes import en_francais
 from apps.notifications.services import notifier
+from apps.pfe.models import TailleGroupe, TypeGroupe
 
 from .constructeur import ConstructeurConvention, prochaine_reference
 from .generateurs import GenerateurAttestation
@@ -44,6 +46,10 @@ from .models import (
 )
 
 MOTIF_ANNULATION_AUTO = "Annulée automatiquement : une convention a été établie pour un autre stage sur la même période."
+MOTIF_GROUPE_INCOMPLET = "Groupe incomplet : il ne reste plus assez d'étudiants."
+MOTIF_GROUPE_REFUSE = "Groupe refusé par l'étudiant."
+MOTIF_OFFRE_FERMEE = "Envoi impossible : l'offre n'a plus assez de places ou n'accepte plus de candidatures."
+MOTIFS_JAMAIS_ENVOYEE = (MOTIF_GROUPE_INCOMPLET, MOTIF_GROUPE_REFUSE, MOTIF_OFFRE_FERMEE)
 
 QUALITE_VICE_DOYEN = "Vice-doyen chargé de la pédagogie"
 QUALITE_DOYEN = "Doyen de la faculté"
@@ -151,11 +157,69 @@ def cloturer_offre(offre, acteur):
 # ============================================================================
 
 
+def taille_groupe():
+    """Limites (minimum, maximum) d'un stage, fixées par le doyen ou le vice-doyen."""
+    return TailleGroupe.pour(TypeGroupe.STAGE)
+
+
+def groupe_de(demande):
+    """Toutes les demandes du groupe, dans l'ordre de création ; vide pour une demande individuelle."""
+    if demande.groupe is None:
+        return []
+    return list(DemandeStage.objects.filter(groupe=demande.groupe).select_related("etudiant__filiere").order_by("pk"))
+
+
+def _charger_groupe(demande):
+    """Verrouille la demande et celles de son groupe, toujours dans le même ordre : (demande, [groupe])."""
+    qs = DemandeStage.objects.select_for_update()
+    qs = qs.filter(groupe=demande.groupe) if demande.groupe else qs.filter(pk=demande.pk)
+    membres = list(qs.order_by("pk"))
+    return next(m for m in membres if m.pk == demande.pk), membres
+
+
+def _noms(demandes):
+    return ", ".join(d.etudiant.nom_complet for d in demandes)
+
+
+def places_restantes(offre):
+    """Places de l'offre que l'entreprise n'a pas encore accordées."""
+    accordees = offre.demandes.filter(statut__in=[StatutDemande.VALIDEE, StatutDemande.CONVENTION_GENEREE,
+                                                  StatutDemande.TERMINEE]).count()
+    return max(0, offre.nb_places - accordees)
+
+
+def _verifier_sans_demande_en_cours(etudiant, entreprise):
+    """Une proposition de groupe restée sans réponse ne compte pas."""
+    en_cours = etudiant.demandes_stage.actives().filter(entreprise=entreprise).exclude(
+        statut=StatutDemande.A_CONFIRMER, date_accord__isnull=True)
+    if en_cours.exists():
+        raise ValidationError(_("Vous avez déjà une demande en cours auprès de cette entreprise."))
+
+
+def _verifier_groupe(etudiant, camarades, offre):
+    taille, nb = taille_groupe(), 1 + len(camarades)
+    if len({e.pk for e in [etudiant, *camarades]}) != nb:
+        raise ValidationError(_("Choisissez des camarades différents."))
+    if nb < taille.minimum:
+        raise ValidationError(_("Un stage réunit au moins %(minimum)s étudiants : choisissez vos camarades.") % {
+            "minimum": taille.minimum})
+    if nb > taille.maximum:
+        raise ValidationError(_("Un stage réunit au plus %(maximum)s étudiant(s).") % {"maximum": taille.maximum})
+    if any(c.filiere_id != etudiant.filiere_id or not c.is_active for c in camarades):
+        raise ValidationError(_("Choisissez des camarades de votre filière."))
+    if camarades and offre is not None and places_restantes(offre) < nb:
+        raise ValidationError(_("Cette offre n'a plus que %(places)s place(s).") % {"places": places_restantes(offre)})
+
+
 @transaction.atomic
-def deposer_demande(etudiant, donnees, annee_universitaire):
-    """`donnees` : company, offre (facultative), sujet_stage, motivation, periode_debut, periode_fin."""
+def deposer_demande(etudiant, donnees, annee_universitaire, camarades=()):
+    """
+    `donnees` : entreprise, offre (facultative), sujet_stage, motivation, periode_debut, periode_fin.
+    `camarades` : les autres étudiants du même stage ; l'entreprise n'est prévenue qu'une fois tous d'accord.
+    """
     entreprise, offre = donnees["entreprise"], donnees.get("offre")
     debut, fin = donnees["periode_debut"], donnees["periode_fin"]
+    camarades = list(camarades)
     if offre is not None:
         if offre.entreprise_id != entreprise.pk:
             raise ValidationError(_("L'offre choisie n'appartient pas à cette entreprise."))
@@ -167,77 +231,169 @@ def deposer_demande(etudiant, donnees, annee_universitaire):
         raise ValidationError(_("Le stage ne peut pas commencer dans le passé."))
     if (fin - debut).days + 1 > duree_max_semaines() * 7:
         raise ValidationError(_("Un stage dure au plus %(duree_max_semaines)s semaines.") % {"duree_max_semaines": duree_max_semaines()})
-    if etudiant.demandes_stage.actives().filter(entreprise=entreprise).exists():
-        raise ValidationError(_("Vous avez déjà une demande en cours auprès de cette entreprise."))
+    _verifier_sans_demande_en_cours(etudiant, entreprise)
+    _verifier_groupe(etudiant, camarades, offre)
 
-    demande = DemandeStage.objects.create(
-        etudiant=etudiant, entreprise=entreprise, offre=offre, sujet_stage=donnees["sujet_stage"].strip(),
+    groupe = uuid.uuid4() if camarades else None
+    demandes = [DemandeStage.objects.create(
+        etudiant=e, entreprise=entreprise, offre=offre, sujet_stage=donnees["sujet_stage"].strip(),
         motivation=(donnees.get("motivation") or "").strip(), periode_debut=debut, periode_fin=fin,
-        annee_universitaire=annee_universitaire,
-    )
-    journaliser(etudiant, "DEMANDE_STAGE_DEPOSEE", demande.cible_audit, f"{entreprise} — {demande.sujet_stage}")
-    contacts = _contacts(entreprise)
-    if contacts:
-        notifier(contacts, f"Nouvelle demande de stage : {etudiant.nom_complet}",
-                 f"{demande.sujet_stage} — du {debut:%d/%m/%Y} au {fin:%d/%m/%Y}.", lien_gestion(demande),
-                 icone="inbox-arrow-down")
-    else:
-        notifier(responsables_stages(), f"Demande de stage à transmettre à {entreprise}",
-                 f"{etudiant.nom_complet} — {demande.sujet_stage}. L'entreprise n'a pas de compte : saisissez sa "
-                 "décision dès réception.", lien_gestion(demande), icone="inbox-arrow-down")
+        annee_universitaire=annee_universitaire, groupe=groupe,
+        statut=StatutDemande.A_CONFIRMER if groupe else StatutDemande.DEPOSEE,
+        date_accord=timezone.now() if groupe and e.pk == etudiant.pk else None,
+    ) for e in [etudiant, *camarades]]
+    demande = demandes[0]
+    if groupe is None:
+        journaliser(etudiant, "DEMANDE_STAGE_DEPOSEE", demande.cible_audit, f"{entreprise} — {demande.sujet_stage}")
+        _transmettre_a_entreprise(demandes)
+        return demande
+    for invitee in demandes[1:]:
+        journaliser(etudiant, "STAGE_GROUPE_PROPOSE", invitee.cible_audit, invitee.etudiant.nom_complet)
+        notifier([invitee.etudiant], f"{etudiant.nom_complet} vous propose un stage en groupe",
+                 f"{demande.sujet_stage} — {entreprise}, du {debut:%d/%m/%Y} au {fin:%d/%m/%Y}.",
+                 lien_etudiant(invitee), icone="user-group")
     return demande
+
+
+def _transmettre_a_entreprise(demandes):
+    """L'entreprise est notifiée une seule fois, même pour un groupe."""
+    demande, noms = demandes[0], _noms(demandes)
+    contacts = _contacts(demande.entreprise)
+    if contacts:
+        notifier(contacts, f"Nouvelle demande de stage : {noms}",
+                 f"{demande.sujet_stage} — du {demande.periode_debut:%d/%m/%Y} au {demande.periode_fin:%d/%m/%Y}.",
+                 lien_gestion(demande), icone="inbox-arrow-down")
+    else:
+        notifier(responsables_stages(), f"Demande de stage à transmettre à {demande.entreprise}",
+                 f"{noms} — {demande.sujet_stage}. L'entreprise n'a pas de compte : saisissez sa "
+                 "décision dès réception.", lien_gestion(demande), icone="inbox-arrow-down")
+
+
+def _annuler(demandes, motif, acteur):
+    for d in demandes:
+        d.statut, d.motif_refus = StatutDemande.ANNULEE, motif
+        d.save(update_fields=["statut", "motif_refus"])
+        journaliser(acteur, "DEMANDE_STAGE_ANNULEE", d.cible_audit, motif)
+        notifier([d.etudiant], f"Demande de stage annulée : {d.entreprise}", motif, lien_etudiant(d), icone="no-symbol")
+
+
+def _avancer_groupe(membres, acteur):
+    """Après une réponse ou un départ : envoie la demande si tous sont d'accord, l'annule si le groupe est trop petit."""
+    restants = [m for m in membres if m.statut == StatutDemande.A_CONFIRMER]
+    if not restants:
+        return
+    if len(restants) < max(2, taille_groupe().minimum):
+        _annuler(restants, MOTIF_GROUPE_INCOMPLET, acteur)
+        return
+    if any(m.date_accord is None for m in restants):
+        return
+    offre = restants[0].offre
+    if offre is not None and (not offre.est_ouverte or places_restantes(offre) < len(restants)):
+        _annuler(restants, MOTIF_OFFRE_FERMEE, acteur)
+        return
+    for m in restants:
+        m.statut, m.date_depot = StatutDemande.DEPOSEE, timezone.now()
+        m.save(update_fields=["statut", "date_depot"])
+        journaliser(m.etudiant, "DEMANDE_STAGE_DEPOSEE", m.cible_audit, f"{m.entreprise} — {m.sujet_stage}")
+        notifier([m.etudiant], f"Demande de stage envoyée à {m.entreprise}",
+                 "Tous les membres du groupe ont donné leur accord.", lien_etudiant(m), icone="paper-airplane")
+    _transmettre_a_entreprise(restants)
+
+
+@transaction.atomic
+def repondre_groupe(demande, etudiant, accepter):
+    """Un camarade accepte ou refuse le stage en groupe qu'on lui a proposé."""
+    demande, membres = _charger_groupe(demande)
+    if demande.etudiant_id != etudiant.pk:
+        raise PermissionDenied
+    if not demande.accord_attendu:
+        raise ValidationError(_("Cette proposition de stage n'attend plus votre réponse."))
+    if accepter:
+        if demande.periode_debut < timezone.localdate():
+            raise ValidationError(_("Le stage ne peut pas commencer dans le passé."))
+        _verifier_sans_demande_en_cours(etudiant, demande.entreprise)
+        demande.date_accord = timezone.now()
+        demande.save(update_fields=["date_accord"])
+        journaliser(etudiant, "STAGE_GROUPE_ACCEPTE", demande.cible_audit, str(demande.entreprise))
+    else:
+        demande.statut, demande.motif_refus = StatutDemande.ANNULEE, MOTIF_GROUPE_REFUSE
+        demande.save(update_fields=["statut", "motif_refus"])
+        journaliser(etudiant, "STAGE_GROUPE_REFUSE", demande.cible_audit, str(demande.entreprise))
+        _prevenir_groupe(membres, f"{etudiant.nom_complet} a refusé le stage en groupe")
+    _avancer_groupe(membres, etudiant)
+    return demande
+
+
+def _prevenir_groupe(membres, titre):
+    """Prévient les membres qui ont déjà dit oui, chacun sur sa propre page."""
+    for m in membres:
+        if m.est_active and not m.accord_attendu:
+            notifier([m.etudiant], titre, m.sujet_stage, lien_etudiant(m), icone="user-group")
+
+
+def _apres_depart(partant, membres, acteur):
+    """Un membre quitte le groupe (retrait, ou convention établie ailleurs) : que deviennent les autres ?"""
+    if partant.groupe is None:
+        return
+    _prevenir_groupe(membres, f"{partant.etudiant.nom_complet} a quitté le groupe de stage")
+    _avancer_groupe(membres, acteur)
+    envoyees = [m for m in membres if m.statut == StatutDemande.DEPOSEE]
+    if envoyees and len(envoyees) < taille_groupe().minimum:  # pas encore acceptée : le minimum vaut toujours
+        _annuler(envoyees, MOTIF_GROUPE_INCOMPLET, acteur)
+        notifier(_contacts(partant.entreprise), f"Demande de stage annulée : {_noms(envoyees)}",
+                 MOTIF_GROUPE_INCOMPLET, lien_gestion(envoyees[0]), icone="no-symbol")
 
 
 @transaction.atomic
 def retirer_demande(demande, etudiant):
-    demande = _charger_demande(demande.pk)
+    demande, membres = _charger_groupe(demande)
     if demande.etudiant_id != etudiant.pk:
         raise PermissionDenied
-    if demande.statut not in (StatutDemande.DEPOSEE, StatutDemande.VALIDEE):
+    if demande.statut not in (StatutDemande.A_CONFIRMER, StatutDemande.DEPOSEE, StatutDemande.VALIDEE):
         raise ValidationError(_("Une demande dont la convention est établie ne peut plus être retirée."))
+    connue_de_l_entreprise = demande.statut != StatutDemande.A_CONFIRMER
     demande.statut = StatutDemande.ANNULEE
     demande.motif_refus = "Retirée par l'étudiant."
     demande.save(update_fields=["statut", "motif_refus"])
     journaliser(etudiant, "DEMANDE_STAGE_RETIREE", demande.cible_audit, str(demande.entreprise))
-    notifier(_contacts(demande.entreprise), f"Demande de stage retirée : {etudiant.nom_complet}",
-             demande.sujet_stage, lien_gestion(demande), icone="no-symbol")
+    if connue_de_l_entreprise:
+        notifier(_contacts(demande.entreprise), f"Demande de stage retirée : {etudiant.nom_complet}",
+                 demande.sujet_stage, lien_gestion(demande), icone="no-symbol")
+    _apres_depart(demande, membres, etudiant)
     return demande
 
 
 @transaction.atomic
 def decider_demande(demande, acteur, accepter, motif=""):
-    demande = _charger_demande(demande.pk)
+    """La réponse de l'entreprise vaut pour tout le groupe."""
+    demande, membres = _charger_groupe(demande)
     _verifier_pour_entreprise(acteur, demande.entreprise)
     if demande.statut != StatutDemande.DEPOSEE:
         raise ValidationError(_("Cette demande a déjà reçu une réponse."))
     motif = (motif or "").strip()
-    demande.date_decision, demande.decide_par = timezone.now(), acteur
-    if accepter:
-        demande.statut = StatutDemande.VALIDEE
-        demande.motif_refus = ""
-    else:
-        if not motif:
-            raise ValidationError(_("Indiquez le motif du refus : il est communiqué à l'étudiant."))
-        demande.statut, demande.motif_refus = StatutDemande.REFUSEE, motif
-    demande.save(update_fields=["statut", "motif_refus", "date_decision", "decide_par"])
-    journaliser(acteur, "DEMANDE_STAGE_ACCEPTEE" if accepter else "DEMANDE_STAGE_REFUSEE", demande.cible_audit,
-                f"{demande.entreprise}" + ("" if accepter else f" — {motif}"))
+    if not accepter and not motif:
+        raise ValidationError(_("Indiquez le motif du refus : il est communiqué à l'étudiant."))
+    concernees = [m for m in membres if m.statut == StatutDemande.DEPOSEE]
+    for d in concernees:
+        d.date_decision, d.decide_par = timezone.now(), acteur
+        d.statut, d.motif_refus = (StatutDemande.VALIDEE, "") if accepter else (StatutDemande.REFUSEE, motif)
+        d.save(update_fields=["statut", "motif_refus", "date_decision", "decide_par"])
+        journaliser(acteur, "DEMANDE_STAGE_ACCEPTEE" if accepter else "DEMANDE_STAGE_REFUSEE", d.cible_audit,
+                    f"{d.entreprise}" + ("" if accepter else f" — {motif}"))
+        if accepter:
+            notifier([d.etudiant], f"Stage accepté par {d.entreprise}",
+                     "Le responsable des stages va établir votre convention.", lien_etudiant(d), icone="check-circle")
+        else:
+            notifier([d.etudiant], f"Demande de stage refusée par {d.entreprise}", motif, lien_etudiant(d),
+                     icone="x-circle")
 
     if accepter:
         offre = demande.offre
-        if offre is not None and not offre.cloturee and (
-                offre.demandes.filter(statut__in=[StatutDemande.VALIDEE, StatutDemande.CONVENTION_GENEREE,
-                                                  StatutDemande.TERMINEE]).count() >= offre.nb_places):
+        if offre is not None and not offre.cloturee and places_restantes(offre) == 0:
             offre.cloturer()  # all the places are pourvues
-        notifier([demande.etudiant], f"Stage accepté par {demande.entreprise}",
-                 "Le responsable des stages va établir votre convention.", lien_etudiant(demande),
-                 icone="check-circle")
-        notifier(responsables_stages(), f"Convention à établir : {demande.etudiant.nom_complet}",
+        notifier(responsables_stages(), f"Convention à établir : {_noms(concernees)}",
                  f"{demande.entreprise} a accepté le stage « {demande.sujet_stage} ».", lien_gestion(demande),
                  icone="document-duplicate")
-    else:
-        notifier([demande.etudiant], f"Demande de stage refusée par {demande.entreprise}", motif,
-                 lien_etudiant(demande), icone="x-circle")
     return demande
 
 
@@ -261,16 +417,21 @@ def etablir_convention(demande, acteur, encadrant, document_entreprise=None):
 
     # as sp_accepter_candidature : a internship retenu annule the demandes concurrentes of the same period.
     concurrentes = (DemandeStage.objects.filter(etudiant=demande.etudiant,
-                                                statut__in=[StatutDemande.DEPOSEE, StatutDemande.VALIDEE],
+                                                statut__in=[StatutDemande.A_CONFIRMER, StatutDemande.DEPOSEE,
+                                                            StatutDemande.VALIDEE],
                                                 periode_debut__lte=demande.periode_fin,
                                                 periode_fin__gte=demande.periode_debut)
                     .exclude(pk=demande.pk).select_related("entreprise"))
     for autre in concurrentes:
+        autre, son_groupe = _charger_groupe(autre)
+        connue_de_l_entreprise = autre.statut != StatutDemande.A_CONFIRMER
         autre.statut, autre.motif_refus = StatutDemande.ANNULEE, MOTIF_ANNULATION_AUTO
         autre.save(update_fields=["statut", "motif_refus"])
         journaliser(acteur, "DEMANDE_STAGE_ANNULEE", autre.cible_audit, MOTIF_ANNULATION_AUTO)
-        notifier(_contacts(autre.entreprise), f"Demande de stage annulée : {autre.etudiant.nom_complet}",
-                 MOTIF_ANNULATION_AUTO, lien_gestion(autre), icone="no-symbol")
+        if connue_de_l_entreprise:
+            notifier(_contacts(autre.entreprise), f"Demande de stage annulée : {autre.etudiant.nom_complet}",
+                     MOTIF_ANNULATION_AUTO, lien_gestion(autre), icone="no-symbol")
+        _apres_depart(autre, son_groupe, acteur)
 
     journaliser(acteur, "CONVENTION_ETABLIE", convention.cible_audit,
                 f"{convention.reference} — {en_francais(convention.get_modele_display)}")
@@ -716,10 +877,15 @@ def etapes(demande):
     rapport = demande.get_rapport()
     attestation = demande.get_attestation()
     refus = demande.statut in (StatutDemande.REFUSEE, StatutDemande.ANNULEE)
+    envoyee = demande.statut != StatutDemande.A_CONFIRMER and demande.motif_refus not in MOTIFS_JAMAIS_ENVOYEE
+    sans_reponse = demande.statut == StatutDemande.DEPOSEE or (
+        demande.statut == StatutDemande.ANNULEE and not demande.date_decision and not convention)
+    accord_du_groupe = [(gettext_noop("Accord du groupe"), "fait" if envoyee else "echec" if refus else "a_venir")]
     liste = [
-        (gettext_noop("Demande déposée"), "fait"),
+        *(accord_du_groupe if demande.groupe else []),
+        (gettext_noop("Demande déposée"), "fait" if envoyee else "a_venir"),
         (gettext_noop("Accord de l'entreprise"), "echec" if demande.statut == StatutDemande.REFUSEE
-         else "fait" if demande.statut != StatutDemande.DEPOSEE else "courant"),
+         else "a_venir" if sans_reponse or not envoyee else "fait"),
         (gettext_noop("Convention établie"), "fait" if convention else "a_venir"),
         (gettext_noop("Signée par la faculté"), "fait" if convention and convention.date_validation else "a_venir"),
         (gettext_noop("Signée par l'entreprise"), "fait" if convention and convention.date_signature else "a_venir"),

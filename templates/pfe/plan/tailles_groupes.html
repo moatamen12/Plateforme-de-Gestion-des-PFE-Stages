@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Taille des groupes" %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <h1 class="page-title">{% trans "Taille des groupes" %}</h1>
+  <p class="page-subtitle mb-6">{% trans "Combien d'étudiants peuvent travailler ensemble ? Fixez le minimum et le maximum pour chaque type de travail." %}</p>
+
+  <form method="post" class="card overflow-hidden" novalidate>{% csrf_token %}
+    <input type="hidden" name="empreinte" value="{{ empreinte }}">
+    <ul class="divide-y divide-slate-100">
+      {% for l in form.lignes %}
+        <li class="flex flex-wrap items-start gap-x-6 gap-y-4 p-5">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg {% if l.type == 'STARTUP' %}bg-violet-50 text-violet-700{% elif l.type == 'STAGE' %}bg-emerald-50 text-emerald-700{% else %}bg-brand-50 text-brand-700{% endif %}">{% if l.type == 'STARTUP' %}{% icone "rocket-launch" %}{% elif l.type == 'STAGE' %}{% icone "briefcase" %}{% else %}{% icone "academic-cap" %}{% endif %}</span>
+          <div class="min-w-56 flex-1">
+            <h2 class="font-semibold text-slate-900">{{ l.type.label }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{% if l.type == 'STARTUP' %}{% trans "Groupes qui postulent à un sujet Startup ou proposent leur idée." %}{% elif l.type == 'STAGE' %}{% trans "Étudiants qui demandent ensemble le même stage à une entreprise." %}{% else %}{% trans "Groupes qui classent leurs vœux, affectés par ordre de mérite." %}{% endif %}</p>
+            {% if l.taille.modifiee_par %}<p class="mt-1 text-xs text-slate-500">{% blocktrans with nom=l.taille.modifiee_par.nom_complet date=l.taille.date_modification|date:"d/m/Y H:i" %}Modifié par {{ nom }} le {{ date }}{% endblocktrans %}</p>{% endif %}
+          </div>
+          <div class="flex gap-3">
+            {% for champ in l.champs %}
+              <div class="w-24"><label for="{{ champ.id_for_label }}" class="label">{{ champ.label }}<span class="sr-only"> — {{ l.type.label }}</span></label>
+                <div class="mt-1.5">{{ champ|tw }}</div></div>
+            {% endfor %}
+          </div>
+          {% for champ in l.champs %}{% if champ.errors %}<p class="error-text w-full">{% icone "exclamation-triangle" "h-3.5 w-3.5" %}{{ champ.label }} : {{ champ.errors|join:" " }}</p>{% endif %}{% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="card-footer"><button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Enregistrer" %}</button></div>
+  </form>
+
+  <ul class="mt-5 space-y-2 text-sm text-slate-600">
+    <li class="flex gap-2">{% icone "information-circle" "h-5 w-5 shrink-0 text-slate-400" %}{% trans "Les groupes déjà formés ne changent pas, même s'ils dépassent le nouveau maximum." %}</li>
+    <li class="flex gap-2">{% icone "information-circle" "h-5 w-5 shrink-0 text-slate-400" %}{% trans "Un groupe plus petit que le minimum ne peut ni postuler, ni ajouter de vœu, tant qu'il n'a pas invité assez d'étudiants." %}</li>
+    <li class="flex gap-2">{% icone "information-circle" "h-5 w-5 shrink-0 text-slate-400" %}{% trans "Mettez 1 au minimum pour qu'un étudiant puisse travailler seul." %}</li>
+  </ul>
+</div>
+{% endblock %}

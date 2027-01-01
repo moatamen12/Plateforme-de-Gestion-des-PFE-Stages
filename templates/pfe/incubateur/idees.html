@@ -21,7 +21,7 @@
           {% for idee, avis in idees %}
             <tr class="group">
               <td class="max-w-sm"><a href="{% url 'pfe:incubateur_idee' idee.pk %}" class="font-medium text-slate-900 group-hover:text-brand-700">{{ idee.titre_idee }}</a>
-                <p class="text-xs text-slate-500">{% blocktrans with nom=idee.binome.nom %}Binôme {{ nom }}{% endblocktrans %} · {{ idee.date_depot|date:"d/m/Y" }}</p></td>
+                <p class="text-xs text-slate-500">{% blocktrans with nom=idee.binome.nom %}Groupe {{ nom }}{% endblocktrans %} · {{ idee.date_depot|date:"d/m/Y" }}</p></td>
               <td>{% include "pfe/partials/badge_candidature.html" with statut=idee.statut libelle=idee.get_statut_display %}<p class="mt-1 text-xs text-slate-500">{{ idee.encadrant_pressenti.nom_complet }}</p></td>
               <td class="text-xs">{% if idee.business_plan %}<span class="badge badge-neutral">BP</span>{% endif %} {% if idee.bmc %}<span class="badge badge-neutral">BMC</span>{% endif %}{% if not idee.business_plan and not idee.bmc %}<span class="text-slate-400">{% trans "aucun" %}</span>{% endif %}</td>
               <td>{% if avis %}{% include "pfe/partials/badge_avis.html" with decision=avis.decision libelle=avis.get_decision_display %}{% else %}{% include "pfe/partials/badge_avis.html" with decision="" libelle=_("En attente") %}{% endif %}</td>

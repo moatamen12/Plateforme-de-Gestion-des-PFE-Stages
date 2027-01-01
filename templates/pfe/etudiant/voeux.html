@@ -33,9 +33,9 @@
   <div class="card">
     <div class="flex flex-col items-center px-6 py-14 text-center">
       <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">{% icone "user-group" "h-7 w-7" %}</span>
-      <h2 class="mt-4 text-lg font-semibold text-slate-900">{% trans "Formez d'abord votre binôme" %}</h2>
-      <p class="mt-1 max-w-md text-sm text-slate-500">{% trans "Créez votre binôme pour le PFE classique (seul ou à deux), puis revenez classer vos vœux." %}</p>
-      <a href="{% url 'pfe:binome' %}" class="btn btn-primary mt-6">{% icone "user-group" "h-4 w-4" %}{% trans "Mon binôme" %}</a>
+      <h2 class="mt-4 text-lg font-semibold text-slate-900">{% trans "Formez d'abord votre groupe" %}</h2>
+      <p class="mt-1 max-w-md text-sm text-slate-500">{% trans "Créez votre groupe pour le PFE classique, puis revenez classer vos vœux." %}</p>
+      <a href="{% url 'pfe:binome' %}" class="btn btn-primary mt-6">{% icone "user-group" "h-4 w-4" %}{% trans "Mon groupe" %}</a>
     </div>
   </div>
 
@@ -74,6 +74,8 @@
     <div><p class="font-semibold">{% trans "Aucun de vos vœux n'était encore disponible à votre rang de mérite" %}</p>
       <p class="mt-1">{% trans "Le responsable de filière va vous attribuer un sujet parmi les places restantes. Vous serez notifié dès que ce sera fait." %}</p></div>
   </div>
+{% elif modifiable and binome.nb_manquants %}
+  <div class="mb-6">{% include "pfe/etudiant/_groupe_trop_petit.html" with lien=True %}</div>
 {% elif not modifiable %}
   <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-5 text-sm text-brand-900 ring-1 ring-brand-100">
     {% icone "clock" "h-5 w-5 shrink-0 text-brand-600" %}
@@ -105,7 +107,7 @@
                   <h3 class="font-semibold text-slate-900"><span dir="auto">{{ s.titre }}</span></h3>
                   <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
                     <span dir="auto">{{ s.enseignant.nom_complet }}</span><span aria-hidden="true">·</span>
-                    <span>{% blocktrans count n=s.capacite_max %}{{ n }} binôme{% plural %}{{ n }} binômes{% endblocktrans %}</span>
+                    <span>{% blocktrans count n=s.capacite_max %}{{ n }} groupe{% plural %}{{ n }} groupes{% endblocktrans %}</span>
                   </p>
                   <details class="mt-2 text-sm"><summary class="link cursor-pointer">{% trans "Lire la description" %}</summary>
                     <p class="mt-2 whitespace-pre-line text-slate-700" dir="auto">{{ s.description }}</p>
@@ -168,7 +170,7 @@
           {% endfor %}
         </ol>
       {% else %}
-        <p class="px-5 py-8 text-center text-sm text-slate-500">{% if modifiable %}{% trans "Aucun vœu pour l'instant : ajoutez des sujets depuis la liste." %}{% else %}{% trans "Votre binôme n'a classé aucun vœu." %}{% endif %}</p>
+        <p class="px-5 py-8 text-center text-sm text-slate-500">{% if modifiable %}{% trans "Aucun vœu pour l'instant : ajoutez des sujets depuis la liste." %}{% else %}{% trans "Votre groupe n'a classé aucun vœu." %}{% endif %}</p>
       {% endif %}
       {% if modifiable %}
         <p class="flex gap-2 rounded-b-xl border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs text-slate-500">{% icone "check-circle" "h-4 w-4 shrink-0 text-emerald-600" %}
@@ -182,9 +184,9 @@
       <section class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
         <p class="mb-2 font-semibold text-slate-800">{% trans "Comment ça marche ?" %}</p>
         <ol class="list-decimal space-y-1.5 ps-5">
-          <li>{% trans "À la clôture, les binômes sont classés par moyenne (du meilleur au moins bon)." %}</li>
-          <li>{% trans "Chaque binôme reçoit le premier de ses vœux qui a encore une place." %}</li>
-          <li>{% trans "Les binômes sans sujet sont affectés par le responsable de filière." %}</li>
+          <li>{% trans "À la clôture, les groupes sont classés par moyenne (du meilleur au moins bon)." %}</li>
+          <li>{% trans "Chaque groupe reçoit le premier de ses vœux qui a encore une place." %}</li>
+          <li>{% trans "Les groupes sans sujet sont affectés par le responsable de filière." %}</li>
           <li>{% trans "Après la publication, un recours est possible pendant quelques jours." %}</li>
         </ol>
       </section>

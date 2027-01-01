@@ -19,12 +19,12 @@ from .statistiques import TableauStatistiques
 # Contenu of the page d'accueil publique : (icône, titre, text)
 PARCOURS = [
     ("document-text", _("Proposition des sujets"), _("Les enseignants déposent leurs sujets, validés puis publiés par la filière.")),
-    ("queue-list", _("Vœux et affectation"), _("Les binômes classent leurs vœux ; l'affectation suit le mérite et les capacités.")),
+    ("queue-list", _("Vœux et affectation"), _("Les groupes classent leurs vœux ; l'affectation suit le mérite et les capacités.")),
     ("folder-open", _("Suivi du projet"), _("Livrables, journal de bord, rencontres et remarques de l'encadrant.")),
     ("presentation-chart-line", _("Soutenance"), _("Planning, jurys, grilles d'évaluation et procès-verbal.")),
 ]
 MODULES = [
-    ("academic-cap", _("PFE classiques"), _("Dépôt et validation des sujets, constitution des binômes, vœux classés et affectation par ordre de mérite.")),
+    ("academic-cap", _("PFE classiques"), _("Dépôt et validation des sujets, constitution des groupes, vœux classés et affectation par ordre de mérite.")),
     ("rocket-launch", _("PFE Startup"), _("Soumission des idées innovantes, choix de l'encadrant, avis de l'incubateur et formations.")),
     ("briefcase", _("Stages"), _("Demandes, conventions, attestations et dossiers d'indemnisation, avec les entreprises d'accueil.")),
     ("folder-open", _("Suivi des travaux"), _("Dépôt des livrables, versions, commentaires de l'encadrant et journal de bord.")),
@@ -33,7 +33,7 @@ MODULES = [
 ]
 PUBLICS = [
     ("academic-cap", _("Étudiants"), _("Choisir un sujet, suivre son projet et ses démarches de stage.")),
-    ("user-group", _("Enseignants"), _("Proposer des sujets, encadrer et évaluer les binômes.")),
+    ("user-group", _("Enseignants"), _("Proposer des sujets, encadrer et évaluer les groupes.")),
     ("building-library", _("Administration"), _("Piloter les campagnes, les conventions et les soutenances.")),
     ("building-office-2", _("Entreprises & incubateur"), _("Publier des offres, accueillir des stagiaires, accompagner les startups.")),
 ]

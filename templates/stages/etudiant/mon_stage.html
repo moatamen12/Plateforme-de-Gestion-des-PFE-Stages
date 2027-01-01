@@ -28,6 +28,20 @@
     <div><p class="font-semibold">{% if demande.statut == "REFUSEE" %}{% trans "L'entreprise n'a pas retenu votre demande" %}{% else %}{% trans "Demande annulée" %}{% endif %}</p>
       {% if demande.motif_refus %}<p class="mt-1 whitespace-pre-line" dir="auto">{{ demande.motif_refus|relire }}</p>{% endif %}</div>
   </div>
+{% elif demande.accord_attendu %}
+  <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-amber-50 p-5 text-sm text-amber-900 ring-1 ring-amber-200">
+    {% icone "user-group" "h-5 w-5 shrink-0 text-amber-600" %}
+    <p class="min-w-0 flex-1">{% blocktrans with nom=groupe.0.etudiant.nom_complet %}{{ nom }} vous propose ce stage en groupe. La demande part à l'entreprise quand tous ont donné leur accord.{% endblocktrans %}</p>
+    <div class="flex gap-2">
+      <form method="post" action="{% url 'stages:repondre_groupe' demande.pk 'refuser' %}">{% csrf_token %}<button class="btn btn-secondary">{% trans "Décliner" %}</button></form>
+      <form method="post" action="{% url 'stages:repondre_groupe' demande.pk 'accepter' %}">{% csrf_token %}<button class="btn btn-primary">{% icone "check" "h-4 w-4" %}{% trans "Accepter" %}</button></form>
+    </div>
+  </div>
+{% elif demande.statut == "A_CONFIRMER" %}
+  <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-5 text-sm text-brand-900 ring-1 ring-brand-100">
+    {% icone "clock" "h-5 w-5 shrink-0 text-brand-600" %}
+    <p>{% trans "La demande partira à l'entreprise quand tous les membres du groupe auront donné leur accord." %}</p>
+  </div>
 {% elif demande.statut == "DEPOSEE" %}
   <div class="mb-6 flex gap-3 rounded-xl bg-brand-50 p-5 text-sm text-brand-900 ring-1 ring-brand-100">
     {% icone "clock" "h-5 w-5 shrink-0 text-brand-600" %}
@@ -167,6 +181,7 @@
   </div>
 
   <aside class="space-y-6">
+    {% include "stages/partials/groupe.html" with courante=demande %}
     <section class="card">
       <div class="card-header"><h2 class="card-title">{% trans "Détails" %}</h2></div>
       <dl class="divide-y divide-slate-100 text-sm">

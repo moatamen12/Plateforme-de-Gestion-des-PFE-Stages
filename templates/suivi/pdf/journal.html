@@ -7,7 +7,7 @@
 <h1>Journal de bord</h1>
 <p class="sous-titre">{{ d.titre }}</p>
 <table class="infos">
-  <tr><td class="cle">Binôme</td><td>{% for e in d.etudiants %}{{ e.nom_complet }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+  <tr><td class="cle">Groupe</td><td>{% for e in d.etudiants %}{{ e.nom_complet }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
   <tr><td class="cle">Encadrant</td><td>{{ d.encadrant.nom_complet }}{% if d.co_encadrant %} — co-encadrant : {{ d.co_encadrant.nom_complet }}{% endif %}</td></tr>
   <tr><td class="cle">Fin prévue</td><td>{{ d.date_fin_prevue|date:"d/m/Y" }}</td></tr>
 </table>

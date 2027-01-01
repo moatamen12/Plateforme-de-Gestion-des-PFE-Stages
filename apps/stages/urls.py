@@ -10,6 +10,7 @@ urlpatterns = [
     path("mes-stages/", views.mes_stages, name="mes_stages"),
     path("mes-stages/nouvelle/", views.nouvelle_demande, name="nouvelle_demande"),
     path("mes-stages/<int:pk>/", views.mon_stage, name="mon_stage"),
+    path("mes-stages/<int:pk>/groupe/<str:reponse>/", views.repondre_groupe, name="repondre_groupe"),
     path("mes-stages/<int:pk>/retirer/", views.retirer_demande, name="retirer_demande"),
     path("mes-stages/<int:pk>/rapport/", views.deposer_rapport, name="deposer_rapport"),
     path("mes-stages/<int:pk>/pieces/", views.deposer_piece, name="deposer_piece"),

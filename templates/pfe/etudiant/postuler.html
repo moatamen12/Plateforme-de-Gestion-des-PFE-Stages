@@ -16,10 +16,11 @@
     <p class="mt-3 whitespace-pre-line text-sm text-slate-700" dir="auto">{{ sujet.description }}</p>
   </section>
 
+  {% if binome.nb_manquants %}<div class="mb-6">{% include "pfe/etudiant/_groupe_trop_petit.html" with lien=True %}</div>{% endif %}
   <form method="post" class="card" novalidate>{% csrf_token %}
     <div class="card-header">
       <div><h2 class="card-title">{% trans "Votre candidature" %}</h2>
-        <p class="card-subtitle">{% blocktrans with nom=binome.nom %}Envoyée au nom du binôme {{ nom }}.{% endblocktrans %}</p></div>
+        <p class="card-subtitle">{% blocktrans with nom=binome.nom %}Envoyée au nom du groupe {{ nom }}.{% endblocktrans %}</p></div>
     </div>
     <div class="card-body">{% include "partials/form_fields.html" %}</div>
     <div class="card-footer">

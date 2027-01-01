@@ -39,6 +39,7 @@ from .forms import (
     PostulerForm,
     RemarqueForm,
     SujetForm,
+    TaillesGroupesForm,
 )
 from .models import (
     STATUTS_ACTIFS,
@@ -55,6 +56,7 @@ from .models import (
     StatutInvitation,
     StatutSujet,
     SujetPFE,
+    TailleGroupe,
     TypeCandidature,
     TypeSujet,
 )
@@ -96,7 +98,7 @@ def _rediriger_sans_binome(request, campagne, texte):
     """not of binôme in this parcours : renvoie vers the bon écran with a explication."""
     autre = autre_parcours(request.profil, campagne)
     if autre is not None and autre.campagne.type == TypeSujet.CLASSIQUE:
-        messages.info(request, _("Votre binôme suit le parcours PFE classique cette année : classez vos vœux."))
+        messages.info(request, _("Votre groupe suit le parcours PFE classique cette année : classez vos vœux."))
         return redirect("pfe:voeux")
     messages.info(request, texte)
     return redirect("pfe:binome")
@@ -144,16 +146,20 @@ def binome(request):
     invitations = (InvitationBinome.objects.filter(invite=etudiant, binome__campagne__annee_universitaire=annee,
                                                    statut=StatutInvitation.EN_ATTENTE)
                    .select_related("invite_par", "binome__campagne"))
-    invitation_envoyee = (
-        mon_binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).select_related("invite").first()
-        if mon_binome else None
+    invitations_envoyees = (
+        mon_binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).select_related("invite").order_by("date")
+        if mon_binome else []
     )
-    form = InvitationForm(etudiant=etudiant, campagne=campagne) if mon_binome and not mon_binome.est_complet else None
+    form = (InvitationForm(etudiant=etudiant, campagne=campagne, binome=mon_binome)
+            if mon_binome and mon_binome.places_libres else None)
+    parcours = [] if mon_binome else list(CampagneAffectation.objects.filter(annee_universitaire=annee).order_by("type"))
+    for c in parcours:
+        c.taille = TailleGroupe.pour(c.type)
     return render(request, "pfe/etudiant/binome.html", {
         "campagne": campagne, "binome": mon_binome, "invitations": invitations,
-        "invitation_envoyee": invitation_envoyee, "form": form,
+        "invitations_envoyees": invitations_envoyees, "form": form,
         "verrouille": services.composition_verrouillee(mon_binome) if mon_binome else "",
-        "parcours": [] if mon_binome else CampagneAffectation.objects.filter(annee_universitaire=annee).order_by("type"),
+        "parcours": parcours,
         "annee": annee,
     })
 
@@ -171,7 +177,7 @@ def creer_binome(request):
     if campagne is None:
         messages.error(request, _("Choisissez un parcours dont la campagne est ouverte."))
     else:
-        _executer(request, lambda: services.creer_binome(request.profil, campagne), _("Votre binôme est créé."))
+        _executer(request, lambda: services.creer_binome(request.profil, campagne), _("Votre groupe est créé."))
     return redirect("pfe:binome")
 
 
@@ -187,13 +193,13 @@ def inviter(request):
     if mon_binome is None:
         raise Http404
     campagne = mon_binome.campagne
-    form = InvitationForm(request.POST, etudiant=request.profil, campagne=campagne)
+    form = InvitationForm(request.POST, etudiant=request.profil, campagne=campagne, binome=mon_binome)
     if form.is_valid():
         invite = form.cleaned_data["etudiant"]
         _executer(request, lambda: services.inviter(mon_binome, request.profil, invite),
                   _("Invitation envoyée à %(nom)s.") % {"nom": invite.nom_complet})
     else:
-        messages.error(request, _("Choisissez un étudiant de votre filière sans binôme."))
+        messages.error(request, _("Choisissez un étudiant de votre filière sans groupe."))
     return redirect("pfe:binome")
 
 
@@ -204,7 +210,7 @@ def repondre_invitation(request, pk, reponse):
     invitation = get_object_or_404(InvitationBinome, pk=pk, invite=request.profil)
     accepter = reponse == "accepter"
     _executer(request, lambda: services.repondre_invitation(invitation, request.profil, accepter),
-              _("Vous avez rejoint le binôme.") if accepter else _("Invitation déclinée."))
+              _("Vous avez rejoint le groupe.") if accepter else _("Invitation déclinée."))
     return redirect("pfe:binome")
 
 
@@ -212,7 +218,7 @@ def repondre_invitation(request, pk, reponse):
 @permission_requise("candidature.deposer")
 @profil_requis(Etudiant)
 def annuler_invitation(request, pk):
-    invitation = get_object_or_404(InvitationBinome, pk=pk, invite_par=request.profil)
+    invitation = get_object_or_404(InvitationBinome, pk=pk, binome__membres__etudiant=request.profil)
     _executer(request, lambda: services.annuler_invitation(invitation, request.profil), _("Invitation annulée."))
     return redirect("pfe:binome")
 
@@ -224,7 +230,7 @@ def quitter_binome(request):
     mon_binome = _mon_binome_annee(request)
     if mon_binome is None:
         raise Http404
-    _executer(request, lambda: services.quitter_binome(mon_binome, request.profil), _("Vous avez quitté le binôme."))
+    _executer(request, lambda: services.quitter_binome(mon_binome, request.profil), _("Vous avez quitté le groupe."))
     return redirect("pfe:binome")
 
 
@@ -269,7 +275,7 @@ def postuler(request, pk):
     mon_binome = services.binome_de(request.profil, sujet.campagne)
     if mon_binome is None:
         return _rediriger_sans_binome(request, sujet.campagne,
-                                      _("Formez d'abord votre binôme (ou travaillez seul) pour postuler."))
+                                      _("Formez d'abord votre groupe pour postuler."))
     form = PostulerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         resultat = {}
@@ -304,7 +310,7 @@ def proposer_idee(request):
     mon_binome = services.binome_de(request.profil, campagne) if campagne else None
     if mon_binome is None:
         return _rediriger_sans_binome(request, campagne,
-                                      _("Formez d'abord votre binôme (ou travaillez seul) pour proposer une idée."))
+                                      _("Formez d'abord votre groupe pour proposer une idée."))
     form = IdeeForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         resultat = {}
@@ -494,10 +500,10 @@ def decision(request, pk):
         if form.is_valid():
             action, motif = form.cleaned_data["action"], form.cleaned_data["motif"]
             operations = {
-                "accepter": (lambda: services.accepter(c, enseignant), _("Candidature acceptée : le binôme est notifié.")),
-                "refuser": (lambda: services.refuser(c, enseignant, motif), _("Décision enregistrée et transmise au binôme.")),
+                "accepter": (lambda: services.accepter(c, enseignant), _("Candidature acceptée : le groupe est notifié.")),
+                "refuser": (lambda: services.refuser(c, enseignant, motif), _("Décision enregistrée et transmise au groupe.")),
                 "modifier": (lambda: services.demander_modification(c, enseignant, motif),
-                             _("Demande de modifications envoyée au binôme.")),
+                             _("Demande de modifications envoyée au groupe.")),
             }
             operation, succes = operations[action]
             if _executer(request, operation, succes):
@@ -620,7 +626,7 @@ def editer_campagne(request, pk=None):
         return redirect("pfe:campagnes")
     return render(request, "accounts/admin/form_simple.html", {
         "titre": _("Modifier %(campagne)s") % {"campagne": campagne} if campagne else _("Nouvelle campagne"),
-        "sous_titre": _("Les étudiants forment leurs binômes et postulent entre l'ouverture et la clôture."),
+        "sous_titre": _("Les étudiants forment leurs groupes et postulent entre l'ouverture et la clôture."),
         "form": form, "retour": "pfe:campagnes", "bouton": _("Enregistrer"),
     })
 
@@ -632,6 +638,26 @@ def cloturer_campagne(request, pk):
     _executer(request, lambda: services.cloturer_campagne(campagne, request.user),
               _("Campagne « %(campagne)s » clôturée : les dépôts sont fermés.") % {"campagne": campagne})
     return redirect("pfe:campagnes")
+
+
+# ============================================================================
+# Taille des groupes (doyen, vice-doyen)
+# ============================================================================
+
+
+@permission_requise("groupe.taille")
+def tailles_groupes(request):
+    tailles = services.tailles_groupes()
+    form = TaillesGroupesForm(request.POST or None, tailles=tailles)
+    empreinte = request.POST.get("empreinte") or services.empreinte_tailles(tailles)
+    if request.method == "POST" and form.is_valid():
+        resultat = {}
+        if _executer(request, lambda: resultat.update(
+                c=services.fixer_tailles(form.valeurs(), request.user, empreinte)), None):
+            messages.success(request, _("Nombre d'étudiants enregistré : il s'applique dès maintenant.")
+                             if resultat["c"] else _("Aucune modification."))
+        return redirect("pfe:tailles_groupes")  # après un refus aussi : la page affiche les valeurs en vigueur
+    return render(request, "pfe/plan/tailles_groupes.html", {"form": form, "empreinte": empreinte})
 
 
 # ============================================================================
@@ -666,7 +692,7 @@ def incubateur_idee(request, pk):
         if form.is_valid():
             if _executer(request, lambda: services.donner_avis(
                     idee, representant, form.cleaned_data["decision"], form.cleaned_data["remarques"]),
-                    _("Avis enregistré : le binôme et l'encadrant sont notifiés.")):
+                    _("Avis enregistré : le groupe et l'encadrant sont notifiés.")):
                 return redirect("pfe:incubateur_idees")
     return render(request, "pfe/incubateur/idee.html", {
         "c": idee, "form": form, "peut_evaluer": representant is not None and idee.statut not in ("ANNULEE", "REFUSEE"),

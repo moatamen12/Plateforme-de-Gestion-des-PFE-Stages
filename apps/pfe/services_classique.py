@@ -41,7 +41,7 @@ from .models import (
     VoeuClassique,
 )
 from .evenements import publier_confirmation, publier_modification
-from .services import _verifier_campagne_ouverte, sujets_publies
+from .services import _verifier_campagne_ouverte, _verifier_taille_minimale, sujets_publies
 from .specifications import SpecCapaciteDisponible, SpecChargeEncadrant
 from .strategies import (
     MOTIF_SANS_VOEU,
@@ -84,12 +84,12 @@ def _verifier_voeux_modifiables(binome):
         raise ValidationError(_("Les vœux concernent les campagnes de PFE classique."))
     _verifier_campagne_ouverte(binome.campagne)
     if binome.affectations.exists():
-        raise ValidationError(_("Votre binôme a déjà un sujet affecté."))
+        raise ValidationError(_("Votre groupe a déjà un sujet affecté."))
 
 
 def _verifier_sujet_eligible(binome, sujet):
     if sujet.campagne_id != binome.campagne_id:
-        raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre binôme."))
+        raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre groupe."))
     filiere = binome.filiere
     if filiere is None or sujet.filiere_id != filiere.pk:
         raise ValidationError(_("Ce sujet est destiné à une autre filière."))
@@ -113,6 +113,8 @@ def classer_voeux(binome, sujets, acteur=None):
 
     existants = {v.sujet_id: v for v in voeux_actifs(binome)}
     voulus = {s.pk for s in sujets}
+    if voulus - existants.keys():  # reclasser ou retirer un vœu reste toujours possible
+        _verifier_taille_minimale(binome)
     for sujet_id, voeu in existants.items():
         if sujet_id not in voulus:
             voeu.delete()
@@ -181,7 +183,7 @@ def _verifier_lancement_possible(campagne):
     if campagne.type != TypeSujet.CLASSIQUE:
         raise ValidationError(_("L'affectation par mérite concerne les campagnes de PFE classique."))
     if campagne.etat != "CLOTUREE":
-        raise ValidationError(_("Les binômes classent leurs vœux jusqu'au %(date_cloture)s : lancez l'affectation après "
+        raise ValidationError(_("Les groupes classent leurs vœux jusqu'au %(date_cloture)s : lancez l'affectation après "
                                  "la clôture.") % {"date_cloture": f"{campagne.date_cloture:%d/%m/%Y}"})
 
 
@@ -238,7 +240,7 @@ def lancer_affectation(campagne, filiere, acteur):
         lancement.lance_par = acteur
         lancement.save(update_fields=["date_lancement", "lance_par"])
     journaliser(acteur, "AFFECTATION_RELANCEE" if relance else "AFFECTATION_LANCEE", f"Lancement#{lancement.pk}",
-                f"{filiere.code} — {len(resultat.affectes)} binôme(s) affecté(s), "
+                f"{filiere.code} — {len(resultat.affectes)} groupe(s) affecté(s), "
                 f"{len(resultat.non_affectes)} sans sujet")
     return resultat
 
@@ -262,7 +264,7 @@ def affecter_manuellement(binome, sujet, acteur):
     if lancement is None:
         raise ValidationError(_("Lancez d'abord l'affectation automatique de la filière."))
     if binome.affectations.exists():
-        raise ValidationError(_("Ce binôme a déjà un sujet."))
+        raise ValidationError(_("Ce groupe a déjà un sujet."))
     sujet = SujetPFE.objects.select_for_update().select_related("enseignant").get(pk=sujet.pk)
     _verifier_sujet_attribuable(sujet, campagne, filiere)
     voeu = VoeuClassique.objects.filter(binome=binome, sujet=sujet).first()
@@ -275,8 +277,8 @@ def affecter_manuellement(binome, sujet, acteur):
     if lancement.est_publie:  # results already publiés : the décision is immédiatement effective
         _statuer_voeux(binome, affectation)
         _notifier_binome_affecte(affectation, lancement)
-        notifier([sujet.enseignant], f"Nouveau binôme affecté : « {sujet.titre} »",
-                 f"Le responsable de filière vous a confié le binôme {binome.nom}.",
+        notifier([sujet.enseignant], f"Nouveau groupe affecté : « {sujet.titre} »",
+                 f"Le responsable de filière vous a confié le groupe {binome.nom}.",
                  reverse("pfe:binomes_encadres"), icone="user-group")
         publier_confirmation([affectation])
     return affectation
@@ -356,12 +358,12 @@ def publier_affectation(campagne, filiere, acteur):
             _notifier_binome_affecte(affectation, lancement)
             par_enseignant.setdefault(affectation.sujet.enseignant, []).append(affectation)
     for enseignant, liste in par_enseignant.items():
-        notifier([enseignant], f"{len(liste)} binôme(s) affecté(s) à vos sujets",
+        notifier([enseignant], f"{len(liste)} groupe(s) affecté(s) à vos sujets",
                  " ; ".join(f"{a.binome.nom} → {a.sujet.titre}" for a in liste),
                  reverse("pfe:binomes_encadres"), icone="user-group")
     publier_confirmation(affectations.values())  # ouverture of folders of project
     journaliser(acteur, "AFFECTATION_PUBLIEE", f"Lancement#{lancement.pk}",
-                f"{filiere.code} — {len(affectations)} binôme(s) affecté(s), "
+                f"{filiere.code} — {len(affectations)} groupe(s) affecté(s), "
                 f"{len(binomes) - len(affectations)} sans sujet")
     return lancement
 
@@ -384,11 +386,11 @@ def deposer_recours(binome, motif, acteur):
     if lancement is None or not lancement.recours_ouverts():
         raise ValidationError(_("Le délai de recours est dépassé."))
     if binome.recours.exists():
-        raise ValidationError(_("Votre binôme a déjà déposé un recours pour cette campagne."))
+        raise ValidationError(_("Votre groupe a déjà déposé un recours pour cette campagne."))
     recours = Recours.objects.create(binome=binome, affectation=affectation, sujet_conteste=affectation.sujet,
                                      motif=motif)
     journaliser(acteur, "RECOURS_DEPOSE", recours.cible_audit, f"Sujet contesté : {affectation.sujet.titre}")
-    notifier(utilisateurs_avec_droit("affectation.lancer", binome.filiere), f"Nouveau recours : binôme {binome.nom}",
+    notifier(utilisateurs_avec_droit("affectation.lancer", binome.filiere), f"Nouveau recours : groupe {binome.nom}",
              f"Sujet contesté : « {affectation.sujet.titre} ».", reverse("pfe:traiter_recours", args=[recours.pk]),
              icone="hand-raised")
     return recours
@@ -401,13 +403,13 @@ def traiter_recours(recours, acteur, accepter, reponse, nouveau_sujet=None):
         raise ValidationError(_("Ce recours a déjà été traité."))
     reponse = (reponse or "").strip()
     if not reponse:
-        raise ValidationError(_("Rédigez la réponse : elle est communiquée au binôme."))
+        raise ValidationError(_("Rédigez la réponse : elle est communiquée au groupe."))
     binome = recours.binome
     message = reponse
 
     if accepter:
         if nouveau_sujet is None:
-            raise ValidationError(_("Choisissez le nouveau sujet attribué au binôme."))
+            raise ValidationError(_("Choisissez le nouveau sujet attribué au groupe."))
         if recours.affectation_id is None:
             raise ValidationError(_("L'affectation contestée n'existe plus."))
         affectation = Affectation.objects.select_for_update().select_related("sujet__enseignant", "campagne").get(
@@ -430,11 +432,11 @@ def traiter_recours(recours, acteur, accepter, reponse, nouveau_sujet=None):
         recours.statut = StatutRecours.ACCEPTE
         message = f"{reponse}\nNouveau sujet : « {sujet.titre} » (encadrant : {sujet.enseignant.nom_complet})."
         if ancien.enseignant_id != sujet.enseignant_id:
-            notifier([ancien.enseignant], f"Binôme réaffecté à la suite d'un recours : {binome.nom}",
-                     f"Le binôme ne travaillera plus sur « {ancien.titre} ».", reverse("pfe:binomes_encadres"),
+            notifier([ancien.enseignant], f"Groupe réaffecté à la suite d'un recours : {binome.nom}",
+                     f"Le groupe ne travaillera plus sur « {ancien.titre} ».", reverse("pfe:binomes_encadres"),
                      icone="arrows-right-left")
-        notifier([sujet.enseignant], f"Nouveau binôme affecté : « {sujet.titre} »",
-                 f"À la suite d'un recours, le binôme {binome.nom} vous est confié.",
+        notifier([sujet.enseignant], f"Nouveau groupe affecté : « {sujet.titre} »",
+                 f"À la suite d'un recours, le groupe {binome.nom} vous est confié.",
                  reverse("pfe:binomes_encadres"), icone="user-group")
     else:
         recours.statut = StatutRecours.REJETE

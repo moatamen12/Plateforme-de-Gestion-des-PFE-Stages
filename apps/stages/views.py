@@ -69,7 +69,7 @@ from .models import (
 @profil_requis(Etudiant)
 def offres(request):
     q = request.GET.get("q", "").strip()
-    qs = services.offres_ouvertes().annotate(nb_demandes=Count("demandes"))
+    qs = services.offres_ouvertes().annotate(nb_demandes=Count("demandes", filter=~Q(demandes__statut=StatutDemande.A_CONFIRMER)))
     if q:
         qs = qs.filter(Q(titre__icontains=q) | Q(description__icontains=q) | Q(competences__icontains=q)
                        | Q(entreprise__raison_sociale__icontains=q) | Q(lieu__icontains=q))
@@ -84,17 +84,23 @@ def nouvelle_demande(request):
     pk_offre = request.POST.get("offre") or request.GET.get("offre")
     if pk_offre and str(pk_offre).isdigit():
         offre = OffreStage.objects.ouvertes().filter(pk=pk_offre).select_related("entreprise").first()
-    form = DemandeForm(request.POST or None, offre=offre)
+    taille = services.taille_groupe()
+    form = DemandeForm(request.POST or None, offre=offre, etudiant=request.profil, taille=taille)
     if request.method == "POST" and form.is_valid():
         try:
             demande = services.deposer_demande(request.profil, form.cleaned_data,
-                                               ParametrePlateforme.lire("annee_universitaire"))
+                                               ParametrePlateforme.lire("annee_universitaire"), form.camarades())
         except ValidationError as e:
             form.add_error(None, e)
         else:
-            messages.success(request, _("Demande envoyée à %(e)s.") % {"e": demande.entreprise})
+            if demande.statut == StatutDemande.A_CONFIRMER:
+                messages.success(request, _("Vos camarades sont prévenus : la demande partira à %(e)s quand tous auront "
+                                            "donné leur accord.") % {"e": demande.entreprise})
+            else:
+                messages.success(request, _("Demande envoyée à %(e)s.") % {"e": demande.entreprise})
             return redirect("stages:mon_stage", demande.pk)
-    return render(request, "stages/etudiant/demande_form.html", {"form": form, "offre": offre})
+    return render(request, "stages/etudiant/demande_form.html", {"form": form, "offre": offre,
+                                                                        "taille": taille})
 
 
 @permission_requise("stage.demander")
@@ -128,12 +134,24 @@ def mon_stage(request, pk):
         "demande": demande, "etapes": services.etapes(demande), "convention": convention,
         "convention_signee": convention_signee, "rapport": rapport, "attestation": attestation,
         "dossier": dossier, "pieces": pieces, "pieces_requises": [TypePiece(t) for t in PIECES_REQUISES],
-        "peut_retirer": demande.statut in (StatutDemande.DEPOSEE, StatutDemande.VALIDEE),
+        "peut_retirer": demande.statut in (StatutDemande.A_CONFIRMER, StatutDemande.DEPOSEE, StatutDemande.VALIDEE)
+                        and not demande.accord_attendu,
+        "groupe": services.groupe_de(demande),
         "peut_deposer_rapport": convention_signee and attestation is None and not (rapport and rapport.valide),
         "pieces_modifiables": pieces_modifiables,
         "peut_deposer_dossier": pieces_modifiables and (dossier is None or dossier.statut == StatutIndemnisation.REJETE),
         "form_rapport": RapportForm(), "form_piece": PieceForm(),
     })
+
+
+@require_POST
+@permission_requise("stage.demander")
+@profil_requis(Etudiant)
+def repondre_groupe(request, pk, reponse):
+    demande, accepter = _ma_demande(request, pk), reponse == "accepter"
+    executer(request, lambda: services.repondre_groupe(demande, request.profil, accepter),
+             _("Accord enregistré.") if accepter else _("Proposition refusée : le groupe est prévenu."))
+    return redirect("stages:mon_stage", pk)
 
 
 @require_POST
@@ -210,8 +228,8 @@ def roles_sur(user, demande):
     roles = set()
     if isinstance(profil, Etudiant) and demande.etudiant_id == profil.pk:
         roles.add("etudiant")
-    if services.contact_de(user, demande.entreprise):
-        roles.add("entreprise")
+    if demande.statut != StatutDemande.A_CONFIRMER and services.contact_de(user, demande.entreprise):
+        roles.add("entreprise")  # l'entreprise ne voit la demande d'un groupe qu'une fois tous d'accord
     if isinstance(profil, Enseignant) and demande.encadrant_id == profil.pk:
         roles.add("encadrant")
     if user.a_droit("stage.gerer"):
@@ -298,6 +316,8 @@ def demande(request, pk):
         "signatures_convention": convention.document.signatures.select_related("signataire") if convention else [],
         "signatures_attestation": (attestation.document.signatures.select_related("signataire")
                                    if attestation else []),
+        "groupe": [m for m in services.groupe_de(d)
+                   if gestion or m.motif_refus not in services.MOTIFS_JAMAIS_ENVOYEE], "liens_groupe": pour_entreprise,
         "historique": JournalAudit.objects.filter(cible=d.cible_audit).select_related("utilisateur")[:30],
     }
     if pour_entreprise and d.statut == StatutDemande.DEPOSEE:
@@ -610,7 +630,8 @@ def _contact(request):
 @permission_requise("offre.gerer")
 def demandes_recues(request):
     contact = _contact(request)
-    qs = DemandeStage.objects.filter(entreprise=contact.entreprise).exclude(statut=StatutDemande.ANNULEE)
+    qs = DemandeStage.objects.filter(entreprise=contact.entreprise).exclude(
+        statut__in=[StatutDemande.ANNULEE, StatutDemande.A_CONFIRMER])
     return _page_demandes(request, qs, _("Demandes reçues"), _("Candidatures de stage adressées à %(entreprise)s.") % {"entreprise": contact.entreprise},
                           filtres=False)
 
@@ -729,7 +750,8 @@ def a_signer(request):
 def mes_offres(request):
     contact = _contact(request)
     offres_ = contact.entreprise.offres.annotate(
-        nb_demandes=Count("demandes", filter=~Q(demandes__statut=StatutDemande.ANNULEE)),
+        nb_demandes=Count("demandes", filter=~Q(demandes__statut__in=[StatutDemande.ANNULEE,
+                                                                      StatutDemande.A_CONFIRMER])),
         nb_acceptees=Count("demandes", filter=Q(demandes__statut__in=[
             StatutDemande.VALIDEE, StatutDemande.CONVENTION_GENEREE, StatutDemande.TERMINEE])))
     return render(request, "stages/entreprise/offres.html", {"offres": offres_, "entreprise": contact.entreprise})

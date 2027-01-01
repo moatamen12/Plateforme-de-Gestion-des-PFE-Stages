@@ -99,6 +99,7 @@ Follow these patterns; every module uses them.
   - `utilisateurs_avec_role("RESPONSABLE_STAGES", ...)` gives recipients by role, without administrator noise. It was added in Phase 4.
 - **The 13 roles** are listed in `TypeRole` in `apps/accounts/models.py`. User subtypes use multi-table inheritance: Etudiant, Enseignant, AgentAdministratif, ContactEntreprise, RepresentantIncubateur. `user.profil` returns the subclass instance.
 - **Who may hold which role** (user's decision, 2027-01-01): `ROLES_PAR_TYPE` in `models.py`. Only a teacher can hold several roles. Administrator, student and company accounts hold only their own role; library and accounting are for office staff only. It is enforced in `AttributionRole.clean`; `manage.py verifier_roles [--corriger]` finds and fixes older accounts. Roles are read-only in `/admin/`.
+- **Number of students per project** (user's request, 2027-01-01): the dean or the vice-dean sets a minimum and a maximum for classic PFE, startup PFE and internships at `/pfe/tailles-groupes/` (permission `groupe.taille`, not given to the administrator). Details in §5, "Group sizes".
 
 ### UI
 - **Templates.** All pages extend `templates/base.html`. Design-system classes live in `static/src/input.css`: `page-header`, `page-title`, `page-subtitle`, `card`, `card-header`, `card-title`, `card-body`, `card-footer`, `btn btn-primary|secondary|ghost|danger|danger-soft|success btn-sm`, `badge badge-neutral|brand|success|warning|danger|violet`, `table`, `input`, `label`, `help`, `error-text`, `avatar`, `breadcrumb`, `link`.
@@ -186,7 +187,7 @@ Follow these patterns; every module uses them.
   - `DossierIndemnisation` (DEPOSE → PIECES_VERIFIEES → VALIDE → PAYE, or REJETE);
   - `PieceJustificative`;
   - helpers `PIECES_REQUISES = (RIB, ATTESTATION_ENTREPRISE)`, `NIVEAUX_INDEMNISES = ("L3", "M2")`, `mention_pour(note)`.
-- Migration `0002_cycle_stage.py`.
+- Migrations `0002_cycle_stage.py` and `0003_stage_en_groupe.py` (group internships, see "Group sizes").
 - `etats.py` (State pattern), `constructeur.py` (Builder, plus `prochaine_reference(prefix, model)` → `FSEI/ST/2026/0001`), `generateurs.py` (agreement and certificate PDFs). PDF templates: `templates/stages/pdf/*.html` with `_signature.html`.
 - `services.py`: every rule; see the internship flow below.
 - `forms.py`, `views.py`, `urls.py` (namespace `stages`, prefix `/stages/`), `admin.py`, `taches.py`.
@@ -228,6 +229,15 @@ Follow these patterns; every module uses them.
 
 **Tests:** `apps/stages/tests/test_stages.py` (18) and `apps/core/tests/test_seed.py`.
 
+### Group sizes (`apps/pfe` and `apps/stages`)
+
+- **Model.** `pfe.TailleGroupe`: one row per `TypeGroupe` (CLASSIQUE, STARTUP, STAGE), created by migration `pfe 0004` with the old limits (1–2, 1–2, 1–1). `TailleGroupe.pour(type)` reads it; `TAILLE_GROUPE_PLAFOND` (10) is the highest value allowed.
+- **Saving.** `pfe.services.fixer_tailles(nouvelles, acteur, empreinte)` locks the three rows and refuses if they changed since the page was opened. The rows must exist before (hence the migration): creating them on the fly caused a deadlock on MySQL.
+- **PFE groups.** The model is still called `Binome`; the interface says "groupe" (فريق). Use `binome.taille`, `est_complet`, `places_libres` (a pending invitation takes a place) and `nb_manquants`, never a fixed 2. Existing groups keep their members. A group under the minimum can't add wishes, apply or propose an idea; applications already filed stay valid.
+- **Group internships.** One `DemandeStage` per student with the same `groupe` UUID, so each has an agreement, a report and a certificate. Status `A_CONFIRMER` until every classmate agrees (`repondre_groupe`); only then does the company see the requests and get one notification. `decider_demande` answers for the whole group. `_charger_groupe` locks the requests in a fixed order: use it for any new action on a group.
+- **Wording.** Texts stored before the change may say "binôme": `core/textes.py` translates them on display, and `ia 0004` rewrites only the official answers that nobody edited.
+- **Tests:** `apps/pfe/tests/test_tailles_groupes.py` (18), `apps/stages/tests/test_groupes.py` (14). 368 tests in total.
+
 ### Phase 5: Project follow-up (`apps/suivi`)
 
 **Models** (migration `0001_initial`)
@@ -258,7 +268,7 @@ Follow these patterns; every module uses them.
 - Library:
   - `rapports_a_archiver()` returns projects SOUTENU or TERMINE with an approved final thesis that isn't archived yet;
   - `verifier_format()` checks with pypdf that the file is a PDF, readable, and contains text;
-  - `archiver_rapport()`: conforming → shelf mark `BIB-PFE-2027-0001`, summary and keywords; not conforming → the thesis goes back to A_CORRIGER with a comment from the library, and the pair is notified.
+  - `archiver_rapport()`: conforming → shelf mark `BIB-PFE-2027-0001`, summary and keywords; not conforming → the thesis goes back to A_CORRIGER with a comment from the library, and the group is notified.
 
 **Views and URLs** (namespace `suivi`, prefix `/suivi/`)
 - Pages: `mon_projet` (student), `projets` (supervisor), `projets_filiere` (`suivi.consulter`, scoped).
@@ -313,7 +323,7 @@ The command creates the base accounts and the first scenarios of each phase (bel
 - **Models.** `Salle`, `SessionSoutenance`, `Jury`, `ParticipationJury`, `Soutenance` (OneToOne `dossier`, related name `soutenance`; `motif` holds the reason of a cancellation or absence), `GrilleEvaluation`, `ElementGrille` (Composite: `grille` set **only on root elements**, `grille_racine` at every level), `Evaluation`, `NoteCritere`, `EvaluationBpBmc` (incubator's BP/BMC evaluator, grade and sheet), `ProcesVerbal` (with `corrections` and `date_limite_corrections`), `ResultatFinal`. Migration `0001_initial`.
 - **Flow in `services.py`.** `enregistrer_session` → `constituer_jury` → `approuver_jury` → `planifier` → `publier_planning` → `marquer_tenue` or `constater_absence` → `evaluer` (each voting member) and `enregistrer_bp_bmc` (Startup) → `deliberer` → `publier_resultats` → `cloturer_session`.
 - **Final grade.** `note_finale()`: mean of the voting members (`CalculPondere`), then for Startup projects combined with the BP/BMC grade, weighted by the parameter `poids_note_bp_bmc` (25 % by default, 0 removes it). With a weight above 0, deliberation waits for that grade.
-- **Corrections.** `deliberer(..., corrections, date_limite)` puts the final thesis back to `A_CORRIGER` with that deadline and a comment. The pair uploads again, the supervisor approves, and the library can archive.
+- **Corrections.** `deliberer(..., corrections, date_limite)` puts the final thesis back to `A_CORRIGER` with that deadline and a comment. The group uploads again, the supervisor approves, and the library can archive.
 - **Replanning.** A cancelled or missed defense keeps its row and is replanned from its page, possibly in another session of the same program (the chosen jury decides the session).
 - **Access (`views.roles_sur`).** Jury, supervisor and incubator see nothing before the schedule is published. Before deliberation only the president sees the other members' grades; the planner's history hides `EVALUATION_*` audit entries because their details contain grades. The minutes are never served to students or the incubator.
 - **MySQL trap.** Delete grid elements only with `supprimer_element` or `supprimer_grille` (children first). Django's cascade sets `parent` to NULL before deleting, which breaks `ck_eg_xor` on MySQL but not on SQLite.
@@ -350,7 +360,7 @@ The user asked for an AI agent on Gemini's free API. Gemini is optional: without
   - **Colours:** `--viz-*` variables, one blue ramp with separate dark steps, plus red only for late projects, always with a label. They pass the `dataviz` skill's `validate_palette.js` in both themes; run it again before changing one.
   - Tests: `apps/dashboard/tests/test_statistiques.py` (17), with figures worked out by hand.
 - **Deployment:** `config/settings/prod.py` (security headers, HSTS, secure cookies, `ALLOWED_HOSTS` from env, `manage.py check --deploy` clean), a `Dockerfile` (gunicorn), `docker-compose.yml` (web + MySQL 8 + nginx for static and media), `collectstatic`, and the daily `suivi_quotidien` via cron.
-- **Arabic translations.** Done for every page (2682 messages). The wording was written by Claude: have a native speaker check the official terms. The user chose **أستاذ مشرف** for "encadrant" (and الإشراف for "encadrement"): do not use مؤطر. After adding a text, run `makemessages -l ar` with the ignore list from §3, translate the new `msgid`, compile, and check that `msgfmt --check` passes. `apps/core/tests/test_textes.py` fails on an empty or fuzzy entry.
+- **Arabic translations.** Done for every page (2750 messages). The wording was written by Claude: have a native speaker check the official terms. The user chose **أستاذ مشرف** for "encadrant" (and الإشراف for "encadrement"): do not use مؤطر. After adding a text, run `makemessages -l ar` with the ignore list from §3, translate the new `msgid`, compile, and check that `msgfmt --check` passes. `apps/core/tests/test_textes.py` fails on an empty or fuzzy entry.
 - **Phone width (390 px).** Pages with a wide table scroll sideways as a whole, in French and Arabic, because the `sr-only` labels inside `.overflow-x-auto` are positioned against the page (`position: relative` on the container fixes it). `/pfe/candidatures/` and the assistant administration page also overflow.
 - **Visual check** of every new screen, French and Arabic, desktop and 390 px wide.
 - **README:** add sections for Phases 4 to 8 (the demo accounts and the use-case table are up to date). The login page's demo-account list is `COMPTES_DEMO` in `core/context_processors.py`.

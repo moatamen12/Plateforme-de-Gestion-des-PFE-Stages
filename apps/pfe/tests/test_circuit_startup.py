@@ -98,8 +98,8 @@ def test_acceptation_annule_les_autres_candidatures(binome_lina, lina, ens1, ens
 
 def test_sujet_complet_refuse_les_autres_binomes(campagne, binome_lina, lina, omar, ens1, sujet_publie):
     binome_omar = services.creer_binome(omar, campagne)
-    c1 = services.postuler(binome_lina, sujet_publie, "Motivation détaillée du binôme Lina.", lina)
-    c2 = services.postuler(binome_omar, sujet_publie, "Motivation détaillée du binôme Omar.", omar)
+    c1 = services.postuler(binome_lina, sujet_publie, "Motivation détaillée du groupe Lina.", lina)
+    c2 = services.postuler(binome_omar, sujet_publie, "Motivation détaillée du groupe Omar.", omar)
     services.accepter(c1, ens1)
     c2.refresh_from_db()
     assert c2.statut == StatutCandidature.REFUSEE and "capacité" in c2.motif_decision

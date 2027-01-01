@@ -32,7 +32,7 @@
               {% if c.type_candidature == 'IDEE_STARTUP' %}{% icone "light-bulb" %}{% else %}{% icone "document-text" %}{% endif %}</span>
             <div class="min-w-0 flex-1">
               <p class="truncate font-medium text-slate-900 group-hover:text-brand-700">{{ c.titre }}</p>
-              <p class="truncate text-sm text-slate-500">{{ c.get_type_candidature_display }} · {% blocktrans with nom=c.binome.nom %}binôme {{ nom }}{% endblocktrans %} · {{ c.date_depot|date:"d/m/Y" }}</p>
+              <p class="truncate text-sm text-slate-500">{{ c.get_type_candidature_display }} · {% blocktrans with nom=c.binome.nom %}groupe {{ nom }}{% endblocktrans %} · {{ c.date_depot|date:"d/m/Y" }}</p>
               {% with r=pertinences|get_item:c.pk %}{% if r %}<p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-violet-700">{% blocktrans with pourcentage=r.pourcentage %}Pertinence {{ pourcentage }} %{% endblocktrans %}</span> · {{ r.explication }}</p>{% endif %}{% endwith %}
             </div>
             {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}

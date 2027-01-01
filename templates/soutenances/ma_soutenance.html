@@ -51,7 +51,7 @@
         </dl>
         <div class="border-t border-slate-100 px-6 py-4 text-sm text-slate-600">
           {% if s.est_a_venir %}
-            {% trans "Présentez-vous en binôme quinze minutes avant l'heure, avec votre présentation." %}
+            {% trans "Présentez-vous en groupe quinze minutes avant l'heure, avec votre présentation." %}
             {% if rapport %}<p class="mt-3 flex flex-wrap items-center gap-2">{% trans "Votre rapport final :" %} {% include "suivi/partials/badge_livrable.html" with statut=rapport.statut libelle=rapport.get_statut_display %} <a href="{% url 'suivi:livrable' rapport.pk %}" class="link">{% trans "Ouvrir" %}</a></p>{% endif %}
           {% elif resultat %}{% trans "Votre soutenance est terminée et votre note est publiée." %}
           {% else %}{% trans "Votre soutenance est terminée. Votre note apparaîtra ici dès sa publication par le chef de département." %}{% endif %}

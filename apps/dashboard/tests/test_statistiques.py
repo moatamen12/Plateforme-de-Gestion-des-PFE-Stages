@@ -161,7 +161,7 @@ def test_chiffres_de_toute_la_faculte(donnees, doyen):
     t = tableau(doyen)
     assert t.annee == "2026-2027" and t.portee == "Toute la faculté"
     assert tuiles(t) == {
-        "Étudiants avec un sujet": ("89 %", "8 sur 9 en binôme"),
+        "Étudiants avec un sujet": ("89 %", "8 sur 9 en groupe"),
         "Sujets encore libres": ("1", "sur 6 sujets de l'année"),
         "Projets actifs": ("2", "dont en retard : 1"),
         "Stages acceptés": ("2", "dont clôturés : 1"),
@@ -169,7 +169,7 @@ def test_chiffres_de_toute_la_faculte(donnees, doyen):
         "Moyenne des PFE": ("13,25", "notes publiées : 4"),
     }
     assert lignes(t, "Sujets par statut")["M2-ISI"] == [1, 0, 1, 2, 0, 4]
-    assert lignes(t, "Vœu obtenu par les binômes") == {
+    assert lignes(t, "Vœu obtenu par les groupes") == {
         "Vœu n° 1": [2, "50 %"], "Vœu n° 2": [1, "25 %"], "Vœu n° 3": [0, "0 %"], "Hors vœux": [1, "25 %"]}
     assert lignes(t, "Étudiants avec un sujet, par filière")["M2-ISI"] == [4, 5, "80 %"]
     assert lignes(t, "Projets par statut")["En retard"] == [1, "25 %"]
@@ -205,15 +205,15 @@ def test_charge_comptee_comme_a_l_affectation(donnees, isi, doyen):
     projet(donnees, isi, Enseignant.objects.get(nom_complet="Karim Libre"), confirmee=False)
     t = tableau(doyen)
     assert lignes(t, "Charge des encadrants")["Karim Libre"] == ["MI", 1, 4, 3]
-    assert tuiles(t)["Étudiants avec un sujet"] == ("73 %", "8 sur 11 en binôme")
-    assert lignes(t, "Vœu obtenu par les binômes")["Vœu n° 1"][0] == 2
+    assert tuiles(t)["Étudiants avec un sujet"] == ("73 %", "8 sur 11 en groupe")
+    assert lignes(t, "Vœu obtenu par les groupes")["Vœu n° 1"][0] == 2
 
 
 def test_un_etudiant_dans_deux_campagnes_ne_compte_qu_une_fois(donnees, isi, doyen):
     etudiant = Affectation.objects.filter(sujet__filiere=isi, campagne=donnees).first().binome.etudiants[0]
     startup = campagne(type_sujet=TypeSujet.STARTUP)
     MembreBinome.objects.create(binome=Binome.objects.create(campagne=startup), etudiant=etudiant, campagne=startup)
-    assert tuiles(tableau(doyen))["Étudiants avec un sujet"] == ("89 %", "8 sur 9 en binôme")
+    assert tuiles(tableau(doyen))["Étudiants avec un sujet"] == ("89 %", "8 sur 9 en groupe")
 
 
 def test_notes_non_publiees_jamais_moyennees(donnees, rsd, doyen):
@@ -225,7 +225,7 @@ def test_notes_non_publiees_jamais_moyennees(donnees, rsd, doyen):
 
 def test_filtres_annee_et_filiere(donnees, doyen):
     ancienne = tableau(doyen, annee="2025-2026")
-    assert tuiles(ancienne)["Étudiants avec un sujet"] == ("100 %", "2 sur 2 en binôme")
+    assert tuiles(ancienne)["Étudiants avec un sujet"] == ("100 %", "2 sur 2 en groupe")
     assert tuiles(ancienne)["Stages acceptés"] == ("1", "dont clôturés : 1")
     phy = tableau(doyen, filiere="M2-PHY")
     assert phy.portee.startswith("M2-PHY") and phy.comparaison is None
@@ -242,7 +242,7 @@ def test_responsable_de_filiere_limite_a_sa_filiere(donnees, isi, mi):
     donner_role(compte, "RESPONSABLE_FILIERE", PorteeRole.FILIERE, isi)
     t = tableau(compte, filiere="M2-PHY")  # a program hors portée is ignorée
     assert [f.code for f in t.filieres] == ["M2-ISI"] and t.filiere is None
-    assert tuiles(t)["Étudiants avec un sujet"] == ("80 %", "4 sur 5 en binôme")
+    assert tuiles(t)["Étudiants avec un sujet"] == ("80 %", "4 sur 5 en groupe")
     assert tuiles(t)["Moyenne des PFE"] == ("15,00", "notes publiées : 2")
     assert tuiles(t)["Stages acceptés"][0] == "1"
     assert set(lignes(t, "Sujets par statut")) == {"M2-ISI"}

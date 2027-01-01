@@ -44,7 +44,7 @@
 
     {% if peut_ouvrir %}
       <section class="card ring-brand-200">
-        <div class="card-header"><div><h2 class="card-title">{% trans "Le binôme est-il présent ?" %}</h2><p class="card-subtitle">{% trans "Votre réponse ouvre la notation du jury, ou consigne l'absence." %}</p></div></div>
+        <div class="card-header"><div><h2 class="card-title">{% trans "Le groupe est-il présent ?" %}</h2><p class="card-subtitle">{% trans "Votre réponse ouvre la notation du jury, ou consigne l'absence." %}</p></div></div>
         <div class="card-body space-y-5">
           <form method="post" action="{% url 'soutenances:action_soutenance' s.pk 'tenue' %}">{% csrf_token %}<button class="btn btn-success">{% icone "play" "h-4 w-4" %}{% trans "Oui, ouvrir la séance" %}</button></form>
           <form method="post" action="{% url 'soutenances:action_soutenance' s.pk 'absence' %}" class="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-5" data-confirmer="{% blocktrans with nom=d.binome.nom %}Consigner l'absence de {{ nom }} ? La soutenance sera déclarée non tenue.{% endblocktrans %}" data-confirmer-bouton="{% trans "Consigner l'absence" %}">{% csrf_token %}

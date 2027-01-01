@@ -1,0 +1,5 @@
+{% load i18n ui %}
+<div class="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+  {% icone "exclamation-triangle" "h-5 w-5 shrink-0 text-amber-600" %}
+  <p>{% blocktrans with n=binome.nb_manquants minimum=binome.taille.minimum %}Il manque {{ n }} étudiant(s) : un groupe en compte au moins {{ minimum }}. Invitez des camarades pour pouvoir déposer vos choix.{% endblocktrans %}{% if lien %} <a href="{% url 'pfe:binome' %}" class="font-medium underline">{% trans "Inviter" %}</a>{% endif %}</p>
+</div>

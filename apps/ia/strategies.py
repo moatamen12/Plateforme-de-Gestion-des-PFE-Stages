@@ -431,7 +431,7 @@ class StrategieClassementPertinence(StrategieIA):
         "domaine": (gettext_noop("Proximité avec vos sujets"), 0.35),
         "dossier": (gettext_noop("Dossier complet"), 0.25),
         "incubateur": (gettext_noop("Avis de l'incubateur"), 0.25),
-        "resultats": (gettext_noop("Résultats du binôme"), 0.15),
+        "resultats": (gettext_noop("Résultats du groupe"), 0.15),
     }
 
     def __init__(self, textes_enseignant=()):

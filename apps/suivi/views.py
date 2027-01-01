@@ -120,7 +120,7 @@ def projets(request):
     risques = _risques(dossiers)
     return render(request, "suivi/projets.html", {
         "dossiers": dossiers, "risques": risques, "titre": _("Projets encadrés"),
-        "sous_titre": _("Avancement de vos binômes : livrables, activité et risque de retard estimé par l'assistant."),
+        "sous_titre": _("Avancement de vos groupes : livrables, activité et risque de retard estimé par l'assistant."),
         "vue_encadrant": True,
     })
 
@@ -276,7 +276,7 @@ def corriger_livrable(request, pk):
     form = CorrectionForm(request.POST)
     if form.is_valid():
         executer(request, lambda: services.demander_correction(l, request.user, form.cleaned_data["motif"]),
-                 _("Corrections demandées au binôme."))
+                 _("Corrections demandées au groupe."))
     else:
         _erreurs(request, form)
     return redirect("suivi:livrable", pk)
@@ -500,7 +500,7 @@ def archiver(request, pk):
             form.add_error(None, e)
         else:
             messages.success(request, _("Rapport archivé sous la cote %(reference)s.") % {"reference": archive.reference} if archive.conforme
-                             else _("Nouvelle soumission demandée au binôme."))
+                             else _("Nouvelle soumission demandée au groupe."))
             return redirect("suivi:a_archiver")
     problemes = services.verifier_format(version.document)
     if request.method == "GET":

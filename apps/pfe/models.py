@@ -73,6 +73,64 @@ class StatutInvitation(models.TextChoices):
     ANNULEE = "ANNULEE", _("Annulée")
 
 
+# --- Taille des groupes ------------------------------------------------------------
+
+
+class TypeGroupe(models.TextChoices):
+    """Les trois types de travail dont le doyen ou le vice-doyen règle le nombre d'étudiants."""
+
+    CLASSIQUE = "CLASSIQUE", _("PFE classique")
+    STARTUP = "STARTUP", _("PFE Startup")
+    STAGE = "STAGE", _("Stage")
+
+
+# (minimum, maximum) tant que personne ne les a modifiés
+TAILLES_PAR_DEFAUT = {TypeGroupe.CLASSIQUE: (1, 2), TypeGroupe.STARTUP: (1, 2), TypeGroupe.STAGE: (1, 1)}
+TAILLE_GROUPE_PLAFOND = 10
+
+
+class TailleGroupe(models.Model):
+    """Nombre minimal et maximal d'étudiants par groupe, pour un type de travail (permission `groupe.taille`)."""
+
+    type = models.CharField(_("type"), max_length=10, choices=TypeGroupe.choices, unique=True)
+    minimum = models.PositiveSmallIntegerField(
+        _("minimum"), validators=[MinValueValidator(1), MaxValueValidator(TAILLE_GROUPE_PLAFOND)])
+    maximum = models.PositiveSmallIntegerField(
+        _("maximum"), validators=[MinValueValidator(1), MaxValueValidator(TAILLE_GROUPE_PLAFOND)])
+    modifiee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name="+", verbose_name=_("modifiée par"))
+    date_modification = models.DateTimeField(_("modifiée le"), null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
+        verbose_name = _("taille de groupe")
+        verbose_name_plural = _("tailles de groupe")
+        constraints = [
+            models.CheckConstraint(name="ck_taille_groupe", condition=Q(minimum__gte=1) & Q(maximum__gte=F("minimum"))),
+        ]
+
+    def __str__(self):
+        return f"{self.get_type_display()} : {self.intervalle}"
+
+    @classmethod
+    def pour(cls, type_groupe):
+        """Limites en vigueur ; les valeurs par défaut si ce type n'a jamais été réglé."""
+        taille = cls.objects.filter(type=type_groupe).first()
+        if taille is None:
+            minimum, maximum = TAILLES_PAR_DEFAUT[TypeGroupe(type_groupe)]
+            taille = cls(type=type_groupe, minimum=minimum, maximum=maximum)
+        return taille
+
+    @property
+    def intervalle(self):
+        """« 2 » ou « 1 – 3 »."""
+        return f"{self.minimum}" if self.minimum == self.maximum else f"{self.minimum} – {self.maximum}"
+
+    def clean(self):
+        if self.minimum and self.maximum and self.minimum > self.maximum:
+            raise ValidationError({"maximum": _("Le maximum doit être supérieur ou égal au minimum.")})
+
+
 # --- Campagnes ----------------------------------------------------------------
 
 
@@ -91,7 +149,7 @@ class CampagneAffectation(models.Model):
     date_cloture = models.DateField(_("clôture"))
     capacite_max_sujet = models.PositiveSmallIntegerField(
         _("capacité maximale par sujet"), default=1, validators=[MinValueValidator(1), MaxValueValidator(10)],
-        help_text=_("Nombre maximal de binômes par sujet (fixé par le vice-doyen)."),
+        help_text=_("Nombre maximal de groupes par sujet (fixé par le vice-doyen)."),
     )
 
     objects = CampagneQuerySet.as_manager()
@@ -170,7 +228,7 @@ class SujetPFE(models.Model):
     type = models.CharField(max_length=10, choices=TypeSujet.choices)
     origine = models.CharField(max_length=12, choices=OrigineSujet.choices, default=OrigineSujet.ENSEIGNANT)
     capacite_max = models.PositiveSmallIntegerField(
-        _("capacité (binômes)"), default=1, validators=[MinValueValidator(1)]
+        _("capacité (groupes)"), default=1, validators=[MinValueValidator(1)]
     )
     statut = models.CharField(max_length=10, choices=StatutSujet.choices, default=StatutSujet.PROPOSE)
     annee_universitaire = models.CharField(max_length=9)
@@ -208,7 +266,7 @@ class SujetPFE(models.Model):
 
     def clean(self):
         if self.campagne_id and self.capacite_max and self.capacite_max > self.campagne.capacite_max_sujet:
-            raise ValidationError({"capacite_max": _("Maximum autorisé pour cette campagne : %(capacite_max_sujet)s binôme(s).") % {"capacite_max_sujet": self.campagne.capacite_max_sujet}})
+            raise ValidationError({"capacite_max": _("Maximum autorisé pour cette campagne : %(capacite_max_sujet)s groupe(s).") % {"capacite_max_sujet": self.campagne.capacite_max_sujet}})
         if self.campagne_id and self.type and self.type != self.campagne.type:
             raise ValidationError({"campagne": _("Le type du sujet doit correspondre à celui de la campagne.")})
 
@@ -233,7 +291,7 @@ class BinomeQuerySet(models.QuerySet):
 
 
 class Binome(models.Model):
-    """a or deux students d'a same program, for a campagne data."""
+    """Groupe d'étudiants d'une même filière, pour une campagne donnée (taille : voir TailleGroupe)."""
 
     campagne = models.ForeignKey(CampagneAffectation, on_delete=models.PROTECT, related_name="binomes")
     date_creation = models.DateTimeField(default=timezone.now)
@@ -242,7 +300,7 @@ class Binome(models.Model):
 
     class Meta:
         ordering = ["-date_creation"]
-        verbose_name = _("binôme")
+        verbose_name = _("groupe")
 
     def __str__(self):
         return self.nom
@@ -254,7 +312,7 @@ class Binome(models.Model):
     @property
     def nom(self):
         noms = [e.nom_complet.split(" ")[-1] for e in self.etudiants]
-        return " & ".join(noms) or f"Binôme #{self.pk}"
+        return " & ".join(noms) or f"Groupe #{self.pk}"
 
     @property
     def filiere(self):
@@ -266,8 +324,24 @@ class Binome(models.Model):
         return self.membres.aggregate(m=Avg("etudiant__moyenne"))["m"]
 
     @property
+    def taille(self):
+        """Limites (minimum, maximum) du parcours de ce groupe."""
+        return TailleGroupe.pour(self.campagne.type)
+
+    @property
     def est_complet(self):
-        return self.membres.count() >= 2
+        return self.membres.count() >= self.taille.maximum
+
+    @property
+    def places_libres(self):
+        """Places qui restent à proposer : une invitation en attente occupe déjà la sienne."""
+        attente = self.invitations.filter(statut=StatutInvitation.EN_ATTENTE).count()
+        return max(0, self.taille.maximum - self.membres.count() - attente)
+
+    @property
+    def nb_manquants(self):
+        """Nombre d'étudiants à trouver avant de pouvoir postuler."""
+        return max(0, self.taille.minimum - self.membres.count())
 
     def affectation(self):
         """Affectation visible by the binôme (the results provisoires of classique restent cachés)."""

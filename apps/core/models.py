@@ -52,7 +52,7 @@ PARAMETRES_PAR_DEFAUT = {
         "Faculté des Sciences Exactes et de l'Informatique",
         gettext_noop("Nom affiché sur les documents générés"),
     ),
-    "nb_max_voeux": ("5", gettext_noop("Nombre maximal de vœux classés par binôme (PFE classique)")),
+    "nb_max_voeux": ("5", gettext_noop("Nombre maximal de vœux classés par groupe (PFE classique)")),
     "delai_recours_jours": ("7", gettext_noop("Délai pour déposer un recours après la publication des affectations (jours)")),
     # Phase 4 — internships
     "indemnite_stage_jour_da": ("300", gettext_noop("Indemnité de stage par jour (DA), étudiants de L3 et M2")),

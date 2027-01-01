@@ -175,14 +175,15 @@ def parcours_pfe(user):
     titre = _("Votre parcours PFE")
     binome = binome_annee(user.profil, annee_courante())
     if binome is None:
-        return ResultatOutil(titre, [], _("Vous n'avez pas encore de binôme cette année."),
-                             reverse("pfe:binome"), _("Mon binôme"))
+        return ResultatOutil(titre, [], _("Vous n'avez pas encore de groupe cette année."),
+                             reverse("pfe:binome"), _("Mon groupe"))
     classique = binome.campagne.type == TypeSujet.CLASSIQUE
     lignes = [
         _("Parcours : %(parcours)s, campagne du %(debut)s au %(fin)s") % {
             "parcours": binome.campagne.get_type_display(), "debut": _date(binome.campagne.date_ouverture),
             "fin": _date(binome.campagne.date_cloture)},
-        _("Binôme complet (2 étudiants)") if binome.est_complet else _("Vous êtes seul dans votre binôme"),
+        _("Étudiants dans le groupe : %(nombre)s (autorisés : %(intervalle)s)") % {
+            "nombre": binome.membres.count(), "intervalle": binome.taille.intervalle},
     ]
     affectation = binome.affectation()
     if affectation:
@@ -325,9 +326,9 @@ OUTILS = [
            "مذكرات تخرج سابقة", "البحث في المكتبة"),
           parametre="Thème ou mots-clés recherchés. Vide : tous les mémoires."),
     Outil("mon_parcours_pfe", gettext_noop("Votre parcours PFE"),
-          "Situation de l'étudiant connecté : binôme, vœux classés ou candidatures et leur état, sujet affecté.",
+          "Situation de l'étudiant connecté : groupe, vœux classés ou candidatures et leur état, sujet affecté.",
           parcours_pfe,
-          ("Où en sont mes vœux ?", "Quel sujet m'a été affecté ?", "État de ma candidature", "Mon binôme est-il complet ?",
+          ("Où en sont mes vœux ?", "Quel sujet m'a été affecté ?", "État de ma candidature", "Mon groupe est-il complet ?", "Mon binôme est-il complet ?",
            "mon sujet est-il affecté", "ما هو الموضوع المسند إلي", "حالة ترشحي", "ما هي رغباتي"),
           disponible=_etudiant),
     Outil("sujets_disponibles", gettext_noop("Sujets disponibles"),
@@ -358,7 +359,7 @@ OUTILS = [
           parametre="Métier, compétence, ville ou entreprise recherchés. Vide : toutes les offres.", disponible=_etudiant),
     Outil("projets_encadres", gettext_noop("Projets encadrés"),
           "Projets suivis par l'enseignant connecté : état, avancement et risque de retard estimé.", projets_encadres,
-          ("Où en sont mes projets encadrés ?", "Quels binômes sont en retard ?", "Quels projets sont en retard ?", "Avancement de mes étudiants",
+          ("Où en sont mes projets encadrés ?", "Quels groupes sont en retard ?", "Quels binômes sont en retard ?", "Quels projets sont en retard ?", "Avancement de mes étudiants",
            "ما هو تقدم المشاريع التي أشرف عليها", "ما هي المشاريع المتأخرة"),
           disponible=_enseignant),
 ]

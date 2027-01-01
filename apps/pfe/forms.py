@@ -7,7 +7,17 @@ from apps.accounts.forms import libeller_listes
 from apps.accounts.models import Enseignant, Etudiant
 from apps.core.forms import ChampDocument, DateHeureInput, DateInput  # noqa: F401  (réexport)
 
-from .models import Binome, CampagneAffectation, CandidatureStartup, DecisionAvis, FormationStartup, SujetPFE
+from .models import (
+    TAILLE_GROUPE_PLAFOND,
+    Binome,
+    CampagneAffectation,
+    CandidatureStartup,
+    DecisionAvis,
+    FormationStartup,
+    InvitationBinome,
+    StatutInvitation,
+    SujetPFE,
+)
 
 
 # --- teachers ---------------------------------------------------------------
@@ -34,14 +44,14 @@ class DecisionForm(forms.Form):
     ACTIONS = [("accepter", _("Accepter")), ("modifier", _("Demander des modifications")), ("refuser", _("Refuser"))]
     action = forms.ChoiceField(choices=ACTIONS, widget=forms.RadioSelect)
     motif = forms.CharField(
-        label=_("Message au binôme"), required=False, widget=forms.Textarea(attrs={"rows": 4}),
+        label=_("Message au groupe"), required=False, widget=forms.Textarea(attrs={"rows": 4}),
         help_text=_("Obligatoire pour un refus ou une demande de modifications."),
     )
 
     def clean(self):
         donnees = super().clean()
         if donnees.get("action") in ("refuser", "modifier") and not donnees.get("motif", "").strip():
-            self.add_error("motif", _("Expliquez votre décision au binôme."))
+            self.add_error("motif", _("Expliquez votre décision au groupe."))
         return donnees
 
 
@@ -56,7 +66,7 @@ class RemarqueForm(forms.Form):
 class InvitationForm(forms.Form):
     etudiant = forms.ModelChoiceField(queryset=Etudiant.objects.none(), label=_("Camarade à inviter"))
 
-    def __init__(self, *args, etudiant=None, campagne=None, **kwargs):
+    def __init__(self, *args, etudiant=None, campagne=None, binome=None, **kwargs):
         super().__init__(*args, **kwargs)
         if etudiant is not None:
             self.fields["etudiant"].queryset = (
@@ -64,6 +74,8 @@ class InvitationForm(forms.Form):
                 .exclude(pk=etudiant.pk)
                 # a seul binôme by year, all parcours confondus
                 .exclude(appartenances__campagne__annee_universitaire=campagne.annee_universitaire)
+                .exclude(pk__in=InvitationBinome.objects.filter(  # déjà invités par ce groupe
+                    binome=binome, statut=StatutInvitation.EN_ATTENTE).values("invite_id"))
                 .order_by("nom_complet")
             )
         self.fields["etudiant"].empty_label = _("Choisir un étudiant de votre filière…")
@@ -159,11 +171,11 @@ class AffectationManuelleForm(forms.Form):
 
 
 class TraitementRecoursForm(forms.Form):
-    DECISIONS = [("rejeter", _("Rejeter le recours")), ("accepter", _("Accepter et réaffecter le binôme"))]
+    DECISIONS = [("rejeter", _("Rejeter le recours")), ("accepter", _("Accepter et réaffecter le groupe"))]
     decision = forms.ChoiceField(choices=DECISIONS, widget=forms.RadioSelect, label=_("Décision"))
     nouveau_sujet = forms.ModelChoiceField(queryset=SujetPFE.objects.none(), required=False, label=_("Nouveau sujet"),
                                            help_text=_("Seuls les sujets ayant encore une place sont proposés."))
-    reponse = forms.CharField(label=_("Réponse au binôme"), widget=forms.Textarea(attrs={"rows": 4}))
+    reponse = forms.CharField(label=_("Réponse au groupe"), widget=forms.Textarea(attrs={"rows": 4}))
 
     def __init__(self, *args, sujets=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -174,7 +186,7 @@ class TraitementRecoursForm(forms.Form):
     def clean(self):
         donnees = super().clean()
         if donnees.get("decision") == "accepter" and not donnees.get("nouveau_sujet"):
-            self.add_error("nouveau_sujet", _("Choisissez le nouveau sujet du binôme."))
+            self.add_error("nouveau_sujet", _("Choisissez le nouveau sujet du groupe."))
         return donnees
 
 
@@ -198,13 +210,42 @@ class QuotasForm(forms.Form):
         return {f: self.cleaned_data.get(f"quota_{f.pk}") for f in self.filieres}
 
 
+class TaillesGroupesForm(forms.Form):
+    """Nombre minimal et maximal d'étudiants : PFE classique, PFE Startup et stage."""
+
+    def __init__(self, *args, tailles, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.tailles = tailles
+        for type_, taille in tailles.items():
+            for borne, libelle in (("minimum", _("Minimum")), ("maximum", _("Maximum"))):
+                self.fields[f"{borne}_{type_.value}"] = forms.IntegerField(
+                    label=libelle, min_value=1, max_value=TAILLE_GROUPE_PLAFOND, initial=getattr(taille, borne),
+                    widget=forms.NumberInput(attrs={"inputmode": "numeric"}))
+
+    def lignes(self):
+        return [{"type": t, "taille": taille, "champs": [self[f"minimum_{t.value}"], self[f"maximum_{t.value}"]]}
+                for t, taille in self.tailles.items()]
+
+    def clean(self):
+        donnees = super().clean()
+        for t in self.tailles:
+            minimum, maximum = donnees.get(f"minimum_{t.value}"), donnees.get(f"maximum_{t.value}")
+            if minimum and maximum and minimum > maximum:
+                self.add_error(f"maximum_{t.value}", _("Le maximum doit être supérieur ou égal au minimum."))
+        return donnees
+
+    def valeurs(self):
+        return {t: (self.cleaned_data[f"minimum_{t.value}"], self.cleaned_data[f"maximum_{t.value}"])
+                for t in self.tailles}
+
+
 # --- Incubateur ----------------------------------------------------------------
 
 
 class AvisForm(forms.Form):
     decision = forms.ChoiceField(choices=DecisionAvis.choices, widget=forms.RadioSelect, label=_("Avis"))
     remarques = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 4}),
-                                help_text=_("Obligatoires sauf avis favorable : elles sont transmises au binôme."))
+                                help_text=_("Obligatoires sauf avis favorable : elles sont transmises au groupe."))
 
 
 class FormationForm(forms.ModelForm):
@@ -219,7 +260,7 @@ class FormationForm(forms.ModelForm):
 class ParticipantsForm(forms.Form):
     binomes = forms.ModelMultipleChoiceField(
         queryset=Binome.objects.none(), required=False, widget=forms.CheckboxSelectMultiple(attrs={"class": "checkbox"}),
-        label=_("Binômes inscrits")
+        label=_("Groupes inscrits")
     )
 
     def __init__(self, *args, binomes=None, **kwargs):

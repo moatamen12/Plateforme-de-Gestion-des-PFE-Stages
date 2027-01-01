@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load i18n ui %}
-{% block title %}{% trans "Binômes encadrés" %}{% endblock %}
+{% block title %}{% trans "Groupes encadrés" %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">{% trans "Binômes encadrés" %}</h1>
-    <p class="page-subtitle">{% trans "Binômes affectés à vos sujets (PFE classique et Startup), après publication des résultats." %}</p>
+    <h1 class="page-title">{% trans "Groupes encadrés" %}</h1>
+    <p class="page-subtitle">{% trans "Groupes affectés à vos sujets (PFE classique et Startup), après publication des résultats." %}</p>
   </div>
   <span class="badge {% if charge_actuelle >= charge_max %}badge-warning{% else %}badge-neutral{% endif %}">{% icone "user-group" "h-3.5 w-3.5" %}{% blocktrans %}Charge {{ annee }} : {{ charge_actuelle }} / {{ charge_max }}{% endblocktrans %}</span>
 </div>
@@ -39,6 +39,6 @@
     {% endfor %}
   </div>
 {% else %}
-  <div class="card">{% include "partials/etat_vide.html" with icone="user-group" titre=_("Aucun binôme encadré") texte=_("Les binômes apparaissent ici dès que leur affectation à l'un de vos sujets est publiée.") %}</div>
+  <div class="card">{% include "partials/etat_vide.html" with icone="user-group" titre=_("Aucun groupe encadré") texte=_("Les groupes apparaissent ici dès que leur affectation à l'un de vos sujets est publiée.") %}</div>
 {% endif %}
 {% endblock %}

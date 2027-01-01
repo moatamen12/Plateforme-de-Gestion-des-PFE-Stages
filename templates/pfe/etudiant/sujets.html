@@ -13,20 +13,22 @@
 {% if autre_parcours %}
   <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">
     {% icone "information-circle" "h-5 w-5 shrink-0 text-slate-500" %}
-    <p class="flex-1">{% trans "Votre binôme suit le parcours PFE classique cette année : ces sujets Startup sont affichés à titre d'information." %}</p>
+    <p class="flex-1">{% trans "Votre groupe suit le parcours PFE classique cette année : ces sujets Startup sont affichés à titre d'information." %}</p>
     <a href="{% url 'pfe:voeux' %}" class="btn btn-secondary btn-sm">{% trans "Mes vœux" %}</a>
   </div>
 {% elif affecte %}
   <div class="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
     {% icone "check-circle" "h-5 w-5 shrink-0 text-emerald-600" %}
-    <p>{% trans "Votre binôme a déjà un sujet affecté." %} <a href="{% url 'pfe:mes_candidatures' %}" class="font-semibold underline">{% trans "Voir mon affectation" %}</a></p>
+    <p>{% trans "Votre groupe a déjà un sujet affecté." %} <a href="{% url 'pfe:mes_candidatures' %}" class="font-semibold underline">{% trans "Voir mon affectation" %}</a></p>
   </div>
 {% elif campagne and not binome %}
   <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900 ring-1 ring-brand-100">
     {% icone "information-circle" "h-5 w-5 shrink-0 text-brand-600" %}
-    <p class="flex-1">{% trans "Pour postuler, créez d'abord votre binôme (seul ou à deux)." %}</p>
-    <a href="{% url 'pfe:binome' %}" class="btn btn-primary btn-sm">{% trans "Créer mon binôme" %}</a>
+    <p class="flex-1">{% trans "Pour postuler, créez d'abord votre groupe." %}</p>
+    <a href="{% url 'pfe:binome' %}" class="btn btn-primary btn-sm">{% trans "Créer mon groupe" %}</a>
   </div>
+{% elif binome.nb_manquants %}
+  <div class="mb-6">{% include "pfe/etudiant/_groupe_trop_petit.html" with lien=True %}</div>
 {% endif %}
 
 <form method="get" class="mb-6" role="search">

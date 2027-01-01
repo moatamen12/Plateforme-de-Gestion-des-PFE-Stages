@@ -49,7 +49,7 @@ class ModeRencontre(models.TextChoices):
 
 
 class StatutRencontre(models.TextChoices):
-    DEMANDEE = "DEMANDEE", _("Demandée par le binôme")
+    DEMANDEE = "DEMANDEE", _("Demandée par le groupe")
     PLANIFIEE = "PLANIFIEE", _("Planifiée")
     TENUE = "TENUE", _("Tenue")
     ANNULEE = "ANNULEE", _("Annulée")

@@ -252,7 +252,7 @@ def test_publication_confirme_statue_et_notifie(classique, isi, scenario, resp, 
     assert Notification.objects.filter(destinataire=a, titre__startswith="Sujet de PFE affecté").exists()
     assert Notification.objects.filter(destinataire=scenario["D"].etudiants[0],
                                        titre__contains="aucun de vos vœux").exists()
-    assert Notification.objects.filter(destinataire=ens2, titre__contains="binôme(s) affecté(s)").exists()
+    assert Notification.objects.filter(destinataire=ens2, titre__contains="groupe(s) affecté(s)").exists()
     with pytest.raises(ValidationError, match="déjà publiés"):
         sc.lancer_affectation(classique, isi, resp)
     with pytest.raises(ValidationError, match="recours"):
@@ -264,7 +264,7 @@ def test_affectation_manuelle_apres_publication_est_effective(classique, isi, sc
     sc.publier_affectation(classique, isi, resp)
     sc.affecter_manuellement(scenario["D"], creer_sujet("Sujet de rattrapage", ens3), resp)
     assert scenario["D"].affectation().sujet.titre == "Sujet de rattrapage"
-    assert Notification.objects.filter(destinataire=ens3, titre__startswith="Nouveau binôme affecté").exists()
+    assert Notification.objects.filter(destinataire=ens3, titre__startswith="Nouveau groupe affecté").exists()
 
 
 def test_fabrique_de_strategies():
@@ -289,7 +289,7 @@ def test_recours_accepte_reaffecte_le_binome(publie, resp, creer_sujet, ens3, en
     recours = sc.deposer_recours(b, "Nous souhaitons un sujet orienté données, plus proche de notre stage.", b.etudiants[0])
     assert Notification.objects.filter(destinataire=resp, titre__startswith="Nouveau recours").exists()
     with pytest.raises(ValidationError, match="déjà déposé"):
-        sc.deposer_recours(b, "Deuxième recours pour le même binôme, refusé.", b.etudiants[0])
+        sc.deposer_recours(b, "Deuxième recours pour le même groupe, refusé.", b.etudiants[0])
     nouveau = creer_sujet("Entrepôt de données", ens3)
     sc.traiter_recours(recours, resp, True, "Accepté : un sujet données est disponible.", nouveau)
     recours.refresh_from_db()
@@ -397,7 +397,7 @@ def test_ecrans_plan_action_recours_et_binomes_encadres(client, classique, isi, 
     b = publie["A"]
     recours = sc.deposer_recours(b, "Motif suffisamment long pour être examiné par la filière.", b.etudiants[0])
     connecter(client, resp)
-    assert "Binôme" in client.get(reverse("pfe:recours")).content.decode()
+    assert "Groupe" in client.get(reverse("pfe:recours")).content.decode()
     r = client.post(reverse("pfe:traiter_recours", args=[recours.pk]), {"decision": "rejeter", "reponse": "Maintenu."})
     assert r.status_code == 302 and statut_de(recours) == StatutRecours.REJETE
 

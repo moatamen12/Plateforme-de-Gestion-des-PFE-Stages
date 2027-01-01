@@ -5,7 +5,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{% trans "Mes sujets" %}</h1>
-    <p class="page-subtitle">{% trans "Proposez des sujets : le responsable de filière les valide et les publie. En PFE classique, les binômes les classent en vœux ; en Startup, ils y postulent." %}</p>
+    <p class="page-subtitle">{% trans "Proposez des sujets : le responsable de filière les valide et les publie. En PFE classique, les groupes les classent en vœux ; en Startup, ils y postulent." %}</p>
   </div>
   <a href="{% url 'pfe:creer_sujet' %}" class="btn btn-primary">{% icone "plus" "h-4 w-4" %}{% trans "Proposer un sujet" %}</a>
 </div>
@@ -25,7 +25,7 @@
               <td><span class="font-mono text-xs">{{ s.filiere.code }}</span></td>
               <td>{% include "pfe/partials/badge_sujet.html" with statut=s.statut libelle=s.get_statut_display %}</td>
               <td><bdi dir="ltr">{{ s.nb_affectes }} / {{ s.capacite_max }}</bdi></td>
-              <td>{% if s.nb_candidatures %}<a href="{% url 'pfe:candidatures_recues' %}" class="badge badge-brand">{% blocktrans with nb_candidatures=s.nb_candidatures %}{{ nb_candidatures }} à examiner{% endblocktrans %}</a>{% elif s.nb_voeux %}<span class="badge badge-neutral" title="{% trans 'Binômes ayant classé ce sujet dans leurs vœux' %}">{% blocktrans count n=s.nb_voeux %}{{ n }} vœu{% plural %}{{ n }} vœus{% endblocktrans %}</span>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+              <td>{% if s.nb_candidatures %}<a href="{% url 'pfe:candidatures_recues' %}" class="badge badge-brand">{% blocktrans with nb_candidatures=s.nb_candidatures %}{{ nb_candidatures }} à examiner{% endblocktrans %}</a>{% elif s.nb_voeux %}<span class="badge badge-neutral" title="{% trans 'Groupes ayant classé ce sujet dans leurs vœux' %}">{% blocktrans count n=s.nb_voeux %}{{ n }} vœu{% plural %}{{ n }} vœus{% endblocktrans %}</span>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
               <td class="text-end whitespace-nowrap">
                 {% if s.statut == "PROPOSE" or s.statut == "ARCHIVE" and s.origine == "ENSEIGNANT" %}
                   <a href="{% url 'pfe:modifier_sujet' s.pk %}" class="btn btn-ghost btn-sm">{% icone "pencil" "h-4 w-4" %}{% if s.statut == "ARCHIVE" %}{% trans "Revoir" %}{% else %}{% trans "Modifier" %}{% endif %}</a>

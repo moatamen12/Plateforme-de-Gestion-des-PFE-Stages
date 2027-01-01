@@ -53,7 +53,7 @@ class SpecConflitJury(Specification):
 class SpecConflitEtudiant(Specification):
     """a student of binôme not can not be attendu à deux endroits (ex. member d'a other jury invité)."""
 
-    message = _("Un étudiant du binôme est déjà attendu sur ce créneau.")
+    message = _("Un étudiant du groupe est déjà attendu sur ce créneau.")
 
     def est_satisfaite_par(self, soutenance):
         etudiants = {e.pk for e in soutenance.dossier.etudiants}

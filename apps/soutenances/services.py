@@ -282,7 +282,7 @@ def constater_absence(soutenance, acteur, observation=""):
     _verifier_ouverture_seance(soutenance, acteur)
     observation = (observation or "").strip()
     soutenance.statut = StatutSoutenance.ANNULEE
-    soutenance.motif = f"Binôme absent{f' : {observation}' if observation else ''}"[:500]
+    soutenance.motif = f"Groupe absent{f' : {observation}' if observation else ''}"[:500]
     soutenance.save(update_fields=["statut", "motif"])
     journaliser(acteur, "SOUTENANCE_NON_TENUE", soutenance.cible_audit,
                 f"{soutenance.dossier.binome.nom} — {soutenance.motif}")

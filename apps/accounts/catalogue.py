@@ -25,11 +25,12 @@ PERMISSIONS = {
     "campagne.capacite": _("Fixer la capacité maximale des sujets d'une campagne"),
     "sujet.proposer": _("Proposer des sujets de PFE et statuer sur les candidatures reçues"),
     "sujet.valider": _("Valider, publier ou refuser les sujets de sa portée"),
-    "candidature.deposer": _("Former un binôme, postuler et proposer une idée Startup"),
+    "candidature.deposer": _("Former un groupe, postuler et proposer une idée Startup"),
     "incubateur.evaluer": _("Rendre un avis sur les idées Startup (BP, BMC)"),
-    "formation.gerer": _("Planifier les formations Startup et inscrire les binômes"),
+    "formation.gerer": _("Planifier les formations Startup et inscrire les groupes"),
     # Phase 2 — circuit PFE classique
     "quota.fixer": _("Établir le plan d'action des PFE et fixer les quotas de sujets par filière"),
+    "groupe.taille": _("Fixer le nombre minimal et maximal d'étudiants par projet : PFE classique, PFE Startup et stage"),
     "affectation.lancer": _("Lancer, ajuster et publier l'affectation par mérite ; traiter les recours"),
     # Phase 4 — internships
     "stage.demander": _("Consulter les offres, déposer des demandes de stage, le rapport et le dossier d'indemnisation"),
@@ -68,6 +69,7 @@ ROLES_PAR_DEFAUT = {
     "incubateur.evaluer": ["RESPONSABLE_INCUBATEUR"],
     "formation.gerer": ["RESPONSABLE_INCUBATEUR"],
     "quota.fixer": ["ADMINISTRATEUR", "VICE_DOYEN"],
+    "groupe.taille": ["VICE_DOYEN", "DOYEN"],
     "affectation.lancer": ["ADMINISTRATEUR", "RESPONSABLE_FILIERE", "CHEF_DEPARTEMENT"],
     "stage.demander": ["ETUDIANT"],
     "stage.gerer": ["ADMINISTRATEUR", "RESPONSABLE_STAGES"],

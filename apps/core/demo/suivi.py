@@ -105,7 +105,7 @@ def _projet_actif(projet, ghiles, nihad):
     BUREAU, VISIO = "Bureau 12, bloc A", "https://meet.example.org/smartparking"
     r = rencontre(-52, encadrant, 4, ModeRencontre.PRESENTIEL, BUREAU, "Lancement du projet")
     with horloge(jour(-48), 12):
-        services.rediger_compte_rendu(r, encadrant, "Périmètre fixé : un parking pilote de vingt places. Le binôme se "
+        services.rediger_compte_rendu(r, encadrant, "Périmètre fixé : un parking pilote de vingt places. Le groupe se "
                                                     "partage les capteurs (Ghiles) et l'application (Nihad).")
     r = rencontre(-22, nihad, 4, ModeRencontre.EN_LIGNE, VISIO, "Choix de la bibliothèque de cartes")
     with horloge(jour(-21)):

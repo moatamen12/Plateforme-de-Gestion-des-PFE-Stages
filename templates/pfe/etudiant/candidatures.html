@@ -17,12 +17,12 @@
     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">{% icone "queue-list" "h-6 w-6" %}</span>
     <div class="min-w-0 flex-1">
       <h2 class="font-semibold text-slate-900">{% trans "Vous suivez le parcours PFE classique cette année" %}</h2>
-      <p class="mt-1 text-sm text-slate-500">{% trans "Votre binôme classe ses vœux ; les sujets sont attribués par ordre de mérite." %}</p>
+      <p class="mt-1 text-sm text-slate-500">{% trans "Votre groupe classe ses vœux ; les sujets sont attribués par ordre de mérite." %}</p>
     </div>
     <a href="{% url 'pfe:voeux' %}" class="btn btn-primary">{% trans "Mes vœux" %}</a>
   </div>
 {% elif not binome %}
-  <div class="card">{% trans "Pas encore de binôme" as t %}{% trans "Créez votre binôme pour postuler à un sujet ou proposer une idée." as tx %}{% url 'pfe:binome' as lien %}{% trans "Créer mon binôme" as lt %}
+  <div class="card">{% trans "Pas encore de groupe" as t %}{% trans "Créez votre groupe pour postuler à un sujet ou proposer une idée." as tx %}{% url 'pfe:binome' as lien %}{% trans "Créer mon groupe" as lt %}
     {% include "partials/etat_vide.html" with icone="user-group" titre=t texte=tx lien_url=lien lien_texte=lt %}</div>
 {% else %}
 
@@ -42,7 +42,7 @@
 
 <div class="grid gap-6 lg:grid-cols-3">
   <section class="card lg:col-span-2">
-    <div class="card-header"><h2 class="card-title">{% trans "Candidatures du binôme" %}</h2></div>
+    <div class="card-header"><h2 class="card-title">{% trans "Candidatures du groupe" %}</h2></div>
     {% if candidatures %}
       <ul class="divide-y divide-slate-100">
         {% for c in candidatures %}

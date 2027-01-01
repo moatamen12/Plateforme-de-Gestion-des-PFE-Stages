@@ -41,10 +41,10 @@ Les noms, entreprises et notes sont fictifs.
 
 | Cas d'utilisation | Compte | Où regarder |
 |---|---|---|
-| Former un binôme, répondre à une invitation | etudiant28 (invité), etudiant29 (seul) | *Mon binôme* |
-| Classer ses vœux | etudiant4 (forme d'abord son binôme), etudiant5 (déjà classés) | *Mon binôme* ; *Mes vœux* |
+| Former un groupe, répondre à une invitation | etudiant28 (invité), etudiant29 (seul) | *Mon groupe* |
+| Classer ses vœux | etudiant4 (forme d'abord son groupe), etudiant5 (déjà classés) | *Mon groupe* ; *Mes vœux* |
 | Déposer un recours, le traiter | etudiant32, puis resp.rsd | *Mes vœux* ; *Recours* |
-| Binôme resté sans sujet, affectation manuelle | etudiant34, resp.rsd | *Affectation* |
+| Groupe resté sans sujet, affectation manuelle | etudiant34, resp.rsd | *Affectation* |
 | Proposer un sujet, le corriger après refus | enseignant4 | *Mes sujets* |
 | Valider ou refuser un sujet, sujets similaires | resp.isi, chef.pc | *Validation des sujets* |
 | Proposer une idée Startup, suivre les décisions | etudiant25 | *Mes candidatures* |
@@ -54,6 +54,8 @@ Les noms, entreprises et notes sont fictifs.
 | Suivre un projet : livrables, journal, rencontres, discussion | etudiant20, enseignant3 | *Mon projet* ; *Projets encadrés* |
 | Projet en retard | etudiant22, enseignant4 | *Mon projet* ; *Projets encadrés* |
 | Demander un stage | etudiant11, stagiaire1 à stagiaire3 | *Offres de stage* ; *Mes stages* |
+| Accepter ou refuser un stage à deux | stagiaire1 (invité par stagiaire3) | *Mes stages* |
+| Régler le nombre d'étudiants par projet | doyen, vicedoyen | *Taille des groupes* |
 | Publier une offre, répondre, signer | dahra, numidia, entreprise | *Mes offres* ; *Demandes reçues* |
 | Établir conventions et attestations | stages, puis vicedoyen et doyen | *Demandes de stage* ; *Documents à signer* ; *Attestations à signer* |
 | Rapport de stage à déposer, à corriger | stagiaire7, stagiaire8 | *Mes stages* |
@@ -149,24 +151,41 @@ ajouter le modèle de tout nouveau texte dans `MODELES` ([apps/core/textes.py](a
 Utiliser les classes Tailwind logiques pour que le RTL fonctionne : `ms-/me-`, `ps-/pe-`,
 `text-start/text-end`, `border-s/border-e` (et non `ml-/mr-/pl-/pr-/text-left/text-right`).
 
+## Nombre d'étudiants par projet
+
+Le **doyen** ou le **vice-doyen** fixe un minimum et un maximum pour chaque type de travail, dans *Taille des groupes*
+(permission `groupe.taille`) :
+
+| Type | Au départ |
+|---|---|
+| PFE classique | 1 à 2 étudiants |
+| PFE Startup | 1 à 2 étudiants |
+| Stage | 1 étudiant |
+
+- Les valeurs vont de 1 à 10 et s'appliquent aussitôt. Un groupe déjà formé garde ses membres, même au-dessus du maximum.
+- Un groupe sous le minimum ne peut ni classer de nouveaux vœux, ni postuler, ni proposer une idée.
+- **Stage à plusieurs** : un étudiant choisit ses camarades dans sa demande. L'entreprise ne la reçoit qu'une fois tous
+  d'accord, et répond pour tout le groupe. Chacun garde sa convention, son rapport et son attestation.
+- Si deux personnes modifient ces valeurs en même temps, la seconde est prévenue et rien n'est écrasé.
+
 ## Circuit PFE classique (phase 2)
 
 | Acteur | Ce qu'il fait |
 |---|---|
 | Vice-doyen | Établit le **plan d'action** : quota de sujets publiés par filière — *Plan d'action & quotas* |
 | Chef de département | Crée la campagne classique (période des vœux), peut la **clôturer** plus tôt |
-| Enseignant | Propose ses sujets ; voit combien de binômes les ont classés ; *Binômes encadrés* |
+| Enseignant | Propose ses sujets ; voit combien de groupes les ont classés ; *Groupes encadrés* |
 | Responsable de filière | Publie les sujets (dans la limite du quota), **lance l'affectation par mérite**, ajuste, **publie**, traite les **recours** |
 | Étudiant | Choisit son parcours (un seul par an : classique **ou** Startup), classe jusqu'à 5 vœux, consulte le résultat, dépose un recours |
 
-L'algorithme (patron Stratégie, [apps/pfe/strategies.py](apps/pfe/strategies.py)) : les binômes sont
-classés par **moyenne** (départage : meilleur rang individuel, puis ancienneté du binôme) ; chacun,
+L'algorithme (patron Stratégie, [apps/pfe/strategies.py](apps/pfe/strategies.py)) : les groupes sont
+classés par **moyenne** (départage : meilleur rang individuel, puis ancienneté du groupe) ; chacun,
 du premier au dernier, reçoit **le premier de ses vœux encore disponible** (capacité du sujet et
 charge de l'encadrant, patron Spécification). Tant que les vœux sont ouverts, l'écran *Affectation*
 affiche une **simulation** (calcul exécuté puis annulé). Après la clôture, le calcul crée des
 affectations **provisoires**, invisibles pour les étudiants : le responsable affecte à la main les
-binômes restés sans sujet, peut recalculer (les affectations manuelles sont conservées), puis
-**publie** — vœux statués, binômes et encadrants notifiés. Un recours est possible pendant
+groupes restés sans sujet, peut recalculer (les affectations manuelles sont conservées), puis
+**publie** — vœux statués, groupes et encadrants notifiés. Un recours est possible pendant
 `delai_recours_jours` (7 par défaut) ; le nombre de vœux est réglé par `nb_max_voeux`
 (*Administration → Paramètres*). Services : [apps/pfe/services_classique.py](apps/pfe/services_classique.py).
 
@@ -180,15 +199,15 @@ classique (*Campagnes PFE*) ; `resp.isi` lance, affecte Bilal à la main, publie
 | Acteur | Ce qu'il fait |
 |---|---|
 | Chef de département | Crée la campagne (dates d'ouverture/clôture) — *Campagnes PFE* |
-| Vice-doyen | Fixe la capacité maximale des sujets (binômes par sujet) |
+| Vice-doyen | Fixe la capacité maximale des sujets (groupes par sujet) |
 | Enseignant | Propose des sujets Startup ; accepte, refuse (motif) ou demande des modifications |
 | Responsable de filière | Valide, publie ou refuse (motif) les sujets de sa filière |
-| Étudiant | Forme son binôme (seul ou à deux), postule à un sujet ou propose son idée à 1–3 encadrants classés |
+| Étudiant | Forme son groupe (taille fixée par le doyen ou le vice-doyen), postule à un sujet ou propose son idée à 1–3 encadrants classés |
 | Incubateur | Donne son avis sur le BP/BMC (favorable / à corriger / défavorable), planifie les formations |
 
 Règles appliquées dans [apps/pfe/services.py](apps/pfe/services.py) : une candidature acceptée crée
 l'affectation, marque le sujet « affecté » quand il est complet, annule les autres candidatures du
-binôme et notifie tout le monde ; une idée refusée passe automatiquement à l'encadrant suivant ;
+groupe et notifie tout le monde ; une idée refusée passe automatiquement à l'encadrant suivant ;
 capacité du sujet et charge maximale de l'encadrant vérifiées (patron Spécification). Les documents
 (BP, BMC) ne sont téléchargeables que par les personnes concernées.
 
@@ -198,7 +217,7 @@ capacité du sujet et charge maximale de l'encadrant vérifiées (patron Spécif
 |---|---|
 | Responsable de filière | Crée la **session** (juin, septembre), les **salles** et les **jurys**, place les projets, **publie le planning** |
 | Chef de département | **Approuve les jurys**, gère les **grilles** (avec le vice-doyen), **publie les notes** |
-| Président du jury | Ouvre la séance ou **constate l'absence** du binôme, note, **délibère** et signe le procès-verbal |
+| Président du jury | Ouvre la séance ou **constate l'absence** du groupe, note, **délibère** et signe le procès-verbal |
 | Membres du jury | Notent sur la grille (brouillon puis validation) ; les invités assistent sans noter |
 | Incubateur | PFE Startup : désigne l'évaluateur du **BP/BMC**, puis transmet sa note et sa fiche au jury |
 | Étudiant | *Ma soutenance* : date, salle et jury, puis note, mention et corrections à déposer |
@@ -531,7 +550,7 @@ config/settings/   base.py (commun) · dev.py · test.py · prod.py (en ligne) �
 apps/
   core/            socle : documents, signatures, audit, paramètres, générateurs PDF
   accounts/        utilisateurs, départements, filières, rôles & permissions (RBAC)
-  pfe/             campagnes, sujets, binômes, candidatures, affectation (classique & Startup)
+  pfe/             campagnes, sujets, groupes, candidatures, affectation (classique & Startup)
   stages/          offres, demandes, conventions, indemnisations, attestations
   suivi/           dossiers projet, livrables, journal de bord, rencontres, messagerie, archivage
   soutenances/     sessions, jurys, grilles, évaluations, PV, résultats
@@ -548,7 +567,7 @@ templates/  static/  database/ (schéma SQL de référence)
 | 0 | Socle : settings, apps, Tailwind, layout, tests | ✅ |
 | 1 | Comptes et RBAC | ✅ |
 | 2 | Circuit classique (plan d'action, vœux, affectation par mérite, publication, recours) | ✅ |
-| 3 | Circuit Startup (binômes, sujets, idées, décisions, incubateur, formations, notifications) | ✅ |
+| 3 | Circuit Startup (groupes, sujets, idées, décisions, incubateur, formations, notifications) | ✅ |
 | 4 | Stages (demande, convention, indemnisation, attestation) | ✅ |
 | 5 | Suivi, messagerie, archivage, notifications | ✅ |
 | 6 | Soutenances et évaluation | ✅ |

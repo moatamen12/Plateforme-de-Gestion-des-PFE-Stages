@@ -35,8 +35,8 @@ def taches_pour(user):
     if isinstance(profil, Etudiant) and user.a_droit("candidature.deposer"):
         n = InvitationBinome.objects.filter(invite=profil, statut=StatutInvitation.EN_ATTENTE).count()
         if n:
-            taches.append(_tache("user-group", ngettext("%(n)d invitation de binôme à traiter",
-                                                         "%(n)d invitations de binôme à traiter", n) % {"n": n},
+            taches.append(_tache("user-group", ngettext("%(n)d invitation de groupe à traiter",
+                                                         "%(n)d invitations de groupe à traiter", n) % {"n": n},
                                  reverse("pfe:binome")))
         n = profil.appartenances.filter(binome__candidatures__statut=StatutCandidature.A_MODIFIER).count()
         if n:
@@ -94,7 +94,7 @@ def _taches_classique(user, profil):
 
         binome = binome_annee(profil, annee)
         if binome is None and CampagneAffectation.objects.ouvertes().filter(annee_universitaire=annee).exists():
-            taches.append(_tache("user-group", _("Formez votre binôme : la campagne PFE est ouverte"),
+            taches.append(_tache("user-group", _("Formez votre groupe : la campagne PFE est ouverte"),
                                  reverse("pfe:binome")))
         elif (binome is not None and binome.campagne.type == TypeSujet.CLASSIQUE and binome.campagne.est_ouverte()
               and not binome.affectations.exists() and not VoeuClassique.objects.filter(binome=binome).exists()):

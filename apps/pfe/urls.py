@@ -10,8 +10,9 @@ urlpatterns = [
     path("binome/creer/", views.creer_binome, name="creer_binome"),
     path("binome/inviter/", views.inviter, name="inviter"),
     path("binome/quitter/", views.quitter_binome, name="quitter_binome"),
-    path("binome/invitations/<int:pk>/<str:reponse>/", views.repondre_invitation, name="repondre_invitation"),
+    # « annuler » avant <str:reponse>, sinon la route suivante la prend pour une réponse
     path("binome/invitations/<int:pk>/annuler/", views.annuler_invitation, name="annuler_invitation"),
+    path("binome/invitations/<int:pk>/<str:reponse>/", views.repondre_invitation, name="repondre_invitation"),
     path("sujets/", views.sujets, name="sujets"),
     path("sujets/<int:pk>/postuler/", views.postuler, name="postuler"),
     path("candidatures/", views.mes_candidatures, name="mes_candidatures"),
@@ -48,6 +49,7 @@ urlpatterns = [
     path("campagnes/nouvelle/", views.editer_campagne, name="creer_campagne"),
     path("campagnes/<int:pk>/", views.editer_campagne, name="modifier_campagne"),
     path("campagnes/<int:pk>/cloturer/", views.cloturer_campagne, name="cloturer_campagne"),
+    path("tailles-groupes/", views.tailles_groupes, name="tailles_groupes"),
     path("plan-action/", views_classique.plan_action, name="plan_action"),
     # Incubateur
     path("incubateur/idees/", views.incubateur_idees, name="incubateur_idees"),

@@ -9,7 +9,7 @@ register = template.Library()
 
 # Questions proposées à l'ouverture, selon the type of Account
 QUESTIONS = {
-    TypeUtilisateur.ETUDIANT: [_("Quelles sont mes échéances ?"), _("Comment former un binôme ?"),
+    TypeUtilisateur.ETUDIANT: [_("Quelles sont mes échéances ?"), _("Comment former un groupe ?"),
                                _("Quand est ma soutenance ?"), _("Comment demander un stage ?")],
     TypeUtilisateur.ENSEIGNANT: [_("Quels projets sont en retard ?"), _("Quelles sont mes tâches à faire ?"),
                                  _("Quand ferme la campagne ?")],

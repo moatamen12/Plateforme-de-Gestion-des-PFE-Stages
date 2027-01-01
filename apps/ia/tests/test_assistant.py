@@ -25,12 +25,12 @@ def repondre(question, user, historique=()):
 
 @pytest.mark.parametrize("question, extrait", [
     ("J'ai oublié mon mot de passe", "Mot de passe oublié"),
-    ("comment je fais un binome", "Mon binôme"),
+    ("comment je fais un binome", "Mon groupe"),
     ("comment sont affectés les sujets", "ordre de mérite"),
     ("je veux faire un recours", "7 jours"),
     ("je suis payé pendant le stage ?", "RIB"),
     ("qui signe la convention", "signée par la faculté"),
-    ("كيف أشكل ثنائيا", "ثنائيّي"),
+    ("كيف أشكل ثنائيا", "فريقي"),
 ])
 def test_reponse_locale_tiree_du_reglement(lina, question, extrait):
     resultat = repondre(question, lina)
@@ -135,7 +135,7 @@ def test_les_extraits_du_reglement_accompagnent_la_question(gemini, lina):
     gemini.texte("Vous avez 7 jours.")
     resultat = repondre("Comment déposer un recours ?", lina)
     consigne = gemini.requetes[0]["corps"]["systemInstruction"]["parts"][0]["text"]
-    assert "un binôme ne peut déposer qu'un seul recours" in consigne and reverse("pfe:voeux") in consigne
+    assert "un groupe ne peut déposer qu'un seul recours" in consigne and reverse("pfe:voeux") in consigne
     assert resultat.sources == ["Comment déposer un recours ?"]
 
 

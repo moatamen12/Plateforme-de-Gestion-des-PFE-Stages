@@ -144,7 +144,7 @@ def _classique(isi, rsd):
         classique.traiter_recours(accepte, resp_isi, True, "Le sujet demandé est encore libre : il vous est attribué.",
                                   nouveau_sujet=SujetPFE.objects.get(pk=ged.pk))
         classique.traiter_recours(rejete, resp_isi, False, "Les sujets d'analyse de données sont attribués à des "
-                                                           "binômes mieux classés ; votre affectation est maintenue.")
+                                                           "groupes mieux classés ; votre affectation est maintenue.")
 
 
 # --- Startup : idée, avis of l'incubateur, training -----------------------------------------------------------------
@@ -231,7 +231,7 @@ def _derouler(dossier):
             else:
                 piece = document(f"{fichier}.pdf", f"{livrable.titre} — {dossier.titre}",
                                  [dossier.sujet.description, f"Technologies : {dossier.sujet.technologies}."], auteur)
-            suivi.deposer_version(livrable, piece, auteur, "Version relue par le binôme.")
+            suivi.deposer_version(livrable, piece, auteur, "Version relue par le groupe.")
         with horloge(depot + datetime.timedelta(days=2), 10):
             suivi.valider_livrable(livrable, encadrant)
 
@@ -307,7 +307,7 @@ def _soutenances(isi, rsd):
           date_limite=d(7, 5))
     tenir(prevues[3], d(6, 16), 9, ("14", "15", "14.5"))
     with horloge(d(6, 16), 10):
-        soutenances.constater_absence(Soutenance.objects.get(pk=prevues[6].pk), u("vicedoyen"), "aucun membre du binôme présent après 20 minutes")
+        soutenances.constater_absence(Soutenance.objects.get(pk=prevues[6].pk), u("vicedoyen"), "aucun membre du groupe présent après 20 minutes")
     tenir(prevues[10], d(6, 17), 9, ("15", "16", "16"), note_bp="15.5")
     tenir(prevues[12], d(6, 17), 10, ("11", "12", "12.5"), note_bp="12")
     tenir(prevues[8], d(6, 18), 9, ("15", "14.5"))

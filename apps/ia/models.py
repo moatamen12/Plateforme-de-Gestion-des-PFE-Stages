@@ -13,11 +13,12 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import PARAMETRES_PAR_DEFAUT, ParametrePlateforme
+from apps.pfe.models import TailleGroupe, TypeGroupe
 
 
 class CategorieConnaissance(models.TextChoices):
     COMPTE = "COMPTE", _("Compte et plateforme")
-    BINOME = "BINOME", _("Binômes")
+    BINOME = "BINOME", _("Groupes")
     CLASSIQUE = "CLASSIQUE", _("PFE classique")
     STARTUP = "STARTUP", _("PFE Startup")
     STAGE = "STAGE", _("Stages")
@@ -54,6 +55,8 @@ class EntreeBaseConnaissances(models.Model):
     def _inserer_parametres(texte):
         def valeur(m):
             cle = m.group(1)
+            if cle.startswith("taille_") and cle[7:].upper() in TypeGroupe.values:  # {taille_classique}, {taille_startup}, {taille_stage}
+                return TailleGroupe.pour(cle[7:].upper()).intervalle
             return str(ParametrePlateforme.lire(cle)) if cle in PARAMETRES_PAR_DEFAUT else m.group(0)
 
         return re.sub(r"\{(\w+)\}", valeur, texte)

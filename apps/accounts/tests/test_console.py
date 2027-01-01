@@ -142,7 +142,7 @@ def test_menu_selon_les_roles(client, etudiant, admin_plateforme):
     attribuer_role_de_base(etudiant)
     connecter(client, etudiant)
     page = client.get(reverse("dashboard:accueil")).content.decode()
-    assert "Mon binôme" in page and "Journal d&#x27;audit" not in page and "Journal d'audit" not in page
+    assert "Mon groupe" in page and "Journal d&#x27;audit" not in page and "Journal d'audit" not in page
     client.logout()
     connecter(client, admin_plateforme)
     assert "Journal d&#x27;audit" in client.get(reverse("dashboard:accueil")).content.decode()

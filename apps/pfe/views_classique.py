@@ -116,7 +116,7 @@ def deposer_recours(request):
     affectation = mon_binome.affectation()
     if not (lancement and lancement.est_publie and affectation) or not lancement.recours_ouverts() \
             or mon_binome.recours.exists():
-        messages.info(request, _("Le dépôt d'un recours n'est pas possible pour votre binôme."))
+        messages.info(request, _("Le dépôt d'un recours n'est pas possible pour votre groupe."))
         return redirect("pfe:voeux")
     form = RecoursForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -218,7 +218,7 @@ def lancer_affectation(request):
     if _executer(request, lambda: resultat.update(r=services_classique.lancer_affectation(campagne, filiere,
                                                                                           request.user)), None):
         r = resultat["r"]
-        messages.success(request, _("Affectation calculée : %(affectes)s binôme(s) affecté(s), %(non_affectes)s sans sujet. "
+        messages.success(request, _("Affectation calculée : %(affectes)s groupe(s) affecté(s), %(non_affectes)s sans sujet. "
                                      "Vérifiez les résultats puis publiez-les.") % {"affectes": len(r.affectes), "non_affectes": len(r.non_affectes)})
     return _retour_affectation(campagne, filiere)
 
@@ -229,7 +229,7 @@ def publier_affectation(request):
     _campagnes, _filieres, campagne, filiere = _choix_campagne_filiere(request)
     _verifier_portee(request, filiere)
     _executer(request, lambda: services_classique.publier_affectation(campagne, filiere, request.user),
-              _("Résultats publiés : les binômes et les encadrants sont notifiés."))
+              _("Résultats publiés : les groupes et les encadrants sont notifiés."))
     return _retour_affectation(campagne, filiere)
 
 
@@ -244,7 +244,7 @@ def affecter_manuellement(request, pk):
     if form.is_valid():
         sujet = form.cleaned_data["sujet"]
         _executer(request, lambda: services_classique.affecter_manuellement(binome, sujet, request.user),
-                  _("Binôme %(binome)s affecté à « %(sujet)s ».") % {"binome": binome.nom, "sujet": sujet.titre})
+                  _("Groupe %(binome)s affecté à « %(sujet)s ».") % {"binome": binome.nom, "sujet": sujet.titre})
     else:
         messages.error(request, _("Choisissez un sujet ayant encore une place."))
     return _retour_affectation(binome.campagne, filiere)
@@ -301,7 +301,7 @@ def traiter_recours(request, pk):
             accepter = form.cleaned_data["decision"] == "accepter"
             if _executer(request, lambda: services_classique.traiter_recours(
                     recours, request.user, accepter, form.cleaned_data["reponse"], form.cleaned_data["nouveau_sujet"]),
-                    _("Recours traité : le binôme est notifié.")):
+                    _("Recours traité : le groupe est notifié.")):
                 return redirect("pfe:recours")
     classement_ids = list(binomes_par_merite(binome.campagne, filiere).values_list("pk", flat=True))
     return render(request, "pfe/filiere/traiter_recours.html", {

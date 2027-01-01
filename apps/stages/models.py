@@ -30,6 +30,7 @@ from django.utils.translation import gettext_lazy as _
 
 
 class StatutDemande(models.TextChoices):
+    A_CONFIRMER = "A_CONFIRMER", _("En attente de l'accord du groupe")
     DEPOSEE = "DEPOSEE", _("En attente de l'entreprise")
     VALIDEE = "VALIDEE", _("Acceptée par l'entreprise")
     REFUSEE = "REFUSEE", _("Refusée par l'entreprise")
@@ -38,7 +39,7 @@ class StatutDemande(models.TextChoices):
     ANNULEE = "ANNULEE", _("Annulée")
 
 
-STATUTS_DEMANDE_ACTIFS = (StatutDemande.DEPOSEE, StatutDemande.VALIDEE, StatutDemande.CONVENTION_GENEREE)
+STATUTS_DEMANDE_ACTIFS = (StatutDemande.A_CONFIRMER, StatutDemande.DEPOSEE, StatutDemande.VALIDEE, StatutDemande.CONVENTION_GENEREE)
 
 
 class EtatConvention(models.TextChoices):
@@ -207,6 +208,9 @@ class DemandeStage(models.Model):
     date_decision = models.DateTimeField(null=True, blank=True)
     decide_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                    related_name="+")
+    # Stage à plusieurs : une demande par étudiant (sa convention, son rapport, son attestation), le même `groupe`
+    groupe = models.UUIDField(null=True, blank=True, editable=False, db_index=True)
+    date_accord = models.DateTimeField(_("accord donné le"), null=True, blank=True)
 
     objects = DemandeQuerySet.as_manager()
 
@@ -247,6 +251,11 @@ class DemandeStage(models.Model):
     @property
     def est_active(self):
         return self.statut in STATUTS_DEMANDE_ACTIFS
+
+    @property
+    def accord_attendu(self):
+        """Le groupe attend encore la réponse de cet étudiant."""
+        return self.statut == StatutDemande.A_CONFIRMER and self.date_accord is None
 
     @property
     def est_terminee_dans_le_temps(self):

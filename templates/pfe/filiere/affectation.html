@@ -5,7 +5,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{% trans "Affectation des sujets" %}</h1>
-    <p class="page-subtitle">{% trans "PFE classique : chaque binôme, du mieux classé au moins bien classé, reçoit le premier de ses vœux encore disponible." %}</p>
+    <p class="page-subtitle">{% trans "PFE classique : chaque groupe, du mieux classé au moins bien classé, reçoit le premier de ses vœux encore disponible." %}</p>
   </div>
   {% if campagne and filiere %}
     <form method="get" class="flex flex-wrap items-end gap-2">
@@ -29,7 +29,7 @@
   {% with e=etape %}
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 1 %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 1 %}aria-current="step"{% endif %}>
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e > 1 %}bg-emerald-600 text-white{% elif e == 1 %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e > 1 %}{% icone "check" "h-4 w-4" %}{% else %}1{% endif %}</span>
-    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Vœux des binômes" %}</p>
+    <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Vœux des groupes" %}</p>
       <p class="text-xs text-slate-500">{% if e == 1 %}{% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}jusqu'au {{ date_cloture }}{% endblocktrans %}{% else %}{% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}clôturés le {{ date_cloture }}{% endblocktrans %}{% endif %}</p></div>
   </li>
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 2 %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 2 %}aria-current="step"{% endif %}>
@@ -45,7 +45,7 @@
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-900/5">
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e >= 4 %}bg-emerald-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e >= 4 %}{% icone "check" "h-4 w-4" %}{% else %}4{% endif %}</span>
     <div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{% trans "Publication" %}</p>
-      <p class="text-xs text-slate-500">{% if lancement.est_publie %}{% blocktrans with date_publication=lancement.date_publication|date:"d/m/Y H:i" %}le {{ date_publication }}{% endblocktrans %}{% else %}{% trans "binômes et encadrants notifiés" %}{% endif %}</p></div>
+      <p class="text-xs text-slate-500">{% if lancement.est_publie %}{% blocktrans with date_publication=lancement.date_publication|date:"d/m/Y H:i" %}le {{ date_publication }}{% endblocktrans %}{% else %}{% trans "groupes et encadrants notifiés" %}{% endif %}</p></div>
   </li>
   <li class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 {% if e == 4 and lancement.recours_ouverts %}ring-brand-300{% else %}ring-slate-900/5{% endif %}" {% if e == 4 and lancement.recours_ouverts %}aria-current="step"{% endif %}>
     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if e == 4 and not lancement.recours_ouverts %}bg-emerald-600 text-white{% elif e == 4 %}bg-brand-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if e == 4 and not lancement.recours_ouverts %}{% icone "check" "h-4 w-4" %}{% else %}5{% endif %}</span>
@@ -59,7 +59,7 @@
 {% if etape == 1 %}
   <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-brand-50 p-5 ring-1 ring-brand-100">
     <span class="text-brand-600">{% icone "information-circle" "h-6 w-6" %}</span>
-    <p class="min-w-0 flex-1 text-sm text-brand-900"><span class="font-semibold">{% trans "Les binômes classent encore leurs vœux." %}</span> {% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}Le classement ci-dessous est une <span class="font-semibold">simulation</span> recalculée à chaque visite : rien n'est enregistré ni communiqué. Le calcul définitif se lance après la clôture du {{ date_cloture }}.{% endblocktrans %}</p>
+    <p class="min-w-0 flex-1 text-sm text-brand-900"><span class="font-semibold">{% trans "Les groupes classent encore leurs vœux." %}</span> {% blocktrans with date_cloture=campagne.date_cloture|date:"d/m/Y" %}Le classement ci-dessous est une <span class="font-semibold">simulation</span> recalculée à chaque visite : rien n'est enregistré ni communiqué. Le calcul définitif se lance après la clôture du {{ date_cloture }}.{% endblocktrans %}</p>
     <button class="btn btn-primary" disabled title="{% trans 'Disponible après la clôture des vœux' %}">{% icone "play" "h-4 w-4" %}{% trans "Lancer l'affectation" %}</button>
   </div>
 {% elif etape == 2 %}
@@ -73,7 +73,7 @@
 {% elif etape == 3 %}
   <div class="mb-6 flex flex-wrap items-center gap-4 rounded-xl bg-amber-50 p-5 ring-1 ring-amber-200">
     <span class="text-amber-600">{% icone "exclamation-triangle" "h-6 w-6" %}</span>
-    <p class="min-w-0 flex-1 text-sm text-amber-900"><span class="font-semibold">{% trans "Résultats provisoires" %}</span> : {% trans "invisibles pour les étudiants. Affectez les binômes restés sans sujet, puis publiez : les binômes et les encadrants seront notifiés." %}</p>
+    <p class="min-w-0 flex-1 text-sm text-amber-900"><span class="font-semibold">{% trans "Résultats provisoires" %}</span> : {% trans "invisibles pour les étudiants. Affectez les groupes restés sans sujet, puis publiez : les groupes et les encadrants seront notifiés." %}</p>
     <div class="flex flex-wrap gap-2">
       <form method="post" action="{% url 'pfe:lancer_affectation' %}" data-confirmer="{% trans "Recalculer l'affectation automatique ? Les affectations manuelles sont conservées." %}" data-confirmer-bouton="{% trans 'Recalculer' %}">{% csrf_token %}
         <input type="hidden" name="campagne" value="{{ campagne.pk }}"><input type="hidden" name="filiere" value="{{ filiere.pk }}">
@@ -94,7 +94,7 @@
 {# --- Indicateurs -------------------------------------------------------- #}
 <section aria-label="{% trans 'Indicateurs' %}" class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
   <div class="card p-4 sm:p-5">
-    <p class="text-sm font-medium text-slate-500">{% trans "Binômes classés" %}</p>
+    <p class="text-sm font-medium text-slate-500">{% trans "Groupes classés" %}</p>
     <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ resultat.lignes|length }}</p>
     <p class="mt-1 text-xs text-slate-500">{% blocktrans with code=filiere.code %}filière {{ code }}{% endblocktrans %}</p>
   </div>
@@ -106,7 +106,7 @@
   <div class="card p-4 sm:p-5 {% if resultat.non_affectes %}ring-amber-200{% endif %}">
     <p class="flex items-center gap-1.5 text-sm font-medium {% if resultat.non_affectes %}text-amber-700{% else %}text-slate-500{% endif %}">{% if resultat.non_affectes %}{% icone "exclamation-triangle" "h-4 w-4" %}{% endif %}{% trans "Sans sujet" %}</p>
     <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ resultat.non_affectes|length }}</p>
-    <p class="mt-1 text-xs text-slate-500">{% if resultat.non_affectes %}{% trans "à affecter manuellement" %}{% else %}{% trans "tous les binômes ont un sujet" %}{% endif %}</p>
+    <p class="mt-1 text-xs text-slate-500">{% if resultat.non_affectes %}{% trans "à affecter manuellement" %}{% else %}{% trans "tous les groupes ont un sujet" %}{% endif %}</p>
   </div>
   <div class="card p-4 sm:p-5">
     <p class="text-sm font-medium text-slate-500">{% trans "Places restantes" %}</p>
@@ -120,7 +120,7 @@
   <section class="card overflow-hidden lg:col-span-2">
     <div class="card-header">
       <div><h2 class="card-title">{% trans "Classement par mérite" %}</h2>
-        <p class="card-subtitle">{% trans "Moyenne du binôme ; départage par le meilleur rang individuel." %}</p></div>
+        <p class="card-subtitle">{% trans "Moyenne du groupe ; départage par le meilleur rang individuel." %}</p></div>
       {% if simulation %}<span class="badge badge-violet">{% icone "sparkles" "h-3.5 w-3.5" %}{% trans "Simulation" %}</span>
       {% elif not lancement.est_publie %}<span class="badge badge-warning">{% icone "clock" "h-3.5 w-3.5" %}{% trans "Provisoire" %}</span>
       {% else %}<span class="badge badge-success">{% icone "check-circle" "h-3.5 w-3.5" %}{% trans "Publié" %}</span>{% endif %}
@@ -128,7 +128,7 @@
     {% if resultat.lignes %}
       <div class="overflow-x-auto">
         <table class="table">
-          <thead><tr><th scope="col" class="w-12">#</th><th scope="col">{% trans "Binôme" %}</th><th scope="col" class="text-end">{% trans "Moyenne" %}</th><th scope="col" class="text-end">{% trans "Vœux" %}</th><th scope="col">{% trans "Résultat" %}</th>{% if not simulation %}<th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th>{% endif %}</tr></thead>
+          <thead><tr><th scope="col" class="w-12">#</th><th scope="col">{% trans "Groupe" %}</th><th scope="col" class="text-end">{% trans "Moyenne" %}</th><th scope="col" class="text-end">{% trans "Vœux" %}</th><th scope="col">{% trans "Résultat" %}</th>{% if not simulation %}<th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th>{% endif %}</tr></thead>
           <tbody>
             {% for l in resultat.lignes %}
               <tr>
@@ -172,7 +172,7 @@
         </table>
       </div>
     {% else %}
-      {% include "partials/etat_vide.html" with icone="user-group" titre=_("Aucun binôme") texte=_("Aucun binôme de cette filière n'est inscrit à la campagne.") %}
+      {% include "partials/etat_vide.html" with icone="user-group" titre=_("Aucun groupe") texte=_("Aucun groupe de cette filière n'est inscrit à la campagne.") %}
     {% endif %}
   </section>
 
@@ -214,8 +214,8 @@
     <section class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
       <p class="mb-2 font-semibold text-slate-800">{% trans "Règles appliquées" %}</p>
       <ul class="list-disc space-y-1.5 ps-5">
-        <li>{% trans "Ordre de mérite : moyenne du binôme, puis meilleur rang individuel, puis ancienneté du binôme." %}</li>
-        <li>{% trans "Un sujet ne dépasse pas sa capacité (en binômes)." %}</li>
+        <li>{% trans "Ordre de mérite : moyenne du groupe, puis meilleur rang individuel, puis ancienneté du groupe." %}</li>
+        <li>{% trans "Un sujet ne dépasse pas sa capacité (en groupes)." %}</li>
         <li>{% trans "Un encadrant ne dépasse pas sa charge maximale sur l'année." %}</li>
         <li>{% trans "Les affectations manuelles sont conservées si vous recalculez." %}</li>
       </ul>

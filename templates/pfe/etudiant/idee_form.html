@@ -11,10 +11,11 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">{% trans "Proposer une idée Startup" %}</h1>
-      <p class="page-subtitle">{% blocktrans with nom=binome.nom %}Fiche déposée au nom du binôme {{ nom }}. L'encadrant choisi l'accepte, la refuse ou demande des modifications.{% endblocktrans %}</p>
+      <p class="page-subtitle">{% blocktrans with nom=binome.nom %}Fiche déposée au nom du groupe {{ nom }}. L'encadrant choisi l'accepte, la refuse ou demande des modifications.{% endblocktrans %}</p>
     </div>
   </div>
 
+  {% if binome.nb_manquants %}<div class="mb-6">{% include "pfe/etudiant/_groupe_trop_petit.html" with lien=True %}</div>{% endif %}
   <form method="post" enctype="multipart/form-data" novalidate class="space-y-6">{% csrf_token %}
     {% if form.non_field_errors %}
       <div class="flex gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200" role="alert">{% icone "x-circle" "h-5 w-5 shrink-0 text-red-500" %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>

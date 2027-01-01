@@ -9,7 +9,7 @@
       <form method="post" action="{% url 'suivi:nouvelle_rencontre' d.pk %}" class="border-t border-slate-100 p-5" novalidate>{% csrf_token %}
         {% include "partials/form_fields.html" with form=form_rencontre colonnes=2 %}
         <div class="mt-4 flex items-center justify-between gap-3">
-          <p class="text-xs text-slate-500">{% if encadrant %}{% trans "Le binôme est notifié." %}{% else %}{% trans "Votre encadrant confirme la date ou vous en propose une autre." %}{% endif %}</p>
+          <p class="text-xs text-slate-500">{% if encadrant %}{% trans "Le groupe est notifié." %}{% else %}{% trans "Votre encadrant confirme la date ou vous en propose une autre." %}{% endif %}</p>
           <button class="btn btn-primary btn-sm">{% icone "calendar-days" "h-4 w-4" %}{% if encadrant %}{% trans "Planifier" %}{% else %}{% trans "Envoyer la demande" %}{% endif %}</button>
         </div>
       </form>

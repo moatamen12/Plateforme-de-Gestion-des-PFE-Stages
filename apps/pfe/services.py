@@ -20,6 +20,7 @@ from apps.notifications.services import notifier
 
 from .models import (
     STATUTS_ACTIFS,
+    TAILLES_PAR_DEFAUT,
     Affectation,
     AvisIncubateur,
     Binome,
@@ -35,13 +36,15 @@ from .models import (
     StatutInvitation,
     StatutSujet,
     SujetPFE,
+    TailleGroupe,
     TypeCandidature,
+    TypeGroupe,
     TypeSujet,
 )
 from .evenements import publier_confirmation
 from .specifications import SpecCapaciteDisponible, SpecChargeEncadrant
 
-MOTIF_ANNULATION_AUTO = "Annulée automatiquement : une autre candidature du binôme a été acceptée."
+MOTIF_ANNULATION_AUTO = "Annulée automatiquement : une autre candidature du groupe a été acceptée."
 MOTIF_SUJET_COMPLET = "Le sujet a atteint sa capacité : il n'a plus de place disponible."
 
 
@@ -51,6 +54,47 @@ def _lien_candidature_etudiant(c):
 
 def _lien_candidature_enseignant(c):
     return reverse("pfe:decision", args=[c.pk])
+
+
+# ============================================================================
+# Taille des groupes (doyen, vice-doyen)
+# ============================================================================
+
+
+def tailles_groupes():
+    """{type: TailleGroupe} pour les trois types, dans l'ordre d'affichage."""
+    return {t: TailleGroupe.pour(t) for t in TypeGroupe}
+
+
+def empreinte_tailles(tailles):
+    """Résumé des valeurs affichées : il change si quelqu'un d'autre les a modifiées entre-temps."""
+    return ",".join(f"{t.minimum}-{t.maximum}" for t in tailles.values())
+
+
+@transaction.atomic
+def fixer_tailles(nouvelles, acteur, empreinte=None):
+    """`nouvelles` : {type: (minimum, maximum)}. Renvoie les types modifiés. Les groupes déjà formés ne changent pas."""
+    for t, (minimum, maximum) in TAILLES_PAR_DEFAUT.items():
+        TailleGroupe.objects.get_or_create(type=t, defaults={"minimum": minimum, "maximum": maximum})
+    actuelles = {t.type: t for t in TailleGroupe.objects.select_for_update().order_by("pk")}
+    actuelles = {t: actuelles[t] for t in TypeGroupe}
+    if empreinte is not None and empreinte != empreinte_tailles(actuelles):
+        raise ValidationError(_("Une autre personne vient de modifier ces nombres : vérifiez les valeurs actuelles, "
+                                "puis enregistrez à nouveau."))
+    changees = []
+    for t, (minimum, maximum) in nouvelles.items():
+        taille = actuelles[TypeGroupe(t)]
+        if (taille.minimum, taille.maximum) == (minimum, maximum):
+            continue
+        ancienne = taille.intervalle
+        taille.minimum, taille.maximum = minimum, maximum
+        taille.modifiee_par, taille.date_modification = acteur, timezone.now()
+        taille.full_clean()
+        taille.save()
+        journaliser(acteur, "TAILLE_GROUPE_MODIFIEE", f"TailleGroupe#{taille.pk}",
+                    f"{en_francais(taille.get_type_display)} : {ancienne} → {taille.intervalle} étudiant(s)")
+        changees.append(taille)
+    return changees
 
 
 # ============================================================================
@@ -78,9 +122,9 @@ def _verifier_sans_binome_cette_annee(etudiant, campagne, vous=True):
     if existant is not None:
         parcours = existant.campagne.get_type_display()
         if vous:
-            constat = _("Vous faites déjà partie d'un binôme cette année (%(parcours)s).") % {"parcours": parcours}
+            constat = _("Vous faites déjà partie d'un groupe cette année (%(parcours)s).") % {"parcours": parcours}
         else:
-            constat = _("%(nom)s fait déjà partie d'un binôme cette année (%(parcours)s).") % {
+            constat = _("%(nom)s fait déjà partie d'un groupe cette année (%(parcours)s).") % {
                 "nom": etudiant.nom_complet, "parcours": parcours}
         regle = _("Un étudiant ne suit qu'un seul parcours PFE par année universitaire.")
         raise ValidationError(f"{constat} {regle}")
@@ -93,13 +137,13 @@ def _verifier_campagne_ouverte(campagne):
 
 def _verifier_composition_modifiable(binome):
     if binome.affectations.exists():
-        raise ValidationError(_("Le binôme a déjà un sujet affecté : sa composition ne peut plus changer."))
+        raise ValidationError(_("Le groupe a déjà un sujet affecté : sa composition ne peut plus changer."))
     if binome.a_des_candidatures_en_cours():
-        raise ValidationError(_("Retirez d'abord les candidatures en cours : la composition du binôme est verrouillée "
+        raise ValidationError(_("Retirez d'abord les candidatures en cours : la composition du groupe est verrouillée "
                                  "tant qu'une candidature est examinée."))
     if (binome.campagne.type == TypeSujet.CLASSIQUE and not binome.campagne.est_ouverte()
             and binome.candidatures.filter(statut__in=STATUTS_ACTIFS).exists()):
-        raise ValidationError(_("La campagne est clôturée : la composition du binôme est figée jusqu'à l'affectation."))
+        raise ValidationError(_("La campagne est clôturée : la composition du groupe est figée jusqu'à l'affectation."))
 
 
 def composition_verrouillee(binome):
@@ -126,19 +170,21 @@ def inviter(binome, invite_par, invite):
     binome = Binome.objects.select_for_update().get(pk=binome.pk)
     _verifier_campagne_ouverte(binome.campagne)
     _verifier_composition_modifiable(binome)
-    if binome.membres.count() >= 2:
-        raise ValidationError(_("Le binôme est déjà complet."))
-    if binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).exists():
-        raise ValidationError(_("Une invitation est déjà en attente de réponse."))
+    if binome.est_complet:
+        raise ValidationError(_("Le groupe est déjà complet."))
+    if binome.places_libres < 1:
+        raise ValidationError(_("Toutes les places sont déjà proposées : attendez une réponse ou annulez une invitation."))
+    if binome.invitations.filter(invite=invite, statut=StatutInvitation.EN_ATTENTE).exists():
+        raise ValidationError(_("%(nom)s a déjà reçu votre invitation.") % {"nom": invite.nom_complet})
     if invite.pk == invite_par.pk:
         raise ValidationError(_("Vous ne pouvez pas vous inviter vous-même."))
     if invite.filiere_id != invite_par.filiere_id:
-        raise ValidationError(_("Les deux membres d'un binôme doivent être de la même filière."))
+        raise ValidationError(_("Tous les membres d'un groupe doivent être de la même filière."))
     _verifier_sans_binome_cette_annee(invite, binome.campagne, vous=False)
     invitation = InvitationBinome.objects.create(binome=binome, invite=invite, invite_par=invite_par)
     journaliser(invite_par, "INVITATION_ENVOYEE", f"Binome#{binome.pk}", invite.email)
-    notifier([invite], f"{invite_par.nom_complet} vous invite à former un binôme",
-             f"Campagne : {en_francais(binome.campagne.__str__)}. Acceptez ou refusez l'invitation depuis la page « Mon binôme ».",
+    notifier([invite], f"{invite_par.nom_complet} vous invite à former un groupe",
+             f"Campagne : {en_francais(binome.campagne.__str__)}. Acceptez ou refusez l'invitation depuis la page « Mon groupe ».",
              reverse("pfe:binome"), icone="user-group")
     return invitation
 
@@ -158,10 +204,11 @@ def repondre_invitation(invitation, etudiant, accepter):
         return None
     _verifier_campagne_ouverte(binome.campagne)
     if binome_annee(etudiant, binome.campagne.annee_universitaire):
-        raise ValidationError(_("Quittez d'abord votre binôme actuel pour accepter cette invitation."))
+        raise ValidationError(_("Quittez d'abord votre groupe actuel pour accepter cette invitation."))
     _verifier_composition_modifiable(binome)
-    if binome.membres.count() >= 2:
-        raise ValidationError(_("Ce binôme est déjà complet."))
+    if binome.est_complet:
+        raise ValidationError(_("Ce groupe est déjà complet."))
+    anciens = binome.etudiants
     MembreBinome.objects.create(binome=binome, etudiant=etudiant, campagne=binome.campagne)
     invitation.statut = StatutInvitation.ACCEPTEE
     invitation.save(update_fields=["statut"])
@@ -170,14 +217,17 @@ def repondre_invitation(invitation, etudiant, accepter):
         statut=StatutInvitation.EN_ATTENTE,
     ).update(statut=StatutInvitation.ANNULEE)
     journaliser(etudiant, "INVITATION_ACCEPTEE", f"Binome#{binome.pk}")
-    notifier([invitation.invite_par], f"{etudiant.nom_complet} a rejoint votre binôme",
+    notifier(anciens, f"{etudiant.nom_complet} a rejoint votre groupe",
              "Vous pouvez maintenant postuler ensemble.", reverse("pfe:binome"), icone="user-group")
     return binome
 
 
 @transaction.atomic
 def annuler_invitation(invitation, etudiant):
-    if invitation.invite_par_id != etudiant.pk or invitation.statut != StatutInvitation.EN_ATTENTE:
+    """Tout membre du groupe peut annuler une invitation : son auteur a pu partir."""
+    invitation = InvitationBinome.objects.select_for_update().get(pk=invitation.pk)
+    est_membre = MembreBinome.objects.filter(binome=invitation.binome_id, etudiant=etudiant).exists()
+    if not est_membre or invitation.statut != StatutInvitation.EN_ATTENTE:
         raise ValidationError(_("Cette invitation ne peut plus être annulée."))
     invitation.statut = StatutInvitation.ANNULEE
     invitation.save(update_fields=["statut"])
@@ -189,13 +239,17 @@ def quitter_binome(binome, etudiant):
     _verifier_composition_modifiable(binome)
     membre = binome.membres.filter(etudiant=etudiant).first()
     if membre is None:
-        raise ValidationError(_("Vous ne faites pas partie de ce binôme."))
+        raise ValidationError(_("Vous ne faites pas partie de ce groupe."))
+    minimum, restants = binome.taille.minimum, binome.membres.count() - 1
+    if 0 < restants < minimum and binome.voeux().filter(statut__in=STATUTS_ACTIFS).exists():
+        raise ValidationError(_("Après votre départ, le groupe serait trop petit (minimum : %(minimum)s). Retirez d'abord "
+                                "tous ses vœux, puis quittez-le.") % {"minimum": minimum})
     membre.delete()
     binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).update(statut=StatutInvitation.ANNULEE)
     journaliser(etudiant, "BINOME_QUITTE", f"Binome#{binome.pk}")
     restants = binome.etudiants
     if restants:
-        notifier(restants, f"{etudiant.nom_complet} a quitté le binôme",
+        notifier(restants, f"{etudiant.nom_complet} a quitté le groupe",
                  "Vous pouvez inviter un autre camarade ou continuer seul.", reverse("pfe:binome"), icone="user-group")
     else:
         binome.delete()
@@ -206,12 +260,21 @@ def quitter_binome(binome, etudiant):
 # ============================================================================
 
 
+def _verifier_taille_minimale(binome):
+    """Le minimum compte au moment de postuler ; les candidatures déjà déposées restent valables."""
+    minimum, membres = binome.taille.minimum, binome.membres.count()
+    if membres < minimum:
+        raise ValidationError(_("Votre groupe est trop petit : %(membres)s membre(s), minimum %(minimum)s. "
+                                "Invitez d'autres étudiants.") % {"membres": membres, "minimum": minimum})
+
+
 def _verifier_peut_candidater(binome):
     _verifier_campagne_ouverte(binome.campagne)
     if binome.affectations.exists():
-        raise ValidationError(_("Votre binôme a déjà un sujet affecté."))
+        raise ValidationError(_("Votre groupe a déjà un sujet affecté."))
+    _verifier_taille_minimale(binome)
     if binome.invitations.filter(statut=StatutInvitation.EN_ATTENTE).exists():
-        raise ValidationError(_("Une invitation de binôme est en attente : attendez la réponse ou annulez-la avant de postuler."))
+        raise ValidationError(_("Une invitation de groupe est en attente : attendez la réponse ou annulez-la avant de postuler."))
 
 
 def _deciseurs_incubateur():
@@ -223,7 +286,7 @@ def postuler(binome, sujet, motivation, acteur):
     binome = Binome.objects.select_for_update().get(pk=binome.pk)
     _verifier_peut_candidater(binome)
     if sujet.campagne_id != binome.campagne_id:
-        raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre binôme."))
+        raise ValidationError(_("Ce sujet n'appartient pas à la campagne de votre groupe."))
     if sujet.filiere_id != binome.filiere.pk:
         raise ValidationError(_("Ce sujet est destiné à une autre filière."))
     if not SpecCapaciteDisponible().est_satisfaite_par(sujet):
@@ -235,7 +298,7 @@ def postuler(binome, sujet, motivation, acteur):
     )
     journaliser(acteur, "CANDIDATURE_DEPOSEE", candidature.cible_audit, f"Sujet : {sujet.titre}")
     notifier([sujet.enseignant], f"Nouvelle candidature sur « {sujet.titre} »",
-             f"Binôme : {binome.nom}.", _lien_candidature_enseignant(candidature), icone="inbox-arrow-down")
+             f"Groupe : {binome.nom}.", _lien_candidature_enseignant(candidature), icone="inbox-arrow-down")
     return candidature
 
 
@@ -245,7 +308,7 @@ def proposer_idee(binome, donnees, encadrants, acteur, business_plan=None, bmc=N
     binome = Binome.objects.select_for_update().get(pk=binome.pk)
     _verifier_peut_candidater(binome)
     if binome.candidatures.filter(type_candidature=TypeCandidature.IDEE_STARTUP, statut__in=STATUTS_ACTIFS).exists():
-        raise ValidationError(_("Votre binôme a déjà une idée Startup en cours d'examen."))
+        raise ValidationError(_("Votre groupe a déjà une idée Startup en cours d'examen."))
     encadrants = [e for e in encadrants if e is not None]
     if not encadrants:
         raise ValidationError(_("Choisissez au moins un encadrant."))
@@ -260,10 +323,10 @@ def proposer_idee(binome, donnees, encadrants, acteur, business_plan=None, bmc=N
     journaliser(acteur, "CANDIDATURE_DEPOSEE", idee.cible_audit,
                 f"Idée « {idee.titre_idee} » adressée à {encadrants[0].nom_complet}")
     notifier([encadrants[0]], f"Nouvelle idée Startup : « {idee.titre_idee} »",
-             f"Le binôme {binome.nom} vous propose d'encadrer son projet.",
+             f"Le groupe {binome.nom} vous propose d'encadrer son projet.",
              _lien_candidature_enseignant(idee), icone="rocket-launch")
     notifier(_deciseurs_incubateur(), f"Nouvelle idée Startup à examiner : « {idee.titre_idee} »",
-             f"Binôme : {binome.nom}.", reverse("pfe:incubateur_idee", args=[idee.pk]), icone="rocket-launch")
+             f"Groupe : {binome.nom}.", reverse("pfe:incubateur_idee", args=[idee.pk]), icone="rocket-launch")
     return idee
 
 
@@ -281,7 +344,7 @@ def resoumettre(candidature, acteur, donnees=None):
     cible.save()
     journaliser(acteur, "CANDIDATURE_RESOUMISE", candidature.cible_audit)
     notifier([cible.decideur()], f"Candidature modifiée : « {cible.titre} »",
-             "Le binôme a pris en compte vos remarques.", _lien_candidature_enseignant(cible), icone="pencil-square")
+             "Le groupe a pris en compte vos remarques.", _lien_candidature_enseignant(cible), icone="pencil-square")
     return cible
 
 
@@ -303,7 +366,7 @@ def mettre_a_jour_documents(idee, acteur, business_plan=None, bmc=None):
     avis = idee.dernier_avis()
     if avis and avis.decision == DecisionAvis.A_CORRIGER:
         notifier([avis.representant], f"Documents corrigés : « {idee.titre_idee} »",
-                 "Le binôme a déposé une nouvelle version de ses documents.",
+                 "Le groupe a déposé une nouvelle version de ses documents.",
                  reverse("pfe:incubateur_idee", args=[idee.pk]), icone="document-text")
     return idee
 
@@ -314,12 +377,12 @@ def retirer(candidature, acteur):
     if not candidature.est_active:
         raise ValidationError(_("Cette candidature n'est plus en cours."))
     candidature.statut = StatutCandidature.ANNULEE
-    candidature.motif_decision = "Retirée par le binôme."
+    candidature.motif_decision = "Retirée par le groupe."
     candidature.date_decision = timezone.now()
     candidature.save(update_fields=["statut", "motif_decision", "date_decision"])
     journaliser(acteur, "CANDIDATURE_RETIREE", candidature.cible_audit)
     notifier([candidature.decideur()], f"Candidature retirée : « {candidature.titre} »",
-             f"Le binôme {candidature.binome.nom} a retiré sa candidature.", icone="arrow-uturn-left")
+             f"Le groupe {candidature.binome.nom} a retiré sa candidature.", icone="arrow-uturn-left")
 
 
 # ============================================================================
@@ -350,7 +413,7 @@ def accepter(candidature, enseignant):
     binome = Binome.objects.select_for_update().get(pk=candidature.binome_id)
     campagne = binome.campagne
     if binome.affectations.exists():
-        raise ValidationError(_("Ce binôme a déjà un sujet affecté."))
+        raise ValidationError(_("Ce groupe a déjà un sujet affecté."))
     charge = SpecChargeEncadrant(campagne.annee_universitaire)
     if not charge.est_satisfaite_par(enseignant):
         raise ValidationError(charge.message)
@@ -400,7 +463,7 @@ def _annuler_autres_candidatures(binome, acceptee, acteur):
         journaliser(acteur, "CANDIDATURE_ANNULEE", autre.cible_audit, MOTIF_ANNULATION_AUTO)
         decideur = autre.decideur()
         notifier([decideur], f"Candidature annulée : « {autre.titre} »",
-                 f"Le binôme {binome.nom} a obtenu un autre sujet.", icone="arrow-uturn-left")
+                 f"Le groupe {binome.nom} a obtenu un autre sujet.", icone="arrow-uturn-left")
 
 
 def _refuser_candidatures_sujet_complet(sujet, acteur):
@@ -419,7 +482,7 @@ def _refuser_candidatures_sujet_complet(sujet, acteur):
 def refuser(candidature, enseignant, motif):
     motif = (motif or "").strip()
     if not motif:
-        raise ValidationError(_("Indiquez le motif du refus : il sera communiqué au binôme."))
+        raise ValidationError(_("Indiquez le motif du refus : il sera communiqué au groupe."))
     candidature = _charger(candidature.pk)
     _verifier_decideur(candidature, enseignant)
     etudiants = candidature.binome.etudiants
@@ -436,7 +499,7 @@ def refuser(candidature, enseignant, motif):
                      f"Votre fiche est transmise à votre choix suivant.",
                      _lien_candidature_etudiant(candidature), icone="arrows-right-left")
             notifier([suivant], f"Nouvelle idée Startup : « {candidature.titre_idee} »",
-                     f"Le binôme {candidature.binome.nom} vous propose d'encadrer son projet.",
+                     f"Le groupe {candidature.binome.nom} vous propose d'encadrer son projet.",
                      _lien_candidature_enseignant(candidature), icone="rocket-launch")
             return candidature
 
@@ -568,7 +631,7 @@ def diffuser_campagne(campagne):
     action = "classez vos vœux" if campagne.type == TypeSujet.CLASSIQUE else "postulez ou proposez votre idée"
     notifier(list(Etudiant.objects.filter(is_active=True)), f"Campagne {nom} : du "
              f"{campagne.date_ouverture:%d/%m/%Y} au {campagne.date_cloture:%d/%m/%Y}",
-             f"Formez votre binôme puis {action} avant la clôture.", reverse("pfe:binome"), icone="megaphone")
+             f"Formez votre groupe puis {action} avant la clôture.", reverse("pfe:binome"), icone="megaphone")
 
 
 @transaction.atomic
@@ -598,4 +661,4 @@ def inscrire_participants(formation, binomes, acteur):
         notifier(b.etudiants, f"Formation Startup : « {formation.intitule} »",
                  f"Le {timezone.localtime(formation.date_debut):%d/%m/%Y à %H:%M} — {formation.lieu}.",
                  reverse("pfe:mes_candidatures"), icone="presentation-chart-line")
-    journaliser(acteur, "FORMATION_PARTICIPANTS", f"Formation#{formation.pk}", f"{len(binomes)} binôme(s)")
+    journaliser(acteur, "FORMATION_PARTICIPANTS", f"Formation#{formation.pk}", f"{len(binomes)} groupe(s)")

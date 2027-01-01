@@ -36,7 +36,7 @@ GENERAL = [
 
 PAR_ROLE = {
     "ETUDIANT": [
-        Entree(_("Mon binôme"), "user-group", "pfe:binome", ("candidature.deposer",)),
+        Entree(_("Mon groupe"), "user-group", "pfe:binome", ("candidature.deposer",)),
         Entree(_("Mes vœux"), "queue-list", "pfe:voeux", ("candidature.deposer",)),
         Entree(_("Sujets Startup"), "academic-cap", "pfe:sujets", ("candidature.deposer",)),
         Entree(_("Mes candidatures"), "light-bulb", "pfe:mes_candidatures", ("candidature.deposer",)),
@@ -49,7 +49,7 @@ PAR_ROLE = {
         Entree(_("Mes sujets"), "document-text", "pfe:mes_sujets", ("sujet.proposer",)),
         Entree(_("Candidatures reçues"), "inbox-arrow-down", "pfe:candidatures_recues", ("sujet.proposer",)),
         Entree(_("Projets encadrés"), "folder-open", "suivi:projets", ("sujet.proposer",)),
-        Entree(_("Binômes encadrés"), "user-group", "pfe:binomes_encadres", ("sujet.proposer",)),
+        Entree(_("Groupes encadrés"), "user-group", "pfe:binomes_encadres", ("sujet.proposer",)),
         Entree(_("Stagiaires encadrés"), "briefcase", "stages:stagiaires_encadres", ("sujet.proposer",)),
         Entree(_("Soutenances"), "presentation-chart-line", "soutenances:mes_soutenances"),
     ],
@@ -73,6 +73,7 @@ PAR_ROLE = {
     ],
     "VICE_DOYEN": [
         Entree(_("Plan d'action & quotas"), "adjustments-horizontal", "pfe:plan_action", ("quota.fixer",)),
+        Entree(_("Taille des groupes"), "users", "pfe:tailles_groupes", ("groupe.taille",)),
         Entree(_("Campagnes PFE"), "megaphone", "pfe:campagnes", ("campagne.gerer", "campagne.capacite")),
         Entree(_("Documents à signer"), "pencil-square", "stages:a_signer", ("convention.signer",)),
         Entree(_("Jurys à approuver"), "check-badge", "soutenances:jurys_a_approuver", ("jury.approuver",)),
@@ -81,6 +82,7 @@ PAR_ROLE = {
     ],
     "DOYEN": [
         Entree(_("Attestations à signer"), "pencil-square", "stages:a_signer", ("attestation.signer",)),
+        Entree(_("Taille des groupes"), "users", "pfe:tailles_groupes", ("groupe.taille",)),
         Entree(_("Statistiques de la faculté"), "chart-bar", "dashboard:statistiques", ("statistiques.consulter",)),
     ],
     "RESPONSABLE_STAGES": [

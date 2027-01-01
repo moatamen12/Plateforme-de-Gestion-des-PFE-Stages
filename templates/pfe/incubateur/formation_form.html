@@ -9,7 +9,7 @@
   <form method="post" class="space-y-6" novalidate>{% csrf_token %}
     <section class="card"><div class="card-header"><h2 class="card-title">{% trans "Informations" %}</h2></div>
       <div class="card-body">{% include "partials/form_fields.html" with colonnes=2 %}</div></section>
-    <section class="card"><div class="card-header"><div><h2 class="card-title">{% trans "Participants" %}</h2><p class="card-subtitle">{% trans "Binômes Startup ayant une idée en cours ou un sujet affecté. Les nouveaux inscrits sont notifiés." %}</p></div></div>
+    <section class="card"><div class="card-header"><div><h2 class="card-title">{% trans "Participants" %}</h2><p class="card-subtitle">{% trans "Groupes Startup ayant une idée en cours ou un sujet affecté. Les nouveaux inscrits sont notifiés." %}</p></div></div>
       <div class="card-body">
         {% if participants.fields.binomes.queryset %}
           <div class="grid gap-2 sm:grid-cols-2">
@@ -17,7 +17,7 @@
               <label class="flex cursor-pointer items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-400">{{ choix.tag }}<span class="text-sm font-medium text-slate-800">{{ choix.choice_label }}</span></label>
             {% endfor %}
           </div>
-        {% else %}<p class="text-sm text-slate-500">{% trans "Aucun binôme Startup pour le moment." %}</p>{% endif %}
+        {% else %}<p class="text-sm text-slate-500">{% trans "Aucun groupe Startup pour le moment." %}</p>{% endif %}
       </div></section>
     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
       <a href="{% url 'pfe:formations' %}" class="btn btn-secondary">{% trans "Annuler" %}</a>

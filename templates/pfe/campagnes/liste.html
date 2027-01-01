@@ -24,14 +24,14 @@
         </div>
         <dl class="grid grid-cols-2 gap-4 p-5 text-sm sm:grid-cols-4">
           <div><dt class="text-xs text-slate-500">{% trans "Période" %}</dt><dd class="mt-0.5 font-medium text-slate-900"><bdi dir="ltr">{{ c.date_ouverture|date:"d/m" }} → {{ c.date_cloture|date:"d/m/Y" }}</bdi></dd></div>
-          <div><dt class="text-xs text-slate-500">{% trans "Capacité / sujet" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{% blocktrans count n=c.capacite_max_sujet %}{{ n }} binôme{% plural %}{{ n }} binômes{% endblocktrans %}</dd></div>
-          <div><dt class="text-xs text-slate-500">{% trans "Sujets" %} · {% trans "binômes" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.nb_sujets }} · {{ c.nb_binomes }}</dd></div>
+          <div><dt class="text-xs text-slate-500">{% trans "Capacité / sujet" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{% blocktrans count n=c.capacite_max_sujet %}{{ n }} groupe{% plural %}{{ n }} groupes{% endblocktrans %}</dd></div>
+          <div><dt class="text-xs text-slate-500">{% trans "Sujets" %} · {% trans "groupes" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.nb_sujets }} · {{ c.nb_binomes }}</dd></div>
           <div><dt class="text-xs text-slate-500">{% trans "Affectations" %}</dt><dd class="mt-0.5 font-medium text-slate-900">{{ c.nb_affectations }}</dd></div>
         </dl>
         <div class="card-footer">
           {% if c.type == "CLASSIQUE" and peut_affecter %}<a href="{% url 'pfe:affectation' %}?campagne={{ c.pk }}" class="btn btn-ghost btn-sm me-auto">{% icone "arrows-right-left" "h-4 w-4" %}{% trans "Affectation" %}</a>{% endif %}
           {% if c.etat == "OUVERTE" and peut_creer %}
-            <form method="post" action="{% url 'pfe:cloturer_campagne' c.pk %}" data-confirmer="{% blocktrans %}Clôturer « {{ c }} » dès maintenant ? Les binômes ne pourront plus déposer de vœux ni de candidatures.{% endblocktrans %}" data-confirmer-bouton="{% trans 'Clôturer' %}">{% csrf_token %}
+            <form method="post" action="{% url 'pfe:cloturer_campagne' c.pk %}" data-confirmer="{% blocktrans %}Clôturer « {{ c }} » dès maintenant ? Les groupes ne pourront plus déposer de vœux ni de candidatures.{% endblocktrans %}" data-confirmer-bouton="{% trans 'Clôturer' %}">{% csrf_token %}
               <button class="btn btn-secondary btn-sm">{% icone "lock-closed" "h-4 w-4" %}{% trans "Clôturer maintenant" %}</button></form>
           {% endif %}
           <a href="{% url 'pfe:modifier_campagne' c.pk %}" class="btn btn-secondary btn-sm">{% icone "pencil" "h-4 w-4" %}{% trans "Modifier" %}</a>

@@ -1,0 +1,19 @@
+{% load i18n ui %}
+{# Étudiants du même stage : `groupe` (demandes), `courante`, `liens` pour ouvrir la fiche de chacun #}
+{% if groupe %}
+  <section class="card">
+    <div class="card-header"><div><h2 class="card-title">{% trans "Groupe de stage" %}</h2>
+      <p class="card-subtitle">{% trans "Chaque étudiant a sa convention, son rapport et son attestation." %}</p></div></div>
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for m in groupe %}
+        <li class="flex items-center gap-3 px-5 py-3">
+          <span class="avatar h-8 w-8 shrink-0 text-xs">{{ m.etudiant|initiales }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-slate-900" dir="auto">{% if liens and m.pk != courante.pk %}<a class="link" href="{% url 'stages:demande' m.pk %}">{{ m.etudiant.nom_complet }}</a>{% else %}{{ m.etudiant.nom_complet }}{% endif %}</p>
+            <p class="text-xs text-slate-500">{% if m.accord_attendu %}{% trans "N'a pas encore répondu" %}{% elif m.statut == "A_CONFIRMER" %}{% trans "Accord donné" %}{% else %}{{ m.get_statut_display }}{% endif %}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

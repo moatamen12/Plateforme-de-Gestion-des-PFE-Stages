@@ -5,7 +5,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{% trans "Validation des sujets" %}</h1>
-    <p class="page-subtitle">{% trans "Validez les sujets proposés par les enseignants, puis publiez-les : les binômes peuvent alors les classer en vœux (classique) ou y postuler (Startup)." %}</p>
+    <p class="page-subtitle">{% trans "Validez les sujets proposés par les enseignants, puis publiez-les : les groupes peuvent alors les classer en vœux (classique) ou y postuler (Startup)." %}</p>
   </div>
   {% if statut == "A_TRAITER" %}
     <form method="post" action="{% url 'pfe:publier_valides' %}" data-confirmer="{% trans 'Publier tous les sujets validés ? Les étudiants pourront y postuler immédiatement.' %}" data-confirmer-bouton="{% trans 'Publier' %}">{% csrf_token %}
@@ -36,7 +36,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">{% include "pfe/partials/badge_sujet.html" with statut=s.statut libelle=s.get_statut_display %}<span class="badge badge-neutral">{{ s.get_type_display }}</span><span class="font-mono text-xs text-slate-500">{{ s.filiere.code }}</span></div>
             <h2 class="mt-2 font-semibold text-slate-900">{{ s.titre }}</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ s.enseignant.nom_complet }} · {% blocktrans count n=s.capacite_max %}capacité {{ n }} binôme{% plural %}capacité {{ n }} binômes{% endblocktrans %} · {{ s.date_creation|date:"d/m/Y" }}</p>
+            <p class="mt-1 text-sm text-slate-500">{{ s.enseignant.nom_complet }} · {% blocktrans count n=s.capacite_max %}capacité {{ n }} groupe{% plural %}capacité {{ n }} groupes{% endblocktrans %} · {{ s.date_creation|date:"d/m/Y" }}</p>
             <details class="mt-2 text-sm"><summary class="link cursor-pointer text-sm">{% trans "Lire la description" %}</summary>
               <p class="mt-2 whitespace-pre-line text-slate-700">{{ s.description }}</p>
               {% if s.liste_technologies %}<div class="mt-2 flex flex-wrap gap-1.5">{% for t in s.liste_technologies %}<span class="badge badge-neutral">{{ t }}</span>{% endfor %}</div>{% endif %}

@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from apps.accounts.forms import libeller_listes
-from apps.accounts.models import Enseignant
+from apps.accounts.models import Enseignant, Etudiant
 from apps.core.forms import ChampDocument, DateInput
 
 from .models import Entreprise, OffreStage, TypePiece, periode_par_defaut
@@ -25,7 +25,8 @@ class DemandeForm(forms.Form):
     motivation = forms.CharField(label=_("Motivation"), required=False, widget=forms.Textarea(attrs={"rows": 5}),
                                  help_text=_("Facultatif : vos compétences et ce que vous attendez du stage."))
 
-    def __init__(self, *args, offre=None, **kwargs):
+    def __init__(self, *args, offre=None, etudiant=None, taille=None, **kwargs):
+        """`etudiant` et `taille` (TailleGroupe) : une liste « Camarade » par autre place du groupe."""
         initial = kwargs.setdefault("initial", {})
         debut, fin = periode_par_defaut()
         if offre is not None:
@@ -36,9 +37,23 @@ class DemandeForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["offre"].queryset = OffreStage.objects.ouvertes()
         self.fields["entreprise"].empty_label = _("Choisir…")
+        self.nb_camarades = taille.maximum - 1 if etudiant is not None and taille is not None else 0
+        for i in range(1, self.nb_camarades + 1):
+            obligatoire = i < taille.minimum
+            self.fields[f"camarade_{i}"] = forms.ModelChoiceField(
+                queryset=Etudiant.objects.filter(filiere=etudiant.filiere_id, is_active=True).exclude(pk=etudiant.pk)
+                .order_by("nom_complet"),
+                label=_("Camarade %(numero)s") % {"numero": i}, required=obligatoire,
+                empty_label=_("Choisir…") if obligatoire else _("Aucun"))
+
+    def camarades(self):
+        choisis = (self.cleaned_data.get(f"camarade_{i}") for i in range(1, self.nb_camarades + 1))
+        return [c for c in choisis if c is not None]
 
     def clean(self):
         donnees = super().clean()
+        if len({c.pk for c in self.camarades()}) != len(self.camarades()):
+            raise forms.ValidationError(_("Choisissez des camarades différents."))
         debut, fin = donnees.get("periode_debut"), donnees.get("periode_fin")
         if debut and fin and fin < debut:
             self.add_error("periode_fin", _("La fin du stage doit suivre son début."))

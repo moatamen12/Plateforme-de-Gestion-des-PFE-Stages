@@ -29,6 +29,10 @@ def taches_stages(user):
     profil = user.profil
 
     if isinstance(profil, Etudiant) and user.a_droit("stage.demander"):
+        for d in DemandeStage.objects.filter(etudiant=profil, statut=StatutDemande.A_CONFIRMER,
+                                             date_accord__isnull=True).select_related("entreprise"):
+            taches.append(_tache("user-group", _("Répondez à la proposition de stage en groupe (%(e)s)") % {
+                "e": d.entreprise}, reverse("stages:mon_stage", args=[d.pk]), "warning"))
         for d in DemandeStage.objects.filter(etudiant=profil, statut=StatutDemande.CONVENTION_GENEREE,
                                              convention__etat=EtatConvention.SIGNEE).select_related("entreprise"):
             rapport = d.get_rapport()

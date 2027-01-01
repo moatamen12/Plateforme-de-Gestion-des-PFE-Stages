@@ -14,7 +14,7 @@
       {% include "pfe/partials/badge_candidature.html" with statut=c.statut libelle=c.get_statut_display %}
     </div>
     <h1 class="page-title mt-2" dir="auto">{{ c.titre }}</h1>
-    <p class="page-subtitle">{% blocktrans with date=c.date_depot|date:"d/m/Y" %}Déposée le {{ date }}{% endblocktrans %} · {% trans "binôme" %} <span dir="auto">{{ c.binome.nom }}</span></p>
+    <p class="page-subtitle">{% blocktrans with date=c.date_depot|date:"d/m/Y" %}Déposée le {{ date }}{% endblocktrans %} · {% trans "groupe" %} <span dir="auto">{{ c.binome.nom }}</span></p>
   </div>
   <div class="flex flex-wrap gap-2">
     {% if c.statut == "A_MODIFIER" %}<a href="{% url 'pfe:modifier_candidature' c.pk %}" class="btn btn-primary">{% icone "pencil-square" "h-4 w-4" %}{% trans "Modifier et renvoyer" %}</a>{% endif %}

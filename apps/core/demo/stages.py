@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from apps.accounts.models import ContactEntreprise
 from apps.core.audit import journaliser
+from apps.pfe.models import TypeGroupe
+from apps.pfe.services import fixer_tailles
 from apps.stages import services
 from apps.stages.models import DemandeStage, Entreprise, OffreStage, TypePiece
 
@@ -128,6 +130,16 @@ def remplir():
     d = _stage("stagiaire3", clinique, "Gestion des rendez-vous d'une clinique", jour(18), 42, "enseignant3")
     with horloge(jour(-1)):
         services.retirer_demande(d, u("stagiaire3"))
+
+    # Stage à plusieurs : le vice-doyen autorise deux étudiants, un camarade n'a pas encore répondu
+    with horloge(jour(-7)):
+        fixer_tailles({TypeGroupe.STAGE: (1, 2)}, u("vicedoyen"))
+    with horloge(jour(-2)):
+        services.deposer_demande(u("stagiaire3"), {
+            "entreprise": clinique, "offre": None, "sujet_stage": "Dossier patient partagé entre deux services",
+            "periode_debut": jour(20), "periode_fin": jour(61),
+            "motivation": "Nous avons déjà travaillé ensemble sur une application de suivi médical."},
+            ANNEE, [u("stagiaire1")])
 
     # Convention : à signer by l'company, internship en cours (l'other demande of the period is annulée), résiliée
     _stage("stagiaire4", dahra, "Documentation des procédures d'intervention", jour(13), 42, "enseignant4",
