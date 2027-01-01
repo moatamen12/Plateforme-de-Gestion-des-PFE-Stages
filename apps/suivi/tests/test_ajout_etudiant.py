@@ -149,7 +149,7 @@ def test_projet_d_une_annee_passee(projet, ens1, meriem, campagne):
 def test_le_groupe_invite_et_l_encadrant_accepte(client, projet, lina, meriem, ens1, campagne_close):
     client.force_login(lina)
     page = client.get(reverse("pfe:binome"))
-    assert page.context["peut_inviter"] and meriem in page.context["form"].fields["etudiant"].queryset
+    assert not page.context["motif_ferme"] and meriem in page.context["form"].fields["etudiant"].queryset
     client.post(reverse("pfe:inviter"), {"etudiant": meriem.pk})
     invitation = InvitationBinome.objects.get(invite=meriem)
 
@@ -218,6 +218,18 @@ def test_il_a_rejoint_un_autre_groupe_entre_temps(projet, campagne, lina, meriem
     assert meriem not in projet.etudiants
 
 
+def test_invite_deja_dans_un_autre_groupe(projet, campagne, lina, meriem, ens1, isi):
+    """Il garde son groupe tant que l'encadrant n'a pas répondu, puis il le quitte."""
+    camarade = EtudiantFactory(filiere=isi)
+    ancien = pfe.creer_binome(meriem, campagne)
+    pfe.repondre_invitation(pfe.inviter(ancien, meriem, camarade), camarade, True)
+    invitation = demande(projet, lina, meriem)
+    assert meriem in ancien.etudiants
+    pfe.decider_ajout(invitation, ens1, True)
+    assert meriem in projet.etudiants and ancien.etudiants == [camarade]
+    assert Notification.objects.filter(destinataire=camarade, titre__endswith="a quitté le groupe").exists()
+
+
 def test_affectation_pas_encore_publiee(client, isi, ens1, lina, omar, groupe_de_trois):
     """Parcours classique : rien ne change, et rien ne révèle le résultat, avant la publication."""
     jour = timezone.localdate()
@@ -236,7 +248,7 @@ def test_affectation_pas_encore_publiee(client, isi, ens1, lina, omar, groupe_de
         pfe.ajouter_etudiant(groupe, omar, ens1)
     client.force_login(lina)
     page = client.get(reverse("pfe:binome"))
-    assert not page.context["peut_inviter"] and "Sujet secret" not in page.content.decode()
+    assert page.context["form"] is None and "Sujet secret" not in page.content.decode()
 
 
 def test_page_du_projet_en_arabe(client, projet, lina, meriem, ens1):

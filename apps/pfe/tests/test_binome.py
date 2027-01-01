@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.accounts.tests.factories import EtudiantFactory
 from apps.notifications.models import Notification
 from apps.pfe import services
-from apps.pfe.models import Binome, InvitationBinome, StatutInvitation
+from apps.pfe.models import Binome, InvitationBinome, StatutInvitation, TailleGroupe, TypeGroupe
 
 from .conftest import IDEE
 
@@ -41,18 +41,24 @@ def test_binome_limite_a_deux(binome_lina, lina, omar, meriem):
         services.inviter(binome_lina, lina, meriem)
 
 
-def test_composition_verrouillee_pendant_un_examen(binome_lina, lina, omar, ens1):
+def test_inviter_pendant_un_examen(binome_lina, lina, omar, ens1):
+    """Seul le maximum limite les invitations ; l'enseignant qui examine la candidature est prévenu de l'arrivée."""
     services.proposer_idee(binome_lina, IDEE, [ens1], lina)
-    with pytest.raises(ValidationError, match="verrouillée"):
-        services.inviter(binome_lina, lina, omar)
-    with pytest.raises(ValidationError, match="verrouillée"):
+    with pytest.raises(ValidationError, match="retirez d'abord"):
         services.quitter_binome(binome_lina, lina)
+    services.repondre_invitation(services.inviter(binome_lina, lina, omar), omar, True)
+    assert {e.pk for e in binome_lina.etudiants} == {lina.pk, omar.pk}
+    assert Notification.objects.filter(destinataire=ens1, titre__startswith="Groupe modifié",
+                                       message__startswith="Omar Saidi a rejoint").exists()
 
 
-def test_pas_de_candidature_avec_invitation_en_attente(binome_lina, lina, omar, ens1):
-    services.inviter(binome_lina, lina, omar)
-    with pytest.raises(ValidationError, match="invitation"):
-        services.proposer_idee(binome_lina, IDEE, [ens1], lina)
+def test_postuler_avec_une_invitation_en_attente(binome_lina, lina, omar, ens1):
+    """L'invité répond quand il veut : si le projet est accepté entre-temps, l'encadrant valide son arrivée."""
+    invitation = services.inviter(binome_lina, lina, omar)
+    services.accepter(services.proposer_idee(binome_lina, IDEE, [ens1], lina), ens1)
+    assert services.repondre_invitation(invitation, omar, True) is None
+    invitation.refresh_from_db()
+    assert invitation.statut == StatutInvitation.A_VALIDER
 
 
 def test_quitter_un_binome_seul_le_supprime(binome_lina, lina, campagne):
@@ -107,23 +113,92 @@ def test_deux_etudiants_seuls_qui_s_invitent_l_un_l_autre(campagne, binome_lina,
         services.repondre_invitation(de_omar, lina, True)
 
 
-def test_un_etudiant_engage_n_est_pas_propose(client, campagne, binome_lina, lina, omar, meriem, ens1):
-    """Engagé : son groupe a déjà une candidature, même s'il y est seul. La page dit combien sont masqués."""
-    seul = services.creer_binome(omar, campagne)
-    services.proposer_idee(seul, IDEE, [ens1], omar)
-    assert _camarades_proposes(client, lina) == {meriem.pk}
-    page = client.get(reverse("pfe:binome"))
-    assert page.context["nb_masques"] == 1
-    assert "1 autre étudiant de votre filière" in page.content.decode()
-    with pytest.raises(ValidationError, match="déjà partie d'un groupe"):
-        services.inviter(binome_lina, lina, omar)
+# --- Étudiant déjà dans un groupe : il choisit s'il change ---
 
 
-def test_invitation_acceptee_trop_tard_garde_la_candidature(campagne, binome_lina, lina, omar, ens1):
-    """Il postule seul après avoir été invité : accepter ensuite ne doit pas effacer sa candidature."""
-    seul = services.creer_binome(omar, campagne)
+def test_tous_proposes_sauf_ceux_qui_ont_un_projet(client, campagne, binome_lina, lina, omar, meriem, ens1):
+    """Ni un groupe ni une candidature ne masquent un étudiant ; un projet accepté, si. La page dit combien."""
+    groupe = services.creer_binome(omar, campagne)
+    services.repondre_invitation(services.inviter(groupe, omar, meriem), meriem, True)
+    idee = services.proposer_idee(groupe, IDEE, [ens1], omar)
+    assert _camarades_proposes(client, lina) == {omar.pk, meriem.pk}
     invitation = services.inviter(binome_lina, lina, omar)
-    services.proposer_idee(seul, IDEE, [ens1], omar)
-    with pytest.raises(ValidationError, match="Quittez d'abord"):
-        services.repondre_invitation(invitation, omar, True)
-    assert seul.candidatures.count() == 1
+
+    services.accepter(idee, ens1)
+    invitation.refresh_from_db()
+    assert invitation.statut == StatutInvitation.ANNULEE  # il a un projet : l'invitation reçue n'a plus d'objet
+    assert _camarades_proposes(client, lina) == set()
+    page = client.get(reverse("pfe:binome"))
+    assert page.context["nb_masques"] == 2 and "2 autres étudiants de votre filière" in page.content.decode()
+    with pytest.raises(ValidationError, match="a déjà un projet"):
+        services.inviter(binome_lina, lina, meriem)
+
+
+def test_accepter_fait_quitter_l_ancien_groupe(client, campagne, binome_lina, lina, omar, meriem, ens1, isi):
+    ancien = services.creer_binome(omar, campagne)
+    services.repondre_invitation(services.inviter(ancien, omar, meriem), meriem, True)
+    idee = services.proposer_idee(ancien, IDEE, [ens1], omar)
+    invitation = services.inviter(binome_lina, lina, omar)
+
+    client.force_login(omar)
+    html = client.get(reverse("pfe:binome")).content.decode()
+    assert "vous quitterez votre groupe actuel" in html and "data-confirmer" in html
+    client.post(reverse("pfe:repondre_invitation", args=[invitation.pk, "accepter"]))
+
+    assert {e.pk for e in binome_lina.etudiants} == {lina.pk, omar.pk}
+    assert [e.pk for e in ancien.etudiants] == [meriem.pk]
+    idee.refresh_from_db()
+    assert idee.est_active  # la candidature reste à ceux qui restent
+    assert Notification.objects.filter(destinataire=meriem, titre="Omar Saidi a quitté le groupe").exists()
+    assert Notification.objects.filter(destinataire=ens1, message__startswith="Omar Saidi a quitté").exists()
+    services.accepter(idee, ens1)
+    assert services.projet_de(ancien).etudiants == [meriem]
+
+
+def test_partir_seul_retire_ses_candidatures(client, campagne, binome_lina, lina, omar, ens1):
+    seul = services.creer_binome(omar, campagne)
+    idee = services.proposer_idee(seul, IDEE, [ens1], omar)
+    invitation = services.inviter(binome_lina, lina, omar)
+    client.force_login(omar)
+    assert "vous perdrez ses candidatures" in client.get(reverse("pfe:binome")).content.decode()
+    client.post(reverse("pfe:repondre_invitation", args=[invitation.pk, "accepter"]))
+    assert services.binome_de(omar, campagne) == binome_lina
+    assert not Binome.objects.filter(pk=seul.pk).exists()
+    assert Notification.objects.filter(destinataire=ens1, titre__startswith="Candidature retirée").exists()
+    with pytest.raises(ValidationError, match="retirée par le groupe"):
+        services.accepter(idee, ens1)
+
+
+def test_ses_propres_invitations_sont_annulees_a_son_depart(campagne, binome_lina, lina, omar, meriem, isi):
+    ancien = services.creer_binome(omar, campagne)
+    nour = EtudiantFactory(filiere=isi)
+    TailleGroupe.objects.update_or_create(type=TypeGroupe.STARTUP, defaults={"minimum": 1, "maximum": 3})
+    services.repondre_invitation(services.inviter(ancien, omar, meriem), meriem, True)
+    de_omar = services.inviter(ancien, omar, nour)
+    services.repondre_invitation(services.inviter(binome_lina, lina, omar), omar, True)
+    de_omar.refresh_from_db()
+    assert de_omar.statut == StatutInvitation.ANNULEE
+    services.inviter(ancien, meriem, nour)
+
+
+def test_au_maximum_plus_personne_ne_peut_inviter(client, campagne, binome_lina, lina, omar, meriem):
+    invitation = services.inviter(binome_lina, lina, omar)
+    client.force_login(lina)
+    html = client.get(reverse("pfe:binome")).content.decode()
+    assert "Toutes les places sont déjà proposées" in html and 'name="etudiant"' not in html
+    services.repondre_invitation(invitation, omar, True)
+    for membre in (lina, omar):
+        client.force_login(membre)
+        html = client.get(reverse("pfe:binome")).content.decode()
+        assert "nombre maximal d&#x27;étudiants (2)" in html or "nombre maximal d'étudiants (2)" in html
+        assert 'name="etudiant"' not in html
+        client.post(reverse("pfe:inviter"), {"etudiant": meriem.pk})
+    assert not InvitationBinome.objects.filter(invite=meriem).exists()
+
+
+def test_on_n_invite_pas_son_propre_groupe(client, campagne, binome_lina, lina, omar, meriem):
+    TailleGroupe.objects.update_or_create(type=TypeGroupe.STARTUP, defaults={"minimum": 1, "maximum": 3})
+    services.repondre_invitation(services.inviter(binome_lina, lina, omar), omar, True)
+    assert _camarades_proposes(client, lina) == {meriem.pk}
+    with pytest.raises(ValidationError, match="déjà partie de votre groupe"):
+        services.inviter(binome_lina, lina, omar)

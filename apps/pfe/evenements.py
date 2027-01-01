@@ -19,7 +19,10 @@ affectation_modifiee = Signal()
 
 def publier_confirmation(affectations):
     from .models import Affectation
+    from .services import clore_invitations_recues
 
+    affectations = list(affectations)
+    clore_invitations_recues([a.binome for a in affectations])
     for affectation in affectations:
         affectation_confirmee.send(sender=Affectation, affectation=affectation)
 

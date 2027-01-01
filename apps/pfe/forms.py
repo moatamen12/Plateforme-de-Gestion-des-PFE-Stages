@@ -19,7 +19,7 @@ from .models import (
     StatutInvitation,
     SujetPFE,
 )
-from .services import etudiants_libres
+from .services import etudiants_invitables, etudiants_libres
 
 
 # --- teachers ---------------------------------------------------------------
@@ -72,9 +72,8 @@ class InvitationForm(forms.Form):
         super().__init__(*args, **kwargs)
         if etudiant is not None:
             self.fields["etudiant"].queryset = (
-                # un seul groupe par an, tous parcours confondus
-                etudiants_libres(etudiant.filiere, campagne.annee_universitaire)
-                .exclude(pk=etudiant.pk)
+                etudiants_invitables(etudiant.filiere, campagne.annee_universitaire)
+                .exclude(pk__in=binome.membres.values("etudiant_id"))
                 .exclude(pk__in=InvitationBinome.objects.filter(  # déjà invités par ce groupe
                     binome=binome, statut__in=STATUTS_INVITATION_EN_COURS).values("invite_id"))
             )

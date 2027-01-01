@@ -165,6 +165,9 @@ Le **doyen** ou le **vice-doyen** fixe un minimum et un maximum pour chaque type
 
 - Les valeurs vont de 1 à 10 et s'appliquent aussitôt. Un groupe déjà formé garde ses membres, même au-dessus du maximum.
 - Un groupe sous le minimum ne peut ni classer de nouveaux vœux, ni postuler, ni proposer une idée.
+- **Inviter** : un étudiant peut inviter tout étudiant de sa filière qui n'a pas encore de projet, même s'il est déjà dans un
+  groupe ou a déjà postulé, sans dépasser le maximum. L'invité accepte ou refuse. S'il accepte, il quitte son ancien groupe,
+  dont les membres sont prévenus et gardent leurs candidatures. S'il y était seul, ses candidatures sont retirées.
 - **Projet déjà accepté** : tant que le maximum n'est pas atteint, l'encadrant peut ajouter un étudiant depuis la page du
   projet (*Projets encadrés*). Un membre peut aussi inviter un camarade depuis *Mon groupe* : quand celui-ci a dit oui,
   l'encadrant l'accepte ou le refuse. Ce n'est plus possible une fois la soutenance planifiée.

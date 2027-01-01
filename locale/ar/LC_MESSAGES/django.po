@@ -4222,10 +4222,6 @@ msgstr "الحملة «%(campagne)s» غير مفتوحة (من %(date_ouverture
 msgid "Le groupe a déjà un sujet affecté : sa composition ne peut plus changer."
 msgstr "للفريق موضوع مسند: لا يمكن تغيير تشكيلته."
 
-#: apps/pfe/services.py:142
-msgid "Retirez d'abord les candidatures en cours : la composition du groupe est verrouillée tant qu'une candidature est examinée."
-msgstr "اسحب أولًا الترشحات الجارية: تشكيلة الفريق مقفلة ما دام أحد الترشحات قيد الدراسة."
-
 #: apps/pfe/services.py:146
 msgid "La campagne est clôturée : la composition du groupe est figée jusqu'à l'affectation."
 msgstr "الحملة مغلقة: تشكيلة الفريق مجمدة إلى غاية التوزيع."
@@ -4255,10 +4251,6 @@ msgstr "يجب أن يكون جميع أعضاء الفريق من الشعبة 
 msgid "Cette invitation n'est plus valable."
 msgstr "لم تعد هذه الدعوة صالحة."
 
-#: apps/pfe/services.py:207
-msgid "Quittez d'abord votre groupe actuel pour accepter cette invitation."
-msgstr "غادر فريقك الحالي أولًا لقبول هذه الدعوة."
-
 #: apps/pfe/services.py:210
 msgid "Ce groupe est déjà complet."
 msgstr "هذا الفريق مكتمل."
@@ -4284,10 +4276,6 @@ msgstr "عدد أعضاء فريقك غير كافٍ: %(membres)s، والحد �
 #: apps/pfe/services.py:274 apps/pfe/services_classique.py:87 templates/pfe/etudiant/sujets.html:22
 msgid "Votre groupe a déjà un sujet affecté."
 msgstr "لفريقك موضوع مُسند بالفعل."
-
-#: apps/pfe/services.py:277
-msgid "Une invitation de groupe est en attente : attendez la réponse ou annulez-la avant de postuler."
-msgstr "هناك دعوة فريق معلقة: انتظر الرد أو ألغها قبل الترشح."
 
 #: apps/pfe/services.py:289 apps/pfe/services_classique.py:92
 msgid "Ce sujet n'appartient pas à la campagne de votre groupe."
@@ -8448,10 +8436,6 @@ msgstr "دعوة في انتظار الرد"
 msgid "Annuler l'invitation"
 msgstr "إلغاء الدعوة"
 
-#: templates/pfe/etudiant/binome.html:111
-msgid "La composition est verrouillée : un sujet est affecté, une candidature est en cours d'examen ou les vœux sont clôturés."
-msgstr "تركيبة الفريق مُقفلة: أُسند موضوع، أو ترشح قيد الدراسة، أو أُغلقت الرغبات."
-
 #: templates/pfe/etudiant/binome.html:115
 msgid "Étapes suivantes"
 msgstr "الخطوات التالية"
@@ -11903,17 +11887,6 @@ msgstr "تُفتح الملفات فور تأكيد الإسنادات."
 msgid "Vous êtes seul dans votre groupe actuel : il sera supprimé si vous acceptez."
 msgstr "أنت وحدك في فريقك الحالي: سيُحذف هذا الفريق إذا قبلت."
 
-#: templates/pfe/etudiant/binome.html:103
-#, python-format
-msgid "%(n)s autre étudiant de votre filière a déjà un groupe ou un choix en cours : il n'apparaît pas dans la liste."
-msgid_plural "%(n)s autres étudiants de votre filière ont déjà un groupe ou un choix en cours : ils n'apparaissent pas dans la liste."
-msgstr[0] "لا يوجد طلبة آخرون مخفيون من القائمة."
-msgstr[1] "طالب واحد آخر من شعبتك لديه فريق أو اختيار قيد المعالجة، لذلك لا يظهر في القائمة."
-msgstr[2] "طالبان آخران من شعبتك لديهما فريق أو اختيار قيد المعالجة، لذلك لا يظهران في القائمة."
-msgstr[3] "%(n)s طلبة آخرين من شعبتك لديهم فريق أو اختيار قيد المعالجة، لذلك لا يظهرون في القائمة."
-msgstr[4] "%(n)s طالبًا آخر من شعبتك لديهم فريق أو اختيار قيد المعالجة، لذلك لا يظهرون في القائمة."
-msgstr[5] "%(n)s طالب آخر من شعبتك لديهم فريق أو اختيار قيد المعالجة، لذلك لا يظهرون في القائمة."
-
 #: apps/core/audit.py:26
 msgid "Étudiant ajouté au groupe par l'encadrant"
 msgstr "إضافة طالب إلى الفريق من طرف الأستاذ المشرف"
@@ -12109,3 +12082,81 @@ msgstr[5] "بقي %(n)s مكان."
 #: apps/pfe/services.py
 msgid "Votre groupe vient de changer : rechargez la page et réessayez."
 msgstr "تغيّر فريقك للتو: أعد تحميل الصفحة ثم حاول مجددا."
+
+#: apps/core/textes.py:44
+msgid "Départ vers un autre groupe. Vous pouvez inviter un autre camarade."
+msgstr "غادر إلى فريق آخر. يمكنكم دعوة زميل آخر."
+
+#: apps/core/textes.py:45
+#, python-format
+msgid "Groupe modifié : « %(titre)s »"
+msgstr "تغيّر الفريق: «%(titre)s»"
+
+#: apps/core/textes.py:46
+#, python-format
+msgid "%(nom)s a quitté le groupe %(groupe)s."
+msgstr "غادر %(nom)s الفريق %(groupe)s."
+
+#: apps/core/textes.py:47
+#, python-format
+msgid "%(nom)s a rejoint le groupe %(groupe)s."
+msgstr "انضم %(nom)s إلى الفريق %(groupe)s."
+
+#: apps/pfe/services.py:199
+msgid "Pour quitter le groupe, retirez d'abord ses candidatures en cours."
+msgstr "لمغادرة الفريق، اسحب أولا ترشحاته الجارية."
+
+#: apps/pfe/services.py:356
+#, python-format
+msgid "%(nom)s fait déjà partie de votre groupe."
+msgstr "%(nom)s عضو في فريقك بالفعل."
+
+#: apps/pfe/services.py:360 apps/pfe/services.py:456
+#, python-format
+msgid "%(nom)s a déjà un projet, ou attend le résultat de ses vœux."
+msgstr "لدى %(nom)s مشروع بالفعل، أو هو في انتظار نتيجة رغباته."
+
+#: apps/pfe/services.py:398
+msgid "Vous avez déjà un projet, ou vos vœux attendent l'affectation : vous ne pouvez plus changer de groupe."
+msgstr "لديك مشروع بالفعل، أو رغباتك في انتظار التوزيع: لم يعد بإمكانك تغيير الفريق."
+
+#: apps/pfe/services.py:672
+msgid "Cette candidature vient d'être retirée par le groupe."
+msgstr "سحب الفريق هذا الترشح للتو."
+
+#: templates/pfe/etudiant/binome.html:26
+#, python-format
+msgid "En acceptant, vous quitterez votre groupe actuel (%(groupe)s) et ses membres seront prévenus."
+msgstr "عند القبول، ستغادر فريقك الحالي (%(groupe)s) وسيُبلَّغ أعضاؤه."
+
+#: templates/pfe/etudiant/binome.html:26
+msgid "Vous êtes seul dans votre groupe actuel : en acceptant, vous perdrez ses candidatures et ses vœux en cours."
+msgstr "أنت وحدك في فريقك الحالي: عند القبول، ستفقد ترشحاته ورغباته الجارية."
+
+#: templates/pfe/etudiant/binome.html:31
+msgid "Rejoindre ce groupe ? Vos candidatures et vos vœux en cours seront perdus."
+msgstr "هل تريد الانضمام إلى هذا الفريق؟ ستفقد ترشحاتك ورغباتك الجارية."
+
+#: templates/pfe/etudiant/binome.html:31
+msgid "Quitter votre groupe actuel et rejoindre celui-ci ?"
+msgstr "هل تريد مغادرة فريقك الحالي والانضمام إلى هذا الفريق؟"
+
+#: templates/pfe/etudiant/binome.html:121
+#, python-format
+msgid "Votre groupe a atteint le nombre maximal d'étudiants (%(n)s) : vous ne pouvez plus inviter personne."
+msgstr "بلغ فريقك العدد الأقصى من الطلبة (%(n)s): لم يعد بإمكانك دعوة أي شخص."
+
+#: templates/suivi/partials/ajout_etudiant.html:23
+msgid "Les autres doivent d'abord être invités par un membre du groupe."
+msgstr "أما الآخرون فيجب أن يدعوهم أحد أعضاء الفريق أولا."
+
+#: templates/pfe/etudiant/binome.html:118
+#, python-format
+msgid "%(n)s autre étudiant de votre filière a déjà un projet ou attend le résultat de ses vœux : il n'apparaît pas dans la liste."
+msgid_plural "%(n)s autres étudiants de votre filière ont déjà un projet ou attendent le résultat de leurs vœux : ils n'apparaissent pas dans la liste."
+msgstr[0] "لا يوجد طلبة آخرون مخفيون من القائمة."
+msgstr[1] "طالب واحد آخر من شعبتك لديه مشروع أو ينتظر نتيجة رغباته، لذلك لا يظهر في القائمة."
+msgstr[2] "طالبان آخران من شعبتك لديهما مشروع أو ينتظران نتيجة رغباتهما، لذلك لا يظهران في القائمة."
+msgstr[3] "%(n)s طلبة آخرين من شعبتك لديهم مشروع أو ينتظرون نتيجة رغباتهم، لذلك لا يظهرون في القائمة."
+msgstr[4] "%(n)s طالبا آخر من شعبتك لديهم مشروع أو ينتظرون نتيجة رغباتهم، لذلك لا يظهرون في القائمة."
+msgstr[5] "%(n)s طالب آخر من شعبتك لديهم مشروع أو ينتظرون نتيجة رغباتهم، لذلك لا يظهرون في القائمة."

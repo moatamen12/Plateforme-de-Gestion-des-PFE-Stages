@@ -45,11 +45,14 @@ ENTREES = [
      "لا. يجب أن يكون جميع أعضاء الفريق مسجلين في نفس الشعبة.",
      "binôme, autre spécialité, département"),
     ("BINOME", "Puis-je changer ou quitter mon groupe ?",
-     "Oui, tant qu'aucune candidature n'est en cours d'examen et qu'aucun sujet n'est affecté. Retirez d'abord vos candidatures "
-     "en cours, puis utilisez « Quitter le groupe ». Dans le parcours classique, la composition est figée à la clôture de la campagne.",
+     "Oui, tant que vous n'avez pas de projet. Pour changer, acceptez l'invitation d'un autre groupe de votre filière : vous "
+     "quittez alors l'ancien et ses membres sont prévenus. Pour partir sans rejoindre un autre groupe, retirez d'abord vos "
+     "candidatures en cours, puis utilisez « Quitter le groupe ». Dans le parcours classique, un groupe qui a classé ses vœux "
+     "ne change plus entre la clôture de la campagne et les résultats.",
      "هل يمكنني تغيير الفريق أو مغادرته؟",
-     "نعم، ما دام لا يوجد ترشح قيد الدراسة ولم يُسند إليكم أي موضوع. اسحبوا أولا ترشحاتكم الجارية ثم استعملوا «مغادرة الفريق». في "
-     "المسار الكلاسيكي، تُجمّد تركيبة الفريق عند إغلاق الحملة.",
+     "نعم، ما دام ليس لديك مشروع. لتغيير الفريق، اقبل دعوة فريق آخر من شعبتك: ستغادر فريقك القديم ويُبلَّغ أعضاؤه. وللمغادرة "
+     "دون الانضمام إلى فريق آخر، اسحبوا أولا ترشحاتكم الجارية ثم استعمل «مغادرة الفريق». في المسار الكلاسيكي، لا يتغير الفريق "
+     "الذي رتّب رغباته بين إغلاق الحملة وإعلان النتائج.",
      "binôme, séparer, changer de partenaire"),
     ("BINOME", "Peut-on ajouter un étudiant à un projet déjà accepté ?",
      "Oui, tant que le groupe n'a pas atteint le nombre maximal d'étudiants et que la soutenance n'est pas en préparation. "

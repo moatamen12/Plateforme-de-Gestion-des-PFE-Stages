@@ -20,7 +20,7 @@
   <form method="post" action="{% url 'suivi:ajouter_etudiant' d.pk %}" class="border-t border-slate-100 px-5 py-4" data-confirmer="{% trans 'Ajouter cet étudiant au groupe ? Il rejoint le projet tout de suite.' %}" data-confirmer-bouton="{% trans 'Ajouter' %}">{% csrf_token %}
     <label for="{{ form_ajout.etudiant.id_for_label }}" class="label">{{ form_ajout.etudiant.label }}</label>
     <div class="mt-1.5">{{ form_ajout.etudiant|tw }}</div>
-    <p class="mt-2 text-xs text-slate-500">{% blocktrans count n=places %}Il reste {{ n }} place.{% plural %}Il reste {{ n }} places.{% endblocktrans %} {% blocktrans with filiere=d.sujet.filiere.code %}La liste montre les étudiants de {{ filiere }} encore sans groupe ni choix en cours.{% endblocktrans %}</p>
+    <p class="mt-2 text-xs text-slate-500">{% blocktrans count n=places %}Il reste {{ n }} place.{% plural %}Il reste {{ n }} places.{% endblocktrans %} {% blocktrans with filiere=d.sujet.filiere.code %}La liste montre les étudiants de {{ filiere }} encore sans groupe ni choix en cours.{% endblocktrans %} {% trans "Les autres doivent d'abord être invités par un membre du groupe." %}</p>
     <button class="btn btn-secondary btn-sm mt-3">{% icone "plus" "h-4 w-4" %}{% trans "Ajouter" %}</button>
   </form>
 {% elif places and motif_ferme and actif %}

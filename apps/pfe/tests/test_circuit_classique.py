@@ -132,8 +132,24 @@ def test_un_seul_parcours_par_annee(campagne, classique, lina, omar, meriem):
     with pytest.raises(ValidationError, match="seul parcours"):
         services.creer_binome(lina, classique)
     b = services.creer_binome(omar, classique)
-    with pytest.raises(ValidationError, match="seul parcours"):
-        services.inviter(b, omar, lina)
+    services.repondre_invitation(services.inviter(b, omar, lina), lina, True)  # elle change de parcours avec le groupe
+    assert services.binome_annee(lina, "2026-2027") == b
+    assert startup.etudiants == [meriem]
+
+
+def test_pas_de_changement_entre_la_cloture_et_les_resultats(campagne, classique, lina, omar, meriem, isi, sujets, resp_isi):
+    """Vœux déposés et campagne clôturée : le groupe attend l'affectation, personne ne peut en partir."""
+    b = binome_avec_voeux(classique, [omar, meriem], [sujets["fraude"]])
+    startup = services.creer_binome(lina, campagne)
+    invitation = services.inviter(startup, lina, omar)
+    cloturer(classique)
+    with pytest.raises(ValidationError, match="attendent l'affectation"):
+        services.repondre_invitation(invitation, omar, True)
+    assert omar not in services.etudiants_invitables(isi, "2026-2027")
+    sc.lancer_affectation(classique, isi, resp_isi)
+    sc.publier_affectation(classique, isi, resp_isi)
+    invitation.refresh_from_db()
+    assert invitation.statut == "ANNULEE" and b.affectation() is not None
 
 
 def test_composition_libre_avec_voeux_mais_figee_apres_cloture(classique, isi, sujets):

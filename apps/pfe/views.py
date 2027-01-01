@@ -153,27 +153,29 @@ def binome(request):
         mon_binome.invitations.filter(statut__in=STATUTS_INVITATION_EN_COURS).select_related("invite").order_by("date")
         if mon_binome else []
     )
-    projet = services.projet_de(mon_binome) if mon_binome else None  # déjà accepté : l'encadrant valide les arrivées
-    motif_ferme = services.motif_projet_ferme(projet) if projet else ""
-    verrouille = services.composition_verrouillee(mon_binome) if mon_binome else ""
+    motif_ferme = services.motif_invitation_impossible(mon_binome) if mon_binome else ""
     form = (InvitationForm(etudiant=etudiant, campagne=campagne, binome=mon_binome)
-            if mon_binome and mon_binome.places_libres else None)
+            if mon_binome and not motif_ferme and mon_binome.places_libres else None)
     parcours = [] if mon_binome else list(CampagneAffectation.objects.filter(annee_universitaire=annee).order_by("type"))
     for c in parcours:
         c.taille = TailleGroupe.pour(c.type)
     nb_masques = 0  # camarades absents de la liste, pour que l'étudiant comprenne pourquoi
     if form is not None:
-        nb_masques = (services.membres_engages(annee).filter(etudiant__filiere=etudiant.filiere, etudiant__is_active=True)
+        nb_masques = (services.membres_avec_projet(annee)
+                      .filter(etudiant__filiere=etudiant.filiere, etudiant__is_active=True)
                       .exclude(binome=mon_binome).count())
     return render(request, "pfe/etudiant/binome.html", {
         "campagne": campagne, "binome": mon_binome,
         "invitations": [(i, services.projet_de(i.binome)) for i in invitations],
         "invitations_envoyees": invitations_envoyees, "form": form,
-        "verrouille": verrouille, "projet": projet, "motif_ferme": motif_ferme,
-        "peut_inviter": not motif_ferme if projet else bool(mon_binome and not verrouille and campagne.est_ouverte()),
+        "projet": services.projet_de(mon_binome) if mon_binome else None,  # accepté : l'encadrant valide les arrivées
+        "motif_ferme": motif_ferme,
+        "motif_depart": services.motif_depart_impossible(mon_binome) if mon_binome else "",
         "demandes": [(d, services.projet_de(d.binome)) for d in demandes],
         "parcours": parcours, "nb_masques": nb_masques,
-        "groupe_remplace": bool(mon_binome and invitations and not services.est_engage(etudiant, annee)),
+        # ce que l'étudiant perd s'il accepte une invitation
+        "groupe_seul": bool(mon_binome) and len(mon_binome.etudiants) == 1,
+        "choix_en_cours": bool(mon_binome) and mon_binome.candidatures.filter(statut__in=STATUTS_ACTIFS).exists(),
         "annee": annee,
     })
 
