@@ -268,10 +268,278 @@ pytest                    # SQLite en mémoire (rapide)
 TEST_DB=mysql pytest      # contre MySQL
 ```
 
+## Déploiement (mise en ligne)
+
+Procédure pour un serveur **Ubuntu 24.04** neuf. Matériel conseillé : 2 vCPU, 4 Go de mémoire et 80 Go de disque
+pour une faculté ; 1 Go de mémoire suffit pour une démonstration (voir l'étape 1).
+
+```
+Navigateur ──HTTPS──► nginx ──► Gunicorn (127.0.0.1:8000) ──► Django ──► MySQL 8
+                        └── /static/ ──► staticfiles/
+```
+
+| Fichier | Rôle |
+|---|---|
+| [config/settings/prod.py](config/settings/prod.py) | Réglages en ligne : `DEBUG=False`, HTTPS, cookies sécurisés, erreurs dans le journal du serveur |
+| [config/middleware.py](config/middleware.py) | Retrouve la vraie adresse du visiteur derrière nginx (journal d'audit) |
+| [requirements-prod.txt](requirements-prod.txt) | `requirements.txt` + Gunicorn |
+
+> **Aucun secret dans ce dépôt.** Les mots de passe et les clés sont uniquement dans le fichier `.env` du serveur, ignoré
+> par Git. Dans les commandes, remplacer `VOTRE_DOMAINE` et `ADRESSE_DU_DEPOT` par vos valeurs, sans les enregistrer ici.
+
+### Variables du fichier `.env`
+
+| Variable | Rôle |
+|---|---|
+| `SECRET_KEY` | Clé de Django, longue et aléatoire, différente de celle du développement |
+| `ALLOWED_HOSTS` | Nom de domaine du site, sans `https://` |
+| `SITE_URL` | Adresse complète, avec `https://` : utilisée dans les liens des emails |
+| `HTTPS` | `False` pendant l'installation, `True` dès que le certificat est en place |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Base MySQL, avec un utilisateur réservé au site (jamais `root`) |
+| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Envoi des emails. Avec Gmail : un *mot de passe d'application*, pas celui du compte |
+| `GEMINI_API_KEY` | Facultatif : assistant IA |
+
+### Installation sur le serveur
+
+**1. Programmes et utilisateur du site.** N'ouvrir que les ports 22, 80 et 443 dans le pare-feu.
+
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y git nginx mysql-server python3-venv python3-dev build-essential pkg-config default-libmysqlclient-dev certbot python3-certbot-nginx
+sudo timedatectl set-timezone Africa/Algiers
+sudo adduser --system --group --home /srv/pfe --shell /bin/bash pfe
+sudo chmod 711 /srv/pfe
+```
+
+<details>
+<summary>Serveur de 1 Go de mémoire : ajouter 2 Go de swap et réduire MySQL</summary>
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+sudo tee /etc/mysql/mysql.conf.d/pfe.cnf > /dev/null <<'EOF'
+[mysqld]
+performance_schema = OFF
+mysqlx = OFF
+innodb_buffer_pool_size = 64M
+max_connections = 30
+EOF
+sudo chmod 644 /etc/mysql/mysql.conf.d/pfe.cnf
+sudo systemctl restart mysql
+```
+
+</details>
+
+**2. Code.** Si le dépôt est privé, créer une clé avec `ssh-keygen` sous l'utilisateur `pfe` et l'ajouter dans les
+*Deploy keys* du dépôt, en lecture seule.
+
+```bash
+sudo -iu pfe
+git clone ADRESSE_DU_DEPOT app
+cd app
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-prod.txt
+mkdir -p media && chmod 700 media
+cat >> ~/.profile <<'EOF'
+export DJANGO_SETTINGS_MODULE=config.settings.prod
+cd ~/app && source .venv/bin/activate
+EOF
+exit
+```
+
+**3. Base de données et `.env`.** Ce bloc génère le mot de passe de la base et la clé de Django, et les écrit seulement
+sur le serveur. À exécuter une seule fois : il remplace le fichier `.env`.
+
+```bash
+DBPASS=$(openssl rand -hex 16)
+KEY=$(openssl rand -hex 32)
+
+sudo mysql <<EOF
+CREATE DATABASE IF NOT EXISTS pfe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'pfe'@'localhost' IDENTIFIED BY '$DBPASS';
+ALTER USER 'pfe'@'localhost' IDENTIFIED BY '$DBPASS';
+GRANT ALL PRIVILEGES ON pfe.* TO 'pfe'@'localhost';
+EOF
+
+sudo tee /srv/pfe/app/.env > /dev/null <<EOF
+SECRET_KEY=$KEY
+ALLOWED_HOSTS=VOTRE_DOMAINE
+SITE_URL=https://VOTRE_DOMAINE
+HTTPS=False
+
+DB_NAME=pfe
+DB_USER=pfe
+DB_PASSWORD=$DBPASS
+DB_HOST=localhost
+DB_PORT=3306
+EOF
+sudo chown pfe:pfe /srv/pfe/app/.env
+sudo chmod 600 /srv/pfe/app/.env
+mysql_tzinfo_to_sql /usr/share/zoneinfo 2>/dev/null | sudo mysql mysql
+```
+
+Ajouter ensuite les variables `EMAIL_…` et `GEMINI_API_KEY` avec `sudo nano /srv/pfe/app/.env`.
+
+**4. Tables, fichiers statiques et compte administrateur.**
+
+```bash
+sudo -iu pfe
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py createsuperuser
+exit
+```
+
+**5. Gunicorn et nginx.**
+
+<details>
+<summary>Service <code>/etc/systemd/system/pfe.service</code></summary>
+
+```bash
+sudo tee /etc/systemd/system/pfe.service > /dev/null <<'EOF'
+[Unit]
+Description=PFE-Connect
+After=network.target mysql.service
+
+[Service]
+User=pfe
+WorkingDirectory=/srv/pfe/app
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/pfe/app/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 2 --timeout 60
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now pfe
+```
+
+</details>
+
+<details>
+<summary>Site <code>/etc/nginx/sites-available/pfe</code></summary>
+
+```bash
+sudo tee /etc/nginx/sites-available/pfe > /dev/null <<'EOF'
+server {
+    listen 80;
+    server_name VOTRE_DOMAINE;
+    client_max_body_size 25M;
+
+    location /static/ {
+        alias /srv/pfe/app/staticfiles/;
+        add_header Cache-Control "no-cache";
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+EOF
+sudo ln -sf /etc/nginx/sites-available/pfe /etc/nginx/sites-enabled/pfe
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+</details>
+
+nginx ne sert jamais le dossier `media/` : les documents passent par Django, qui vérifie les droits.
+
+**6. HTTPS.** Le nom de domaine doit déjà pointer vers le serveur.
+
+```bash
+sudo certbot --nginx -d VOTRE_DOMAINE
+sudo sed -i 's/^HTTPS=.*/HTTPS=True/' /srv/pfe/app/.env
+sudo systemctl restart pfe
+sudo certbot renew --dry-run
+```
+
+### Mettre à jour le site
+
+```bash
+sudo pfe-backup                   # voir « Sauvegardes »
+sudo -iu pfe
+git pull
+pip install -r requirements-prod.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+exit
+sudo systemctl restart pfe
+```
+
+`static/css/app.css` est versionné : lancer `npm run build:css` avant le commit quand un style change. Node.js n'est pas
+nécessaire sur le serveur.
+
+### Sauvegardes et tâche quotidienne
+
+Chaque nuit, la base (14 jours gardés) et les fichiers déposés sont copiés dans `/var/backups/pfe`. Chaque matin,
+`suivi_quotidien` signale les retards et envoie les rappels d'échéance.
+
+```bash
+sudo tee /usr/local/bin/pfe-backup > /dev/null <<'EOF'
+#!/bin/bash
+set -e
+umask 077
+mkdir -p /var/backups/pfe
+cd /var/backups/pfe
+mysqldump --single-transaction pfe | gzip > base-$(date +%F).sql.gz
+cp -au /srv/pfe/app/media .
+find . -maxdepth 1 -name 'base-*' -mtime +14 -delete
+EOF
+sudo chmod +x /usr/local/bin/pfe-backup
+sudo tee /etc/cron.d/pfe > /dev/null <<'EOF'
+30 2 * * * root /usr/local/bin/pfe-backup
+0 6 * * * pfe cd /srv/pfe/app && DJANGO_SETTINGS_MODULE=config.settings.prod .venv/bin/python manage.py suivi_quotidien
+EOF
+sudo pfe-backup                   # première sauvegarde
+```
+
+Ces copies contiennent des données personnelles : les garder aussi hors du serveur, dans un endroit privé, jamais dans ce dépôt.
+
+### Données de démonstration en ligne
+
+`seed_demo` est refusé en ligne sans `--force`. Le mot de passe `demo1234` est public, puisqu'il est écrit dans ce fichier :
+**le remplacer aussitôt** sur tous les comptes de démonstration.
+
+```bash
+sudo -iu pfe
+python manage.py seed_demo --force
+python manage.py shell -c "from apps.accounts.models import Utilisateur as U; from django.contrib.auth.hashers import make_password as m; print(U.objects.filter(email__endswith='@pfe.local').update(password=m('NOUVEAU-MOT-DE-PASSE')))"
+exit
+```
+
+### Avant d'ouvrir le site
+
+- [ ] `.env` appartient à `pfe`, avec les droits `600`, et n'a jamais été ajouté à Git.
+- [ ] `SECRET_KEY` et le mot de passe de la base sont différents de ceux du développement.
+- [ ] `HTTPS=True`, et `http://` renvoie vers `https://`.
+- [ ] Aucun compte n'a encore le mot de passe `demo1234`.
+- [ ] `python manage.py sendtestemail VOTRE_ADRESSE` arrive bien.
+- [ ] Une sauvegarde existe dans `/var/backups/pfe`.
+
+### En cas de problème
+
+| Symptôme | À vérifier |
+|---|---|
+| 502 Bad Gateway | Gunicorn est arrêté : `sudo journalctl -u pfe -n 50 --no-pager` |
+| 400 Bad Request | Le domaine manque dans `ALLOWED_HOSTS` ; corriger puis `sudo systemctl restart pfe` |
+| Page sans mise en forme | Relancer `collectstatic`, puis `sudo chmod -R a+rX /srv/pfe/app/staticfiles` |
+| Certbot échoue | Le domaine ne pointe pas vers le serveur, ou le port 80 est fermé |
+| Aucun email | Lignes `EMAIL_…` du `.env`, puis `sudo systemctl restart pfe` |
+
 ## Structure
 
 ```
-config/settings/   base.py (commun) · dev.py · test.py — valeurs sensibles dans .env
+config/settings/   base.py (commun) · dev.py · test.py · prod.py (en ligne) — valeurs sensibles dans .env
 apps/
   core/            socle : documents, signatures, audit, paramètres, générateurs PDF
   accounts/        utilisateurs, départements, filières, rôles & permissions (RBAC)
